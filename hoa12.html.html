@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>HÓA HỌC 12 KNTT - HỆ THỐNG CỦNG CỐ KIẾN THỨC THEO MỤC PRO</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<style>
+:root{--bg:#f4f7fb;--card:#fff;--tx:#1b2430;--pr:#1565c0;--bd:#d5dde8;--ok:#1b8a3a;--no:#c62828;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10161e;--card:#1a232e;--tx:#e6edf5;--pr:#64b5f6;--bd:#33414f;--ok:#5fd07f;--no:#ff7b7b}}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;font-family:"Times New Roman",Georgia,serif;background:var(--bg);color:var(--tx);font-size:16px}
+header{background:var(--pr);color:#fff;padding:10px 14px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+header h1{font-size:1.05rem;margin:0 auto 0 0}
+button,select,input,textarea{font:inherit}
+button{background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:8px;padding:6px 10px;cursor:pointer}
+header button{font-size:.85rem}button.p{background:var(--pr);color:#fff;border-color:var(--pr)}button.g{background:#f9a825;color:#000;border-color:#f9a825}
+main{max-width:1000px;margin:auto;padding:12px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}.row select{flex:1;min-width:220px;padding:7px;border-radius:8px;border:1px solid var(--bd);background:var(--card);color:var(--tx)}
+#secs{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;margin:10px 0}
+.card{background:var(--card);border:2px solid var(--bd);border-radius:10px;padding:9px;cursor:pointer}.card.on{border-color:var(--pr);box-shadow:0 0 0 2px var(--pr)}
+.q{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:12px;margin:10px 0}
+.q .h{display:flex;gap:8px;align-items:center;margin-bottom:6px}.tag{background:var(--pr);color:#fff;border-radius:6px;padding:1px 8px;font-size:.8rem}
+.ans{margin-top:8px;padding:8px;border-left:4px solid var(--ok);background:rgba(27,138,58,.1);display:none}.ans.show{display:block}
+table{border-collapse:collapse}td,th{border:1px solid var(--bd);padding:4px 8px}
+.nuclide{display:inline-flex;flex-direction:column;vertical-align:middle;font-size:.75em;line-height:1.05;text-align:right;margin-right:2px}.nuclide sup,.nuclide sub{font-size:1em;position:static}
+#md,#pr{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;z-index:50;padding:14px;overflow:auto}
+#md.on{display:block}#pr.on{display:flex;flex-direction:column;background:var(--bg)}
+.box{background:var(--card);max-width:820px;margin:20px auto;padding:16px;border-radius:12px}
+.box textarea{width:100%;height:300px;background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-radius:8px;padding:8px}
+#pbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px;background:var(--card);border-bottom:1px solid var(--bd)}
+#pb{flex:1;overflow:auto;padding:20px 5vw}.opt{border:2px solid var(--bd);border-radius:10px;padding:10px;margin:8px 0;cursor:pointer}
+.pick{border-color:var(--pr);background:rgba(21,101,192,.15)}.ok{border-color:var(--ok)!important;color:var(--ok)}.no{color:var(--no)}
+.ex{margin-top:14px;padding:10px;border-left:4px solid var(--pr);background:var(--card)}
+#pin{font-size:1.2em;padding:8px;width:220px}.tfb button{margin-left:6px}
+.sc{display:none;gap:8px;padding:8px}.sc.on{display:flex;flex-wrap:wrap}.sc div{background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:6px 10px}
+</style></head><body>
+<header>
+<h1>HÓA HỌC 12 KNTT – HỆ THỐNG CỦNG CỐ KIẾN THỨC THEO MỤC PRO</h1>
+<button class="g" onclick="guide()">📖 Hướng dẫn sử dụng</button>
+<button onclick="$('fw').click()">📄 Nạp từ File Word (.docx)</button>
+<button onclick="$('fj').click()">📥 Nạp JSON</button>
+<button onclick="pasteJson()">📋 Dán JSON từ AI</button>
+<button onclick="expJson()">📤 Xuất JSON</button>
+<button onclick="expWord(false)">📝 Xuất Word (mục)</button>
+<button onclick="expWord(true)">📝 Xuất Word (cả bài)</button>
+<button class="p" onclick="present()">🖥️ Chế độ Trình chiếu</button>
+<input type="file" id="fw" accept=".docx" hidden onchange="readDocx(this)">
+<input type="file" id="fj" accept=".json,.txt,.md,application/json,text/plain" multiple hidden onchange="impJson(this)">
+</header>
+<main>
+<div class="row"><select id="sc" onchange="selC()"></select><select id="sl" onchange="selL()"></select>
+<button class="p" onclick="aiPrompt()">✨ Tạo Câu Lệnh AI cho Bài học này</button></div>
+<div id="secs"></div>
+<div class="row"><b id="cnt" style="align-self:center"></b>
+<button onclick="selAll(true)">☑️ Chọn tất cả</button><button onclick="selAll(false)">🔲 Bỏ chọn</button>
+<button id="bdel" onclick="delSel()">🗑️ Xóa các câu đã chọn (0)</button><button onclick="delAll()">🧹 Xóa toàn bộ câu trong mục này</button></div>
+<div id="qs"></div>
+</main>
+<div id="md" onclick="if(event.target==this)closeM()"><div class="box"><h3 id="mt"></h3><div id="mb"></div><p><button onclick="closeM()">Đóng</button></p></div></div>
+<div id="pr"><div id="pbar">
+<button onclick="pgo(-1)">◀ Câu trước</button><b id="pn"></b><button onclick="pgo(1)">Câu tiếp theo ▶</button>
+<button class="p" onclick="pchk()">✔️ Kiểm tra đáp án & Xem giải thích</button>
+<button onclick="pfs(4)">A+</button><button onclick="pfs(-4)">A-</button>
+<span>⏱️ <button onclick="tm(30)">30s</button><button onclick="tm(60)">60s</button><button onclick="tm(90)">90s</button><button onclick="tm(120)">120s</button> <b id="tv"></b></span>
+<button onclick="$('scb').classList.toggle('on')">🏆 Bảng điểm</button><button onclick="pexit()">✖ Thoát trình chiếu</button></div>
+<div class="sc" id="scb"></div><div id="pb"></div></div>
+<script>
+var CUR=[
+['Chương 1: Ester – Lipid',[
+['Bài 1: Ester – Lipid',['I. Ester','II. Lipid']],
+['Bài 2: Xà phòng và chất giặt rửa',['I. Khái niệm, đặc điểm cấu tạo của xà phòng và chất giặt rửa','II. Tính chất giặt rửa','III. Phương pháp sản xuất xà phòng và chất giặt rửa','IV. Ứng dụng của xà phòng và chất giặt rửa']],
+['Bài 3: Ôn tập chương 1',['I. Hệ thống hoá kiến thức','II. Luyện tập']]]],
+['Chương 2: Carbohydrate',[
+['Bài 4: Giới thiệu về carbohydrate. Glucose và fructose',['I. Khái niệm và phân loại carbohydrate','II. Glucose – Fructose']],
+['Bài 5: Saccharose và maltose',['I. Cấu tạo phân tử','II. Tính chất hoá học của saccharose','III. Trạng thái tự nhiên và ứng dụng']],
+['Bài 6: Tinh bột và cellulose',['I. Cấu tạo phân tử','II. Tính chất hoá học','III. Trạng thái tự nhiên và ứng dụng']],
+['Bài 7: Ôn tập chương 2',['I. Hệ thống hoá kiến thức','II. Luyện tập']]]],
+['Chương 3: Hợp chất chứa nitrogen',[
+['Bài 8: Amine',['I. Khái niệm, phân loại, đồng phân và danh pháp','II. Đặc điểm cấu tạo','III. Tính chất vật lí','IV. Tính chất hoá học','V. Ứng dụng','VI. Điều chế']],
+['Bài 9: Amino acid và peptide',['I. Amino acid','II. Peptide']],
+['Bài 10: Protein và enzyme',['I. Protein','II. Enzyme']],
+['Bài 11: Ôn tập chương 3',['I. Hệ thống hoá kiến thức','II. Luyện tập']]]],
+['Chương 4: Polymer',[
+['Bài 12: Đại cương về polymer',['I. Khái niệm, danh pháp','II. Tính chất vật lí','III. Tính chất hoá học','IV. Phương pháp tổng hợp']],
+['Bài 13: Vật liệu polymer',['I. Chất dẻo','II. Vật liệu composite','III. Tơ','IV. Cao su','V. Keo dán tổng hợp']],
+['Bài 14: Ôn tập chương 4',['I. Hệ thống hoá kiến thức','II. Luyện tập']]]],
+['Chương 5: Pin điện và điện phân',[
+['Bài 15: Thế điện cực và nguồn điện hoá học',['I. Cặp oxi hoá – khử','II. Thế điện cực chuẩn','III. Pin điện hoá','IV. Một số loại pin khác']],
+['Bài 16: Điện phân',['I. Hiện tượng điện phân','II. Ứng dụng của phương pháp điện phân']],
+['Bài 17: Ôn tập chương 5',['I. Hệ thống hoá kiến thức','II. Luyện tập']]]],
+['Chương 6: Đại cương về kim loại',[
+['Bài 18: Cấu tạo và liên kết trong tinh thể kim loại',['I. Đặc điểm cấu tạo của nguyên tử kim loại','II. Tinh thể kim loại']],
+['Bài 19: Tính chất vật lí và tính chất hoá học của kim loại',['I. Tính chất vật lí','II. Tính chất hoá học']],
+['Bài 20: Kim loại trong tự nhiên và phương pháp tách kim loại',['I. Kim loại trong tự nhiên','II. Các phương pháp tách kim loại','III. Tái chế kim loại']],
+['Bài 21: Hợp kim',['I. Khái niệm và ứng dụng của hợp kim','II. Tính chất của hợp kim','III. Một số hợp kim quan trọng của sắt và nhôm']],
+['Bài 22: Sự ăn mòn kim loại',['I. Ăn mòn kim loại','II. Chống ăn mòn kim loại']],
+['Bài 23: Ôn tập chương 6',['I. Hệ thống hoá kiến thức','II. Luyện tập']]]],
+['Chương 7: Nguyên tố nhóm IA và nhóm IIA',[
+['Bài 24: Nguyên tố nhóm IA',['I. Đơn chất nhóm IA','II. Hợp chất của kim loại nhóm IA']],
+['Bài 25: Nguyên tố nhóm IIA',['I. Đơn chất nhóm IIA','II. Hợp chất của kim loại nhóm IIA','III. Nước cứng']],
+['Bài 26: Ôn tập chương 7',['I. Hệ thống hoá kiến thức','II. Luyện tập']]]],
+['Chương 8: Sơ lược về dãy kim loại chuyển tiếp thứ nhất và phức chất',[
+['Bài 27: Đại cương về kim loại chuyển tiếp dãy thứ nhất',['I. Đơn chất kim loại chuyển tiếp dãy thứ nhất','II. Hợp chất của kim loại chuyển tiếp dãy thứ nhất']],
+['Bài 28: Sơ lược về phức chất',['I. Một số khái niệm cơ bản về phức chất','II. Một số dạng hình học của phức chất','III. Liên kết trong phức chất']],
+['Bài 29: Một số tính chất và ứng dụng của phức chất',['I. Một số dấu hiệu của phản ứng tạo phức chất và phản ứng thế phối tử của phức chất trong dung dịch','II. Một số ứng dụng của phức chất']],
+['Bài 30: Ôn tập chương 8',['I. Hệ thống hoá kiến thức','II. Luyện tập']]]]
+];
+var DB={},cur={c:0,l:0,s:0},sel={},P={},PEND=[],TT=null;
+function $(i){return document.getElementById(i)}
+function key(c,l,s){return (c==null?cur.c:c)+'-'+(l==null?cur.l:l)+'-'+(s==null?cur.s:s)}
+function qs(k){k=k||key();return DB[k]||(DB[k]=[])}
+function save(){try{localStorage.setItem('h12kntt2',JSON.stringify(DB))}catch(e){}}
+var LEG={};
+function k2int(k){var m=String(k).match(/^b[aà]i\s*(\d+)\s*[-_]\s*m[uụ]c\s*(\d+)$/i),c,l,p,t;
+ if(m){for(c=0;c<CUR.length;c++)for(l=0;l<CUR[c][1].length;l++)if(parseInt(CUR[c][1][l][0].replace(/\D+/,''))==+m[1])return CUR[c][1][l][1][m[2]-1]!==undefined?c+'-'+l+'-'+(m[2]-1):null;return null}
+ p=String(k).match(/^(\d+)-(\d+)-(\d+)$/);if(p&&(t=(LEG[p[1]+'-'+p[2]]||[])[+p[3]]))return p[1]+'-'+t[0]+'-'+t[1];return null}
+function load(){try{var d=localStorage.getItem('h12kntt2');if(d)DB=JSON.parse(d)}catch(e){}
+ if(!Object.keys(DB).length)DB['0-0-0']=[
+ {type:'mcq',q:'Thuỷ phân ester CH<sub>3</sub>COOC<sub>2</sub>H<sub>5</sub> trong dung dịch NaOH, đun nóng, thu được sản phẩm nào sau đây?',o:['CH<sub>3</sub>COOH và C<sub>2</sub>H<sub>5</sub>OH','CH<sub>3</sub>COONa và C<sub>2</sub>H<sub>5</sub>OH','CH<sub>3</sub>COONa và C<sub>2</sub>H<sub>5</sub>ONa','CH<sub>3</sub>COOH và C<sub>2</sub>H<sub>5</sub>ONa'],a:1,e:'[Biết] RCOOR′ + NaOH → RCOONa + R′OH (phản ứng xà phòng hoá, một chiều).'},
+ {type:'tf',q:'Chất béo là thành phần chính của dầu thực vật và mỡ động vật. Một triglyceride X được tạo thành từ glycerol và ba gốc acid béo; khi thuỷ phân hoàn toàn X trong dung dịch NaOH dư, đun nóng, thu được glycerol và muối sodium của acid béo. Xét tính đúng/sai của các phát biểu sau:',o:['X là triester của glycerol với acid béo','Phản ứng thuỷ phân X trong dung dịch NaOH là phản ứng thuận nghịch','Muối sodium của acid béo thu được có thể dùng làm xà phòng','Nếu X là chất béo lỏng, hydrogen hoá X (xúc tác Ni, t°) thu được chất béo rắn hơn'],a:[true,false,true,true],e:'[Hiểu] Phản ứng thuỷ phân trong môi trường kiềm (xà phòng hoá) là phản ứng một chiều nên phát biểu b sai.'},
+ {type:'short',q:'Ethyl acetate được dùng làm dung môi trong sơn và keo dán. Xà phòng hoá hoàn toàn 17,6 gam CH<sub>3</sub>COOC<sub>2</sub>H<sub>5</sub> bằng lượng dư dung dịch NaOH, đun nóng. Tính khối lượng sodium acetate thu được (đơn vị gam, làm tròn đến hàng phần mười).',a:'16,4',e:'[Vận dụng] n(CH<sub>3</sub>COOC<sub>2</sub>H<sub>5</sub>) = 17,6/88 = 0,2 mol; m(CH<sub>3</sub>COONa) = 0,2 × 82 = 16,4 g.'}]}
+function init(){load();var h='';CUR.forEach(function(c,i){h+='<option value="'+i+'">'+c[0]+'</option>'});$('sc').innerHTML=h;selC()}
+function selC(){cur.c=+$('sc').value;var h='';CUR[cur.c][1].forEach(function(l,i){h+='<option value="'+i+'">'+l[0]+'</option>'});$('sl').innerHTML=h;selL()}
+function selL(){cur.l=+$('sl').value;cur.s=0;sel={};render()}
+function pick(i){cur.s=i;sel={};render()}
+function ansTxt(q){if(q.type=='mcq')return 'ĐA: '+('ABCD'[q.a]||'?');if(q.type=='tf')return q.a.map(function(v,i){return 'abcd'[i]+'-'+(v?'Đ':'S')}).join(', ');return 'ĐS: '+q.a}
+function opts(q){if(q.type=='mcq')return '<div>'+q.o.map(function(o,i){return '<div><b>'+'ABCD'[i]+'.</b> '+o+'</div>'}).join('')+'</div>';
+ if(q.type=='tf')return '<div>'+q.o.map(function(o,i){return '<div><b>'+'abcd'[i]+')</b> '+o+'</div>'}).join('')+'</div>';return ''}
+var TN={mcq:'Dạng 1 – Trắc nghiệm 4 lựa chọn',tf:'Dạng 2 – Đúng/Sai',short:'Dạng 3 – Trả lời ngắn'};
+function render(){var L=CUR[cur.c][1][cur.l],h='';
+ $('secs').innerHTML=L[1].map(function(s,i){return '<div class="card'+(i==cur.s?' on':'')+'" onclick="pick('+i+')">'+s+'<br><small>'+qs(key(null,null,i)).length+' câu</small></div>'}).join('');
+ qs().forEach(function(q,i){h+='<div class="q"><div class="h"><input type="checkbox" '+(sel[i]?'checked ':'')+'onchange="sel['+i+']=this.checked;upd()"><span class="tag">'+TN[q.type]+'</span><b>Câu '+(i+1)+'</b></div><div>'+q.q+'</div>'+opts(q)+
+ '<div class="ans" id="a'+i+'"><b>'+ansTxt(q)+'</b><br>'+(q.e||'')+'</div><p><button onclick="$(\'a'+i+'\').classList.toggle(\'show\')">👁️ Đáp án</button> <button onclick="edit('+i+')">✏️ Chỉnh sửa</button></p></div>'});
+ $('qs').innerHTML=h||'<p>Chưa có câu hỏi trong mục này. Hãy dùng Câu lệnh AI, nạp Word hoặc nạp JSON.</p>';
+ $('cnt').textContent=L[1][cur.s]+' – '+qs().length+' câu';upd()}
+function nSel(){return Object.keys(sel).filter(function(k){return sel[k]}).length}
+function upd(){$('bdel').textContent='🗑️ Xóa các câu đã chọn ('+nSel()+')'}
+function selAll(v){sel={};if(v)qs().forEach(function(q,i){sel[i]=true});render()}
+function delSel(){var n=nSel();if(!n||!confirm('Xóa '+n+' câu đã chọn?'))return;DB[key()]=qs().filter(function(q,i){return !sel[i]});sel={};save();render()}
+function delAll(){if(qs().length&&confirm('Xóa toàn bộ câu trong mục này?')){DB[key()]=[];sel={};save();render()}}
+function openM(t,h){$('mt').textContent=t;$('mb').innerHTML=h;$('md').classList.add('on')}
+function closeM(){$('md').classList.remove('on')}
+function ins(t){var x=$('ed');var s=x.selectionStart;x.value=x.value.slice(0,s)+t+x.value.slice(x.selectionEnd);x.focus()}
+var SYM=[['sub','<sub></sub>'],['sup','<sup></sup>'],['A/Z','<span class="nuclide"><sup>A</sup><sub>Z</sub></span>X'],['→','→'],['⇌','⇌'],['ΔrH°','Δ<sub>r</sub>H°<sub>298</sub>'],['↑','↑'],['↓','↓']];
+function edit(i){var q=JSON.stringify(qs()[i],null,1),h='<p>Sửa nội dung JSON của câu (q = đề, o = phương án, a = đáp án, e = lời giải). Chèn nhanh kí hiệu:</p><p>';
+ SYM.forEach(function(s){h+='<button data-t="'+s[1].replace(/"/g,'&quot;')+'" onclick="ins(this.dataset.t.replace(/\\"/g,\'\\\\&quot;\'))">'+s[0]+'</button> '});
+ openM('Chỉnh sửa câu '+(i+1),h+'</p><textarea id="ed"></textarea><p><button class="p" onclick="saveEd('+i+')">💾 Lưu</button></p>');$('ed').value=q}
+function saveEd(i){try{var q=JSON.parse($('ed').value);qs()[i]=q;save();closeM();render()}catch(e){alert('JSON chưa hợp lệ: '+e.message+'. Lưu ý dấu " trong đề cần viết \\"')}}
+function dl(n,b){var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;a.click()}
+function expJson(){var o={};Object.keys(DB).forEach(function(k){var p=k.split('-'),c=CUR[p[0]],l=c&&c[1][p[1]];if(l&&DB[k].length)o['bai'+parseInt(l[0].replace(/\D+/,''))+'-muc'+(+p[2]+1)]=DB[k]});dl('hoa12-kntt.json',new Blob([JSON.stringify(o,null,1)],{type:'application/json'}))}
+/* ---- Nạp JSON đa nguồn AI ---- */
+function jn(s){return String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/[^a-z0-9]/g,'')}
+function pk(o,names){var m={};Object.keys(o).forEach(function(k){m[jn(k)]=o[k]});for(var i=0;i<names.length;i++){var v=m[jn(names[i])];if(v!=null&&v!=='')return v}return null}
+var QK=['q','question','cauhoi','noidung','de','debai','stem','prompt','text','cau','questiontext'],
+OK=['o','options','option','choices','phuongan','luachon','phuonganluachon','statements','statement','items','ys','cacy','menhde','y','subquestions','parts'],
+AK=['a','answer','ans','correct','correctanswer','correctoption','correctanswers','dapan','dapandung','dapso','ds','key','result','right'],
+EK=['e','explanation','giaithich','loigiai','huongdan','huongdangiai','solution','rationale','reason','note'],
+TK=['type','loai','dang','kind','format','questiontype','loaicauhoi'],SECK=['muc','section','tenmuc','sectionname','mucso'],
+TXT=['text','content','noidung','option','label','statement','y','body','name','description','menhde','noidungy','value'],
+FLG=['correct','iscorrect','isanswer','right','istrue','dung','isdung','dapan','answer','result','truefalse','isright'];
+function jBlock(s){var i=s.search(/[\[{]/);if(i<0)return s;var d=0,ins=false,esc=false;for(var j=i;j<s.length;j++){var c=s[j];if(ins){if(esc)esc=false;else if(c=='\\')esc=true;else if(c=='"')ins=false}else if(c=='"')ins=true;else if(c=='['||c=='{')d++;else if(c==']'||c=='}'){d--;if(d==0)return s.slice(i,j+1)}}return s.slice(i)}
+function jFix(s){var o='',ins=false,i,c,n,j;for(i=0;i<s.length;i++){c=s[i];if(!ins){if(c=='"')ins=true;o+=c;continue}
+ if(c=='\\'){n=s[i+1];if((n&&'"\\/bfnrt'.indexOf(n)>=0)||(n=='u'&&/^[0-9a-fA-F]{4}$/.test(s.substr(i+2,4)))){o+=c+n;i++}else o+='\\\\';continue}
+ if(c=='"'){j=i+1;while(j<s.length&&/\s/.test(s[j]))j++;if(j>=s.length||',:}]'.indexOf(s[j])>=0){ins=false;o+=c}else o+='\\"';continue}
+ if(c=='\n')o+='\\n';else if(c=='\t')o+='\\t';else if(c!='\r')o+=c}
+ return o.replace(/^\s*\/\/.*$/gm,'').replace(/,(\s*[}\]])/g,'$1')}
+function jParse(s){s=String(s).replace(/^\uFEFF/,'');var f=s.match(/```(?:json|JSON|javascript|js)?\s*([\s\S]*?)```/),c=[s],T=[],i;if(f)c.unshift(f[1]);
+ c.forEach(function(x){var b=jBlock(x);T.push(x,b,jFix(b),jFix(b.replace(/[\u201C\u201D]/g,'"').replace(/[\u2018\u2019]/g,"'")))});
+ for(i=0;i<T.length;i++){try{return JSON.parse(T[i])}catch(e){}}
+ var a=[];try{s.split('\n').map(function(l){return l.trim().replace(/,$/,'')}).filter(function(l){return l[0]=='{'}).forEach(function(l){a.push(JSON.parse(l))});if(a.length)return a}catch(e){}
+ throw new Error('Không phân tích được JSON')}
+function secFromStr(s){s=String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D');var m=s.match(/(?:muc|section|sec)[\s_\-\.:]*(iv|v|i{1,3}|\d+)(?![a-z0-9])/i);if(!m)return -1;var R={i:0,ii:1,iii:2,iv:3,v:4},k=m[1].toLowerCase();return k in R?R[k]:(+k-1)}
+function tfv(v){if(typeof v=='boolean')return v;if(typeof v=='number')return v==1?true:v==0?false:null;if(v==null)return null;var s=jn(v);if(/^(d|dung|true|t|yes|y|1|correct)$/.test(s))return true;if(/^(s|sai|false|f|no|n|0|incorrect|wrong)$/.test(s))return false;return null}
+function tx(s){s=String(s==null?'':s);var nl=!/<(svg|table)/i.test(s);return s.split(/(<[^>]*>)/).map(function(p,i){if(i%2)return p;
+ p=p.replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>').replace(/\$([^$\n]+)\$/g,'$1').replace(/\\(?:rightleftharpoons|rightleftarrows)\b/g,'⇌').replace(/\\(?:rightarrow|to)\b/g,'→').replace(/\\Delta\b/g,'Δ').replace(/\\circ\b/g,'°').replace(/\\(?:text|mathrm|mathbf)\{([^}]*)\}/g,'$1')
+ .replace(/_\{([^}]*)\}/g,'<sub>$1</sub>').replace(/\^\{([^}]*)\}/g,'<sup>$1</sup>').replace(/([A-Za-z\)\]])_(\d+)/g,'$1<sub>$2</sub>').replace(/\^(\d+[+\-]?|[+\-])/g,'<sup>$1</sup>');
+ if(nl)p=p.replace(/\r?\n/g,'<br>');return p}).join('')}
+function jOpts(ot){var L=[],F=[];if(typeof ot=='string')ot=ot.split(/\r?\n/).filter(function(x){return x.trim()});
+ if(ot&&typeof ot=='object'&&!Array.isArray(ot))ot=Object.keys(ot).sort().map(function(k){var v=ot[k];return v&&typeof v=='object'?v:{text:v}});
+ if(!Array.isArray(ot))return {L:L,F:F};
+ ot.forEach(function(o,i){var t=o,f=null,ks,j;if(o&&typeof o=='object'){t=pk(o,TXT);f=pk(o,FLG);if(t==null){ks=Object.keys(o);for(j=0;j<ks.length;j++)if(typeof o[ks[j]]=='string'&&!/^(correct|dung|answer)/i.test(ks[j])){t=o[ks[j]];break}}}
+  t=String(t==null?'':t);var m=t.match(/^\s*\(?([A-Da-d])[\.\)\:]\s*/);if(m&&m[1].toLowerCase()=='abcd'[i])t=t.slice(m[0].length);L.push(t);F.push(f==null?null:tfv(f))});
+ return {L:L,F:F}}
+function mcqA(an,L,F){var i,m;i=F.indexOf(true);if(i>=0)return i;if(an==null)return -1;if(Array.isArray(an))an=an[0];if(an&&typeof an=='object')return -1;
+ if(typeof an=='number')return an==4?3:(an>=0&&an<4?an:-1);var s=String(an).trim(),n=jn(s);
+ for(i=0;i<L.length;i++)if(n&&jn(L[i])==n)return i;
+ m=s.match(/^\(?([A-Da-d])(?:[\.\)\:\s,]|$)/);if(m)return 'abcd'.indexOf(m[1].toLowerCase());
+ if(/^[0-3]$/.test(s))return +s;if(s=='4')return 3;m=s.match(/\b([A-D])\b/);return m?'ABCD'.indexOf(m[1]):-1}
+function tfA(an,F){var t,r;if(F.length==4&&F.some(function(v){return v!==null}))return F.map(function(v){return v===true});if(an==null)return null;
+ if(Array.isArray(an)){r=an.map(function(v){return v&&typeof v=='object'?tfv(pk(v,FLG)):tfv(v)});return r.length>=4?r.slice(0,4).map(function(v){return v===true}):null}
+ if(typeof an=='object')return ['a','b','c','d'].map(function(k,j){return tfv(pk(an,[k,String(j+1)]))===true});
+ var s=String(an);t=s.replace(/(^|[\s,;])[a-dA-D][\)\.\-:=]\s*/g,'$1 ').split(/[\s,;\/\-|]+/).filter(Boolean);
+ if(t.length==1&&/^[ĐSđsDdTtFf]{4}$/.test(t[0]))t=t[0].split('');
+ if(t.length>=4&&t.slice(0,4).every(function(v){return tfv(v)!==null}))return t.slice(0,4).map(function(v){return tfv(v)===true});
+ if(/^[a-dA-D\s,;]+$/.test(s)){var tl=s.toLowerCase();return ['a','b','c','d'].map(function(k){return tl.indexOf(k)>=0})}return null}
+function shA(an){if(Array.isArray(an))an=an[0];if(an&&typeof an=='object')an=pk(an,['value','answer','text']);return an==null?'':String(an).replace(/^\s*(?:Đáp án|ĐS|Trả lời|Answer)\s*:?\s*/i,'').trim()}
+function jNorm(x){var qt=pk(x,QK);if(qt==null||typeof qt=='object')return null;
+ var ot=pk(x,OK),an=pk(x,AK),ex=pk(x,EK),ty=pk(x,TK),al=pk(x,['answers']);if(ot==null&&al!=null&&typeof al=='object')ot=al;
+ var op=jOpts(ot),t=ty==null?'':jn(ty),type=null,q,a,sc;
+ if(/dungsai|truefalse|^tf$|boolean|dang2|^2$|tfq/.test(t))type='tf';else if(/ngan|short|numeric|number|dang3|^3$|fill|tuluan|open/.test(t))type='short';else if(/mcq|multiple|choice|nhieu|lua|tracnghiem|dang1|^1$|single|abcd/.test(t))type='mcq';
+ if(!type){if(op.L.length<2)type='short';else{var fl=op.F.filter(function(v){return v===true}).length,sa=typeof an=='string'?an.trim():'';
+  type=((Array.isArray(an)&&an.length>=4&&an.every(function(v){return tfv(v)!==null}))||(an&&typeof an=='object'&&!Array.isArray(an))||(fl>1)||(sa.length>1&&!/^[A-Da-d][\.\)]/.test(sa)&&tfA(sa,[])!==null&&/Đ|S|Đúng|Sai|true|false/i.test(sa)))?'tf':'mcq'}}
+ if(type=='short')q={type:'short',q:tx(qt),a:shA(an),e:tx(ex||'')};
+ else{var L=op.L.slice(0,4).map(tx);
+  if(type=='mcq')q={type:'mcq',q:tx(qt),o:L,a:mcqA(an,op.L,op.F),e:tx(ex||'')};
+  else{a=tfA(an,op.F);q={type:'tf',q:tx(qt),o:L,a:a||[false,false,false,false],e:tx(ex||'')};if(!a)q._bad=true}
+  if(op.L.length>4)q._bad=true}
+ sc=pk(x,SECK);if(typeof sc=='string'&&secFromStr(sc)>=0)q.sec=secFromStr(sc);return q}
+function jCollect(d,ctx,out){if(Array.isArray(d)){d.forEach(function(x){jCollect(x,ctx,out)});return}
+ if(!d||typeof d!='object')return;
+ if(typeof pk(d,QK)=='string'&&(pk(d,OK)!=null||pk(d,AK)!=null||pk(d,TK)!=null||pk(d,['answers'])!=null)){out.push({k:ctx,q:d});return}
+ var sn=pk(d,SECK),c2=ctx;if(typeof sn=='string'&&secFromStr(sn)>=0)c2=secFromStr(sn);
+ Object.keys(d).forEach(function(k){var kk=c2;var ik=k2int(k);if(ik)kk=ik;else if(/^b[aà]i\s*\d+/i.test(k))kk=ctx;else if(secFromStr(k)>=0)kk=secFromStr(k);jCollect(d[k],kk,out)})}
+function tgt(q){if(!q.k)return '';var p=q.k.split('-'),c=CUR[p[0]],l=c&&c[1][p[1]];return l&&l[1][p[2]]?' <small>→ '+l[0]+' / '+l[1][p[2]]+'</small>':' <small>→ khóa không khớp, sẽ nạp vào mục đang chọn</small>'}
+function handleJson(T){var res=[],bad=0;if(typeof T=='string')T=[T];
+ T.forEach(function(t){try{var d=jParse(t),o=[];jCollect(d,null,o);o.forEach(function(x){var q=jNorm(x.q);if(!q)return;if(typeof x.k=='string')q.k=x.k;else if(typeof x.k=='number')q.sec=x.k;res.push(q)})}catch(e){bad++}});
+ if(!res.length){alert('Không tìm thấy câu hỏi hợp lệ trong JSON'+(bad?' ('+bad+' nguồn không đọc được; hãy kiểm tra AI có trả về đủ, không bị cắt cụt)':'')+'.');return}
+ PEND=res;closeM();showPrev()}
+function impJson(f){var fs=Array.prototype.slice.call(f.files),T=[],n=0;f.value='';if(!fs.length)return;fs.forEach(function(file,i){var r=new FileReader();r.onload=function(){T[i]=r.result;if(++n==fs.length)handleJson(T)};r.readAsText(file,'UTF-8')})}
+function pasteJson(){openM('📋 Dán JSON từ AI','<p>Dán toàn bộ câu trả lời của AI (kể cả khi có chữ giải thích hoặc khung ```json).</p><textarea id="pj"></textarea><p><button class="p" onclick="handleJson($(\'pj\').value)">Phân tích & Xem trước</button></p>')}
+function expWord(all){var L=CUR[cur.c][1][cur.l],list=[];
+ if(all)L[1].forEach(function(s,i){list=list.concat(qs(key(null,null,i)))});else list=qs().slice();
+ var h='<html><head><meta charset="utf-8"><style>body{font-family:"Times New Roman";font-size:12pt}table{border-collapse:collapse}td{border:1px solid #000;padding:3px}</style></head><body><h3>'+L[0]+'</h3>',n=0,K='';
+ [['mcq','Phần I. Trắc nghiệm nhiều lựa chọn'],['tf','Phần II. Trắc nghiệm Đúng/Sai'],['short','Phần III. Trắc nghiệm trả lời ngắn']].forEach(function(p){
+  h+='<p><b>'+p[1]+'</b></p>';list.filter(function(q){return q.type==p[0]}).forEach(function(q){n++;h+='<p><b>Câu '+n+'.</b> '+q.q+'</p>'+opts(q);K+='<tr><td>'+n+'</td><td>'+ansTxt(q)+'</td><td>'+(q.e||'')+'</td></tr>'})});
+ h+='<h3>BẢNG ĐÁP ÁN VÀ HƯỚNG DẪN GIẢI</h3><table><tr><td>Câu</td><td>Đáp án</td><td>Hướng dẫn giải</td></tr>'+K+'</table></body></html>';
+ dl('Hoa12-'+L[0].split(':')[0].replace(/\s/g,'')+'.doc',new Blob(['\ufeff'+h],{type:'application/msword'}))}
+/* ---- Câu lệnh AI chuẩn hóa (~ = nháy kép, ¦ = nháy đơn) ---- */
+var HINT=[
+'Ester là hợp chất có nhóm −COO− (RCOOR′), tạo từ carboxylic acid và alcohol; tên gọi: tên gốc hydrocarbon R′ + tên gốc acid đuôi ate (methyl acetate CH3COOCH3, ethyl formate HCOOC2H5, ethyl butyrate). Ester thường có mùi thơm; nhiệt độ sôi thấp hơn carboxylic acid và alcohol có phân tử khối tương đương (không có liên kết hydrogen liên phân tử); ít tan trong nước. Thuỷ phân ester: trong môi trường acid là phản ứng thuận nghịch (RCOOR′ + H2O ⇌ RCOOH + R′OH); trong môi trường kiềm là phản ứng xà phòng hoá, một chiều (RCOOR′ + NaOH → RCOONa + R′OH). Điều chế ester bằng phản ứng ester hoá (carboxylic acid + alcohol, H2SO4 đặc, đun nóng, thuận nghịch). Lipid là những hợp chất hữu cơ có trong tế bào sống, không tan trong nước, tan trong dung môi hữu cơ không phân cực, gồm chất béo, sáp, steroid, phospholipid... Chất béo là triester của glycerol với acid béo; acid béo là carboxylic acid đơn chức, mạch carbon dài, không phân nhánh, số nguyên tử carbon chẵn (thường 12–24): acid béo no (palmitic acid C15H31COOH, stearic acid C17H35COOH), acid béo không no (oleic acid C17H33COOH có một nối đôi, linoleic acid C17H31COOH có hai nối đôi); omega-3 và omega-6. Chất béo no thường rắn (mỡ), chất béo không no thường lỏng (dầu). Chất béo thuỷ phân trong kiềm tạo glycerol và muối của acid béo (xà phòng); hydrogen hoá chất béo lỏng (Ni, t°) tạo chất béo rắn; chất béo bị oxi hoá bởi oxygen không khí gây ôi thiu. Xà phòng là muối sodium (hoặc potassium) của acid béo (C17H35COONa...); chất giặt rửa tổng hợp (sodium dodecylbenzenesulfonate...) có đầu ưa nước và đuôi kị nước nên có tác dụng giặt rửa; xà phòng kém hiệu quả trong nước cứng vì tạo kết tủa muối calcium, magnesium; sản xuất xà phòng bằng cách đun chất béo với dung dịch kiềm.',
+'Carbohydrate (saccharide) là hợp chất hữu cơ tạp chức, thường có công thức chung Cn(H2O)m; gồm monosaccharide (glucose, fructose), disaccharide (saccharose, maltose), polysaccharide (tinh bột, cellulose). Glucose C6H12O6: tồn tại chủ yếu dạng mạch vòng (α-glucose, β-glucose), dạng mạch hở có nhóm −CHO và 5 nhóm −OH; chất rắn kết tinh, không màu, vị ngọt, tan tốt trong nước. Glucose tác dụng với Cu(OH)2 ở nhiệt độ thường tạo dung dịch màu xanh lam; bị oxi hoá bởi thuốc thử Tollens tạo Ag (phản ứng tráng bạc), bởi Cu(OH)2 trong NaOH đun nóng tạo kết tủa đỏ gạch Cu2O, bởi nước bromine tạo gluconic acid; lên men ethylic: C6H12O6 → 2C2H5OH + 2CO2 (enzyme). Fructose C6H12O6 là đồng phân của glucose, có nhóm >C=O (ketone), chuyển hoá thành glucose trong môi trường base nên cũng tráng bạc. Saccharose C12H22O11 (đường mía, củ cải): không có tính khử (không tráng bạc), phản ứng với Cu(OH)2 tạo dung dịch xanh lam, thuỷ phân (acid hoặc enzyme) tạo glucose và fructose. Maltose C12H22O11 gồm hai đơn vị α-glucose, có tính khử (tráng bạc), thuỷ phân tạo hai phân tử glucose. Tinh bột (C6H10O5)n gồm amylose (mạch không phân nhánh) và amylopectin (mạch phân nhánh), tạo màu xanh tím với iodine, thuỷ phân tạo glucose. Cellulose (C6H10O5)n: mạch không phân nhánh gồm các đơn vị β-glucose, không tan trong nước, thuỷ phân khi có acid, phản ứng với nitric acid (có H2SO4 đặc) tạo cellulose nitrate; ứng dụng làm giấy, sợi vải, nhiên liệu sinh học.',
+'Amine là dẫn xuất của ammonia khi thay nguyên tử H bằng gốc hydrocarbon; bậc của amine là số gốc hydrocarbon liên kết với nitrogen (bậc 1: RNH2, bậc 2: R2NH, bậc 3: R3N). Danh pháp gốc – chức (methylamine CH3NH2, ethylamine C2H5NH2, dimethylamine, trimethylamine, aniline C6H5NH2) hoặc thay thế (methanamine, ethanamine, propan-1-amine). Methylamine, ethylamine, dimethylamine, trimethylamine là chất khí mùi khai, tan tốt trong nước; aniline là chất lỏng, ít tan trong nước. Tính base: amine béo có tính base mạnh hơn ammonia (làm quỳ tím hoá xanh, phenolphthalein hoá hồng), aniline có tính base yếu (không làm đổi màu quỳ tím); tác dụng với acid tạo muối (CH3NH2 + HCl → CH3NH3Cl); aniline tác dụng với nước bromine tạo kết tủa trắng 2,4,6-tribromoaniline. Amino acid: hợp chất hữu cơ tạp chức chứa nhóm −NH2 và −COOH, tồn tại chủ yếu dạng ion lưỡng cực, chất rắn, tan trong nước, nhiệt độ nóng chảy cao; có tính lưỡng tính (phản ứng với acid và base); phản ứng ester hoá; phản ứng trùng ngưng. Một số amino acid: glycine (Gly), alanine (Ala), valine (Val), lysine (Lys), glutamic acid (Glu). Peptide là hợp chất chứa từ 2 đến 50 gốc α-amino acid liên kết với nhau bằng liên kết peptide (−CO–NH−); phản ứng thuỷ phân; phản ứng màu biuret (với Cu(OH)2 tạo màu tím, từ tripeptide trở lên). Protein là polypeptide có phân tử khối lớn (đơn giản và phức tạp), bị đông tụ khi đun nóng hoặc có acid, base, muối kim loại nặng, thuỷ phân, phản ứng màu biuret. Enzyme là chất xúc tác sinh học có bản chất protein, có tính chọn lọc cao và hoạt tính mạnh, phụ thuộc nhiệt độ và pH.',
+'Polymer là hợp chất có phân tử khối rất lớn do nhiều đơn vị nhỏ (mắt xích) liên kết với nhau; monomer là phân tử nhỏ phản ứng tạo polymer; hệ số polymer hoá n = M(polymer)/M(mắt xích). Phân loại theo nguồn gốc: thiên nhiên (cellulose, tinh bột, protein, cao su thiên nhiên), tổng hợp (polyethylene, PVC, nylon-6,6), bán tổng hợp. Phản ứng trùng hợp (monomer có liên kết bội hoặc vòng kém bền cộng liên tiếp): polyethylene (PE) từ ethylene, polypropylene (PP), polystyrene (PS), poly(vinyl chloride) (PVC), poly(methyl methacrylate) (PMMA), polyacrylonitrile. Phản ứng trùng ngưng (monomer có hai nhóm chức, giải phóng phân tử nhỏ như H2O): nylon-6,6 từ hexamethylenediamine và adipic acid, nylon-6 từ caprolactam, poly(ethylene terephthalate) (PET). Polymer thường là chất rắn, không bay hơi, không có nhiệt độ nóng chảy xác định; có thể bị thuỷ phân hoặc giải trùng hợp. Chất dẻo là vật liệu polymer có tính dẻo (PE, PVC, PS, PMMA...); vật liệu composite gồm vật liệu nền (polymer) và vật liệu cốt (sợi, bột...); tơ: tơ thiên nhiên (bông, len, tơ tằm), tơ bán tổng hợp (tơ visco, tơ acetate), tơ tổng hợp (nylon, nitron, capron); cao su: cao su thiên nhiên (polyisoprene), cao su tổng hợp (cao su buna, buna-S, chloroprene), lưu hoá cao su bằng sulfur; keo dán tổng hợp (epoxy, urea–formaldehyde...).',
+'Cặp oxi hoá – khử dạng Mn+/M (ví dụ Zn2+/Zn, Cu2+/Cu). Thế điện cực chuẩn E° của cặp oxi hoá – khử đo ở điều kiện chuẩn (nồng độ ion 1 M, áp suất 1 bar, 298 K) so với điện cực hydrogen chuẩn (E°(2H+/H2) = 0 V); E° càng lớn thì dạng oxi hoá càng mạnh, E° càng nhỏ thì dạng khử càng mạnh. Pin điện hoá Galvani: anode là cực âm, xảy ra sự oxi hoá; cathode là cực dương, xảy ra sự khử; cầu muối nối hai dung dịch; sức điện động chuẩn E°pin = E°(cathode) − E°(anode); ví dụ pin Zn–Cu: E°pin = 0,34 − (−0,76) = 1,10 V; ở mạch ngoài electron chuyển từ anode sang cathode. Một số giá trị E° (V): Li+/Li −3,04; K+/K −2,93; Ca2+/Ca −2,87; Na+/Na −2,71; Mg2+/Mg −2,36; Al3+/Al −1,66; Zn2+/Zn −0,76; Fe2+/Fe −0,44; Ni2+/Ni −0,26; Pb2+/Pb −0,13; 2H+/H2 0,00; Cu2+/Cu +0,34; Ag+/Ag +0,80; Au3+/Au +1,50. Một số loại pin: pin khô (Leclanché), pin kiềm, acquy chì (pin sạc), pin nhiên liệu hydrogen, pin lithium-ion. Điện phân là quá trình oxi hoá – khử xảy ra trên bề mặt điện cực khi có dòng điện một chiều đi qua chất điện li nóng chảy hoặc dung dịch; cathode (cực âm) xảy ra sự khử, anode (cực dương) xảy ra sự oxi hoá; điện phân NaCl nóng chảy (Na ở cathode, Cl2 ở anode); điện phân dung dịch NaCl có màng ngăn tạo NaOH, Cl2, H2; điện phân dung dịch CuSO4; điện phân nóng chảy Al2O3 (có cryolite) để sản xuất Al; ứng dụng: điều chế kim loại, mạ điện, tinh chế đồng. Định luật Faraday: m = A·I·t/(n·F) với F = 96485 C/mol.',
+'Nguyên tử kim loại có ít electron ở lớp ngoài cùng (1 đến 3 electron) và bán kính tương đối lớn; trong tinh thể kim loại, các ion dương kim loại sắp xếp theo mạng tinh thể và liên kết với các electron tự do bằng liên kết kim loại; ba kiểu mạng tinh thể phổ biến: lập phương tâm khối, lập phương tâm diện, lục phương. Tính chất vật lí chung: dẫn điện, dẫn nhiệt, dẻo, ánh kim (do electron tự do); Hg là kim loại lỏng có nhiệt độ nóng chảy thấp nhất, W có nhiệt độ nóng chảy cao nhất, Cs mềm nhất, Cr cứng nhất, Li nhẹ nhất, Os nặng nhất. Tính chất hoá học chung là tính khử (M → Mn+ + ne): tác dụng với phi kim (O2, Cl2, S), với dung dịch acid (HCl, H2SO4 loãng giải phóng H2; HNO3, H2SO4 đặc), với nước (kim loại nhóm IA, Ca, Ba), với dung dịch muối (kim loại mạnh đẩy kim loại yếu hơn ra khỏi muối); dãy hoạt động hoá học của kim loại. Kim loại trong tự nhiên ở dạng đơn chất (Au, Pt...) hoặc hợp chất (quặng hematite Fe2O3, magnetite Fe3O4, bauxite Al2O3·2H2O...). Phương pháp tách kim loại: nhiệt luyện (dùng C, CO, H2, Al khử oxide của kim loại có độ hoạt động trung bình và yếu như Zn, Fe, Pb, Cu), thuỷ luyện (dùng kim loại mạnh hơn đẩy kim loại yếu ra khỏi dung dịch muối, ví dụ Fe + CuSO4), điện phân (điều chế kim loại mạnh như Na, K, Ca, Mg, Al bằng cách điện phân nóng chảy hợp chất); tái chế kim loại. Hợp kim là vật liệu kim loại gồm một kim loại cơ bản và các kim loại hoặc phi kim khác: gang (Fe–C, 2–5% C), thép (Fe–C, dưới 2% C), thép không gỉ, duralumin, đồng thau (Cu–Zn), đồng thanh (Cu–Sn). Ăn mòn kim loại là sự phá huỷ kim loại do tác dụng của các chất trong môi trường, gồm ăn mòn hoá học và ăn mòn điện hoá (điều kiện: hai điện cực khác bản chất, tiếp xúc nhau, cùng nhúng trong dung dịch chất điện li; kim loại mạnh hơn là anode bị ăn mòn); chống ăn mòn: sơn, mạ, bảo vệ điện hoá (dùng kim loại hy sinh như Zn gắn vào thép), chế tạo hợp kim chống gỉ.',
+'Kim loại nhóm IA (kiềm): Li, Na, K, Rb, Cs; cấu hình electron lớp ngoài cùng ns1; tính khử rất mạnh (M → M+ + e) nên bảo quản trong dầu hoả; phản ứng mạnh với nước (2Na + 2H2O → 2NaOH + H2), với acid, với phi kim (O2, Cl2); mềm, khối lượng riêng nhỏ, nhiệt độ nóng chảy thấp; điều chế bằng cách điện phân nóng chảy muối halide (2NaCl → 2Na + Cl2). Hợp chất: NaOH (xút ăn da), NaCl, Na2CO3 (soda, sản xuất thuỷ tinh), NaHCO3 (baking soda, dùng làm thuốc giảm đau dạ dày do dư acid), KNO3, KOH; sản xuất NaOH bằng điện phân dung dịch NaCl có màng ngăn; sản xuất soda theo phương pháp Solvay (NaCl + NH3 + CO2 + H2O → NaHCO3 + NH4Cl; 2NaHCO3 → Na2CO3 + CO2 + H2O). Kim loại nhóm IIA (kiềm thổ): Be, Mg, Ca, Sr, Ba; cấu hình ns2; tính khử mạnh (M → M2+ + 2e), tăng dần từ Be đến Ba; Mg phản ứng chậm với nước lạnh, Ca, Sr, Ba phản ứng với nước ở nhiệt độ thường tạo hydroxide và H2; Mg cháy trong CO2. Hợp chất: CaO (vôi sống), Ca(OH)2 (vôi tôi, nước vôi trong), CaCO3 (đá vôi, đá hoa; nguyên liệu sản xuất vôi, xi măng), CaSO4·2H2O (thạch cao sống), CaSO4·H2O (thạch cao nung), BaSO4; sự xâm thực của nước mưa vào núi đá vôi (CaCO3 + CO2 + H2O ⇌ Ca(HCO3)2). Nước cứng là nước chứa nhiều ion Ca2+, Mg2+: nước cứng tạm thời (chứa Ca(HCO3)2, Mg(HCO3)2; làm mềm bằng cách đun sôi), nước cứng vĩnh cửu (chứa CaCl2, MgSO4...; làm mềm bằng Na2CO3, Na3PO4 hoặc nhựa trao đổi ion); tác hại: đóng cặn CaCO3, MgCO3 trong nồi hơi, ống dẫn và làm giảm hiệu quả giặt rửa của xà phòng.',
+'Kim loại chuyển tiếp dãy thứ nhất (từ Sc đến Zn) thuộc nhóm nguyên tố d, cấu hình electron dạng [Ar]3dx4s2 (ngoại lệ Cr: [Ar]3d5 4s1; Cu: [Ar]3d10 4s1); có nhiều số oxi hoá (Fe: +2, +3; Cr: +2, +3, +6; Mn: +2, +4, +7); nhiều hợp chất có màu (Cu2+ xanh lam, Fe3+ vàng nâu, Fe2+ lục nhạt, MnO4− tím, Cr2O72− da cam, CrO42− vàng); cứng, nhiệt độ nóng chảy và khối lượng riêng cao; nhiều đơn chất và hợp chất làm xúc tác (Fe, V2O5, MnO2). Fe + 2HCl → FeCl2 + H2; 2Fe + 3Cl2 → 2FeCl3; Fe2+ bị oxi hoá thành Fe3+ (bởi KMnO4, Cl2...), Fe3+ có tính oxi hoá; nhận biết ion bằng dung dịch NaOH: Fe(OH)2 kết tủa trắng xanh, Fe(OH)3 kết tủa nâu đỏ, Cu(OH)2 kết tủa xanh lam. Phức chất gồm nguyên tử hoặc ion trung tâm (thường là kim loại chuyển tiếp) liên kết với các phối tử (ligand) bằng liên kết cho – nhận; ví dụ [Cu(NH3)4]2+, [Cu(H2O)6]2+, [Fe(CN)6]3−, [Ag(NH3)2]+, [Co(NH3)6]3+; số phối trí là số liên kết σ giữa nguyên tử trung tâm và các phối tử; phức chất có thể là cation, anion hoặc trung hoà; các dạng hình học: thẳng (số phối trí 2), vuông phẳng hoặc tứ diện (số phối trí 4), bát diện (số phối trí 6). Phản ứng tạo phức: Cu(OH)2 + 4NH3 → [Cu(NH3)4](OH)2 (dung dịch xanh lam đậm); phản ứng thế phối tử: [Cu(H2O)6]2+ + 4Cl− ⇌ [CuCl4]2− + 6H2O (xanh lam chuyển sang vàng lục). Ứng dụng của phức chất: cisplatin chữa ung thư, mạ điện ([Ag(CN)2]−), chuẩn độ complexon bằng EDTA để xác định Ca2+, Mg2+, haemoglobin chứa phức của Fe2+.'];
+var EX1='{~KEY~:[{~type~:~mcq~,~q~:~Thuỷ phân ester CH<sub>3</sub>COOC<sub>2</sub>H<sub>5</sub> trong dung dịch NaOH, đun nóng, thu được sản phẩm nào sau đây?~,~o~:[~CH<sub>3</sub>COOH và C<sub>2</sub>H<sub>5</sub>OH~,~CH<sub>3</sub>COONa và C<sub>2</sub>H<sub>5</sub>OH~,~CH<sub>3</sub>COONa và C<sub>2</sub>H<sub>5</sub>ONa~,~CH<sub>3</sub>COOH và C<sub>2</sub>H<sub>5</sub>ONa~],~a~:1,~e~:~[Biết] RCOOR′ + NaOH → RCOONa + R′OH (phản ứng xà phòng hoá, một chiều).~},{~type~:~tf~,~q~:~Chất béo là thành phần chính của dầu thực vật và mỡ động vật. Một triglyceride X được tạo thành từ glycerol và ba gốc acid béo; khi thuỷ phân hoàn toàn X trong dung dịch NaOH dư, đun nóng, thu được glycerol và muối sodium của acid béo. Xét tính đúng/sai của các phát biểu sau:~,~o~:[~X là triester của glycerol với acid béo~,~Phản ứng thuỷ phân X trong dung dịch NaOH là phản ứng thuận nghịch~,~Muối sodium của acid béo thu được có thể dùng làm xà phòng~,~Nếu X là chất béo lỏng, hydrogen hoá X (xúc tác Ni, t°) thu được chất béo rắn hơn~],~a~:[true,false,true,true],~e~:~[Hiểu] Phản ứng thuỷ phân trong môi trường kiềm (xà phòng hoá) là phản ứng một chiều nên phát biểu b sai.~},{~type~:~short~,~q~:~Ethyl acetate được dùng làm dung môi trong sơn và keo dán. Xà phòng hoá hoàn toàn 17,6 gam CH<sub>3</sub>COOC<sub>2</sub>H<sub>5</sub> bằng lượng dư dung dịch NaOH, đun nóng. Tính khối lượng sodium acetate thu được (đơn vị gam, làm tròn đến hàng phần mười).~,~a~:~16,4~,~e~:~[Vận dụng] n(CH<sub>3</sub>COOC<sub>2</sub>H<sub>5</sub>) = 17,6/88 = 0,2 mol; m(CH<sub>3</sub>COONa) = 0,2 × 82 = 16,4 g.~}]}';
+function buildP(sc){var L=CUR[cur.c][1][cur.l],ids=[],i,t=[],K=function(j){return 'bai'+parseInt(L[0].replace(/\D+/,''))+'-muc'+(j+1)};
+ if(sc=='all')for(i=0;i<L[1].length;i++)ids.push(i);else ids.push(+sc);
+ t.push('### 1. VAI TRÒ','Bạn là giáo viên Hóa học THPT giàu kinh nghiệm, nắm vững Chương trình GDPT 2018 môn Hóa học và sách giáo khoa Hóa học 12 bộ Kết nối tri thức với cuộc sống (KNTT). Bạn soạn câu hỏi củng cố chính xác tuyệt đối về khoa học, đúng chương trình lớp 12, không dùng kiến thức vượt chương trình (không dùng kiến thức vượt chương trình THPT).','','### 2. NHIỆM VỤ','Soạn hệ thống câu hỏi củng cố cho '+L[0]+' ('+CUR[cur.c][0]+')'+(/Ôn tập/.test(L[0])&&sc=='all'?'. Đây là bài Ôn tập: hãy quét toàn bộ kiến thức trọng tâm nhất của chương.':'.')+' Chỉ soạn cho các mục dưới đây; mỗi mục có một KHÓA JSON riêng:');
+ ids.forEach(function(j){t.push('- Khóa ~'+K(j)+'~ = '+L[1][j])});
+ t.push('','### 3. DỮ KIỆN CHUẨN (dùng đúng, không tự đổi số liệu)',HINT[cur.c],'Nguyên tử khối làm tròn như SGK: H = 1; C = 12; N = 14; O = 16; F = 19; Na = 23; Mg = 24; Al = 27; Si = 28; P = 31; S = 32; Cl = 35,5; K = 39; Ca = 40; Mn = 55; Fe = 56; Cu = 64; Zn = 65; Br = 80; Ag = 108; I = 127; Ba = 137; Li = 7; Cr = 52; Ni = 59; Sn = 119; Pb = 207.','Mọi số liệu cần cho phép tính (ngoài nguyên tử khối ở trên) phải được cho sẵn trong đề; không bịa số liệu thực nghiệm. Tên chất theo SGK KNTT (ví dụ methyl acetate, glucose, ethylamine, glycine, sodium hydroxide).',
+ '','### 4. QUY TRÌNH LÀM VIỆC (làm lần lượt, không bỏ bước)','Bước 1: với từng mục, xác định 3 đến 5 yêu cầu cần đạt của mục đó.','Bước 2: soạn câu hỏi theo số lượng, tỉ lệ và hình thức ở phần 5 và 6.','Bước 3: tự kiểm tra từng câu theo danh sách ở phần 9 và sửa mọi lỗi.','Bước 4: chỉ xuất kết quả cuối cùng theo định dạng ở phần 8.',
+ '','### 5. SỐ LƯỢNG VÀ TỈ LỆ','Mỗi mục có đủ 3 dạng: Dạng 1 (type mcq) 2 đến 4 câu; Dạng 2 (type tf) 1 đến 2 câu; Dạng 3 (type short) 1 đến 2 câu. Mục ít kiến thức dùng số câu tối thiểu, mục nhiều kiến thức dùng nhiều hơn.','Tỉ lệ nhận thức trong mỗi mục: 40% Biết, 40% Hiểu, 20% Vận dụng. Đầu lời giải (trường e) ghi rõ mức: [Biết], [Hiểu] hoặc [Vận dụng].',
+ '','### 6. ĐA DẠNG HÌNH THỨC (bắt buộc)','- Ít nhất 1/3 số câu của mỗi mục có tư liệu trực quan: bảng số liệu bằng <table>, hoặc hình vẽ bằng <svg> (công thức cấu tạo và công thức khung, mô hình phân tử, sơ đồ chuyển hoá, sơ đồ pin điện hoá, sơ đồ bình điện phân, đồ thị, mạng tinh thể kim loại, hình dạng phức chất, sơ đồ thí nghiệm đơn giản...), chọn loại phù hợp với nội dung mục.','- Có câu gán giá trị cụ thể: cho số liệu (nồng độ, khối lượng, thể tích, hiệu suất, thế điện cực chuẩn E°, cường độ dòng điện, thời gian điện phân, khối lượng mol...) rồi yêu cầu tính, so sánh hoặc xác định. Dạng 3 luôn gán giá trị.','- Có câu gắn thực tiễn, thí nghiệm hoặc hiện tượng đời sống; có câu phân tích bảng hoặc hình.','- Dạng 1: 4 phương án cùng kiểu, phương án nhiễu xuất phát từ lỗi học sinh hay mắc; đáp án đúng rải đều ở A, B, C, D; không dùng phương án kiểu ‘cả A và B’ hay ‘tất cả đều đúng’.','- Dạng 2: BẮT BUỘC có LỜI DẪN nêu bối cảnh ở đầu câu (2 đến 4 câu: tình huống thực tiễn, thí nghiệm, hiện tượng, bảng số liệu hoặc hình vẽ), sau đó là câu hỏi chung (ví dụ: Xét tính đúng/sai của các phát biểu sau) rồi mới đến 4 ý. Cả lời dẫn lẫn câu hỏi chung đều viết trong trường q; 4 ý a, b, c, d đều bám vào lời dẫn. Mỗi câu có ít nhất 1 ý đúng và 1 ý sai; các ý tăng dần mức nhận thức.','- Dạng 3: BẮT BUỘC có bối cảnh (lời dẫn) trước yêu cầu: 1 đến 3 câu nêu tình huống thực tiễn hoặc thí nghiệm và cho số liệu cụ thể, rồi mới đến yêu cầu tính; không đưa ra câu hỏi trần không có bối cảnh. Đáp số là MỘT con số (dùng dấu phẩy thập phân), không kèm đơn vị hay chữ; đề nêu rõ đơn vị cần tính và cách làm tròn. Không dùng lời dẫn dài quá 5 câu.',
+ '','### 7. KÍ HIỆU VÀ ĐỊNH DẠNG NỘI DUNG','- Chỉ số dưới và trên dùng thẻ HTML: H<sub>2</sub>SO<sub>4</sub>, Fe<sup>3+</sup>, Cl<sup>−</sup>, SO<sub>4</sub><sup>2−</sup>, 6,022.10<sup>23</sup>. Không viết dạng thường như H2SO4 hay Fe3+.','- Cấu hình electron: 1s<sup>2</sup>2s<sup>2</sup>2p<sup>6</sup>3s<sup>1</sup>; dạng rút gọn [Ne]3s<sup>1</sup>.','- Kí hiệu nguyên tử viết đúng cấu trúc: <span class=¦nuclide¦><sup>A</sup><sub>Z</sub></span>X, ví dụ <span class=¦nuclide¦><sup>23</sup><sub>11</sub></span>Na.','- Thế điện cực và pin điện: E°, E°<sub>pin</sub> = E°(cathode) − E°(anode); cặp oxi hoá – khử viết như Zn<sup>2+</sup>/Zn; sơ đồ pin viết Zn|Zn<sup>2+</sup>||Cu<sup>2+</sup>|Cu; phản ứng thuận nghịch dùng ⇌.','- Hợp chất hữu cơ và polymer: công thức cấu tạo thu gọn như CH<sub>3</sub>COOC<sub>2</sub>H<sub>5</sub>, (C<sub>17</sub>H<sub>35</sub>COO)<sub>3</sub>C<sub>3</sub>H<sub>5</sub>, H<sub>2</sub>N–CH<sub>2</sub>–COOH; polymer viết (–CH<sub>2</sub>–CH<sub>2</sub>–)<sub>n</sub>; phức chất viết trong ngoặc vuông như [Cu(NH<sub>3</sub>)<sub>4</sub>]<sup>2+</sup>; công thức khung và công thức cấu tạo đầy đủ vẽ bằng SVG khi cần; danh pháp theo SGK (ví dụ methyl acetate, ethylamine, glycine).','- Dùng các kí hiệu: → ⇌ ↑ ↓ ° χ σ π Δ ×; dấu trừ −; dấu thập phân là dấu phẩy.','- Không dùng LaTeX, không dùng Markdown (không ** hay #), không xuống dòng thật trong chuỗi (dùng <br>).','- Trong JSON: chuỗi bao bằng nháy kép; thuộc tính HTML và SVG BẮT BUỘC dùng nháy đơn (class=¦nuclide¦, border=¦1¦); tuyệt đối không có nháy kép hay dấu gạch chéo ngược bên trong nội dung chuỗi.','- Bảng: <table border=¦1¦><tr><td>...</td></tr></table>. Hình SVG: viết trên MỘT dòng, có viewBox, width tối đa 360, màu dùng currentColor hoặc fill=¦none¦ (hiển thị tốt cả nền sáng và tối), chữ font-size 12 đến 14, không ảnh ngoài, không script. Mẫu ô orbital: <svg viewBox=¦0 0 220 70¦ width=¦220¦><rect x=¦10¦ y=¦10¦ width=¦34¦ height=¦34¦ fill=¦none¦ stroke=¦currentColor¦/><text x=¦16¦ y=¦33¦ font-size=¦16¦ fill=¦currentColor¦>↑↓</text><text x=¦18¦ y=¦62¦ font-size=¦12¦ fill=¦currentColor¦>1s</text></svg>',
+ '','### 8. ĐỊNH DẠNG ĐẦU RA','Chỉ trả về MỘT khối mã ```json duy nhất chứa JSON hợp lệ, không giải thích thêm. Cấu trúc: một đối tượng có các khóa mục như đã cho ở phần 2; giá trị của mỗi khóa là mảng câu hỏi. Ba dạng câu hỏi:','- mcq: {~type~:~mcq~,~q~:~đề~,~o~:[~phương án 1~,~phương án 2~,~phương án 3~,~phương án 4~],~a~:0,~e~:~lời giải~}. Trong đó o có đúng 4 chuỗi, KHÔNG ghi tiền tố A., B.; a là chỉ số đáp án đúng từ 0 đến 3 (0 = A, 1 = B, 2 = C, 3 = D).','- tf: {~type~:~tf~,~q~:~lời dẫn nêu bối cảnh, rồi câu hỏi chung (ví dụ: Xét tính đúng/sai của các phát biểu sau)~,~o~:[~ý a~,~ý b~,~ý c~,~ý d~],~a~:[true,false,true,false],~e~:~lời giải từng ý~}. Trong đó o có đúng 4 chuỗi, KHÔNG ghi tiền tố a), b); a là mảng đúng 4 giá trị true hoặc false.','- short: {~type~:~short~,~q~:~bối cảnh và số liệu, rồi yêu cầu tính~,~a~:~20,2~,~e~:~lời giải~}. Trong đó a là chuỗi chứa một con số.','Ví dụ mẫu đúng định dạng (thay KEY bằng khóa mục):',EX1.replace('KEY',K(ids[0])),
+ '','### 9. TỰ KIỂM TRA TRƯỚC KHI XUẤT (sửa hết lỗi rồi mới trả lời)','1) Mỗi câu chỉ có MỘT đáp án đúng, đúng khoa học và đúng SGK KNTT lớp 12.','2) Tính lại mọi phép tính hai lần; đáp án và lời giải khớp nhau; cách làm tròn khớp với đề.','3) Công thức, điện tích ion, cấu hình electron, số oxi hóa, kí hiệu nguyên tử viết đúng và đúng thẻ HTML ở phần 7.','4) Không trùng ý giữa các câu; không vượt chương trình; mọi dữ kiện cần thiết đều có trong đề.','5) Đủ 3 dạng trong mỗi mục, đúng số lượng, đúng tỉ lệ 40-40-20, có ít nhất 1/3 câu dùng bảng hoặc hình, có câu gán giá trị; mọi câu Dạng 2 và Dạng 3 đều có lời dẫn nêu bối cảnh, các ý a, b, c, d bám sát lời dẫn.','6) JSON hợp lệ: o đúng 4 phần tử; a của mcq là số 0 đến 3; a của tf là mảng 4 giá trị true hoặc false; a của short là chuỗi số; không có dấu phẩy thừa; mọi khóa mục đúng như đã cho.','7) Nếu câu trả lời quá dài, dừng sau khi hoàn tất trọn vẹn một mục và thêm đúng một dòng: Gõ TIẾP để nhận mục kế tiếp. Mỗi lượt là một JSON hoàn chỉnh, hợp lệ.','','Bây giờ hãy thực hiện.');
+ return t.join('\n').replace(/~/g,String.fromCharCode(34)).replace(/¦/g,String.fromCharCode(39))}
+function pchg(v){$('pt').value=buildP(v)}
+function cp(b){var x=$('pt');x.select();document.execCommand('copy');b.textContent='✔ Đã sao chép'}
+function aiPrompt(){var L=CUR[cur.c][1][cur.l],h='<p>Phạm vi: <select id=ps onchange=pchg(this.value)><option value=all>Cả bài (mọi mục)</option>';L[1].forEach(function(s,i){h+='<option value='+i+'>Chỉ mục '+s.split('.')[0]+'</option>'});openM('Câu lệnh AI – '+L[0],h+'</select></p><textarea id=pt readonly></textarea><p><button class=p onclick=cp(this)>📋 Sao chép Câu lệnh</button></p><p><small>Mẹo: AI miễn phí hay bị cắt cụt khi trả lời dài → chọn từng mục, rồi dán kết quả vào 📋 Dán JSON từ AI.</small></p>');$('pt').value=buildP('all')}
+function aiPromptOld(){var L=CUR[cur.c][1][cur.l],isR=/Ôn tập/.test(L[0]);
+ var t='Bạn là chuyên gia sư phạm Hóa học THPT (CT GDPT 2018, sách Kết nối tri thức Hóa học 12). Hãy xây dựng hệ thống câu hỏi củng cố cho '+L[0]+' ('+CUR[cur.c][0]+'), lần lượt cho TẤT CẢ các mục sau'+(isR?' (đây là bài Ôn tập: quét toàn bộ kiến thức trọng tâm nhất của chương)':'')+':\n';
+ L[1].forEach(function(s){t+='- '+s+'\n'});
+ t+='\nYÊU CẦU:\n1. Tỉ lệ nhận thức: 40% Biết – 40% Hiểu – 20% Vận dụng.\n2. MỖI MỤC đủ 3 dạng: Dạng 1 trắc nghiệm 4 lựa chọn A, B, C, D (2-4 câu); Dạng 2 Đúng/Sai với 4 ý a), b), c), d) (1-2 câu); Dạng 3 trả lời ngắn có đáp số là một con số (1-2 câu). Số câu hợp lí theo dung lượng kiến thức của mục.\n3. Bám sát yêu cầu cần đạt; tích hợp bảng <table>, đồ thị, sơ đồ, hình bằng mã <svg> nội tuyến khi cần.\n4. Chuẩn kí hiệu SGK và IUPAC: dùng <sub>, <sup> cho công thức hóa học, cấu hình electron (1s<sup>2</sup>2s<sup>2</sup>...), Δ<sub>r</sub>H°<sub>298</sub>; kí hiệu nguyên tử viết <span class="nuclide"><sup>A</sup><sub>Z</sub></span>X; mũi tên → hoặc ⇌.\n5. Mỗi câu có lời giải chi tiết.\n6. Xuất ra JSON dạng {"khóa mục":[câu hỏi,...]} với khóa mục có dạng "'+cur.c+'-'+cur.l+'-<chỉ số mục bắt đầu từ 0>". Mỗi câu hỏi là một trong ba dạng:\n{"type":"mcq","q":"...","o":["A","B","C","D"],"a":0,"e":"lời giải"} (a = chỉ số đáp án đúng 0-3)\n{"type":"tf","q":"...","o":["ý a","ý b","ý c","ý d"],"a":[true,false,true,false],"e":"..."}\n{"type":"short","q":"...","a":"12,5","e":"..."}\nChỉ trả về JSON, không kèm giải thích.';
+ openM('Câu lệnh AI – '+L[0],'<textarea id="pt" readonly></textarea><p><button class="p" onclick="$(\'pt\').select();document.execCommand(\'copy\');this.textContent=\'✔ Đã sao chép\'">📋 Sao chép Câu lệnh</button> Sau khi AI trả về JSON, lưu thành file .json rồi bấm 📥 Nạp JSON.</p>');$('pt').value=t}
+/* ---- Word parser ---- */
+function st(s){return s.replace(/[\u0001\u0002\u0003]/g,'')}
+function runTxt(r){var t='',c=r.childNodes,i;for(i=0;i<c.length;i++){var n=c[i];if(n.localName=='t')t+=n.textContent;else if(n.localName=='tab')t+=' ';else if(n.localName=='br')t+='\n';else if(n.localName=='drawing'||n.localName=='AlternateContent'||n.localName=='object'||n.localName=='pict')t+=imgOf(n)}
+ if(!t)return '';var pr=r.getElementsByTagName('w:rPr')[0];
+ if(pr){var v=pr.getElementsByTagName('w:vertAlign')[0];v=v&&v.getAttribute('w:val');if(v=='subscript')t='<sub>'+t+'</sub>';else if(v=='superscript')t='<sup>'+t+'</sup>';
+ var u=pr.getElementsByTagName('w:u')[0],uv=u&&u.getAttribute('w:val'),co=pr.getElementsByTagName('w:color')[0],cv=co?(co.getAttribute('w:val')||'').toUpperCase():'';
+ if((u&&uv!='none')||/^(FF0000|C00000|EE0000|RED|E00000|FF1111)$/.test(cv))t='\u0001'+t+'\u0002'}return t}
+function parTxt(p){var rs=p.getElementsByTagName('w:r'),t='';for(var i=0;i<rs.length;i++)t+=runTxt(rs[i]);return t}
+/* ---- Word: giữ hình ảnh, công thức MathType (WMF) và bảng ---- */
+var IM={},SYM={174:'→',190:'─',171:'↔',177:'±',180:'×',183:'·',176:'°',163:'≤',179:'≥',185:'≠',45:'−',222:'⇒',219:'⇔'};
+function norm(s){return s.split(/(<su[bp]>.*?<\/su[bp]>)/).map(function(t,i){return i%2?t:t.replace(/\s+/g,' ').replace(/\s*(⇌|⟶|=|↔|⇒)\s*/g,' $1 ').replace(/\s*\+\s*/g,' + ')}).join('').replace(/ +/g,' ').trim()}
+function wmfHtml(u8){var dv=new DataView(u8.buffer,u8.byteOffset,u8.byteLength),off=(dv.getUint32(0,true)==0x9AC6CDD7?22:0)+18,objs=[],cur=null,pos=[0,0],runs=[],G=[],k;
+ function alloc(o){for(var j=0;j<objs.length;j++)if(!objs[j]){objs[j]=o;return}objs.push(o)}
+ while(off+6<=u8.length){var size=dv.getUint32(off,true),fn=dv.getUint16(off+4,true),p=off+6,end=off+size*2;if(size<3)break;
+  if(fn==0x2FB){var fc='';for(k=p+18;k<end&&u8[k];k++)fc+=String.fromCharCode(u8[k]);alloc({h:Math.abs(dv.getInt16(p,true)),f:fc});}
+  else if(fn==0x2FA||fn==0x2FC||fn==0x2FD||fn==0xF7||fn==0x1F9||fn==0x142||fn==0x6FF){alloc({});}
+  else if(fn==0x1F0){objs[dv.getUint16(p,true)]=null;}
+  else if(fn==0x12D){var o=objs[dv.getUint16(p,true)];if(o&&o.f!==undefined)cur=o;}
+  else if(fn==0x214){pos=[dv.getInt16(p+2,true),dv.getInt16(p,true)];}
+  else if(fn==0xA32&&cur){var y=dv.getInt16(p,true),x=dv.getInt16(p+2,true),n=dv.getUint16(p+4,true),op=dv.getUint16(p+6,true),q=p+8+((op&6)?8:0),s=[],dx=[],q2=q+n+(n&1);
+   for(k=0;k<n;k++){s.push(u8[q+k]);dx.push(q2+2*k+2<=end?dv.getInt16(q2+2*k,true):cur.h>>1)}
+   runs.push({x:(x||y)?x:pos[0],y:(x||y)?y:pos[1],f:cur,s:s,dx:dx});}
+  if(fn==0)break;off=end}
+ runs.forEach(function(r,ri){var face=r.f.f.toLowerCase(),x=r.x,tot=0,j,allx=r.s.length>0;
+  r.s.forEach(function(b){if(b<128||b>143)allx=false});
+  if(face.indexOf('extra')>=0&&allx){for(j=0;j<r.dx.length;j++)tot+=r.dx[j];G.push({x:r.x,w:tot,y:r.y,h:r.f.h,c:'⇌',mt:1});return}
+  r.s.forEach(function(b,j){var c=String.fromCharCode(b);if(face.indexOf('symbol')>=0&&SYM[b])c=SYM[b];c=c=='<'?'&lt;':c=='>'?'&gt;':c=='&'?'&amp;':c;G.push({x:x,w:r.dx[j],y:r.y,h:r.f.h,c:c,run:ri});x+=r.dx[j]})});
+ var M=G.filter(function(g){return g.mt}).sort(function(a,b){return a.x-b.x}),mm=[],T;G=G.filter(function(g){return !g.mt});
+ M.forEach(function(g){var l=mm[mm.length-1];if(!(l&&g.x<l.x+l.w&&Math.abs(g.y-l.y)<300))mm.push(g)});G=G.concat(mm);
+ if(!G.length)return '';
+ T=G.filter(function(g){return !g.mt});var H=Math.max.apply(null,(T.length?T:G).map(function(g){return g.h}));
+ var EW={'.':.25,',':.25,'(':.33,')':.33,'-':.33,'−':.33,'+':.56,'=':.56,l:.28,i:.28,'/':.28,m:.78,M:.89,W:.94};
+ function est(g){return (EW[g.c]!==undefined?EW[g.c]:(/[A-Za-z0-9]/.test(g.c)?.55:.5))*g.h}
+ var by={},bl=[];G.forEach(function(g){if(g.h==H&&!g.mt)by[g.y]=1});
+ Object.keys(by).map(Number).sort(function(a,b){return a-b}).forEach(function(y){if(!bl.length||y-bl[bl.length-1]>.5*H)bl.push(y)});
+ if(!bl.length)bl=[G[0].y];
+ var L={};G.forEach(function(g){var b=bl[0],j;for(j=1;j<bl.length;j++)if(Math.abs(bl[j]-g.y)<Math.abs(b-g.y))b=bl[j];(L[b]=L[b]||[]).push(g)});
+ var out=[];
+ Object.keys(L).map(Number).sort(function(a,b){return a-b}).forEach(function(y0){var gs=L[y0].sort(function(a,b){return a.x-b.x}),r='',sb='',su='',prev=null,send=0;
+  function fl(){if(sb)r+='<sub>'+sb+'</sub>';if(su)r+='<sup>'+su+'</sup>';sb=su=''}
+  gs.forEach(function(g){var m=y0-g.y>.2*H?'sup':g.y-y0>.2*H?'sub':'';
+   if(m){var c=g.c;if(m=='sup'){if(c=='-')c='−';su+=c}else sb+=c;send=Math.max(send,g.x+g.w);return}
+   fl();
+   if(prev){var same=send==0&&prev.run===g.run&&g.x==prev.x+prev.w,gap=same?prev.w-est(prev):g.x-Math.max(prev.x+est(prev),send);
+    if(prev.c!='─'&&(gap>.35*H||((prev.mt||g.mt)&&gap>.1*H)))r+=' '}
+   r+=g.c;prev=g;send=0});
+  fl();out.push(r)});
+ return norm(out.join('<br>').replace(/──→/g,'⟶').replace(/─→/g,'⟶'))}
+function imgOf(n){var b=n.getElementsByTagName('a:blip')[0],rid=b?b.getAttribute('r:embed'):null,v,o,e,w;
+ if(!rid){v=n.getElementsByTagName('v:imagedata')[0];rid=v?v.getAttribute('r:id'):null}
+ o=rid&&IM[rid];if(!o)return '';if(o.t=='html')return o.h;
+ e=n.getElementsByTagName('wp:extent')[0];w=e?Math.min(520,Math.round(+e.getAttribute('cx')/9525)):0;
+ return '<img src="'+o.src+'"'+(w?' width="'+w+'"':'')+' style="max-width:100%;vertical-align:middle">'}
+function tblFlat(l){return l.slice(1).split('</tr>').map(function(r){return r.replace(/<\/t[dh]>/g,' ').replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim()}).filter(Boolean)}
+function tblLines(n,L){var rows=n.getElementsByTagName('w:tr'),H='<table border="1" style="border-collapse:collapse">',F=[],r,c,k;
+ for(r=0;r<rows.length;r++){var cs=rows[r].getElementsByTagName('w:tc'),a=[],hh='<tr>';
+  for(c=0;c<cs.length;c++){var ps=cs[c].getElementsByTagName('w:p'),h=[];for(k=0;k<ps.length;k++){var t=parTxt(ps[k]);if(t.trim())h.push(t)}hh+='<td>'+h.join('<br>')+'</td>';a.push(h.join(' '))}
+  H+=hh+'</tr>';F.push(a.join(' '))}
+ var flat=F.join(' ');
+ if(/(^|\s)\u0001?A\u0002?[\.\)]\s/.test(flat)&&/\s\u0001?B\u0002?[\.\)]\s/.test(flat)&&/\s\u0001?C\u0002?[\.\)]\s/.test(flat)&&/\s\u0001?D\u0002?[\.\)]\s/.test(flat))F.forEach(function(x){L.push(x)});
+ else L.push('\u0003'+H+'</table>')}
+function readDocx(f){var file=f.files[0],Z;f.value='';if(!file)return;if(typeof JSZip=='undefined'){alert('Không tải được thư viện JSZip (cần Internet).');return}
+ IM={};
+ JSZip.loadAsync(file).then(function(z){Z=z;var rf=z.file('word/_rels/document.xml.rels');return Promise.all([z.file('word/document.xml').async('string'),rf?rf.async('string'):Promise.resolve('')])}).then(function(a){
+  var rl=new DOMParser().parseFromString(a[1]||'<r/>','application/xml').getElementsByTagName('Relationship'),jobs=[],i;
+  for(i=0;i<rl.length;i++)(function(e){var id=e.getAttribute('Id'),t=e.getAttribute('Target')||'',m=t.match(/^media\/.+\.(\w+)$/i),zf=m&&Z.file('word/'+t),ext;if(!zf)return;ext=m[1].toLowerCase();
+   if(/^(png|jpe?g|gif|bmp)$/.test(ext))jobs.push(zf.async('base64').then(function(b){IM[id]={t:'img',src:'data:image/'+(ext=='jpg'?'jpeg':ext)+';base64,'+b}}));
+   else if(ext=='wmf')jobs.push(zf.async('uint8array').then(function(u){try{IM[id]={t:'html',h:wmfHtml(u)}}catch(x){}}))})(rl[i]);
+  return Promise.all(jobs).then(function(){return a[0]})}).then(function(x){
+  var d=new DOMParser().parseFromString(x,'application/xml'),body=d.getElementsByTagName('w:body')[0],lines=[],i;
+  for(i=0;i<body.childNodes.length;i++){var n=body.childNodes[i];if(n.localName=='p')lines.push(parTxt(n));else if(n.localName=='tbl')tblLines(n,lines)}
+  PEND=parseLines(lines);showPrev()}).catch(function(e){alert('Không đọc được file .docx: '+e.message)})}
+function readDocxOld(f){var file=f.files[0];f.value='';if(!file)return;if(typeof JSZip=='undefined'){alert('Không tải được thư viện JSZip (cần Internet).');return}
+ JSZip.loadAsync(file).then(function(z){return z.file('word/document.xml').async('string')}).then(function(x){
+ var d=new DOMParser().parseFromString(x,'application/xml'),body=d.getElementsByTagName('w:body')[0],lines=[];
+ for(var i=0;i<body.childNodes.length;i++){var n=body.childNodes[i];
+  if(n.localName=='p')lines.push(parTxt(n));
+  else if(n.localName=='tbl'){var rows=n.getElementsByTagName('w:tr');for(var r=0;r<rows.length;r++){var cs=rows[r].getElementsByTagName('w:tc'),a=[];for(var c=0;c<cs.length;c++){var ps=cs[c].getElementsByTagName('w:p'),s='';for(var k=0;k<ps.length;k++)s+=parTxt(ps[k])+' ';a.push(s.trim())}lines.push(a.join(' '))}}}
+ PEND=parseLines(lines);showPrev()}).catch(function(e){alert('Không đọc được file .docx: '+e.message)})}
+function spOld(raw,re){var ms=[],x;re.lastIndex=0;while((x=re.exec(raw)))ms.push({i:x.index,e:re.lastIndex,f:!!x[1],l:x[2]});return ms}
+function pick4Old(raw,ms,abc){var o=ms.map(function(m){return m.l}).join(''),k=o.indexOf(abc);if(k<0)return null;ms=ms.slice(k,k+4);
+ var r={stem:raw.slice(0,ms[0].i),o:[],f:[]};for(var j=0;j<4;j++){var seg=raw.slice(ms[j].e,j<3?ms[j+1].i:raw.length);
+ var neg=/\u0001\s*(Sai|S)\s*\u0002?\s*$/.test(seg);r.f.push(!neg&&(ms[j].f||seg.indexOf('\u0001')>=0));r.o.push(st(seg).trim())}return r}
+function mkOld(raw,n,K){var NUM='(-?\\d+(?:[.,]\\d+)?)',r=pick4(raw,sp(raw,/(?:^|\s)(\u0001?)([A-D])[\.\)]\s*/g),'ABCD'),a;
+ if(r){a=r.f.indexOf(true);if(a<0&&K.mcq[n])a='ABCD'.indexOf(K.mcq[n]);return {type:'mcq',q:st(r.stem).trim().replace(/\n/g,'<br>'),o:r.o,a:a,e:''}}
+ r=pick4(raw,sp(raw,/(?:^|\s)(\u0001?)([a-d])[\.\)]\s*/g),'abcd');
+ if(r){a=r.f.map(function(v,j){return K.tf[n]&&!v&&!/\u0001/.test(raw)?K.tf[n][j]:v});return {type:'tf',q:st(r.stem).trim().replace(/\n/g,'<br>'),o:r.o,a:a,e:''}}
+ var m=raw.match(new RegExp('(?:Đáp án|ĐS|Trả lời)\\s*:?\\s*\u0001?\\s*'+NUM,'i')),ans=m?m[1]:'';
+ var stem=m?raw.slice(0,m.index):raw;
+ if(!ans){m=raw.match(new RegExp('\u0001\\s*'+NUM+'\\s*\u0002\\s*$'));if(m)ans=m[1]}
+ if(!ans&&K.sh[n])ans=K.sh[n];
+ return {type:'short',q:st(stem).trim().replace(/\n/g,'<br>'),a:ans,e:''}}
+function parseLinesOld(lines){var ki=-1,i;
+ for(i=0;i<lines.length;i++)if(/^\s*\u0001?(BẢNG ĐÁP ÁN|ĐÁP ÁN|HƯỚNG DẪN GIẢI)[\s:\u0002]*$/i.test(lines[i])){ki=i;break}
+ var ql=ki<0?lines:lines.slice(0,ki),kl=ki<0?[]:lines.slice(ki+1),K={mcq:{},tf:{},sh:{}},B=[],b=null,sec=-1,RM={I:0,II:1,III:2,IV:3,V:4};
+ kl.forEach(function(l){l=st(l);var m=l.match(/^\s*Câu\s*(\d+)\s*[:\.\-]?\s*(.*)$/i);
+  if(m){var r=m[2],tk=r.replace(/[a-d][\)\.\-:]/g,' ').match(/Đúng|Sai|Đ|S/g);
+   if(tk&&tk.length>=4){K.tf[m[1]]=tk.slice(0,4).map(function(x){return x[0]=='Đ'});return}
+   if(/^[A-D]\b/.test(r.trim())){K.mcq[m[1]]=r.trim()[0];return}
+   var nm=r.match(/-?\d+(?:[.,]\d+)?/);if(nm){K.sh[m[1]]=nm[0];return}}
+  var re=/(\d+)\s*[\.\-:\)]?\s*([A-D])(?![A-Za-zÀ-ỹ])/g,x;while((x=re.exec(l)))K.mcq[x[1]]=x[2]});
+ ql.forEach(function(l){var p=st(l),m=p.match(/^\s*Mục\s+(IV|V|I{1,3})\b/i);
+  if(m){sec=RM[m[1].toUpperCase()];b=null;return}
+  m=p.match(/^\s*Câu\s*(\d+)/i);
+  if(m){b={n:m[1],sec:sec,t:[l]};B.push(b)}else if(b&&!/^\s*Phần\s+(I|II|III)\b/i.test(p))b.t.push(l)});
+ var out=[];B.forEach(function(b){var raw=b.t.join('\n').replace(/^\s*Câu\s*\d+\s*[\.:]?\s*/i,''),q=mk(raw,b.n,K);if(q){q.sec=b.sec;out.push(q)}});return out}
+/* ---- Word: quy tắc nhận diện chuẩn hóa ---- */
+var TAIL=/^\s*(?:(?:lời giải|giải|hướng dẫn giải|hướng dẫn|hdg|đáp án|đa|đ\/a|đáp số|đs)\s*(?:[:.\-–]|$)|(?:chọn|đáp án|đa)\s+(?:là\s+)?[A-D]\b)/i;
+function fmt(s){return st(s).trim().replace(/\n/g,'<br>').replace(/<br>\s*(<table)/g,'$1').replace(/(<\/table>)\s*<br>/g,'$1')}
+function partOf(p){var s=p.toLowerCase(),m,c=(/trả lời ngắn/.test(s)?1:0)+(/đúng\s*[\/\-–]?\s*sai/.test(s)?1:0)+(/nhiều lựa chọn|4 lựa chọn|bốn lựa chọn/.test(s)?1:0);if(c>1)return null;if(/trả lời ngắn/.test(s))return 'short';if(/đúng\s*[\/\-–]?\s*sai/.test(s))return 'tf';if(/nhiều lựa chọn|4 lựa chọn|bốn lựa chọn/.test(s))return 'mcq';m=s.match(/^\s*phần\s*(iii|ii|i|3|2|1)\b/);return m?{i:'mcq',1:'mcq',ii:'tf',2:'tf',iii:'short',3:'short'}[m[1]]:null}
+function parseAns(txt){var t=txt,k,m,mp={},n=0,mm=txt.match(/(?:^|\n)[ \t]*(?:đáp án|đa|đ\/a|đáp số|đs)[ \t]*[:\-–]?[ \t]*([^\n]+)/i),A0=mm?parseAns(mm[1]):null;if(A0){A0.ex=(txt.slice(0,mm.index)+'\n'+txt.slice(mm.index+mm[0].length)).replace(/^\s*(?:lời giải|giải|hướng dẫn giải)\s*[:.\-–]?\s*/i,'').trim();return A0}var re=/(^|[\s,;(])([a-dA-D])\s*[\)\.\-:=]\s*(Đúng|đúng|Sai|sai|Đ|S)(?![A-Za-zÀ-ỹ])/g;
+ for(k=0;k<2;k++)t=t.replace(/^\s*(?:lời giải|giải|hướng dẫn giải|hướng dẫn|hdg|đáp án|đa|đ\/a|đáp số|đs|kết quả|chọn|trả lời)\s*(?:là)?\s*[:.\-–]?\s*/i,'');
+ while((m=re.exec(t))){var L=m[2].toLowerCase();if(!(L in mp)){mp[L]=m[3][0]=='Đ'||m[3][0]=='đ';n++}}
+ if(n>=4)return {t:'tf',v:['a','b','c','d'].map(function(x){return mp[x]===true}),ex:t.trim()};
+ m=t.match(/^\s*((?:(?:Đúng|Sai|Đ|S)(?![A-Za-zÀ-ỹ])[\s,;\-–\/|\.]*){4})/)||t.match(/^\s*([ĐS]{4})(?![A-Za-zÀ-ỹ])/);
+ if(m)return {t:'tf',v:m[1].match(/Đúng|Sai|Đ|S/g).map(function(x){return x[0]=='Đ'}),ex:t.trim()};
+ m=t.match(/^\s*\(?([A-D])(?![A-Za-zÀ-ỹ])[\.\):\-–]?\s*([\s\S]*)$/);if(m)return {t:'mcq',v:m[1],ex:m[2].trim()};
+ m=t.match(/^\s*(-?\d+(?:[.,]\d+)?)\s*[\.;:\-–]?\s*([\s\S]*)$/);if(m)return {t:'sh',v:m[1],ex:m[2].trim()};
+ return null}
+function sp(raw,re){var ms=[],x;re.lastIndex=0;while((x=re.exec(raw)))ms.push({i:x.index,e:re.lastIndex,f:!!x[1],l:x[2]});return ms}
+function pick4(raw,ms,abc){var o=ms.map(function(m){return m.l}).join(''),k=o.indexOf(abc);if(k<0)return null;ms=ms.slice(k,k+4);
+ var r={stem:raw.slice(0,ms[0].i),o:[],f:[],c:[]};
+ for(var j=0;j<4;j++){var seg=raw.slice(ms[j].e,j<3?ms[j+1].i:raw.length),neg=/\u0001\s*(Sai|S)\s*\u0002?\s*$/.test(seg),pos=/\u0001\s*(Đúng|Đ)(?![A-Za-zÀ-ỹ])/.test(seg);
+  r.f.push(!neg&&(ms[j].f||/^\s*\u0001/.test(seg)||pos));r.c.push(!neg&&(ms[j].f||seg.indexOf('\u0001')>=0));r.o.push(st(seg).trim())}
+ return r}
+function mk(raw,n,K,hint,A){var order=hint=='tf'?['t','m','s']:['m','t','s'],i,q=null,r,a,m,ans,stem;
+ raw=raw.replace(/\s*(?:Đáp án|ĐA)\s*[:\-]?\s*\u0001?[A-D]\u0002?\.?\s*$/,'');
+ for(i=0;i<order.length&&!q;i++){
+  if(order[i]=='m'){r=pick4(raw,sp(raw,/(?:^|\s)(\u0001?)([A-D])\u0002?[\.\)]\s*/g),'ABCD');
+   if(r){a=r.f.indexOf(true);if(a<0&&r.c.filter(Boolean).length==1)a=r.c.indexOf(true);
+    if(a<0)a=A&&A.t=='mcq'?'ABCD'.indexOf(A.v):(K.mcq[n]?'ABCD'.indexOf(K.mcq[n]):-1);
+    q={type:'mcq',q:fmt(r.stem),o:r.o,a:a};if(a<0)q._bad=true}}
+  else if(order[i]=='t'){r=pick4(raw,sp(raw,/(?:^|\n)[ \t]*(\u0001?)([a-d])\u0002?[\.\)][ \t]*/g),'abcd')||pick4(raw,sp(raw,/(?:^|\s)(\u0001?)([a-d])\u0002?[\.\)]\s*/g),'abcd');
+   if(r){var fl=r.f.some(Boolean)?r.f:r.c,has=fl.some(Boolean),kv=A&&A.t=='tf'?A.v:K.tf[n];
+    q={type:'tf',q:fmt(r.stem),o:r.o,a:has?fl:(kv||[false,false,false,false])};if(!has&&!kv)q._bad=true}}
+  else{m=raw.match(/(?:Đáp án|ĐS|Đáp số|Trả lời)\s*:?\s*\u0001?\s*(-?\d+(?:[.,]\d+)?)/i);ans=m?m[1]:'';stem=m?raw.slice(0,m.index):raw;
+   if(!ans){m=raw.match(/\u0001\s*(-?\d+(?:[.,]\d+)?)\s*\u0002\s*$/);if(m){ans=m[1];stem=raw.slice(0,m.index)}}
+   if(!ans&&A&&A.t=='sh')ans=A.v;if(!ans&&K.sh[n])ans=K.sh[n];
+   q={type:'short',q:fmt(stem),a:ans};if(!ans)q._bad=true}}
+ q.e=st((A&&A.ex)||K.ex[(q.type=='short'?'sh':q.type)+n]||'').trim().replace(/\n/g,'<br>');return q}
+function parseLines(lines){lines=lines.map(function(l){return l.replace(/[\u00A0\u2000-\u200B\u202F\uFEFF]/g,' ').replace(/\uFF0E/g,'.').replace(/\uFF09/g,')')});var ki=-1,i,seenQ=false,s,ZR=null,K={mcq:{},tf:{},sh:{},ex:{}},G=[],g=null,B=[],b=null,sec=-1,part=null,RM={I:0,II:1,III:2,IV:3,V:4},
+ KH=/^(?:bảng\s+)?(?:đáp án|hướng dẫn giải|hướng dẫn chấm|lời giải|giải|đáp án và (?:lời giải|hướng dẫn giải))(?:\s+chi tiết)?\s*[:.\-–]?\s*$/i;
+ for(i=0;i<lines.length;i++){s=st(lines[i]).trim();if(/^Câu\s*\d+/i.test(s))seenQ=true;
+  if(seenQ&&s.length<46&&KH.test(s)&&(s===s.toUpperCase()||/^(bảng\s+)?đáp án/i.test(s))){ki=i;break}}
+ var ql=ki<0?lines:lines.slice(0,ki),kl=ki<0?[]:[].concat.apply([],lines.slice(ki+1).map(function(l){return l.charAt(0)=='\u0003'?tblFlat(l):[l]})).map(st);
+ function put(n,A){if(!A)return;if(A.t=='tf')K.tf[n]=A.v;else K[A.t][n]=A.v;K.ex[A.t+n]=A.ex}
+ kl.forEach(function(l){var t=l.trim(),m,za,re=/(\d+)\s*[\.\-:\)]?\s*([A-D])(?![A-Za-zÀ-ỹ])/g,c=0;
+  m=t.match(/^(?:câu|stt|số câu)?\s*(\d+(?:\s+\d+){2,})\s*$/i);if(m){ZR=m[1].split(/\s+/);g=null;return}
+  if(ZR){za=t.replace(/^(?:đáp án đúng|đáp án|đa)\s*/i,'').trim().split(/\s+/);var ok=za.length==ZR.length&&za.every(function(x){return /^[A-D]$/.test(x)});if(ok)ZR.forEach(function(x,k){K.mcq[x]=za[k]});ZR=null;if(ok)return}
+  m=t.match(/^Câu\s*(\d+)\s*[:\.\-–\)]?\s*([\s\S]*)$/i);if(m){g={n:m[1],t:m[2]};G.push(g);return}
+  if(/^(phần|mục)\b/i.test(t)){g=null;return}
+  if(/^\d/.test(t)){while((m=re.exec(t))){K.mcq[m[1]]=m[2];c++}if(c>=2){g=null;return}
+   m=t.match(/^(\d+)\s+(.*)$/);if(m){var A=parseAns(m[2]);if(A){put(m[1],A);g=null;return}}}
+  if(g)g.t+='\n'+t});
+ G.forEach(function(x){put(x.n,parseAns(x.t))});
+ var hasC=ql.some(function(l){return /^\s*\u0001?\s*Câu\s*\d+/i.test(st(l))}),SR=hasC?/^\s*Câu\s*(\d+)/i:/^\s*(\d+)[\.\)]\s+\S/;
+ ql.forEach(function(l){var p=st(l),m=p.match(/^\s*Mục\s+(IV|V|I{1,3})\b/i),pt;
+  if(m){sec=RM[m[1].toUpperCase()];b=null;return}
+  if(/^[\s\-–—_*]*HẾT[\s\-–—_*]*$/i.test(p)){b=null;return}
+  pt=(/^\s*(phần|dạng)\b/i.test(p)||(p===p.toUpperCase()&&p.length<80&&/[A-ZĐ]{3}/.test(p)))?partOf(p):null;
+  if(pt){part=pt;b=null;return}
+  m=p.match(SR);if(m){b={n:m[1],sec:sec,part:part,t:[l]};B.push(b)}else if(b)b.t.push(l)});
+ var out=[];
+ B.forEach(function(b){var tl=b.t,k=-1,x,qt,tail,q;for(x=1;x<tl.length;x++)if(TAIL.test(st(tl[x]))){k=x;break}
+  qt=(k<0?tl:tl.slice(0,k)).join('\n').replace(/^\s*\u0001?\s*(?:Câu\s*)?\d+\s*[\.:\)]?\s*\u0002?\s*/i,'');tail=k<0?'':tl.slice(k).map(st).join('\n');
+  var A=tail?parseAns(tail):null;if(!A&&tail.trim())A={t:'',ex:tail.replace(/^\s*(?:lời giải|giải|hướng dẫn giải)\s*[:.\-–]?\s*/i,'').trim()};q=mk(qt,b.n,K,b.part,A);if(q){q.sec=b.sec;out.push(q)}});
+ return out}
+function showPrev(){var L=CUR[cur.c][1][cur.l],h='<p>Nhận diện <b>'+PEND.length+'</b> câu. Nạp vào: <select id="tsec"><option value="-1">Mục đang chọn (hoặc tự phân mục theo tiêu đề "Mục I, II...")</option></select></p>';
+ PEND.forEach(function(q,i){var bad=(q.type=='mcq'&&q.a<0)||(q.type=='short'&&!q.a)||(((q.type=='mcq'||q.type=='tf')&&q.o.length!=4)||q._bad);
+  h+='<div class="q"><span class="tag">'+TN[q.type]+'</span> <b>Câu '+(i+1)+'</b> '+(bad?'<b class="no">⚠ cần kiểm tra đáp án/phương án</b>':'')+tgt(q)+'<div>'+q.q+'</div>'+opts(q)+'<b>'+ansTxt(q)+'</b></div>'});
+ openM('Xem trước kết quả nhận diện',h+'<p><button class="p" onclick="okImp()">✅ Xác nhận Nạp</button></p>')}
+function okImp(){PEND.forEach(function(q){var kk=q.k,p=kk&&kk.split('-'),c=p&&CUR[p[0]],l=c&&c[1][p[1]];if(!(l&&l[1][p[2]]))kk=null;var s=q.sec>=0&&q.sec<CUR[cur.c][1][cur.l][1].length?q.sec:cur.s;delete q.sec;delete q.k;delete q._bad;qs(kk||key(null,null,s)).push(q)});save();closeM();render()}
+/* ---- Guide ---- */
+function guide(){openM('📖 Hướng dẫn sử dụng','<ol><li><b>Bước 1 – Chọn bài học:</b> chọn Chương, Bài học ở hai ô phía trên rồi bấm vào thẻ Mục kiến thức để xem các câu hỏi (3 dạng).</li><li><b>Bước 2 – Tạo câu hỏi:</b> Quý thầy cô <u>chọn MỘT trong hai cách</u> dưới đây (không cần làm cả hai; có thể mỗi mục dùng một cách khác nhau).<ul><li><b>Cách A – Nhờ AI soạn câu hỏi:</b> bấm ✨ Tạo Câu Lệnh AI (chọn “Cả bài” hoặc từng mục) → 📋 Sao chép Câu lệnh → dán vào AI (Claude, ChatGPT, Gemini…). Khi AI trả về kết quả JSON, bấm 📋 Dán JSON từ AI (hoặc lưu thành file .json rồi bấm 📥 Nạp JSON), xem trước rồi bấm Xác nhận Nạp. AI miễn phí hay bị cắt khi trả lời dài, Quý thầy cô nên chọn từng mục.</li><li><b>Cách B – Nạp từ đề có sẵn trong file Word (.docx):</b> soạn file theo quy tắc sau để app nhận đúng – ghi "Câu 1.", "Câu 2."… Trắc nghiệm: phương án A. B. C. D.; <u>gạch chân</u> hoặc <span style="color:red">tô đỏ</span> phương án đúng. Đúng/Sai: ý a) b) c) d), gạch chân/tô đỏ các ý Đúng. Trả lời ngắn: không có A-D hay a-d, ghi "Đáp án: 12,5". Hoặc cuối file thêm dòng "ĐÁP ÁN" rồi: "1.A", "Câu 5: a-Đ, b-S, c-Đ, d-S", "Câu 9: 12,5" (có thể dạng bảng). Đáp án cũng có thể ghi ngay sau chữ "Lời giải:", "Giải:", "Đáp án:" của từng câu, hoặc đặt cuối đề sau tiêu đề VIẾT HOA như "ĐÁP ÁN", "LỜI GIẢI". Quy tắc nhận dạng: có đủ A. B. C. D. (cùng 1 hàng, 2 hàng hay 4 hàng) là Dạng 1; có 4 dòng a) b) c) d) là Dạng 2; không có các dấu hiệu trên là Dạng 3. Có thể chia phần bằng "Phần I/II/III". Dùng tiêu đề "Mục I", "Mục II" để tự phân mục. Bấm 📄 Nạp từ File Word, xem trước rồi Xác nhận Nạp. Hình ảnh, bảng số liệu và công thức MathType đơn giản trong file được giữ lại.</li></ul></li><li><b>Bước 3 – Kiểm tra, sửa, xóa, xuất:</b> ✏️ sửa từng câu; tích ô chọn rồi 🗑️ xóa hàng loạt; 📝 xuất Word (mở bằng Word), 📤 xuất JSON để sao lưu.</li><li><b>Bước 4 – Trình chiếu trên lớp:</b> bấm 🖥️ Chế độ Trình chiếu: 1 câu/màn hình, học sinh chọn đáp án, bấm Kiểm tra để xem giải thích; A+/A- chỉnh cỡ chữ; đồng hồ đếm ngược có âm báo; 🏆 bảng điểm 4 nhóm.</li></ol>')}
+/* ---- Presentation ---- */
+function present(){var l=[];CUR[cur.c][1][cur.l][1].forEach(function(s,i){if(i==cur.s||false)l=l.concat(qs(key(null,null,i)))});
+ if(!l.length){alert('Mục này chưa có câu hỏi.');return}P={l:l,i:0,a:{},c:false,f:26,s:[0,0,0,0]};sc();$('pr').classList.add('on');pshow()}
+function pexit(){$('pr').classList.remove('on');clearInterval(TT)}
+function pgo(d){P.i=Math.max(0,Math.min(P.l.length-1,P.i+d));P.c=false;pshow()}
+function pfs(d){P.f=Math.max(14,P.f+d);pshow()}
+function pchk(){P.c=true;pshow()}
+function psel(k,v){var q=P.l[P.i];if(q.type=='mcq')P.a[P.i]=k;else{var a=P.a[P.i]||[];a[k]=v;P.a[P.i]=a}pshow()}
+function pshow(){var q=P.l[P.i],a=P.a[P.i],h='<div style="font-size:'+P.f+'px">'+q.q+'<div>';$('pn').textContent='Câu '+(P.i+1)+' / '+P.l.length;
+ if(q.type=='mcq')q.o.forEach(function(o,k){h+='<div class="opt'+(a===k?' pick':'')+(P.c&&k==q.a?' ok':'')+'" onclick="psel('+k+')"><b>'+'ABCD'[k]+'.</b> '+o+'</div>'});
+ else if(q.type=='tf')q.o.forEach(function(o,k){var v=(a||[])[k];h+='<div class="opt"><b>'+'abcd'[k]+')</b> '+o+' <span class="tfb"><button class="'+(v===true?'pick':'')+'" onclick="psel('+k+',true)">Đúng</button><button class="'+(v===false?'pick':'')+'" onclick="psel('+k+',false)">Sai</button></span>'+(P.c?' <b class="'+(q.a[k]?'ok':'no')+'">→ '+(q.a[k]?'Đúng':'Sai')+'</b>':'')+'</div>'});
+ else h+='<input id="pin" value="'+(a||'')+'" oninput="P.a[P.i]=this.value" placeholder="Nhập đáp số"> '+(P.c?'<b class="ok">ĐS: '+q.a+'</b>':'');
+ h+='</div>'+(P.c&&q.e?'<div class="ex">'+q.e+'</div>':'')+'</div>';$('pb').innerHTML=h}
+function beep(){try{var C=new (window.AudioContext||window.webkitAudioContext)(),o=C.createOscillator();o.connect(C.destination);o.frequency.value=880;o.start();o.stop(C.currentTime+.6)}catch(e){}}
+function tm(s){clearInterval(TT);var t=s;$('tv').textContent=t+'s';TT=setInterval(function(){t--;$('tv').textContent=t+'s';if(t<=0){clearInterval(TT);beep();$('tv').textContent='Hết giờ!'}},1000)}
+function sc(){var h='';P.s.forEach(function(v,i){h+='<div>Nhóm '+(i+1)+': <b>'+v+'</b> <button onclick="P.s['+i+']++;sc()">+1</button><button onclick="P.s['+i+']--;sc()">−1</button></div>'});$('scb').innerHTML=h}
+init();
+</script></body></html>

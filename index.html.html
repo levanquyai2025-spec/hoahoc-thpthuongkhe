@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hệ thống bài tập củng cố kiến thức Hóa học – Trường THPT Hương Khê</title>
+  <style>
+    /* Thiết lập biến màu và phông chữ hệ thống siêu nhẹ */
+    :root {
+      --bg-page: #f4f7fb;
+      --surface: #ffffff;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --border-soft: #e2e8f0;
+
+      /* Tông màu chủ đạo phần Header */
+      --header-start: #0c2340;
+      --header-mid: #133b6e;
+      --header-end: #0f5c6e;
+
+      /* Tông màu nhấn từng khối lớp */
+      --grade10-main: #2563eb;
+      --grade10-dark: #1d4ed8;
+      --grade10-soft: #eff6ff;
+      --grade10-border: #bfdbfe;
+
+      --grade11-main: #0d9488;
+      --grade11-dark: #0f766e;
+      --grade11-soft: #f0fdfa;
+      --grade11-border: #99f6e4;
+
+      --grade12-main: #4f46e5;
+      --grade12-dark: #4338ca;
+      --grade12-soft: #eef2ff;
+      --grade12-border: #c7d2fe;
+
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --shadow-card: 0 10px 25px -5px rgba(15, 23, 42, 0.06), 0 4px 10px -4px rgba(15, 23, 42, 0.04);
+      --shadow-hover: 0 20px 35px -8px rgba(15, 23, 42, 0.12), 0 8px 16px -6px rgba(15, 23, 42, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.6;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ================= PHẦN ĐẦU TRANG (HEADER) ================= */
+    .hero-header {
+      position: relative;
+      background: linear-gradient(135deg, var(--header-start) 0%, var(--header-mid) 55%, var(--header-end) 100%);
+      color: #ffffff;
+      padding: 3.25rem 1.25rem 4.75rem;
+      overflow: hidden;
+      text-align: center;
+    }
+
+    /* Họa tiết hình học vòng benzen và quỹ đạo nguyên tử mờ nhẹ */
+    .hero-bg-pattern {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      opacity: 0.14;
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      max-width: 880px;
+      margin: 0 auto;
+    }
+
+    .school-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      color: #e0f2fe;
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      padding: 0.45rem 1.1rem;
+      border-radius: 999px;
+      margin-bottom: 1.25rem;
+    }
+
+    .hero-title {
+      font-size: clamp(1.65rem, 3.8vw, 2.5rem);
+      font-weight: 800;
+      line-height: 1.25;
+      letter-spacing: -0.015em;
+      margin-bottom: 0.75rem;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.18);
+    }
+
+    .hero-subtitle {
+      font-size: clamp(0.98rem, 2vw, 1.12rem);
+      color: #cbd5e1;
+      font-weight: 500;
+      margin-bottom: 1.75rem;
+    }
+
+    .guide-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.6rem;
+      background: rgba(255, 255, 255, 0.96);
+      color: #0f294a;
+      padding: 0.7rem 1.35rem;
+      border-radius: 999px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.16);
+      max-width: 100%;
+    }
+
+    .guide-pill svg {
+      flex-shrink: 0;
+      color: var(--grade11-main);
+    }
+
+    /* ================= NỘI DUNG CHÍNH (LƯỚI 3 KHỐI) ================= */
+    .main-container {
+      width: 100%;
+      max-width: 1140px;
+      margin: -2.6rem auto 0;
+      padding: 0 1.25rem 3rem;
+      position: relative;
+      z-index: 3;
+      flex: 1;
+    }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1.5rem;
+      align-items: stretch;
+    }
+
+    .grade-card {
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border-soft);
+      box-shadow: var(--shadow-card);
+      padding: 1.75rem 1.6rem;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+    }
+
+    /* Thanh màu nhấn phía trên mỗi thẻ */
+    .grade-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 5px;
+      background: var(--card-accent);
+    }
+
+    .grade-card:hover {
+      transform: translateY(-6px);
+      box-shadow: var(--shadow-hover);
+      border-color: var(--card-border);
+    }
+
+    /* Gán biến màu riêng cho từng thẻ */
+    .card-10 {
+      --card-accent: var(--grade10-main);
+      --card-accent-dark: var(--grade10-dark);
+      --card-soft: var(--grade10-soft);
+      --card-border: var(--grade10-border);
+    }
+
+    .card-11 {
+      --card-accent: var(--grade11-main);
+      --card-accent-dark: var(--grade11-dark);
+      --card-soft: var(--grade11-soft);
+      --card-border: var(--grade11-border);
+    }
+
+    .card-12 {
+      --card-accent: var(--grade12-main);
+      --card-accent-dark: var(--grade12-dark);
+      --card-soft: var(--grade12-soft);
+      --card-border: var(--grade12-border);
+    }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.25rem;
+    }
+
+    .icon-box {
+      width: 58px;
+      height: 58px;
+      border-radius: 16px;
+      background-color: var(--card-soft);
+      border: 1px solid var(--card-border);
+      color: var(--card-accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.25s ease;
+    }
+
+    .grade-card:hover .icon-box {
+      transform: scale(1.06);
+    }
+
+    .grade-tag {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--card-accent);
+      background: var(--card-soft);
+      padding: 0.35rem 0.8rem;
+      border-radius: 999px;
+      border: 1px solid var(--card-border);
+    }
+
+    .card-title {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-bottom: 0.3rem;
+      line-height: 1.25;
+    }
+
+    .card-subtitle {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--card-accent);
+      margin-bottom: 1rem;
+    }
+
+    .card-desc {
+      font-size: 0.93rem;
+      color: var(--text-muted);
+      line-height: 1.65;
+      margin-bottom: 1.75rem;
+      flex-grow: 1;
+    }
+
+    /* Nút bấm lớn thân thiện màn hình cảm ứng */
+    .card-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      width: 100%;
+      padding: 0.92rem 1.25rem;
+      border-radius: var(--radius-md);
+      background-color: var(--card-accent);
+      color: #ffffff;
+      font-size: 1rem;
+      font-weight: 700;
+      text-decoration: none;
+      text-align: center;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.12);
+      transition: background-color 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .card-btn:hover {
+      background-color: var(--card-accent-dark);
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.18);
+    }
+
+    .card-btn:active {
+      transform: scale(0.98);
+    }
+
+    .card-btn:focus-visible {
+      outline: 3px solid var(--card-border);
+      outline-offset: 2px;
+    }
+
+    /* ================= THANH LƯU Ý TÁC PHONG LÀM BÀI ================= */
+    .notice-bar {
+      margin-top: 2rem;
+      background: var(--surface);
+      border: 1px solid var(--border-soft);
+      border-left: 4px solid var(--grade11-main);
+      border-radius: var(--radius-md);
+      padding: 1.15rem 1.4rem;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+      display: flex;
+      align-items: flex-start;
+      gap: 1rem;
+    }
+
+    .notice-icon {
+      flex-shrink: 0;
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--grade11-soft);
+      color: var(--grade11-main);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 0.1rem;
+    }
+
+    .notice-text h3 {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 0.25rem;
+    }
+
+    .notice-text p {
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+
+    /* ================= CHÂN TRANG (FOOTER) ================= */
+    .site-footer {
+      background: #ffffff;
+      border-top: 1px solid var(--border-soft);
+      padding: 1.75rem 1.25rem;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.92rem;
+    }
+
+    .footer-line-1 {
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 0.3rem;
+    }
+
+    .footer-line-2 {
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    /* ================= RESPONSIVE CHO TABLET VÀ ĐIỆN THOẠI ================= */
+    @media (max-width: 960px) {
+      .cards-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .card-12 {
+        grid-column: 1 / -1;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .hero-header {
+        padding: 2.5rem 1rem 4rem;
+      }
+
+      .school-badge {
+        font-size: 0.74rem;
+        padding: 0.4rem 0.9rem;
+      }
+
+      .guide-pill {
+        font-size: 0.88rem;
+        padding: 0.65rem 1rem;
+        border-radius: 16px;
+        text-align: left;
+      }
+
+      .main-container {
+        margin-top: -2.2rem;
+        padding: 0 1rem 2.25rem;
+      }
+
+      .cards-grid {
+        grid-template-columns: 1fr;
+        gap: 1.25rem;
+      }
+
+      .card-12 {
+        grid-column: auto;
+      }
+
+      .grade-card {
+        padding: 1.5rem 1.35rem;
+      }
+
+      .notice-bar {
+        flex-direction: column;
+        gap: 0.75rem;
+        padding: 1.1rem 1.15rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Phần Đầu trang (Header) -->
+  <header class="hero-header">
+    <!-- Họa tiết vòng benzen và quỹ đạo nguyên tử nội tuyến -->
+    <svg class="hero-bg-pattern" viewBox="0 0 1200 360" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <!-- Cụm vòng benzen bên trái -->
+      <g stroke="#ffffff" stroke-width="1.6">
+        <polygon points="110,45 155,70 155,120 110,145 65,120 65,70" />
+        <circle cx="110" cy="95" r="26" stroke-dasharray="5 4" />
+        <polygon points="155,120 200,145 200,195 155,220 110,195 110,145" />
+        <polygon points="65,120 110,145 110,195 65,220 20,195 20,145" />
+        <line x1="200" y1="145" x2="245" y2="120" />
+        <circle cx="245" cy="120" r="5" fill="#ffffff" />
+      </g>
+      <!-- Quỹ đạo nguyên tử bên phải -->
+      <g stroke="#ffffff" stroke-width="1.6" transform="translate(1030, 140)">
+        <ellipse cx="0" cy="0" rx="115" ry="42" transform="rotate(25)" />
+        <ellipse cx="0" cy="0" rx="115" ry="42" transform="rotate(-25)" />
+        <ellipse cx="0" cy="0" rx="115" ry="42" transform="rotate(85)" />
+        <circle cx="0" cy="0" r="10" fill="#ffffff" />
+        <circle cx="96" cy="44" r="5" fill="#ffffff" />
+        <circle cx="-90" cy="-42" r="5" fill="#ffffff" />
+      </g>
+      <!-- Liên kết phân tử mờ ở giữa -->
+      <g stroke="#ffffff" stroke-width="1.2" opacity="0.6">
+        <circle cx="420" cy="40" r="4" fill="#ffffff" />
+        <circle cx="475" cy="70" r="4" fill="#ffffff" />
+        <line x1="420" y1="40" x2="475" y2="70" />
+        <circle cx="760" cy="55" r="4" fill="#ffffff" />
+        <circle cx="810" cy="30" r="4" fill="#ffffff" />
+        <line x1="760" y1="55" x2="810" y2="30" />
+      </g>
+    </svg>
+
+    <div class="hero-content">
+      <div class="school-badge">
+        <span>TRƯỜNG THPT HƯƠNG KHÊ • TỔ HÓA HỌC</span>
+      </div>
+      <h1 class="hero-title">HỆ THỐNG BÀI TẬP CỦNG CỐ KIẾN THỨC HÓA HỌC</h1>
+      <p class="hero-subtitle">Chương trình Giáo dục phổ thông 2018 – Năm học 2026 – 2027</p>
+      <div class="guide-pill">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="10"></circle>
+          <path d="M12 16v-4"></path>
+          <path d="M12 8h.01"></path>
+        </svg>
+        <span>Các em chọn đúng khối lớp của mình bên dưới để bắt đầu làm bài trực tuyến.</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Phần Nội dung chính -->
+  <main class="main-container">
+    <section class="cards-grid" aria-label="Danh sách bài tập theo khối lớp">
+
+      <!-- Thẻ 1: Hóa học lớp 10 -->
+      <article class="grade-card card-10">
+        <div class="card-top">
+          <div class="icon-box" aria-hidden="true">
+            <!-- Icon SVG Nguyên tử -->
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="2.2" fill="currentColor"></circle>
+              <ellipse cx="12" cy="12" rx="10" ry="4.2" transform="rotate(30 12 12)"></ellipse>
+              <ellipse cx="12" cy="12" rx="10" ry="4.2" transform="rotate(-30 12 12)"></ellipse>
+              <ellipse cx="12" cy="12" rx="10" ry="4.2" transform="rotate(90 12 12)"></ellipse>
+            </svg>
+          </div>
+          <span class="grade-tag">Khối 10</span>
+        </div>
+        <h2 class="card-title">Hóa học 10</h2>
+        <p class="card-subtitle">Nền tảng hóa học đại cương</p>
+        <p class="card-desc">
+          Cấu tạo nguyên tử, Bảng tuần hoàn, Liên kết hóa học, Phản ứng oxi hóa – khử, Năng lượng hóa học, Tốc độ phản ứng và Nhóm halogen.
+        </p>
+        <a href="hoa10.html" class="card-btn">Vào làm bài Hóa 10 →</a>
+      </article>
+
+      <!-- Thẻ 2: Hóa học lớp 11 -->
+      <article class="grade-card card-11">
+        <div class="card-top">
+          <div class="icon-box" aria-hidden="true">
+            <!-- Icon SVG Bình tam giác phản ứng -->
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 3h6"></path>
+              <path d="M10 3v5.5L4.8 17.8A2.2 2.2 0 0 0 6.7 21h10.6a2.2 2.2 0 0 0 1.9-3.2L14 8.5V3"></path>
+              <path d="M6.8 15h10.4"></path>
+              <circle cx="10.5" cy="18" r="0.9" fill="currentColor"></circle>
+              <circle cx="14.2" cy="17.5" r="0.7" fill="currentColor"></circle>
+            </svg>
+          </div>
+          <span class="grade-tag">Khối 11</span>
+        </div>
+        <h2 class="card-title">Hóa học 11</h2>
+        <p class="card-subtitle">Cân bằng và mở đầu Hóa hữu cơ</p>
+        <p class="card-desc">
+          Cân bằng hóa học, Nitrogen và Sulfur, Đại cương hóa học hữu cơ, Hydrocarbon, Dẫn xuất halogen – Alcohol – Phenol và Hợp chất carbonyl – Carboxylic acid.
+        </p>
+        <a href="hoa11.html" class="card-btn">Vào làm bài Hóa 11 →</a>
+      </article>
+
+      <!-- Thẻ 3: Hóa học lớp 12 -->
+      <article class="grade-card card-12">
+        <div class="card-top">
+          <div class="icon-box" aria-hidden="true">
+            <!-- Icon SVG Cấu trúc phân tử -->
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="12 4 17.2 7 17.2 13 12 16 6.8 13 6.8 7"></polygon>
+              <circle cx="12" cy="10" r="2.2"></circle>
+              <line x1="12" y1="16" x2="12" y2="20"></line>
+              <line x1="17.2" y1="7" x2="20.5" y2="5"></line>
+              <line x1="6.8" y1="7" x2="3.5" y2="5"></line>
+              <circle cx="12" cy="20.5" r="1.2" fill="currentColor"></circle>
+              <circle cx="20.8" cy="4.8" r="1.2" fill="currentColor"></circle>
+              <circle cx="3.2" cy="4.8" r="1.2" fill="currentColor"></circle>
+            </svg>
+          </div>
+          <span class="grade-tag">Khối 12</span>
+        </div>
+        <h2 class="card-title">Hóa học 12</h2>
+        <p class="card-subtitle">Tổng ôn chuyên sâu và luyện thi</p>
+        <p class="card-desc">
+          Ester – Lipid, Carbohydrate, Hợp chất chứa nitrogen, Polymer, Pin điện và Điện phân, Đại cương kim loại, Nguyên tố nhóm IA – IIA và Phức chất.
+        </p>
+        <a href="hoa12.html" class="card-btn">Vào làm bài Hóa 12 →</a>
+      </article>
+
+    </section>
+
+    <!-- Thanh lưu ý tác phong làm bài -->
+    <aside class="notice-bar" aria-label="Lưu ý tác phong làm bài">
+      <div class="notice-icon" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 20h9"></path>
+          <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"></path>
+        </svg>
+      </div>
+      <div class="notice-text">
+        <h3>Lưu ý khi làm bài củng cố kiến thức</h3>
+        <p>
+          Các em hãy chuẩn bị giấy nháp và máy tính cầm tay, đọc kỹ từng yêu cầu của câu hỏi, tính toán cẩn thận trước khi chọn đáp án. Với những câu làm sai hoặc còn vướng mắc, hãy ghi chép lại vào vở để cùng thầy và các bạn trao đổi trực tiếp trên lớp.
+        </p>
+      </div>
+    </aside>
+  </main>
+
+  <!-- Phần Chân trang (Footer) -->
+  <footer class="site-footer">
+    <p class="footer-line-1">Hệ thống học liệu số môn Hóa học – Trường THPT Hương Khê, Hà Tĩnh</p>
+    <p class="footer-line-2">Biên soạn và phụ trách: GV. Lê Văn Quý</p>
+  </footer>
+
+</body>
+</html>
