@@ -438,3 +438,31 @@ function tm(s){clearInterval(TT);var t=s;$('tv').textContent=t+'s';TT=setInterva
 function sc(){var h='';P.s.forEach(function(v,i){h+='<div>Nhóm '+(i+1)+': <b>'+v+'</b> <button onclick="P.s['+i+']++;sc()">+1</button><button onclick="P.s['+i+']--;sc()">−1</button></div>'});$('scb').innerHTML=h}
 init();
 </script></body></html>
+<script>
+(function () {
+  if (window.location.search.includes('gv=1')) return;
+  const danhSachAn = [
+    'Xóa các câu đã chọn',
+    'Xóa toàn bộ câu trong mục này',
+    'Chỉnh sửa',
+    'Chọn tất cả',
+    'Bỏ chọn',
+    'Nạp từ File Word',
+    'Nạp JSON',
+    'Dán JSON từ AI',
+    'Xuất JSON',
+    'Xuất Word',
+    'Tạo Câu Lệnh AI'
+  ];
+  function anNutQuanTri() {
+    document.querySelectorAll('button, a, label').forEach(function (el) {
+      const txt = (el.textContent || '').trim();
+      if (txt.length < 60 && danhSachAn.some(function (tu) { return txt.includes(tu); })) {
+        el.style.display = 'none';
+      }
+    });
+  }
+  anNutQuanTri();
+  new MutationObserver(anNutQuanTri).observe(document.body, { childList: true, subtree: true });
+})();
+</script>
