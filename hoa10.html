@@ -466,3 +466,81 @@ init();
   new MutationObserver(anNutQuanTri).observe(document.body, { childList: true, subtree: true });
 })();
 </script>
+<script>
+window.addEventListener('load', function () {
+  setTimeout(async function () {
+    // Giữ nguyên dữ liệu đang thao tác nếu Thầy mở bằng link quản trị ?gv=1
+    if (window.location.search.includes('gv=1')) return;
+
+    function gopDuLieu(target, source) {
+      if (Array.isArray(target) && Array.isArray(source)) {
+        if (source.length === 0) return target;
+        if (target.length === 0) return source;
+        const daCo = new Set(target.map(function (item) {
+          return (item && typeof item === 'object' && item.id) ? 'id:' + item.id : JSON.stringify(item);
+        }));
+        const ketQua = target.slice();
+        source.forEach(function (item) {
+          const ma = (item && typeof item === 'object' && item.id) ? 'id:' + item.id : JSON.stringify(item);
+          if (!daCo.has(ma)) {
+            daCo.add(ma);
+            ketQua.push(item);
+          }
+        });
+        return ketQua;
+      }
+      if (target && typeof target === 'object' && !Array.isArray(target) &&
+          source && typeof source === 'object' && !Array.isArray(source)) {
+        const out = Object.assign({}, target);
+        Object.keys(source).forEach(function (k) {
+          out[k] = (k in out) ? gopDuLieu(out[k], source[k]) : source[k];
+        });
+        return out;
+      }
+      return (source !== undefined && source !== null && source !== '') ? source : target;
+    }
+
+    try {
+      // Tự động quét từ Bài 1 đến Bài 30 trên GitHub
+      const danhSachTai = [];
+      for (let i = 1; i <= 30; i++) {
+        danhSachTai.push(
+          fetch('hoa10-bai' + i + '-kntt.json?v=' + Date.now())
+            .then(function (res) { return res.ok ? res.json() : null; })
+            .catch(function () { return null; })
+        );
+      }
+      const cacBai = (await Promise.all(danhSachTai)).filter(Boolean);
+      if (cacBai.length === 0) return;
+
+      let targetKey = Object.keys(localStorage).find(function (k) {
+        const val = localStorage.getItem(k) || '';
+        return val.includes('Thành phần của nguyên tử') || val.includes('Cấu tạo nguyên tử');
+      });
+      if (!targetKey) {
+        targetKey = Object.keys(localStorage).find(function (k) {
+          const val = (localStorage.getItem(k) || '').trim();
+          return (val.startsWith('{') || val.startsWith('[')) && val.length > 50;
+        });
+      }
+      if (!targetKey) return;
+
+      let duLieuTong = null;
+      cacBai.forEach(function (bai) {
+        duLieuTong = duLieuTong ? gopDuLieu(duLieuTong, bai) : bai;
+      });
+
+      const chuoiMoi = JSON.stringify(duLieuTong);
+      const chuoiCu = localStorage.getItem(targetKey) || '';
+
+      if (chuoiCu !== chuoiMoi && sessionStorage.getItem('hoa10_so_bai') !== String(cacBai.length)) {
+        localStorage.setItem(targetKey, chuoiMoi);
+        sessionStorage.setItem('hoa10_so_bai', String(cacBai.length));
+        window.location.reload();
+      }
+    } catch (e) {
+      console.warn('Lỗi nạp tự động các bài Hóa 10:', e);
+    }
+  }, 300);
+});
+</script>
