@@ -1,0 +1,344 @@
+{
+ "bai1-muc1": [
+  {
+   "type": "mcq",
+   "q": "Phản ứng nào sau đây là phản ứng thuận nghịch?",
+   "o": [
+    "CH<sub>4</sub> + 2O<sub>2</sub> → CO<sub>2</sub> + 2H<sub>2</sub>O",
+    "NaOH + HCl → NaCl + H<sub>2</sub>O",
+    "N<sub>2</sub> + 3H<sub>2</sub> ⇌ 2NH<sub>3</sub>",
+    "2KClO<sub>3</sub> → 2KCl + 3O<sub>2</sub>"
+   ],
+   "a": 2,
+   "e": "[Biết] Phản ứng tổng hợp ammonia xảy ra theo cả hai chiều (kí hiệu ⇌) nên là phản ứng thuận nghịch."
+  },
+  {
+   "type": "tf",
+   "q": "Trong công nghiệp, ammonia được tổng hợp từ nitrogen và hydrogen theo phản ứng thuận nghịch: N<sub>2</sub>(g) + 3H<sub>2</sub>(g) ⇌ 2NH<sub>3</sub>(g), Δ<sub>r</sub>H°<sub>298</sub> = −91,8 kJ. Xét tính đúng/sai của các phát biểu sau:",
+   "o": [
+    "Tăng áp suất của hệ làm cân bằng chuyển dịch theo chiều thuận",
+    "Tăng nhiệt độ của hệ làm cân bằng chuyển dịch theo chiều thuận",
+    "Dùng chất xúc tác làm cân bằng chuyển dịch theo chiều thuận",
+    "Biểu thức hằng số cân bằng là K<sub>C</sub> = [NH<sub>3</sub>]<sup>2</sup>/([N<sub>2</sub>][H<sub>2</sub>]<sup>3</sup>)"
+   ],
+   "a": [
+    true,
+    false,
+    false,
+    true
+   ],
+   "e": "[Hiểu] Tăng áp suất: cân bằng chuyển dịch theo chiều giảm số mol khí (chiều thuận). Phản ứng thuận toả nhiệt nên tăng nhiệt độ làm cân bằng chuyển dịch theo chiều nghịch. Chất xúc tác không làm chuyển dịch cân bằng."
+  },
+  {
+   "type": "short",
+   "q": "Ở 445 °C, trong bình kín dung tích 10 L, phản ứng H<sub>2</sub>(g) + I<sub>2</sub>(g) ⇌ 2HI(g) đạt trạng thái cân bằng với nồng độ các chất là [H<sub>2</sub>] = 0,02 M; [I<sub>2</sub>] = 0,02 M; [HI] = 0,16 M. Tính hằng số cân bằng K<sub>C</sub> của phản ứng ở nhiệt độ này (làm tròn đến hàng đơn vị).",
+   "a": "64",
+   "e": "[Vận dụng] K<sub>C</sub> = [HI]<sup>2</sup>/([H<sub>2</sub>][I<sub>2</sub>]) = 0,16<sup>2</sup>/(0,02 × 0,02) = 64."
+  }
+ ],
+ "bai2-muc1": [
+  {
+   "type": "mcq",
+   "q": "Chất nào sau đây là chất điện li mạnh khi tan trong nước?",
+   "o": [
+    "CH<sub>3</sub>COOH",
+    "Na<sub>2</sub>SO<sub>4</sub>",
+    "HF",
+    "C<sub>2</sub>H<sub>5</sub>OH"
+   ],
+   "a": 1,
+   "e": "[Biết] Muối tan sodium sulfate (Na<sub>2</sub>SO<sub>4</sub>) là chất điện li mạnh, phân li hoàn toàn trong nước thành các ion Na<sup>+</sup> và SO<sub>4</sub><sup>2−</sup>. Hai acid CH<sub>3</sub>COOH và HF là chất điện li yếu, còn ethanol (C<sub>2</sub>H<sub>5</sub>OH) là chất không điện li."
+  },
+  {
+   "type": "mcq",
+   "q": "Phương trình điện li nào sau đây được biểu diễn đúng cho chất điện li yếu ethanoic acid (CH<sub>3</sub>COOH) trong dung dịch nước?",
+   "o": [
+    "CH<sub>3</sub>COOH → CH<sub>3</sub>COO<sup>−</sup> + H<sup>+</sup>",
+    "CH<sub>3</sub>COOH ⇌ CH<sub>3</sub>CO<sup>+</sup> + OH<sup>−</sup>",
+    "CH<sub>3</sub>COOH → CH<sub>3</sub><sup>+</sup> + HCOO<sup>−</sup>",
+    "CH<sub>3</sub>COOH ⇌ CH<sub>3</sub>COO<sup>−</sup> + H<sup>+</sup>"
+   ],
+   "a": 3,
+   "e": "[Biết] Ethanoic acid (CH<sub>3</sub>COOH) là acid yếu, chỉ phân li một phần thành ion CH<sub>3</sub>COO<sup>−</sup> và H<sup>+</sup> nên phương trình điện li phải biểu diễn bằng mũi tên thuận nghịch: CH<sub>3</sub>COOH ⇌ CH<sub>3</sub>COO<sup>−</sup> + H<sup>+</sup>."
+  },
+  {
+   "type": "mcq",
+   "q": "Học sinh tiến hành thí nghiệm thử tính dẫn điện của ba dung dịch có cùng nồng độ 0,1 M ở 25 °C bằng mạch điện có bóng đèn giống nhau như hình vẽ:<br><svg viewBox='0 0 360 154' width='360'><line x1='38' y1='22' x2='50' y2='22' stroke='currentColor'/><line x1='66' y1='22' x2='78' y2='22' stroke='currentColor'/><circle cx='58' cy='22' r='8' fill='none' stroke='currentColor'/><line x1='38' y1='22' x2='38' y2='96' stroke='currentColor' stroke-width='2'/><line x1='78' y1='22' x2='78' y2='96' stroke='currentColor' stroke-width='2'/><path d='M26,64 L26,112 L90,112 L90,64' fill='none' stroke='currentColor' stroke-width='1.5'/><line x1='26' y1='80' x2='90' y2='80' stroke='currentColor' stroke-dasharray='3,2'/><text x='58' y='132' text-anchor='middle' font-size='12' fill='currentColor'>(1) Không sáng</text><text x='58' y='148' text-anchor='middle' font-size='12' fill='currentColor'>C2H5OH</text><line x1='158' y1='22' x2='170' y2='22' stroke='currentColor'/><line x1='186' y1='22' x2='198' y2='22' stroke='currentColor'/><circle cx='178' cy='22' r='8' fill='none' stroke='currentColor'/><line x1='178' y1='8' x2='178' y2='11' stroke='currentColor'/><line x1='166' y1='12' x2='169' y2='14' stroke='currentColor'/><line x1='190' y1='12' x2='187' y2='14' stroke='currentColor'/><line x1='158' y1='22' x2='158' y2='96' stroke='currentColor' stroke-width='2'/><line x1='198' y1='22' x2='198' y2='96' stroke='currentColor' stroke-width='2'/><path d='M146,64 L146,112 L210,112 L210,64' fill='none' stroke='currentColor' stroke-width='1.5'/><line x1='146' y1='80' x2='210' y2='80' stroke='currentColor' stroke-dasharray='3,2'/><text x='178' y='132' text-anchor='middle' font-size='12' fill='currentColor'>(2) Sáng mờ</text><text x='178' y='148' text-anchor='middle' font-size='12' fill='currentColor'>CH3COOH</text><line x1='278' y1='22' x2='290' y2='22' stroke='currentColor'/><line x1='306' y1='22' x2='318' y2='22' stroke='currentColor'/><circle cx='298' cy='22' r='8' fill='none' stroke='currentColor'/><line x1='298' y1='4' x2='298' y2='10' stroke='currentColor' stroke-width='1.5'/><line x1='283' y1='8' x2='288' y2='13' stroke='currentColor' stroke-width='1.5'/><line x1='313' y1='8' x2='308' y2='13' stroke='currentColor' stroke-width='1.5'/><line x1='281' y1='22' x2='287' y2='22' stroke='currentColor' stroke-width='1.5'/><line x1='309' y1='22' x2='315' y2='22' stroke='currentColor' stroke-width='1.5'/><line x1='278' y1='22' x2='278' y2='96' stroke='currentColor' stroke-width='2'/><line x1='318' y1='22' x2='318' y2='96' stroke='currentColor' stroke-width='2'/><path d='M266,64 L266,112 L330,112 L330,64' fill='none' stroke='currentColor' stroke-width='1.5'/><line x1='266' y1='80' x2='330' y2='80' stroke='currentColor' stroke-dasharray='3,2'/><text x='298' y='132' text-anchor='middle' font-size='12' fill='currentColor'>(3) Sáng tỏ</text><text x='298' y='148' text-anchor='middle' font-size='12' fill='currentColor'>NaCl</text></svg><br>Dựa vào độ sáng của bóng đèn, thứ tự phân loại ba chất tan trong cốc (1), (2), (3) lần lượt là",
+   "o": [
+    "chất không điện li, chất điện li yếu, chất điện li mạnh",
+    "chất điện li yếu, chất không điện li, chất điện li mạnh",
+    "chất không điện li, chất điện li mạnh, chất điện li yếu",
+    "chất điện li mạnh, chất điện li yếu, chất không điện li"
+   ],
+   "a": 0,
+   "e": "[Hiểu] Ở cùng nồng độ 0,1 M: cốc (1) đèn không sáng chứng tỏ C<sub>2</sub>H<sub>5</sub>OH không phân li ra ion (chất không điện li); cốc (2) đèn sáng mờ chứng tỏ CH<sub>3</sub>COOH chỉ phân li một phần tạo ít ion (chất điện li yếu); cốc (3) đèn sáng tỏ chứng tỏ NaCl phân li hoàn toàn tạo nhiều ion tự do (chất điện li mạnh)."
+  },
+  {
+   "type": "tf",
+   "q": "Trong y tế và đời sống, nước muối sinh lí chứa NaCl, giấm ăn chứa ethanoic acid (CH<sub>3</sub>COOH), cồn sát khuẩn chứa ethanol (C<sub>2</sub>H<sub>5</sub>OH) và dung dịch H<sub>2</sub>SO<sub>4</sub> dùng trong ắc quy có tính dẫn điện rất khác nhau. Cho bảng thông tin của bốn dung dịch trong nước ở 25 °C:<table border='1'><tr><td>Dung dịch</td><td>NaCl</td><td>H<sub>2</sub>SO<sub>4</sub></td><td>CH<sub>3</sub>COOH</td><td>C<sub>2</sub>H<sub>5</sub>OH</td></tr><tr><td>Nồng độ mol (M)</td><td>0,15</td><td>0,05</td><td>0,10</td><td>0,10</td></tr></table>Xét tính đúng/sai của các phát biểu sau:",
+   "o": [
+    "NaCl và H<sub>2</sub>SO<sub>4</sub> đều là chất điện li mạnh, phân li hoàn toàn thành ion khi tan trong nước",
+    "Dung dịch C<sub>2</sub>H<sub>5</sub>OH 0,10 M dẫn điện tốt do phân tử ethanol phân li hoàn toàn tạo ra ion OH<sup>−</sup>",
+    "Trong dung dịch CH<sub>3</sub>COOH 0,10 M có chứa cả phân tử CH<sub>3</sub>COOH chưa phân li cùng các ion CH<sub>3</sub>COO<sup>−</sup> và H<sup>+</sup> (bỏ qua sự điện li của nước)",
+    "Coi H<sub>2</sub>SO<sub>4</sub> phân li hoàn toàn cả hai nấc, tổng nồng độ mol của tất cả các ion trong dung dịch NaCl 0,15 M bằng 0,30 M và lớn hơn trong dung dịch H<sub>2</sub>SO<sub>4</sub> 0,05 M"
+   ],
+   "a": [
+    true,
+    false,
+    true,
+    true
+   ],
+   "e": "[Hiểu] a) Đúng, muối tan NaCl và acid mạnh H<sub>2</sub>SO<sub>4</sub> đều là chất điện li mạnh.<br>b) Sai, ethanol (C<sub>2</sub>H<sub>5</sub>OH) là chất không điện li, không phân li ra ion OH<sup>−</sup> nên dung dịch không dẫn điện.<br>c) Đúng, CH<sub>3</sub>COOH là chất điện li yếu nên trong dung dịch tồn tại cân bằng CH<sub>3</sub>COOH ⇌ CH<sub>3</sub>COO<sup>−</sup> + H<sup>+</sup> gồm cả phân tử và các ion.<br>d) Đúng, NaCl 0,15 M phân li tạo 0,15 M Na<sup>+</sup> và 0,15 M Cl<sup>−</sup> (tổng 0,30 M); H<sub>2</sub>SO<sub>4</sub> 0,05 M phân li tạo 0,10 M H<sup>+</sup> và 0,05 M SO<sub>4</sub><sup>2−</sup> (tổng 0,15 M). Vậy 0,30 M lớn hơn 0,15 M."
+  },
+  {
+   "type": "short",
+   "q": "Để chuẩn bị dung dịch chất điện li cho thí nghiệm phân tích, học sinh hòa tan hoàn toàn 14,2 gam sodium sulfate (Na<sub>2</sub>SO<sub>4</sub>) khan và 5,85 gam sodium chloride (NaCl) vào nước cất, thu được 500 mL dung dịch X. Coi cả hai muối đều là chất điện li mạnh phân li hoàn toàn trong nước. Tính nồng độ mol (theo đơn vị mol/L) của ion Na<sup>+</sup> trong dung dịch X (làm tròn kết quả đến hàng phần mười).",
+   "a": "0,6",
+   "e": "[Vận dụng] Số mol Na<sub>2</sub>SO<sub>4</sub> (M = 2 × 23 + 32 + 4 × 16 = 142 g/mol) là: 14,2 / 142 = 0,10 mol → điện li tạo 2 × 0,10 = 0,20 mol ion Na<sup>+</sup>.<br>Số mol NaCl (M = 23 + 35,5 = 58,5 g/mol) là: 5,85 / 58,5 = 0,10 mol → điện li tạo 0,10 mol ion Na<sup>+</sup>.<br>Tổng số mol ion Na<sup>+</sup> trong 500 mL (0,5 L) dung dịch X là: 0,20 + 0,10 = 0,30 mol.<br>Nồng độ mol của ion Na<sup>+</sup> trong dung dịch X là: 0,30 / 0,5 = 0,6 mol/L."
+  }
+ ],
+ "bai2-muc2": [
+  {
+   "type": "mcq",
+   "q": "Theo thuyết acid – base của Brønsted – Lowry, acid và base được định nghĩa lần lượt là chất",
+   "o": [
+    "phân li ra ion H<sup>+</sup> và chất phân li ra ion OH<sup>−</sup>",
+    "nhận proton (H<sup>+</sup>) và chất cho proton (H<sup>+</sup>)",
+    "cho proton (H<sup>+</sup>) và chất nhận proton (H<sup>+</sup>)",
+    "nhường electron và chất nhận electron"
+   ],
+   "a": 2,
+   "e": "[Biết] Theo thuyết acid – base của Brønsted – Lowry, acid là chất cho proton (H<sup>+</sup>) và base là chất nhận proton (H<sup>+</sup>)."
+  },
+  {
+   "type": "mcq",
+   "q": "Khi hòa tan khí ammonia (NH<sub>3</sub>) vào nước xảy ra cân bằng: NH<sub>3</sub> + H<sub>2</sub>O ⇌ NH<sub>4</sub><sup>+</sup> + OH<sup>−</sup>. Theo thuyết Brønsted – Lowry, trong phản ứng thuận, chất đóng vai trò là base và acid liên hợp của nó lần lượt là",
+   "o": [
+    "NH<sub>3</sub> và NH<sub>4</sub><sup>+</sup>",
+    "H<sub>2</sub>O và OH<sup>−</sup>",
+    "NH<sub>3</sub> và OH<sup>−</sup>",
+    "H<sub>2</sub>O và NH<sub>4</sub><sup>+</sup>"
+   ],
+   "a": 0,
+   "e": "[Biết] Ở chiều thuận, phân tử NH<sub>3</sub> nhận proton H<sup>+</sup> từ H<sub>2</sub>O để tạo thành ion NH<sub>4</sub><sup>+</sup>. Do đó NH<sub>3</sub> đóng vai trò là base và NH<sub>4</sub><sup>+</sup> là acid liên hợp của nó."
+  },
+  {
+   "type": "mcq",
+   "q": "Ion hydrogencarbonate (HCO<sub>3</sub><sup>−</sup>) có vai trò quan trọng trong việc duy trì ổn định môi trường máu và được biểu diễn qua hai quá trình chuyển proton (H<sup>+</sup>) với nước ở sơ đồ sau:<br><svg viewBox='0 0 360 124' width='360'><text x='18' y='44' font-size='12' fill='currentColor'>(1) HCO3−  +  H2O  ⇌  H2CO3  +  OH−</text><path d='M120,28 Q88,10 60,28' fill='none' stroke='currentColor' stroke-width='1.4'/><polygon points='56,31 64,29 60,23' fill='currentColor'/><text x='88' y='14' text-anchor='middle' font-size='12' fill='currentColor'>cho H+</text><text x='18' y='104' font-size='12' fill='currentColor'>(2) HCO3−  +  H2O  ⇌  CO32−  +  H3O+</text><path d='M60,88 Q88,70 120,88' fill='none' stroke='currentColor' stroke-width='1.4'/><polygon points='124,91 120,83 116,89' fill='currentColor'/><text x='88' y='74' text-anchor='middle' font-size='12' fill='currentColor'>cho H+</text></svg><br>Theo thuyết Brønsted – Lowry, nhận xét nào sau đây về vai trò của ion HCO<sub>3</sub><sup>−</sup> là đúng?",
+   "o": [
+    "Ion HCO<sub>3</sub><sup>−</sup> đóng vai trò là acid ở cả hai quá trình (1) và (2)",
+    "Ion HCO<sub>3</sub><sup>−</sup> đóng vai trò là base ở cả hai quá trình (1) và (2)",
+    "Ion HCO<sub>3</sub><sup>−</sup> là acid ở quá trình (1) và là base ở quá trình (2)",
+    "Ion HCO<sub>3</sub><sup>−</sup> là base ở quá trình (1), là acid ở quá trình (2) nên là chất lưỡng tính"
+   ],
+   "a": 3,
+   "e": "[Hiểu] Theo sơ đồ, ở quá trình (1) ion HCO<sub>3</sub><sup>−</sup> nhận H<sup>+</sup> từ nước nên đóng vai trò là base; ở quá trình (2) ion HCO<sub>3</sub><sup>−</sup> cho H<sup>+</sup> sang nước nên đóng vai trò là acid. Vì vừa có khả năng nhận proton vừa có khả năng cho proton nên HCO<sub>3</sub><sup>−</sup> là chất lưỡng tính."
+  },
+  {
+   "type": "tf",
+   "q": "Thuyết Brønsted – Lowry mở rộng khái niệm acid – base cho cả phân tử và ion, giải thích được tính chất của nhiều dung dịch thực tiễn như giấm ăn, nước giặt chứa Na<sub>2</sub>CO<sub>3</sub> hay dung dịch phân đạm NH<sub>4</sub>Cl. Bảng dưới đây ghi bốn cân bằng acid – base trong dung dịch nước:<table border='1'><tr><td>Số thứ tự</td><td>Phương trình cân bằng</td></tr><tr><td>(1)</td><td>CH<sub>3</sub>COOH + H<sub>2</sub>O ⇌ CH<sub>3</sub>COO<sup>−</sup> + H<sub>3</sub>O<sup>+</sup></td></tr><tr><td>(2)</td><td>CO<sub>3</sub><sup>2−</sup> + H<sub>2</sub>O ⇌ HCO<sub>3</sub><sup>−</sup> + OH<sup>−</sup></td></tr><tr><td>(3)</td><td>NH<sub>4</sub><sup>+</sup> + H<sub>2</sub>O ⇌ NH<sub>3</sub> + H<sub>3</sub>O<sup>+</sup></td></tr><tr><td>(4)</td><td>HS<sup>−</sup> + H<sub>2</sub>O ⇌ H<sub>2</sub>S + OH<sup>−</sup></td></tr></table>Xét tính đúng/sai của các phát biểu sau:",
+   "o": [
+    "Ở chiều thuận của phản ứng (1), CH<sub>3</sub>COOH cho proton nên là acid, còn H<sub>2</sub>O nhận proton nên là base",
+    "Trong cả bốn phản ứng ở bảng trên, phân tử nước (H<sub>2</sub>O) đều đóng cùng một vai trò là base nhận proton",
+    "Các cặp acid – base liên hợp xuất hiện trong phản ứng (2) và (3) lần lượt bao gồm HCO<sub>3</sub><sup>−</sup>/CO<sub>3</sub><sup>2−</sup> và NH<sub>4</sub><sup>+</sup>/NH<sub>3</sub>",
+    "Ion CO<sub>3</sub><sup>2−</sup> trong phản ứng (2) có khả năng nhận proton từ nước tạo ion OH<sup>−</sup> nên làm dung dịch Na<sub>2</sub>CO<sub>3</sub> có môi trường base dù trong công thức Na<sub>2</sub>CO<sub>3</sub> không chứa nhóm OH"
+   ],
+   "a": [
+    true,
+    false,
+    true,
+    true
+   ],
+   "e": "[Hiểu] a) Đúng, ở phản ứng (1) chiều thuận, CH<sub>3</sub>COOH cho H<sup>+</sup> tạo CH<sub>3</sub>COO<sup>−</sup> (acid) và H<sub>2</sub>O nhận H<sup>+</sup> tạo H<sub>3</sub>O<sup>+</sup> (base).<br>b) Sai, ở phản ứng (1) và (3) nước nhận H<sup>+</sup> đóng vai trò là base, nhưng ở phản ứng (2) và (4) nước cho H<sup>+</sup> tạo OH<sup>−</sup> nên đóng vai trò là acid.<br>c) Đúng, HCO<sub>3</sub><sup>−</sup>/CO<sub>3</sub><sup>2−</sup> và NH<sub>4</sub><sup>+</sup>/NH<sub>3</sub> là các cặp acid – base liên hợp (hơn kém nhau một proton H<sup>+</sup>).<br>d) Đúng, thuyết Brønsted – Lowry giải thích tổng quát được tính base của những ion như CO<sub>3</sub><sup>2−</sup> (nhận H<sup>+</sup> từ H<sub>2</sub>O tạo OH<sup>−</sup>) mà không yêu cầu phân tử ban đầu phải có sẵn nhóm OH."
+  },
+  {
+   "type": "short",
+   "q": "Trong phòng thí nghiệm, học sinh pha 100 mL dung dịch ethanoic acid (CH<sub>3</sub>COOH) nồng độ 0,10 M để khảo sát cân bằng cho – nhận proton: CH<sub>3</sub>COOH + H<sub>2</sub>O ⇌ CH<sub>3</sub>COO<sup>−</sup> + H<sub>3</sub>O<sup>+</sup>. Thực nghiệm ở 25 °C xác định được ở trạng thái cân bằng có 1,3% số phân tử CH<sub>3</sub>COOH ban đầu đã cho proton để tạo thành ion H<sub>3</sub>O<sup>+</sup>. Tính nồng độ mol của ion H<sub>3</sub>O<sup>+</sup> ở trạng thái cân bằng theo đơn vị mmol/L (biết 1 mol/L = 1000 mmol/L, làm tròn kết quả đến hàng phần mười).",
+   "a": "1,3",
+   "e": "[Vận dụng] Theo phương trình phản ứng CH<sub>3</sub>COOH + H<sub>2</sub>O ⇌ CH<sub>3</sub>COO<sup>−</sup> + H<sub>3</sub>O<sup>+</sup>, cứ 1 phân tử CH<sub>3</sub>COOH cho proton tạo thành 1 ion H<sub>3</sub>O<sup>+</sup>.<br>Với 1,3% số phân tử CH<sub>3</sub>COOH 0,10 M đã chuyển proton, nồng độ ion H<sub>3</sub>O<sup>+</sup> ở trạng thái cân bằng là:<br>[H<sub>3</sub>O<sup>+</sup>] = 0,10 × 1,3 / 100 = 0,0013 mol/L.<br>Đổi sang đơn vị mmol/L: 0,0013 × 1000 = 1,3 mmol/L."
+  }
+ ],
+ "bai2-muc3": [
+  {
+   "type": "mcq",
+   "q": "Ở 25 °C, một dung dịch nước có nồng độ ion H<sup>+</sup> là [H<sup>+</sup>] = 10<sup>−3</sup> M. Giá trị pH và môi trường của dung dịch này lần lượt là",
+   "o": [
+    "pH = 11, môi trường base",
+    "pH = 3, môi trường acid",
+    "pH = 3, môi trường base",
+    "pH = −3, môi trường acid"
+   ],
+   "a": 1,
+   "e": "[Biết] Áp dụng công thức pH = −lg[H<sup>+</sup>] = −lg(10<sup>−3</sup>) = 3. Vì pH nhỏ hơn 7 ở 25 °C nên dung dịch có môi trường acid."
+  },
+  {
+   "type": "mcq",
+   "q": "Trong cơ thể người khỏe mạnh, giá trị pH của máu được duy trì rất ổn định trong khoảng hẹp nào sau đây?",
+   "o": [
+    "1,5 đến 2,0",
+    "5,5 đến 6,0",
+    "7,35 đến 7,45",
+    "9,0 đến 9,5"
+   ],
+   "a": 2,
+   "e": "[Biết] Giá trị pH của máu người khỏe mạnh luôn được duy trì ổn định trong khoảng rất hẹp từ 7,35 đến 7,45; nếu pH máu thay đổi ngoài khoảng này sẽ ảnh hưởng nghiêm trọng đến sức khỏe."
+  },
+  {
+   "type": "mcq",
+   "q": "Quan sát vị trí của bốn dung dịch A, B, C và D ở 25 °C được đánh dấu trên thang pH dưới đây:<br><svg viewBox='0 0 360 116' width='360'><line x1='24' y1='64' x2='336' y2='64' stroke='currentColor' stroke-width='2'/><line x1='30' y1='58' x2='30' y2='70' stroke='currentColor'/><text x='30' y='86' text-anchor='middle' font-size='12' fill='currentColor'>0</text><line x1='73' y1='58' x2='73' y2='70' stroke='currentColor'/><text x='73' y='86' text-anchor='middle' font-size='12' fill='currentColor'>2</text><line x1='180' y1='56' x2='180' y2='72' stroke='currentColor' stroke-width='1.5'/><text x='180' y='86' text-anchor='middle' font-size='12' fill='currentColor'>7</text><line x1='223' y1='58' x2='223' y2='70' stroke='currentColor'/><text x='223' y='86' text-anchor='middle' font-size='12' fill='currentColor'>9</text><line x1='309' y1='58' x2='309' y2='70' stroke='currentColor'/><text x='309' y='86' text-anchor='middle' font-size='12' fill='currentColor'>13</text><line x1='330' y1='58' x2='330' y2='70' stroke='currentColor'/><text x='330' y='86' text-anchor='middle' font-size='12' fill='currentColor'>14</text><circle cx='73' cy='64' r='4' fill='currentColor'/><text x='73' y='44' text-anchor='middle' font-size='13' fill='currentColor'>A</text><circle cx='180' cy='64' r='4' fill='currentColor'/><text x='180' y='44' text-anchor='middle' font-size='13' fill='currentColor'>B</text><circle cx='223' cy='64' r='4' fill='currentColor'/><text x='223' y='44' text-anchor='middle' font-size='13' fill='currentColor'>C</text><circle cx='309' cy='64' r='4' fill='currentColor'/><text x='309' y='44' text-anchor='middle' font-size='13' fill='currentColor'>D</text><text x='100' y='108' text-anchor='middle' font-size='12' fill='currentColor'>Acid</text><text x='180' y='108' text-anchor='middle' font-size='12' fill='currentColor'>Trung tính</text><text x='262' y='108' text-anchor='middle' font-size='12' fill='currentColor'>Base</text></svg><br>Nhận xét nào sau đây về bốn dung dịch A, B, C và D là đúng?",
+   "o": [
+    "Nồng độ ion H<sup>+</sup> trong dung dịch A lớn gấp 10<sup>5</sup> lần trong dung dịch B và dung dịch D làm phenolphthalein chuyển màu hồng",
+    "Dung dịch A có tính base mạnh nhất, còn dung dịch D có tính acid mạnh nhất",
+    "Trong dung dịch C có nồng độ ion H<sup>+</sup> lớn hơn nồng độ ion OH<sup>−</sup>",
+    "Nồng độ ion OH<sup>−</sup> trong dung dịch D bằng 10<sup>−13</sup> M và nhỏ hơn trong dung dịch B"
+   ],
+   "a": 0,
+   "e": "[Hiểu] Dung dịch A có pH = 2 nên [H<sup>+</sup>] = 10<sup>−2</sup> M; dung dịch B có pH = 7 nên [H<sup>+</sup>] = 10<sup>−7</sup> M; tỉ số [H<sup>+</sup>]<sub>A</sub> / [H<sup>+</sup>]<sub>B</sub> = 10<sup>−2</sup> / 10<sup>−7</sup> = 10<sup>5</sup> lần. Dung dịch D có pH = 13 (môi trường base mạnh) nên làm chất chỉ thị phenolphthalein chuyển màu hồng."
+  },
+  {
+   "type": "tf",
+   "q": "Trong nông nghiệp, y học và đời sống, việc xác định giá trị pH giúp đánh giá chất lượng đất trồng, nước sinh hoạt và tình trạng cơ thể. Bảng dưới đây ghi kết quả đo pH ở 25 °C của bốn mẫu dung dịch thực tiễn:<table border='1'><tr><td>Mẫu</td><td>(1) Dịch vị dạ dày</td><td>(2) Nước chiết đất phèn</td><td>(3) Nước uống tinh khiết</td><td>(4) Nước vôi trong pha loãng</td></tr><tr><td>Giá trị pH</td><td>2,0</td><td>4,0</td><td>7,0</td><td>12,0</td></tr></table>Xét tính đúng/sai của các phát biểu sau:",
+   "o": [
+    "Mẫu (1) và mẫu (2) đều có môi trường acid, mẫu (3) có môi trường trung tính, còn mẫu (4) có môi trường base",
+    "Mẫu (1) có nồng độ ion H<sup>+</sup> nhỏ hơn mẫu (2) vì giá trị pH của mẫu (1) nhỏ hơn mẫu (2)",
+    "Ở 25 °C, nồng độ ion OH<sup>−</sup> trong mẫu (4) bằng 0,01 M",
+    "Để cải tạo loại đất chua ở mẫu (2) cho phù hợp với nhiều loại cây trồng (pH thích hợp khoảng 6,0 đến 7,0), người nông dân có thể bón vôi chứa CaO hoặc Ca(OH)<sub>2</sub> để trung hòa bớt acid và nâng cao giá trị pH của đất"
+   ],
+   "a": [
+    true,
+    false,
+    true,
+    true
+   ],
+   "e": "[Hiểu] a) Đúng, ở 25 °C mẫu (1) và (2) có pH nhỏ hơn 7 (môi trường acid), mẫu (3) có pH = 7 (trung tính) và mẫu (4) có pH lớn hơn 7 (môi trường base).<br>b) Sai, pH = −lg[H<sup>+</sup>] nên pH càng nhỏ thì nồng độ ion H<sup>+</sup> càng lớn; mẫu (1) có [H<sup>+</sup>] = 10<sup>−2</sup> M lớn gấp 100 lần mẫu (2) có [H<sup>+</sup>] = 10<sup>−4</sup> M.<br>c) Đúng, mẫu (4) có pH = 12,0 nên [H<sup>+</sup>] = 10<sup>−12</sup> M; suy ra [OH<sup>−</sup>] = 10<sup>−14</sup> / 10<sup>−12</sup> = 10<sup>−2</sup> = 0,01 M.<br>d) Đúng, vôi (CaO, Ca(OH)<sub>2</sub>) có tính base sẽ phản ứng trung hòa bớt ion H<sup>+</sup> trong đất phèn chua, làm tăng pH của đất."
+  },
+  {
+   "type": "short",
+   "q": "Trong phòng thí nghiệm, học sinh trộn 200 mL dung dịch NaOH 0,04 M với 300 mL dung dịch HCl 0,01 M ở 25 °C, thu được 500 mL dung dịch X. Coi thể tích dung dịch không thay đổi đáng kể khi trộn và ở 25 °C có [H<sup>+</sup>][OH<sup>−</sup>] = 10<sup>−14</sup>. Tính giá trị pH của dung dịch X (làm tròn kết quả đến hàng đơn vị).",
+   "a": "12",
+   "e": "[Vận dụng] Số mol các chất trước khi trộn là: n(NaOH) = n(OH<sup>−</sup>) = 0,2 × 0,04 = 0,008 mol; n(HCl) = n(H<sup>+</sup>) = 0,3 × 0,01 = 0,003 mol.<br>Phản ứng trung hòa: H<sup>+</sup> + OH<sup>−</sup> → H<sub>2</sub>O.<br>Ion OH<sup>−</sup> còn dư sau phản ứng là: n(OH<sup>−</sup> dư) = 0,008 − 0,003 = 0,005 mol.<br>Nồng độ ion OH<sup>−</sup> trong 500 mL (0,5 L) dung dịch X là: [OH<sup>−</sup>] = 0,005 / 0,5 = 0,01 M = 10<sup>−2</sup> M.<br>Nồng độ ion H<sup>+</sup> ở 25 °C là: [H<sup>+</sup>] = 10<sup>−14</sup> / 10<sup>−2</sup> = 10<sup>−12</sup> M → pH = −lg(10<sup>−12</sup>) = 12."
+  }
+ ],
+ "bai2-muc4": [
+  {
+   "type": "mcq",
+   "q": "Ở 25 °C, dung dịch muối nào sau đây có môi trường base (pH lớn hơn 7) do sự thủy phân của ion trong nước?",
+   "o": [
+    "NaCl",
+    "NH<sub>4</sub>Cl",
+    "KNO<sub>3</sub>",
+    "Na<sub>2</sub>CO<sub>3</sub>"
+   ],
+   "a": 3,
+   "e": "[Biết] Muối Na<sub>2</sub>CO<sub>3</sub> tạo từ base mạnh và acid yếu; trong nước, ion CO<sub>3</sub><sup>2−</sup> bị thủy phân theo cân bằng CO<sub>3</sub><sup>2−</sup> + H<sub>2</sub>O ⇌ HCO<sub>3</sub><sup>−</sup> + OH<sup>−</sup> làm dung dịch có môi trường base (pH lớn hơn 7). NaCl và KNO<sub>3</sub> có môi trường trung tính, còn NH<sub>4</sub>Cl có môi trường acid."
+  },
+  {
+   "type": "mcq",
+   "q": "Khi hòa tan muối ammonium chloride (NH<sub>4</sub>Cl) vào nước, dung dịch thu được có môi trường acid (làm quỳ tím hóa đỏ) là do xảy ra quá trình thủy phân nào sau đây?",
+   "o": [
+    "Cl<sup>−</sup> + H<sub>2</sub>O ⇌ HCl + OH<sup>−</sup>",
+    "NH<sub>4</sub><sup>+</sup> + H<sub>2</sub>O ⇌ NH<sub>3</sub> + H<sub>3</sub>O<sup>+</sup>",
+    "NH<sub>4</sub><sup>+</sup> + H<sub>2</sub>O ⇌ NH<sub>3</sub> + OH<sup>−</sup>",
+    "Cl<sup>−</sup> + H<sub>2</sub>O ⇌ HCl + H<sub>3</sub>O<sup>+</sup>"
+   ],
+   "a": 1,
+   "e": "[Biết] Trong dung dịch NH<sub>4</sub>Cl, ion Cl<sup>−</sup> không bị thủy phân, còn ion NH<sub>4</sub><sup>+</sup> bị thủy phân (cho proton cho nước) theo cân bằng NH<sub>4</sub><sup>+</sup> + H<sub>2</sub>O ⇌ NH<sub>3</sub> + H<sub>3</sub>O<sup>+</sup> tạo ra ion H<sub>3</sub>O<sup>+</sup> làm dung dịch có môi trường acid."
+  },
+  {
+   "type": "mcq",
+   "q": "Trong giờ thực hành Hóa học, học sinh nhúng ba mẩu giấy quỳ tím vào ba ống nghiệm chứa riêng biệt ba dung dịch muối nồng độ 0,1 M là X, Y và Z (chọn trong số NaCl, AlCl<sub>3</sub> và CH<sub>3</sub>COONa) và quan sát sự đổi màu như sơ đồ sau:<br><svg viewBox='0 0 360 156' width='360'><path d='M44,32 L44,96 A14,14 0 0,0 72,96 L72,32' fill='none' stroke='currentColor' stroke-width='1.5'/><line x1='44' y1='64' x2='72' y2='64' stroke='currentColor' stroke-dasharray='3,2'/><rect x='54' y='20' width='8' height='60' fill='none' stroke='currentColor'/><text x='58' y='128' text-anchor='middle' font-size='13' fill='currentColor'>Ống X</text><text x='58' y='146' text-anchor='middle' font-size='12' fill='currentColor'>Quỳ hóa đỏ</text><path d='M166,32 L166,96 A14,14 0 0,0 194,96 L194,32' fill='none' stroke='currentColor' stroke-width='1.5'/><line x1='166' y1='64' x2='194' y2='64' stroke='currentColor' stroke-dasharray='3,2'/><rect x='176' y='20' width='8' height='60' fill='none' stroke='currentColor'/><text x='180' y='128' text-anchor='middle' font-size='13' fill='currentColor'>Ống Y</text><text x='180' y='146' text-anchor='middle' font-size='12' fill='currentColor'>Không đổi màu</text><path d='M288,32 L288,96 A14,14 0 0,0 316,96 L316,32' fill='none' stroke='currentColor' stroke-width='1.5'/><line x1='288' y1='64' x2='316' y2='64' stroke='currentColor' stroke-dasharray='3,2'/><rect x='298' y='20' width='8' height='60' fill='none' stroke='currentColor'/><text x='302' y='128' text-anchor='middle' font-size='13' fill='currentColor'>Ống Z</text><text x='302' y='146' text-anchor='middle' font-size='12' fill='currentColor'>Quỳ hóa xanh</text></svg><br>Ba dung dịch muối X, Y và Z lần lượt là",
+   "o": [
+    "NaCl, AlCl<sub>3</sub>, CH<sub>3</sub>COONa",
+    "CH<sub>3</sub>COONa, NaCl, AlCl<sub>3</sub>",
+    "AlCl<sub>3</sub>, NaCl, CH<sub>3</sub>COONa",
+    "AlCl<sub>3</sub>, CH<sub>3</sub>COONa, NaCl"
+   ],
+   "a": 2,
+   "e": "[Hiểu] Ion Al<sup>3+</sup> bị thủy phân tạo môi trường acid làm quỳ tím hóa đỏ → X là AlCl<sub>3</sub>. Muối NaCl không bị thủy phân nên môi trường trung tính, quỳ tím không đổi màu → Y là NaCl. Ion CH<sub>3</sub>COO<sup>−</sup> bị thủy phân tạo môi trường base làm quỳ tím hóa xanh → Z là CH<sub>3</sub>COONa."
+  },
+  {
+   "type": "tf",
+   "q": "Hiện tượng thủy phân của các ion trong nước được ứng dụng rộng rãi trong đời sống và kĩ thuật: phèn nhôm dùng làm trong nước đục, muối FeCl<sub>3</sub> dùng xử lí nước thải, muối soda (Na<sub>2</sub>CO<sub>3</sub>) dùng tẩy rửa dầu mỡ. Bảng dưới đây ghi giá trị pH đo được ở 25 °C của bốn dung dịch muối có cùng nồng độ 0,1 M:<table border='1'><tr><td>Dung dịch muối (0,1 M)</td><td>NaCl</td><td>Na<sub>2</sub>CO<sub>3</sub></td><td>FeCl<sub>3</sub></td><td>Al<sub>2</sub>(SO<sub>4</sub>)<sub>3</sub></td></tr><tr><td>Giá trị pH ở 25 °C</td><td>7,0</td><td>11,6</td><td>2,1</td><td>3,3</td></tr></table>Xét tính đúng/sai của các phát biểu sau:",
+   "o": [
+    "Muối NaCl được tạo từ base mạnh và acid mạnh nên các ion Na<sup>+</sup> và Cl<sup>−</sup> không bị thủy phân, dung dịch có môi trường trung tính",
+    "Dung dịch Na<sub>2</sub>CO<sub>3</sub> có pH = 11,6 là do ion Na<sup>+</sup> bị thủy phân mạnh trong nước tạo ra ion OH<sup>−</sup>",
+    "Các ion Fe<sup>3+</sup> và Al<sup>3+</sup> bị thủy phân tạo môi trường acid và sinh ra kết tủa dạng keo hydroxo giúp kéo theo các hạt cặn lơ lửng trong nước lắng xuống",
+    "Nếu nhỏ vài giọt dung dịch phenolphthalein không màu vào cả bốn dung dịch muối ở bảng trên thì chỉ có dung dịch Na<sub>2</sub>CO<sub>3</sub> chuyển sang màu hồng"
+   ],
+   "a": [
+    true,
+    false,
+    true,
+    true
+   ],
+   "e": "[Hiểu] a) Đúng, các ion của acid mạnh (Cl<sup>−</sup>) và base mạnh (Na<sup>+</sup>) không bị thủy phân nên dung dịch NaCl có pH = 7,0.<br>b) Sai, dung dịch Na<sub>2</sub>CO<sub>3</sub> có môi trường base là do sự thủy phân của ion CO<sub>3</sub><sup>2−</sup> (CO<sub>3</sub><sup>2−</sup> + H<sub>2</sub>O ⇌ HCO<sub>3</sub><sup>−</sup> + OH<sup>−</sup>), không phải do ion Na<sup>+</sup>.<br>c) Đúng, ion Fe<sup>3+</sup> và Al<sup>3+</sup> thủy phân tạo H<sup>+</sup> (nên pH nhỏ hơn 7) đồng thời tạo kết tủa keo Fe(OH)<sub>3</sub>, Al(OH)<sub>3</sub> hấp phụ và kéo theo các hạt cặn lơ lửng lắng xuống.<br>d) Đúng, phenolphthalein chỉ chuyển sang màu hồng trong môi trường base (pH lớn hơn 8,3); trong bốn dung dịch trên chỉ có Na<sub>2</sub>CO<sub>3</sub> (pH = 11,6) thỏa mãn."
+  },
+  {
+   "type": "short",
+   "q": "Để làm trong 1000 lít nước sinh hoạt bị đục, người ta hòa tan 17,1 gam muối aluminium sulfate (Al<sub>2</sub>(SO<sub>4</sub>)<sub>3</sub>) khan vào nước; một phần ion Al<sup>3+</sup> bị thủy phân tạo kết tủa keo Al(OH)<sub>3</sub> theo cân bằng Al<sup>3+</sup> + 3H<sub>2</sub>O ⇌ Al(OH)<sub>3</sub> + 3H<sup>+</sup>. Giả sử có đúng 10% lượng ion Al<sup>3+</sup> ban đầu bị thủy phân tạo kết tủa Al(OH)<sub>3</sub>. Tính khối lượng kết tủa Al(OH)<sub>3</sub> tạo thành theo đơn vị gam (làm tròn kết quả đến hàng phần trăm).",
+   "a": "0,78",
+   "e": "[Vận dụng] Khối lượng mol của Al<sub>2</sub>(SO<sub>4</sub>)<sub>3</sub> là M = 2 × 27 + 3 × (32 + 4 × 16) = 342 g/mol.<br>Số mol Al<sub>2</sub>(SO<sub>4</sub>)<sub>3</sub> ban đầu là: 17,1 / 342 = 0,05 mol → số mol ion Al<sup>3+</sup> ban đầu là 2 × 0,05 = 0,10 mol.<br>Do có 10% lượng ion Al<sup>3+</sup> bị thủy phân tạo Al(OH)<sub>3</sub> nên số mol Al(OH)<sub>3</sub> tạo thành là: 0,10 × 10 / 100 = 0,01 mol.<br>Khối lượng kết tủa Al(OH)<sub>3</sub> (M = 27 + 3 × 17 = 78 g/mol) thu được là: 0,01 × 78 = 0,78 gam."
+  }
+ ],
+ "bai2-muc5": [
+  {
+   "type": "mcq",
+   "q": "Trong phương pháp chuẩn độ dung dịch acid mạnh (như HCl) bằng dung dịch chuẩn base mạnh (như NaOH), tại điểm tương đương có mối quan hệ nào sau đây?",
+   "o": [
+    "Số mol ion H<sup>+</sup> bằng số mol ion OH<sup>−</sup>",
+    "Thể tích dung dịch acid luôn bằng thể tích dung dịch base",
+    "Khối lượng dung dịch acid luôn bằng khối lượng dung dịch base",
+    "Nồng độ mol của dung dịch acid luôn bằng nồng độ mol của dung dịch base"
+   ],
+   "a": 0,
+   "e": "[Biết] Trong chuẩn độ acid – base, tại điểm tương đương phản ứng trung hòa H<sup>+</sup> + OH<sup>−</sup> → H<sub>2</sub>O vừa kết thúc nên số mol ion H<sup>+</sup> luôn bằng số mol ion OH<sup>−</sup>."
+  },
+  {
+   "type": "mcq",
+   "q": "Khi chuẩn độ dung dịch HCl (đựng trong bình tam giác có nhỏ vài giọt chất chỉ thị phenolphthalein) bằng dung dịch chuẩn NaOH nhỏ từ burette xuống, thời điểm kết thúc chuẩn độ được nhận biết khi dung dịch trong bình tam giác",
+   "o": [
+    "chuyển từ màu hồng đậm sang hoàn toàn không màu",
+    "xuất hiện kết tủa trắng bền không tan trong nước",
+    "bắt đầu chuyển từ không màu sang màu hồng nhạt bền trong khoảng 20 đến 30 giây",
+    "bắt đầu sủi bọt khí không màu mạnh và liên tục"
+   ],
+   "a": 2,
+   "e": "[Biết] Trong môi trường acid của HCl, phenolphthalein không màu. Khi nhỏ dung dịch chuẩn NaOH xuống gần hết acid và vừa vượt qua điểm tương đương một giọt rất nhỏ, dung dịch bắt đầu chuyển sang màu hồng nhạt bền trong khoảng 20 đến 30 giây thì dừng chuẩn độ."
+  },
+  {
+   "type": "mcq",
+   "q": "Quan sát sơ đồ bộ dụng cụ chuẩn độ dung dịch HCl chưa biết nồng độ bằng dung dịch chuẩn NaOH 0,10 M trong phòng thí nghiệm:<br><svg viewBox='0 0 320 172' width='320'><line x1='36' y1='14' x2='36' y2='160' stroke='currentColor' stroke-width='2'/><line x1='16' y1='160' x2='174' y2='160' stroke='currentColor' stroke-width='2'/><line x1='36' y1='46' x2='96' y2='46' stroke='currentColor' stroke-width='1.5'/><rect x='96' y='14' width='14' height='68' fill='none' stroke='currentColor' stroke-width='1.5'/><line x1='96' y1='28' x2='103' y2='28' stroke='currentColor'/><line x1='96' y1='42' x2='103' y2='42' stroke='currentColor'/><line x1='96' y1='56' x2='103' y2='56' stroke='currentColor'/><line x1='96' y1='70' x2='103' y2='70' stroke='currentColor'/><line x1='90' y1='86' x2='116' y2='86' stroke='currentColor' stroke-width='2'/><line x1='103' y1='82' x2='103' y2='96' stroke='currentColor' stroke-width='1.5'/><circle cx='103' cy='103' r='2.5' fill='currentColor'/><path d='M94,112 L94,122 L76,154 L130,154 L112,122 L112,112' fill='none' stroke='currentColor' stroke-width='1.5'/><line x1='84' y1='140' x2='122' y2='140' stroke='currentColor' stroke-dasharray='3,2'/><text x='128' y='44' font-size='12' fill='currentColor'>(1) Burette chứa</text><text x='128' y='60' font-size='12' fill='currentColor'>dd chuẩn NaOH 0,10 M</text><text x='142' y='136' font-size='12' fill='currentColor'>(2) Bình tam giác chứa</text><text x='142' y='152' font-size='12' fill='currentColor'>10 mL HCl + phenolphthalein</text></svg><br>Thao tác thực hành nào sau đây là đúng khi tiến hành thí nghiệm chuẩn độ trên?",
+   "o": [
+    "Đổ trực tiếp dung dịch NaOH vào bình tam giác (2) rồi rót dung dịch HCl vào burette (1) mà không cần tráng dụng cụ",
+    "Tráng sạch burette (1) bằng nước cất rồi tráng lại bằng chính dung dịch chuẩn NaOH trước khi rót đầy; vừa nhỏ từng giọt NaOH vừa lắc đều bình tam giác (2)",
+    "Mở khóa burette (1) cho dung dịch NaOH chảy thật nhanh thành dòng liên tục đến khi dung dịch chuyển màu đỏ đậm mới dừng lại",
+    "Chỉ cần thực hiện chuẩn độ đúng một lần duy nhất vì kết quả lần đầu tiên luôn không có sai số thực nghiệm"
+   ],
+   "a": 1,
+   "e": "[Hiểu] Để đảm bảo độ chính xác khi chuẩn độ, cần tráng burette bằng nước cất rồi tráng lại bằng chính dung dịch chuẩn NaOH (tránh làm loãng dung dịch chuẩn), nhỏ từng giọt chậm đặc biệt khi gần điểm tương đương và lắc đều bình tam giác, đồng thời lặp lại phép chuẩn độ ít nhất 3 lần để lấy giá trị trung bình."
+  },
+  {
+   "type": "tf",
+   "q": "Trong bài thực hành chuẩn độ acid – base, học sinh lấy chính xác 10,0 mL dung dịch HCl chưa biết nồng độ cho vào bình tam giác, thêm 2 giọt phenolphthalein, rồi chuẩn độ bằng dung dịch chuẩn NaOH 0,100 M từ burette. Kết quả thể tích dung dịch NaOH đã dùng sau 3 lần thí nghiệm lặp lại được ghi trong bảng sau:<table border='1'><tr><td>Lần chuẩn độ</td><td>Lần 1</td><td>Lần 2</td><td>Lần 3</td></tr><tr><td>Thể tích dd NaOH 0,100 M (mL)</td><td>12,4</td><td>12,5</td><td>12,6</td></tr></table>Xét tính đúng/sai của các phát biểu sau:",
+   "o": [
+    "Phản ứng xảy ra trong bình tam giác là phản ứng trung hòa: HCl + NaOH → NaCl + H<sub>2</sub>O",
+    "Thể tích trung bình của dung dịch chuẩn NaOH 0,100 M đã dùng sau 3 lần chuẩn độ là 12,5 mL",
+    "Nồng độ mol của dung dịch HCl đem chuẩn độ tính từ kết quả trung bình bằng 0,080 M",
+    "Nếu học sinh lỡ nhỏ dư quá nhiều dung dịch NaOH làm dung dịch chuyển sang màu hồng đậm rồi mới khóa burette thì nồng độ HCl tính được sẽ lớn hơn nồng độ thực tế"
+   ],
+   "a": [
+    true,
+    true,
+    false,
+    true
+   ],
+   "e": "[Hiểu] a) Đúng, trong bình tam giác xảy ra phản ứng trung hòa giữa HCl và NaOH tạo thành NaCl và H<sub>2</sub>O.<br>b) Đúng, thể tích trung bình của dung dịch NaOH đã dùng là (12,4 + 12,5 + 12,6) / 3 = 12,5 mL.<br>c) Sai, tại điểm tương đương n(HCl) = n(NaOH) nên C<sub>M</sub>(HCl) = (0,100 × 12,5) / 10,0 = 0,125 M (không phải 0,080 M).<br>d) Đúng, nhỏ dư quá nhiều NaOH làm thể tích V(NaOH) đọc được lớn hơn giá trị tại điểm tương đương, dẫn đến nồng độ HCl tính được lớn hơn nồng độ thực tế."
+  },
+  {
+   "type": "short",
+   "q": "Để xác định nồng độ của một mẫu dung dịch sulfuric acid (H<sub>2</sub>SO<sub>4</sub>) dùng trong phòng thí nghiệm, học sinh lấy chính xác 20,0 mL dung dịch H<sub>2</sub>SO<sub>4</sub> đó cho vào bình tam giác, thêm vài giọt chất chỉ thị phenolphthalein rồi chuẩn độ bằng dung dịch chuẩn NaOH 0,10 M. Sau 3 lần thí nghiệm lặp lại, thể tích dung dịch NaOH đã dùng lần lượt là 15,9 mL; 16,0 mL và 16,1 mL. Tính nồng độ mol (theo đơn vị mol/L) của dung dịch H<sub>2</sub>SO<sub>4</sub> ban đầu (làm tròn kết quả đến hàng phần trăm).",
+   "a": "0,04",
+   "e": "[Vận dụng] Thể tích trung bình của dung dịch NaOH 0,10 M đã dùng là: V<sub>tb</sub> = (15,9 + 16,0 + 16,1) / 3 = 16,0 mL = 0,016 L.<br>Số mol NaOH đã phản ứng là: n(NaOH) = 0,10 × 0,016 = 0,0016 mol.<br>Phương trình phản ứng chuẩn độ: H<sub>2</sub>SO<sub>4</sub> + 2NaOH → Na<sub>2</sub>SO<sub>4</sub> + 2H<sub>2</sub>O (tại điểm tương đương n(H<sup>+</sup>) = n(OH<sup>−</sup>) → 2 × n(H<sub>2</sub>SO<sub>4</sub>) = n(NaOH)).<br>Số mol H<sub>2</sub>SO<sub>4</sub> trong 20,0 mL (0,020 L) dung dịch là: 0,0016 / 2 = 0,0008 mol.<br>Nồng độ mol của dung dịch H<sub>2</sub>SO<sub>4</sub> ban đầu là: 0,0008 / 0,020 = 0,04 mol/L."
+  }
+ ]
+}
