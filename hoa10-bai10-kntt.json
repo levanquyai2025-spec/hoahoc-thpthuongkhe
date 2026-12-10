@@ -1,0 +1,344 @@
+{
+ "bai1-muc1": [
+  {
+   "type": "mcq",
+   "q": "Hạt nào trong nguyên tử mang điện tích dương?",
+   "o": [
+    "Electron",
+    "Proton",
+    "Neutron",
+    "Photon"
+   ],
+   "a": 1,
+   "e": "Proton mang điện tích +1; electron −1; neutron không mang điện."
+  },
+  {
+   "type": "tf",
+   "q": "Nhận định về nguyên tử <span class=\"nuclide\"><sup>23</sup><sub>11</sub></span>Na:",
+   "o": [
+    "Có 11 proton",
+    "Có 12 neutron",
+    "Có 23 electron",
+    "Số khối bằng 23"
+   ],
+   "a": [
+    true,
+    true,
+    false,
+    true
+   ],
+   "e": "Z = 11 → 11 p, 11 e; N = 23 − 11 = 12."
+  },
+  {
+   "type": "short",
+   "q": "Nguyên tử <span class=\"nuclide\"><sup>27</sup><sub>13</sub></span>Al có bao nhiêu neutron?",
+   "a": "14",
+   "e": "N = A − Z = 27 − 13 = 14."
+  }
+ ],
+ "bai10-muc1": [
+  {
+   "type": "mcq",
+   "q": "Liên kết hóa học là sự kết hợp giữa các nguyên tử để tạo thành",
+   "o": [
+    "các hạt nhân nguyên tử mới có số proton lớn hơn",
+    "phân tử hay tinh thể bền vững hơn",
+    "các nguyên tử tự do có năng lượng cao hơn",
+    "các đồng vị khác nhau của cùng một nguyên tố"
+   ],
+   "a": 1,
+   "e": "[Biết] Liên kết hóa học là sự kết hợp giữa các nguyên tử tạo thành phân tử hay tinh thể bền vững hơn (có năng lượng thấp hơn so với các nguyên tử riêng rẽ)."
+  },
+  {
+   "type": "mcq",
+   "q": "Khi hình thành liên kết hóa học, nguyên tử các nguyên tố nhóm A chỉ sử dụng các electron hóa trị (electron ở lớp ngoài cùng). Nguyên tử phosphorus (<span class='nuclide'><sup>31</sup><sub>15</sub></span>P) có số electron hóa trị là",
+   "o": [
+    "3",
+    "4",
+    "6",
+    "5"
+   ],
+   "a": 3,
+   "e": "[Biết] Nguyên tử phosphorus (Z = 15) có cấu hình electron là 1s<sup>2</sup>2s<sup>2</sup>2p<sup>6</sup>3s<sup>2</sup>3p<sup>3</sup>. Số electron hóa trị của nguyên tử P bằng số electron ở lớp ngoài cùng (lớp thứ 3) là 2 + 3 = 5."
+  },
+  {
+   "type": "mcq",
+   "q": "Cho sơ đồ phân bố electron vào các ô orbital ở lớp ngoài cùng của hai nguyên tử nguyên tố nhóm A là X và Y ở trạng thái cơ bản:<br><svg viewBox='0 0 260 135' width='260'><text x='18' y='32' font-size='14' fill='currentColor'>X:</text><rect x='46' y='10' width='34' height='34' fill='none' stroke='currentColor'/><text x='63' y='32' text-anchor='middle' font-size='14' fill='currentColor'>↑↓</text><text x='63' y='59' text-anchor='middle' font-size='12' fill='currentColor'>3s</text><rect x='106' y='10' width='34' height='34' fill='none' stroke='currentColor'/><text x='123' y='32' text-anchor='middle' font-size='14' fill='currentColor'>↑↓</text><rect x='140' y='10' width='34' height='34' fill='none' stroke='currentColor'/><text x='157' y='32' text-anchor='middle' font-size='14' fill='currentColor'>↑↓</text><rect x='174' y='10' width='34' height='34' fill='none' stroke='currentColor'/><text x='191' y='32' text-anchor='middle' font-size='14' fill='currentColor'>↑↓</text><text x='157' y='59' text-anchor='middle' font-size='12' fill='currentColor'>3p</text><text x='18' y='97' font-size='14' fill='currentColor'>Y:</text><rect x='46' y='75' width='34' height='34' fill='none' stroke='currentColor'/><text x='63' y='97' text-anchor='middle' font-size='14' fill='currentColor'>↑↓</text><text x='63' y='124' text-anchor='middle' font-size='12' fill='currentColor'>3s</text><rect x='106' y='75' width='34' height='34' fill='none' stroke='currentColor'/><text x='123' y='97' text-anchor='middle' font-size='14' fill='currentColor'>↑↓</text><rect x='140' y='75' width='34' height='34' fill='none' stroke='currentColor'/><text x='157' y='97' text-anchor='middle' font-size='14' fill='currentColor'>↑↓</text><rect x='174' y='75' width='34' height='34' fill='none' stroke='currentColor'/><text x='191' y='97' text-anchor='middle' font-size='14' fill='currentColor'>↑</text><text x='157' y='124' text-anchor='middle' font-size='12' fill='currentColor'>3p</text></svg><br>Nhận xét nào sau đây về khả năng hình thành liên kết hóa học của X và Y ở điều kiện thường là đúng?",
+   "o": [
+    "X bền vững và tồn tại dạng đơn nguyên tử, còn Y có xu hướng liên kết tạo phân tử bền vững hơn",
+    "Cả X và Y đều bền vững nên đều tồn tại độc lập dạng đơn nguyên tử ở điều kiện thường",
+    "X có xu hướng liên kết mạnh để tạo phân tử X<sub>2</sub>, còn Y bền vững và không tham gia liên kết",
+    "Cả X và Y đều có 8 electron hóa trị nên đều dễ dàng tham gia phản ứng hóa học"
+   ],
+   "a": 0,
+   "e": "[Hiểu] X có lớp electron ngoài cùng là 3s<sup>2</sup>3p<sup>6</sup> (8 electron, khí hiếm argon) nên rất bền vững và tồn tại độc lập dưới dạng đơn nguyên tử. Y có lớp electron ngoài cùng là 3s<sup>2</sup>3p<sup>5</sup> (7 electron hóa trị, chlorine) nên chưa bền vững và có xu hướng liên kết với nguyên tử khác (hoặc với nhau tạo phân tử Cl<sub>2</sub>) để đạt trạng thái bền vững hơn."
+  },
+  {
+   "type": "tf",
+   "q": "Trong không khí khô ở gần mặt đất có chứa khí nitrogen (N<sub>2</sub>), khí oxygen (O<sub>2</sub>), khí argon (Ar) và một lượng nhỏ khí helium (He). Bảng dưới đây cung cấp số hiệu nguyên tử và cấu hình electron của nguyên tử bốn nguyên tố đó:<table border='1'><tr><td>Nguyên tố</td><td>Helium (He)</td><td>Nitrogen (N)</td><td>Oxygen (O)</td><td>Argon (Ar)</td></tr><tr><td>Số hiệu nguyên tử (Z)</td><td>2</td><td>7</td><td>8</td><td>18</td></tr><tr><td>Cấu hình electron</td><td>1s<sup>2</sup></td><td>1s<sup>2</sup>2s<sup>2</sup>2p<sup>3</sup></td><td>1s<sup>2</sup>2s<sup>2</sup>2p<sup>4</sup></td><td>1s<sup>2</sup>2s<sup>2</sup>2p<sup>6</sup>3s<sup>2</sup>3p<sup>6</sup></td></tr></table>Xét tính đúng/sai của các phát biểu sau:",
+   "o": [
+    "Ở điều kiện thường, khí helium và khí argon đều tồn tại dưới dạng đơn nguyên tử bền vững",
+    "Số electron hóa trị của nguyên tử nitrogen là 3 và của nguyên tử oxygen là 4",
+    "Các nguyên tử nitrogen liên kết với nhau tạo thành phân tử N<sub>2</sub> bền vững hơn các nguyên tử nitrogen riêng rẽ",
+    "Khi hình thành liên kết hóa học trong phân tử nước (H<sub>2</sub>O), toàn bộ 8 electron của nguyên tử oxygen đều trực tiếp tham gia tạo liên kết với nguyên tử hydrogen"
+   ],
+   "a": [
+    true,
+    false,
+    true,
+    false
+   ],
+   "e": "[Hiểu] a) Đúng, helium (2 electron lớp ngoài cùng) và argon (8 electron lớp ngoài cùng) là các khí hiếm có vỏ electron bền vững nên tồn tại dạng đơn nguyên tử ở điều kiện thường.<br>b) Sai, đối với các nguyên tố nhóm A, số electron hóa trị bằng tổng số electron lớp ngoài cùng: nguyên tử N (2s<sup>2</sup>2p<sup>3</sup>) có 5 electron hóa trị và nguyên tử O (2s<sup>2</sup>2p<sup>4</sup>) có 6 electron hóa trị.<br>c) Đúng, các nguyên tử liên kết với nhau để tạo thành phân tử bền vững hơn so với các nguyên tử riêng rẽ.<br>d) Sai, khi hình thành liên kết hóa học, nguyên tử oxygen chỉ sử dụng các electron hóa trị ở lớp ngoài cùng (lớp thứ 2), còn 2 electron ở lớp bên trong (1s<sup>2</sup>) không tham gia liên kết."
+  },
+  {
+   "type": "short",
+   "q": "Trong quá trình quang hợp của cây xanh, khí carbon dioxide (CO<sub>2</sub>) và nước (H<sub>2</sub>O) là hai nguyên liệu thiết yếu. Biết số hiệu nguyên tử của H, C và O lần lượt là 1, 6 và 8, và khi liên kết các nguyên tử nhóm A chỉ sử dụng electron hóa trị (electron lớp ngoài cùng). Tính tổng số electron hóa trị có trong một phân tử CO<sub>2</sub> và một phân tử H<sub>2</sub>O.",
+   "a": "24",
+   "e": "[Vận dụng] Cấu hình electron và số electron hóa trị của các nguyên tử: H (1s<sup>1</sup>) có 1 electron hóa trị; C (1s<sup>2</sup>2s<sup>2</sup>2p<sup>2</sup>) có 4 electron hóa trị; O (1s<sup>2</sup>2s<sup>2</sup>2p<sup>4</sup>) có 6 electron hóa trị.<br>Số electron hóa trị trong một phân tử CO<sub>2</sub> là: 4 + 2 × 6 = 16.<br>Số electron hóa trị trong một phân tử H<sub>2</sub>O là: 2 × 1 + 6 = 8.<br>Tổng số electron hóa trị có trong một phân tử CO<sub>2</sub> và một phân tử H<sub>2</sub>O là: 16 + 8 = 24."
+  }
+ ],
+ "bai10-muc2": [
+  {
+   "type": "mcq",
+   "q": "Theo quy tắc octet, trong quá trình hình thành liên kết hóa học, nguyên tử của các nguyên tố nhóm A có xu hướng tạo thành lớp vỏ ngoài cùng có",
+   "o": [
+    "6 electron giống cấu hình của các nguyên tố nhóm VIA",
+    "số electron đúng bằng số lớp electron của nguyên tử đó ở trạng thái cơ bản",
+    "8 electron giống khí hiếm gần nhất (hoặc 2 electron giống khí hiếm helium)",
+    "số electron lớp ngoài cùng giảm đi một nửa so với trạng thái ban đầu"
+   ],
+   "a": 2,
+   "e": "[Biết] Theo quy tắc octet, trong quá trình hình thành liên kết hóa học, nguyên tử các nguyên tố nhóm chính (nhóm A) có xu hướng nhường, nhận hoặc góp chung electron để đạt lớp vỏ ngoài cùng bền vững gồm 8 electron giống khí hiếm gần nhất (riêng các nguyên tử gần helium đạt 2 electron giống He)."
+  },
+  {
+   "type": "mcq",
+   "q": "Khi hình thành liên kết hóa học trong phân tử nước (H<sub>2</sub>O) theo quy tắc octet, mỗi nguyên tử oxygen (Z = 8) có xu hướng",
+   "o": [
+    "góp chung 2 electron với hai nguyên tử hydrogen để đạt 8 electron lớp ngoài cùng",
+    "nhường 6 electron ở lớp ngoài cùng để đạt cấu hình bền vững giống khí hiếm helium",
+    "góp chung 6 electron với hai nguyên tử hydrogen để tạo 6 cặp electron dùng chung",
+    "nhận thêm 1 electron từ một nguyên tử hydrogen để đạt 7 electron lớp ngoài cùng"
+   ],
+   "a": 0,
+   "e": "[Biết] Nguyên tử oxygen (Z = 8, cấu hình 1s<sup>2</sup>2s<sup>2</sup>2p<sup>4</sup>) có 6 electron lớp ngoài cùng, thiếu 2 electron để đạt 8 electron bền vững. Khi tạo phân tử H<sub>2</sub>O, mỗi nguyên tử O góp chung 2 electron với 2 nguyên tử H (mỗi nguyên tử H góp chung 1 electron), nhờ đó O đạt 8 electron và mỗi nguyên tử H đạt 2 electron giống He."
+  },
+  {
+   "type": "mcq",
+   "q": "Sơ đồ dưới đây biểu diễn lớp electron ngoài cùng của hai nguyên tử phi kim X giống nhau (thuộc chu kì 2) khi liên kết tạo thành phân tử X<sub>2</sub> tuân theo quy tắc octet (mỗi dấu chấm biểu diễn 1 electron):<br><svg viewBox='0 0 340 122' width='340'><circle cx='135' cy='52' r='45' fill='none' stroke='currentColor'/><circle cx='205' cy='52' r='45' fill='none' stroke='currentColor'/><text x='124' y='57' text-anchor='middle' font-size='14' fill='currentColor'>X</text><text x='216' y='57' text-anchor='middle' font-size='14' fill='currentColor'>X</text><circle cx='90' cy='46' r='3' fill='currentColor'/><circle cx='90' cy='58' r='3' fill='currentColor'/><circle cx='250' cy='46' r='3' fill='currentColor'/><circle cx='250' cy='58' r='3' fill='currentColor'/><circle cx='166' cy='36' r='3' fill='currentColor'/><circle cx='174' cy='36' r='3' fill='currentColor'/><circle cx='166' cy='52' r='3' fill='currentColor'/><circle cx='174' cy='52' r='3' fill='currentColor'/><circle cx='166' cy='68' r='3' fill='currentColor'/><circle cx='174' cy='68' r='3' fill='currentColor'/><text x='170' y='115' text-anchor='middle' font-size='12' fill='currentColor'>Phân tử tạo bởi hai nguyên tử X</text></svg><br>Nguyên tố X và số cặp electron dùng chung trong phân tử X<sub>2</sub> lần lượt là",
+   "o": [
+    "fluorine (Z = 9) và 1 cặp electron dùng chung",
+    "oxygen (Z = 8) và 2 cặp electron dùng chung",
+    "carbon (Z = 6) và 3 cặp electron dùng chung",
+    "nitrogen (Z = 7) và 3 cặp electron dùng chung"
+   ],
+   "a": 3,
+   "e": "[Hiểu] Ở vùng giao nhau giữa hai lớp vỏ ngoài cùng có 6 electron dùng chung, tức 3 cặp electron dùng chung (mỗi nguyên tử X góp 3 electron). Ngoài ra, mỗi nguyên tử X còn 2 electron chưa tham gia liên kết nên nguyên tử X ban đầu có 3 + 2 = 5 electron lớp ngoài cùng. Vì X thuộc chu kì 2 nên X có cấu hình 1s<sup>2</sup>2s<sup>2</sup>2p<sup>3</sup> (Z = 7, nitrogen)."
+  },
+  {
+   "type": "tf",
+   "q": "Trong công nghiệp hóa chất và đời sống, muối ăn sodium chloride (NaCl), khí ammonia (NH<sub>3</sub>) và khí fluorine (F<sub>2</sub>) đều là những chất quen thuộc mà sự hình thành liên kết có thể giải thích bằng quy tắc octet. Cho bảng số hiệu nguyên tử và cấu hình electron của các nguyên tố liên quan:<table border='1'><tr><td>Nguyên tố</td><td>H</td><td>N</td><td>F</td><td>Na</td><td>Cl</td></tr><tr><td>Số hiệu nguyên tử (Z)</td><td>1</td><td>7</td><td>9</td><td>11</td><td>17</td></tr><tr><td>Cấu hình electron</td><td>1s<sup>1</sup></td><td>1s<sup>2</sup>2s<sup>2</sup>2p<sup>3</sup></td><td>1s<sup>2</sup>2s<sup>2</sup>2p<sup>5</sup></td><td>[Ne]3s<sup>1</sup></td><td>[Ne]3s<sup>2</sup>3p<sup>5</sup></td></tr></table>Xét tính đúng/sai của các phát biểu sau:",
+   "o": [
+    "Khi hình thành hợp chất NaCl, nguyên tử Na nhường 1 electron để đạt cấu hình giống khí hiếm neon và nguyên tử Cl nhận 1 electron để đạt cấu hình giống khí hiếm argon",
+    "Trong phân tử F<sub>2</sub>, mỗi nguyên tử F góp chung 2 electron để tạo thành 2 cặp electron dùng chung",
+    "Trong phân tử NH<sub>3</sub>, nguyên tử N đạt 8 electron lớp ngoài cùng và mỗi nguyên tử H đạt 2 electron lớp ngoài cùng giống khí hiếm helium",
+    "Nếu một nguyên tử N liên kết với ba nguyên tử F tạo thành phân tử nitrogen trifluoride (NF<sub>3</sub>) theo quy tắc octet thì tổng số cặp electron hóa trị chưa tham gia liên kết trong một phân tử NF<sub>3</sub> là 10"
+   ],
+   "a": [
+    true,
+    false,
+    true,
+    true
+   ],
+   "e": "[Hiểu] a) Đúng, Na có 1 electron lớp ngoài cùng nên nhường 1e tạo Na<sup>+</sup> (1s<sup>2</sup>2s<sup>2</sup>2p<sup>6</sup> giống Ne), Cl có 7 electron lớp ngoài cùng nên nhận 1e tạo Cl<sup>−</sup> ([Ne]3s<sup>2</sup>3p<sup>6</sup> giống Ar).<br>b) Sai, nguyên tử F có 7 electron lớp ngoài cùng, chỉ thiếu 1 electron để đạt octet nên trong phân tử F<sub>2</sub> mỗi nguyên tử F chỉ góp chung 1 electron để tạo thành 1 cặp electron dùng chung.<br>c) Đúng, nguyên tử N (5 electron lớp ngoài cùng) góp chung 3 electron với 3 nguyên tử H (mỗi nguyên tử H góp chung 1 electron) tạo 3 cặp electron dùng chung; khi đó N có 5 + 3 = 8 electron và mỗi H có 1 + 1 = 2 electron giống He.<br>d) Đúng, trong phân tử NF<sub>3</sub> có 3 cặp electron dùng chung giữa N và 3 nguyên tử F; nguyên tử N còn lại (5 − 3) / 2 = 1 cặp electron chưa liên kết và mỗi nguyên tử F còn lại (7 − 1) / 2 = 3 cặp electron chưa liên kết, nên tổng số cặp electron hóa trị chưa tham gia liên kết là 1 + 3 × 3 = 10."
+  },
+  {
+   "type": "short",
+   "q": "Trong giờ ôn tập về quy tắc octet, học sinh khảo sát sự hình thành liên kết bằng cách góp chung electron của 5 phân tử quen thuộc gồm khí hydrogen (H<sub>2</sub>), khí oxygen (O<sub>2</sub>), khí nitrogen (N<sub>2</sub>), nước (H<sub>2</sub>O) và methane (CH<sub>4</sub>). Biết số hiệu nguyên tử của H, C, N và O lần lượt là 1, 6, 7 và 8. Khi cả 5 phân tử trên đều được hình thành theo đúng quy tắc octet, tính tổng số cặp electron dùng chung có trong 5 phân tử đã cho (mỗi chất xét 1 phân tử).",
+   "a": "12",
+   "e": "[Vận dụng] Số electron lớp ngoài cùng của các nguyên tử lần lượt là H (1), C (4), N (5) và O (6). Áp dụng quy tắc octet cho từng phân tử:<br>− H<sub>2</sub>: mỗi H góp 1e → có 1 cặp electron dùng chung.<br>− O<sub>2</sub>: mỗi O góp 2e → có 2 cặp electron dùng chung.<br>− N<sub>2</sub>: mỗi N góp 3e → có 3 cặp electron dùng chung.<br>− H<sub>2</sub>O: O góp 2e với 2 nguyên tử H (mỗi H góp 1e) → có 2 cặp electron dùng chung.<br>− CH<sub>4</sub>: C góp 4e với 4 nguyên tử H (mỗi H góp 1e) → có 4 cặp electron dùng chung.<br>Tổng số cặp electron dùng chung trong 5 phân tử trên là: 1 + 2 + 3 + 2 + 4 = 12."
+  }
+ ],
+ "bai11-muc1": [
+  {
+   "type": "mcq",
+   "q": "Để đạt được cấu hình electron bền vững giống khí hiếm neon (Z = 10), nguyên tử magnesium (<span class='nuclide'><sup>24</sup><sub>12</sub></span>Mg) có xu hướng",
+   "o": [
+    "nhận thêm 2 electron để tạo thành anion Mg<sup>2−</sup>",
+    "nhường 1 electron để tạo thành cation Mg<sup>+</sup>",
+    "nhường 2 electron để tạo thành cation Mg<sup>2+</sup>",
+    "nhận thêm 6 electron để tạo thành anion Mg<sup>6−</sup>"
+   ],
+   "a": 2,
+   "e": "[Biết] Nguyên tử Mg (Z = 12) có cấu hình electron 1s<sup>2</sup>2s<sup>2</sup>2p<sup>6</sup>3s<sup>2</sup> (2 electron lớp ngoài cùng). Nguyên tử Mg dễ nhường 2 electron lớp ngoài cùng (Mg → Mg<sup>2+</sup> + 2e) để tạo thành cation Mg<sup>2+</sup> có cấu hình bền vững 1s<sup>2</sup>2s<sup>2</sup>2p<sup>6</sup> giống khí hiếm neon."
+  },
+  {
+   "type": "mcq",
+   "q": "Trong nước khoáng thiên nhiên thường hòa tan nhiều ion có lợi cho cơ thể như Na<sup>+</sup>, Ca<sup>2+</sup>, Mg<sup>2+</sup>, Cl<sup>−</sup>, HCO<sub>3</sub><sup>−</sup> và SO<sub>4</sub><sup>2−</sup>. Số ion đa nguyên tử trong dãy ion đã nêu là",
+   "o": [
+    "1",
+    "2",
+    "3",
+    "4"
+   ],
+   "a": 1,
+   "e": "[Biết] Ion đơn nguyên tử được tạo nên từ một nguyên tử gồm 4 ion là Na<sup>+</sup>, Ca<sup>2+</sup>, Mg<sup>2+</sup> và Cl<sup>−</sup>. Ion đa nguyên tử là nhóm nguyên tử mang điện tích, gồm 2 ion là HCO<sub>3</sub><sup>−</sup> và SO<sub>4</sub><sup>2−</sup>."
+  },
+  {
+   "type": "mcq",
+   "q": "Sơ đồ phân bố electron vào các ô orbital ở lớp ngoài cùng của nguyên tử nguyên tố phi kim X (trạng thái cơ bản) được biểu diễn như sau:<br><svg viewBox='0 0 200 72' width='200'><rect x='14' y='12' width='34' height='34' fill='none' stroke='currentColor'/><text x='31' y='34' text-anchor='middle' font-size='14' fill='currentColor'>↑↓</text><text x='31' y='62' text-anchor='middle' font-size='12' fill='currentColor'>3s</text><rect x='82' y='12' width='34' height='34' fill='none' stroke='currentColor'/><text x='99' y='34' text-anchor='middle' font-size='14' fill='currentColor'>↑↓</text><rect x='116' y='12' width='34' height='34' fill='none' stroke='currentColor'/><text x='133' y='34' text-anchor='middle' font-size='14' fill='currentColor'>↑</text><rect x='150' y='12' width='34' height='34' fill='none' stroke='currentColor'/><text x='167' y='34' text-anchor='middle' font-size='14' fill='currentColor'>↑</text><text x='133' y='62' text-anchor='middle' font-size='12' fill='currentColor'>3p</text></svg><br>Khi tham gia hình thành liên kết ion, nguyên tử X có xu hướng tạo thành ion có kí hiệu và cấu hình electron tương ứng là",
+   "o": [
+    "X<sup>2+</sup>, cấu hình 1s<sup>2</sup>2s<sup>2</sup>2p<sup>6</sup>3s<sup>2</sup>3p<sup>2</sup>",
+    "X<sup>−</sup>, cấu hình 1s<sup>2</sup>2s<sup>2</sup>2p<sup>6</sup>3s<sup>2</sup>3p<sup>5</sup>",
+    "X<sup>6+</sup>, cấu hình 1s<sup>2</sup>2s<sup>2</sup>2p<sup>6</sup>",
+    "X<sup>2−</sup>, cấu hình 1s<sup>2</sup>2s<sup>2</sup>2p<sup>6</sup>3s<sup>2</sup>3p<sup>6</sup>"
+   ],
+   "a": 3,
+   "e": "[Hiểu] Từ sơ đồ ô orbital, lớp ngoài cùng của X là 3s<sup>2</sup>3p<sup>4</sup> (6 electron), suy ra cấu hình electron của X là 1s<sup>2</sup>2s<sup>2</sup>2p<sup>6</sup>3s<sup>2</sup>3p<sup>4</sup> (Z = 16, sulfur). Để đạt 8 electron lớp ngoài cùng bền vững giống khí hiếm argon (Z = 18), nguyên tử X nhận thêm 2 electron (X + 2e → X<sup>2−</sup>) tạo anion X<sup>2−</sup> có cấu hình 1s<sup>2</sup>2s<sup>2</sup>2p<sup>6</sup>3s<sup>2</sup>3p<sup>6</sup>."
+  },
+  {
+   "type": "tf",
+   "q": "Dung dịch oresol dùng để bù nước và chất điện giải khi cơ thể mất nước có chứa các muối vô cơ cung cấp nhiều ion thiết yếu như sodium, potassium và chloride. Cho bảng thông tin về nguyên tử của bốn nguyên tố tạo ion phổ biến trong tự nhiên và đời sống:<table border='1'><tr><td>Nguyên tử</td><td><span class='nuclide'><sup>16</sup><sub>8</sub></span>O</td><td><span class='nuclide'><sup>23</sup><sub>11</sub></span>Na</td><td><span class='nuclide'><sup>35</sup><sub>17</sub></span>Cl</td><td><span class='nuclide'><sup>39</sup><sub>19</sub></span>K</td></tr><tr><td>Số electron lớp ngoài cùng</td><td>6</td><td>1</td><td>7</td><td>1</td></tr></table>Xét tính đúng/sai của các phát biểu sau:",
+   "o": [
+    "Nguyên tử Na và nguyên tử K đều dễ nhường 1 electron để tạo thành các cation Na<sup>+</sup> và K<sup>+</sup>",
+    "Khi tạo thành anion bền vững, nguyên tử O nhận 2 electron thành O<sup>2−</sup> còn nguyên tử Cl nhường 1 electron thành Cl<sup>−</sup>",
+    "Hai ion O<sup>2−</sup> và Na<sup>+</sup> có cùng cấu hình electron 1s<sup>2</sup>2s<sup>2</sup>2p<sup>6</sup>, còn hai ion Cl<sup>−</sup> và K<sup>+</sup> có cùng cấu hình electron 1s<sup>2</sup>2s<sup>2</sup>2p<sup>6</sup>3s<sup>2</sup>3p<sup>6</sup>",
+    "Trong bốn ion bền vững tạo thành từ bốn nguyên tử trên, ion K<sup>+</sup> có tổng số hạt cơ bản (proton, neutron, electron) lớn nhất và bằng 57"
+   ],
+   "a": [
+    true,
+    false,
+    true,
+    true
+   ],
+   "e": "[Hiểu] a) Đúng, Na và K đều là kim loại điển hình có 1 electron lớp ngoài cùng nên dễ nhường 1 electron tạo cation Na<sup>+</sup> và K<sup>+</sup>.<br>b) Sai, nguyên tử Cl có 7 electron lớp ngoài cùng nên nhận thêm 1 electron (Cl + 1e → Cl<sup>−</sup>) để đạt 8 electron lớp ngoài cùng, không phải nhường electron.<br>c) Đúng, O<sup>2−</sup> (8 + 2 = 10e) và Na<sup>+</sup> (11 − 1 = 10e) đều có cấu hình 1s<sup>2</sup>2s<sup>2</sup>2p<sup>6</sup>; Cl<sup>−</sup> (17 + 1 = 18e) và K<sup>+</sup> (19 − 1 = 18e) đều có cấu hình 1s<sup>2</sup>2s<sup>2</sup>2p<sup>6</sup>3s<sup>2</sup>3p<sup>6</sup>.<br>d) Đúng, tổng số hạt (p + n + e = A + e) của các ion lần lượt là: O<sup>2−</sup> có 16 + 10 = 26 hạt; Na<sup>+</sup> có 23 + 10 = 33 hạt; Cl<sup>−</sup> có 35 + 18 = 53 hạt; K<sup>+</sup> có 39 + 18 = 57 hạt, lớn nhất trong bốn ion."
+  },
+  {
+   "type": "short",
+   "q": "Phân đạm ammonium sulfate ((NH<sub>4</sub>)<sub>2</sub>SO<sub>4</sub>) được sử dụng phổ biến trong nông nghiệp, khi tan trong nước tạo ra cation đa nguyên tử NH<sub>4</sub><sup>+</sup> và anion đa nguyên tử SO<sub>4</sub><sup>2−</sup>. Biết số hiệu nguyên tử của H, N, O và S lần lượt là 1, 7, 8 và 16. Tính tổng số electron có trong một ion NH<sub>4</sub><sup>+</sup> và một ion SO<sub>4</sub><sup>2−</sup>.",
+   "a": "60",
+   "e": "[Vận dụng] Số electron trong một ion NH<sub>4</sub><sup>+</sup> là: 7 + 4 × 1 − 1 = 10 electron.<br>Số electron trong một ion SO<sub>4</sub><sup>2−</sup> là: 16 + 4 × 8 + 2 = 50 electron.<br>Tổng số electron có trong một ion NH<sub>4</sub><sup>+</sup> và một ion SO<sub>4</sub><sup>2−</sup> là: 10 + 50 = 60."
+  }
+ ],
+ "bai11-muc2": [
+  {
+   "type": "mcq",
+   "q": "Liên kết ion được hình thành chủ yếu do",
+   "o": [
+    "lực hút tĩnh điện giữa các ion mang điện tích trái dấu",
+    "sự dùng chung một hay nhiều cặp electron giữa hai nguyên tử phi kim",
+    "lực hút tĩnh điện giữa các hạt nhân mang điện tích dương của hai nguyên tử",
+    "tương tác yếu giữa các phân tử trung hòa về điện ở gần nhau"
+   ],
+   "a": 0,
+   "e": "[Biết] Liên kết ion là liên kết hóa học được hình thành bởi lực hút tĩnh điện giữa các ion mang điện tích trái dấu (cation và anion)."
+  },
+  {
+   "type": "mcq",
+   "q": "Cho giá trị độ âm điện (theo thang Pauling) của các nguyên tố: H (2,20), C (2,55), O (3,44), Cl (3,16), K (0,82) và S (2,58). Dựa vào hiệu độ âm điện, chất nào sau đây chứa liên kết ion?",
+   "o": [
+    "HCl",
+    "H<sub>2</sub>O",
+    "CS<sub>2</sub>",
+    "KCl"
+   ],
+   "a": 3,
+   "e": "[Biết] Hiệu độ âm điện Δχ của các liên kết lần lượt là: H−Cl có Δχ = 3,16 − 2,20 = 0,96; O−H có Δχ = 3,44 − 2,20 = 1,24; C−S có Δχ = 2,58 − 2,55 = 0,03; K−Cl có Δχ = 3,16 − 0,82 = 2,34 ≥ 1,7. Do đó, KCl là hợp chất chứa liên kết ion."
+  },
+  {
+   "type": "mcq",
+   "q": "Sơ đồ dưới đây mô tả quá trình chuyển dịch electron khi nguyên tử nguyên tố M (Z = 12) phản ứng với các nguyên tử nguyên tố X (Z = 9) để tạo thành hợp chất ion:<br><svg viewBox='0 0 350 130' width='350'><circle cx='55' cy='65' r='26' fill='none' stroke='currentColor'/><text x='55' y='62' text-anchor='middle' font-size='13' fill='currentColor'>M</text><text x='55' y='77' text-anchor='middle' font-size='12' fill='currentColor'>Z = 12</text><circle cx='165' cy='34' r='22' fill='none' stroke='currentColor'/><text x='165' y='31' text-anchor='middle' font-size='13' fill='currentColor'>X</text><text x='165' y='46' text-anchor='middle' font-size='12' fill='currentColor'>Z = 9</text><circle cx='165' cy='96' r='22' fill='none' stroke='currentColor'/><text x='165' y='93' text-anchor='middle' font-size='13' fill='currentColor'>X</text><text x='165' y='108' text-anchor='middle' font-size='12' fill='currentColor'>Z = 9</text><line x1='81' y1='55' x2='138' y2='39' stroke='currentColor'/><polygon points='142,38 134,36 136,43' fill='currentColor'/><text x='106' y='38' text-anchor='middle' font-size='12' fill='currentColor'>1e</text><line x1='81' y1='75' x2='138' y2='91' stroke='currentColor'/><polygon points='142,92 136,87 134,94' fill='currentColor'/><text x='106' y='103' text-anchor='middle' font-size='12' fill='currentColor'>1e</text><line x1='198' y1='65' x2='228' y2='65' stroke='currentColor'/><polygon points='234,65 226,61 226,69' fill='currentColor'/><rect x='240' y='35' width='100' height='60' rx='6' fill='none' stroke='currentColor'/><text x='290' y='60' text-anchor='middle' font-size='13' fill='currentColor'>Hợp chất</text><text x='290' y='78' text-anchor='middle' font-size='13' fill='currentColor'>ion</text></svg><br>Công thức hóa học của hợp chất ion tạo thành và các ion cấu tạo nên hợp chất đó là",
+   "o": [
+    "MgF, gồm các ion Mg<sup>+</sup> và F<sup>−</sup>",
+    "MgF<sub>2</sub>, gồm các ion Mg<sup>2+</sup> và F<sup>−</sup>",
+    "Mg<sub>2</sub>F, gồm các ion Mg<sup>+</sup> và F<sup>2−</sup>",
+    "MgF<sub>2</sub>, gồm các ion Mg<sup>2−</sup> và F<sup>+</sup>"
+   ],
+   "a": 1,
+   "e": "[Hiểu] Nguyên tố M (Z = 12) là magnesium (Mg, cấu hình [Ne]3s<sup>2</sup>), nhường 2 electron cho 2 nguyên tử X (Z = 9, fluorine, F, cấu hình 1s<sup>2</sup>2s<sup>2</sup>2p<sup>5</sup>) tạo thành 1 cation Mg<sup>2+</sup> và 2 anion F<sup>−</sup>. Các ion trái dấu hút nhau bằng lực hút tĩnh điện tạo thành hợp chất ion MgF<sub>2</sub>."
+  },
+  {
+   "type": "tf",
+   "q": "Trong công nghiệp luyện kim và sản xuất vật liệu chịu lửa, magnesium oxide (MgO) và aluminium oxide (Al<sub>2</sub>O<sub>3</sub>) là hai oxide quan trọng, còn calcium chloride (CaCl<sub>2</sub>) thường được dùng làm chất hút ẩm. Cho bảng số hiệu nguyên tử và độ âm điện (theo thang Pauling) của các nguyên tố liên quan:<table border='1'><tr><td>Nguyên tố</td><td>O</td><td>Mg</td><td>Al</td><td>Cl</td><td>Ca</td></tr><tr><td>Số hiệu nguyên tử (Z)</td><td>8</td><td>12</td><td>13</td><td>17</td><td>20</td></tr><tr><td>Độ âm điện (χ)</td><td>3,44</td><td>1,31</td><td>1,61</td><td>3,16</td><td>1,00</td></tr></table>Xét tính đúng/sai của các phát biểu sau:",
+   "o": [
+    "Trong phản ứng tạo thành MgO từ Mg và O<sub>2</sub>, mỗi nguyên tử Mg nhường 2 electron cho một nguyên tử O để tạo thành ion Mg<sup>2+</sup> và ion O<sup>2−</sup>",
+    "Dựa vào hiệu độ âm điện, cả ba hợp chất MgO, Al<sub>2</sub>O<sub>3</sub> và CaCl<sub>2</sub> đều có hiệu độ âm điện từ 1,7 trở lên nên đều thuộc loại hợp chất ion",
+    "Trong hợp chất CaCl<sub>2</sub>, hai ion Ca<sup>2+</sup> và Cl<sup>−</sup> đều có cấu hình electron bền vững giống khí hiếm neon (Z = 10)",
+    "Để tạo thành 1 mol Al<sub>2</sub>O<sub>3</sub> từ các đơn chất Al và O<sub>2</sub>, tổng số mol electron đã chuyển từ nguyên tử Al sang nguyên tử O là 6 mol"
+   ],
+   "a": [
+    true,
+    true,
+    false,
+    true
+   ],
+   "e": "[Hiểu] a) Đúng, nguyên tử Mg có 2 electron lớp ngoài cùng nên nhường 2e tạo Mg<sup>2+</sup>, nguyên tử O có 6 electron lớp ngoài cùng nên nhận 2e tạo O<sup>2−</sup>, hai ion trái dấu hút nhau tạo MgO.<br>b) Đúng, hiệu độ âm điện lần lượt là: Δχ(MgO) = 3,44 − 1,31 = 2,13; Δχ(Al<sub>2</sub>O<sub>3</sub>) = 3,44 − 1,61 = 1,83; Δχ(CaCl<sub>2</sub>) = 3,16 − 1,00 = 2,16; cả ba đều lớn hơn 1,7.<br>c) Sai, ion Ca<sup>2+</sup> (20 − 2 = 18e) và ion Cl<sup>−</sup> (17 + 1 = 18e) đều có cấu hình 1s<sup>2</sup>2s<sup>2</sup>2p<sup>6</sup>3s<sup>2</sup>3p<sup>6</sup> giống khí hiếm argon (Z = 18), không phải neon.<br>d) Đúng, trong 1 mol Al<sub>2</sub>O<sub>3</sub> có 2 mol ion Al<sup>3+</sup> và 3 mol ion O<sup>2−</sup>; mỗi nguyên tử Al nhường 3 electron nên tổng số mol electron chuyển từ Al sang O là 2 × 3 = 6 mol."
+  },
+  {
+   "type": "short",
+   "q": "Trong phòng thí nghiệm, đốt nóng 4,6 gam kim loại sodium (Na) rồi đưa nhanh vào bình chứa khí chlorine (Cl<sub>2</sub>) dư, xảy ra phản ứng 2Na + Cl<sub>2</sub> → 2NaCl tạo thành muối ion sodium chloride. Biết hiệu suất phản ứng đạt 80%. Tính khối lượng muối sodium chloride (theo đơn vị gam) thu được sau phản ứng (làm tròn kết quả đến hàng phần trăm).",
+   "a": "9,36",
+   "e": "[Vận dụng] Số mol sodium ban đầu là: n<sub>Na</sub> = 4,6 / 23 = 0,2 mol.<br>Theo phương trình 2Na + Cl<sub>2</sub> → 2NaCl và Cl<sub>2</sub> dư, số mol NaCl tạo thành theo lí thuyết là 0,2 mol.<br>Với hiệu suất 80%, số mol NaCl thực tế thu được là: 0,2 × 80 / 100 = 0,16 mol.<br>Khối lượng muối sodium chloride (M = 23 + 35,5 = 58,5 g/mol) thu được là: m<sub>NaCl</sub> = 0,16 × 58,5 = 9,36 gam."
+  }
+ ],
+ "bai11-muc3": [
+  {
+   "type": "mcq",
+   "q": "Trong cấu trúc mạng tinh thể lập phương của sodium chloride (NaCl), mỗi ion Na<sup>+</sup> được bao quanh bởi bao nhiêu ion Cl<sup>−</sup> gần nhất và ngược lại?",
+   "o": [
+    "2",
+    "4",
+    "6",
+    "8"
+   ],
+   "a": 2,
+   "e": "[Biết] Trong mạng tinh thể lập phương của NaCl, các ion Na<sup>+</sup> và Cl<sup>−</sup> sắp xếp luân phiên, đều đặn; mỗi ion Na<sup>+</sup> được bao quanh bởi 6 ion Cl<sup>−</sup> gần nhất và ngược lại, mỗi ion Cl<sup>−</sup> cũng được bao quanh bởi 6 ion Na<sup>+</sup> gần nhất."
+  },
+  {
+   "type": "mcq",
+   "q": "Tính chất vật lí nào sau đây đặc trưng cho đa số các hợp chất ion ở điều kiện thường?",
+   "o": [
+    "Là chất rắn tinh thể, nhiệt độ nóng chảy cao, không dẫn điện ở trạng thái rắn nhưng dẫn điện khi nóng chảy hoặc tan trong nước",
+    "Là chất lỏng dễ bay hơi, nhiệt độ sôi thấp, dẫn điện tốt ngay ở trạng thái nguyên chất",
+    "Là chất rắn mềm và dẻo, dễ kéo sợi, dẫn điện tốt ở trạng thái rắn nhờ các electron tự do",
+    "Là chất khí hoặc chất lỏng, không tan trong nước và hoàn toàn không dẫn điện trong mọi trạng thái"
+   ],
+   "a": 0,
+   "e": "[Biết] Nhờ lực hút tĩnh điện bền vững giữa các ion trái dấu trong mạng tinh thể, hợp chất ion ở điều kiện thường là chất rắn tinh thể, có nhiệt độ nóng chảy và nhiệt độ sôi cao; ở trạng thái rắn các ion không di chuyển tự do nên không dẫn điện, nhưng khi nóng chảy hoặc tan trong nước các ion chuyển động tự do nên dẫn điện được."
+  },
+  {
+   "type": "mcq",
+   "q": "Quan sát sơ đồ mô tả sự thay đổi vị trí các ion trong mạng tinh thể sodium chloride (NaCl) khi có ngoại lực cơ học tác dụng mạnh:<br><svg viewBox='0 0 360 125' width='360'><text x='65' y='20' text-anchor='middle' font-size='12' fill='currentColor'>(1) Ban đầu</text><circle cx='26' cy='48' r='11' fill='none' stroke='currentColor'/><text x='26' y='52' text-anchor='middle' font-size='13' fill='currentColor'>+</text><circle cx='52' cy='48' r='11' fill='none' stroke='currentColor'/><text x='52' y='52' text-anchor='middle' font-size='13' fill='currentColor'>−</text><circle cx='78' cy='48' r='11' fill='none' stroke='currentColor'/><text x='78' y='52' text-anchor='middle' font-size='13' fill='currentColor'>+</text><circle cx='104' cy='48' r='11' fill='none' stroke='currentColor'/><text x='104' y='52' text-anchor='middle' font-size='13' fill='currentColor'>−</text><circle cx='26' cy='74' r='11' fill='none' stroke='currentColor'/><text x='26' y='78' text-anchor='middle' font-size='13' fill='currentColor'>−</text><circle cx='52' cy='74' r='11' fill='none' stroke='currentColor'/><text x='52' y='78' text-anchor='middle' font-size='13' fill='currentColor'>+</text><circle cx='78' cy='74' r='11' fill='none' stroke='currentColor'/><text x='78' y='78' text-anchor='middle' font-size='13' fill='currentColor'>−</text><circle cx='104' cy='74' r='11' fill='none' stroke='currentColor'/><text x='104' y='78' text-anchor='middle' font-size='13' fill='currentColor'>+</text><text x='65' y='110' text-anchor='middle' font-size='12' fill='currentColor'>Hút nhau bền vững</text><line x1='130' y1='61' x2='194' y2='61' stroke='currentColor'/><polygon points='200,61 192,57 192,65' fill='currentColor'/><text x='164' y='51' text-anchor='middle' font-size='12' fill='currentColor'>Ngoại lực</text><text x='276' y='20' text-anchor='middle' font-size='12' fill='currentColor'>(2) Trượt lớp ion</text><circle cx='250' cy='44' r='11' fill='none' stroke='currentColor'/><text x='250' y='48' text-anchor='middle' font-size='13' fill='currentColor'>+</text><circle cx='276' cy='44' r='11' fill='none' stroke='currentColor'/><text x='276' y='48' text-anchor='middle' font-size='13' fill='currentColor'>−</text><circle cx='302' cy='44' r='11' fill='none' stroke='currentColor'/><text x='302' y='48' text-anchor='middle' font-size='13' fill='currentColor'>+</text><circle cx='328' cy='44' r='11' fill='none' stroke='currentColor'/><text x='328' y='48' text-anchor='middle' font-size='13' fill='currentColor'>−</text><line x1='214' y1='63' x2='340' y2='63' stroke='currentColor' stroke-dasharray='4,3'/><circle cx='224' cy='82' r='11' fill='none' stroke='currentColor'/><text x='224' y='86' text-anchor='middle' font-size='13' fill='currentColor'>−</text><circle cx='250' cy='82' r='11' fill='none' stroke='currentColor'/><text x='250' y='86' text-anchor='middle' font-size='13' fill='currentColor'>+</text><circle cx='276' cy='82' r='11' fill='none' stroke='currentColor'/><text x='276' y='86' text-anchor='middle' font-size='13' fill='currentColor'>−</text><circle cx='302' cy='82' r='11' fill='none' stroke='currentColor'/><text x='302' y='86' text-anchor='middle' font-size='13' fill='currentColor'>+</text><text x='276' y='112' text-anchor='middle' font-size='12' fill='currentColor'>Cùng dấu đẩy nhau</text></svg><br>Sơ đồ trên giải thích tính chất vật lí nào của tinh thể ion?",
+   "o": [
+    "Tinh thể ion có nhiệt độ nóng chảy và nhiệt độ sôi thấp",
+    "Tinh thể ion cứng nhưng giòn, dễ bị vỡ vụn khi chịu lực cơ học mạnh",
+    "Tinh thể ion có tính dẻo, dễ dát mỏng và kéo thành sợi dài",
+    "Tinh thể ion dẫn điện tốt ngay ở trạng thái rắn"
+   ],
+   "a": 1,
+   "e": "[Hiểu] Khi ngoại lực mạnh làm các lớp ion trong tinh thể trượt lên nhau, các ion cùng dấu (+ đối diện + và − đối diện −) tiến lại gần nhau sẽ đẩy nhau mạnh làm tinh thể tách vỡ. Vì vậy, tinh thể ion tuy cứng nhưng giòn, dễ vỡ khi có lực đập mạnh."
+  },
+  {
+   "type": "tf",
+   "q": "Trong phòng thí nghiệm, học sinh tiến hành đo nhiệt độ nóng chảy và thử tính dẫn điện bằng mạch điện có bóng đèn đối với bốn chất rắn X, Y, Z, T chưa rõ tên ở điều kiện thường. Kết quả thực nghiệm được ghi lại trong bảng sau:<table border='1'><tr><td>Chất</td><td>Nhiệt độ nóng chảy (°C)</td><td>Độ tan trong nước</td><td>Dẫn điện trạng thái rắn</td><td>Dẫn điện khi nóng chảy</td><td>Dẫn điện dung dịch nước</td></tr><tr><td>X</td><td>801</td><td>Tan tốt</td><td>Không</td><td>Có</td><td>Có</td></tr><tr><td>Y</td><td>186</td><td>Tan tốt</td><td>Không</td><td>Không</td><td>Không</td></tr><tr><td>Z</td><td>2852</td><td>Ít tan</td><td>Không</td><td>Có</td><td>Không xác định</td></tr><tr><td>T</td><td>114</td><td>Không tan</td><td>Không</td><td>Không</td><td>Không xác định</td></tr></table>Xét tính đúng/sai của các phát biểu sau:",
+   "o": [
+    "Dựa vào nhiệt độ nóng chảy cao và khả năng dẫn điện ở trạng thái nóng chảy, hai chất X và Z là các hợp chất ion",
+    "Chất X không dẫn điện ở trạng thái rắn vì trong tinh thể X không chứa các ion mang điện tích",
+    "Chất Y có nhiệt độ nóng chảy 186 °C và dung dịch nước không dẫn điện nên Y là hợp chất cộng hóa trị",
+    "Biết hai chất X và Z lần lượt là NaCl và MgO; nhiệt độ nóng chảy của Z cao hơn hẳn X là do điện tích các ion Mg<sup>2+</sup>, O<sup>2−</sup> lớn hơn và khoảng cách giữa các ion nhỏ hơn so với Na<sup>+</sup>, Cl<sup>−</sup>, làm lực hút tĩnh điện bền hơn nhiều"
+   ],
+   "a": [
+    true,
+    false,
+    true,
+    true
+   ],
+   "e": "[Hiểu] a) Đúng, X (801 °C) và Z (2852 °C) đều có nhiệt độ nóng chảy rất cao và dẫn điện ở trạng thái nóng chảy nên đều là hợp chất ion.<br>b) Sai, ở trạng thái rắn tinh thể X vẫn cấu tạo từ các ion mang điện tích trái dấu nhưng các ion bị giữ chặt tại các nút mạng tinh thể, không thể di chuyển tự do nên không dẫn điện.<br>c) Đúng, Y có nhiệt độ nóng chảy tương đối thấp (186 °C) và không dẫn điện cả khi nóng chảy lẫn khi tan trong nước nên thuộc loại hợp chất cộng hóa trị.<br>d) Đúng, trong tinh thể MgO các ion có điện tích lớn hơn (Mg<sup>2+</sup>, O<sup>2−</sup> so với Na<sup>+</sup>, Cl<sup>−</sup>) và khoảng cách giữa các ion nhỏ hơn, làm lực hút tĩnh điện giữa các ion trong mạng tinh thể MgO bền vững hơn nhiều so với NaCl."
+  },
+  {
+   "type": "short",
+   "q": "Để chuẩn bị dung dịch dẫn điện cho thí nghiệm kiểm chứng tính chất của hợp chất ion, học sinh hòa tan hoàn toàn một hỗn hợp tinh thể gồm 5,85 gam NaCl và 11,1 gam CaCl<sub>2</sub> vào nước cất, tạo thành dung dịch chứa các ion Na<sup>+</sup>, Ca<sup>2+</sup> và Cl<sup>−</sup> chuyển động tự do. Tính tổng số mol tất cả các ion tự do (theo đơn vị mol) có trong dung dịch thu được (làm tròn kết quả đến hàng phần mười).",
+   "a": "0,5",
+   "e": "[Vận dụng] Số mol tinh thể NaCl (M = 23 + 35,5 = 58,5 g/mol) là: n<sub>NaCl</sub> = 5,85 / 58,5 = 0,1 mol, khi tan tạo ra 0,1 mol Na<sup>+</sup> và 0,1 mol Cl<sup>−</sup> (tổng 0,2 mol ion).<br>Số mol tinh thể CaCl<sub>2</sub> (M = 40 + 2 × 35,5 = 111 g/mol) là: n<sub>CaCl<sub>2</sub></sub> = 11,1 / 111 = 0,1 mol, khi tan tạo ra 0,1 mol Ca<sup>2+</sup> và 0,2 mol Cl<sup>−</sup> (tổng 0,3 mol ion).<br>Tổng số mol tất cả các ion tự do trong dung dịch là: 0,2 + 0,3 = 0,5 mol."
+  }
+ ]
+}
