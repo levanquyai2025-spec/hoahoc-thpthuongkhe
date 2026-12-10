@@ -1,0 +1,159 @@
+{
+ "bai1-muc1": [
+  {
+   "type": "mcq",
+   "q": "Thuỷ phân ester CH<sub>3</sub>COOC<sub>2</sub>H<sub>5</sub> trong dung dịch NaOH, đun nóng, thu được sản phẩm nào sau đây?",
+   "o": [
+    "CH<sub>3</sub>COOH và C<sub>2</sub>H<sub>5</sub>OH",
+    "CH<sub>3</sub>COONa và C<sub>2</sub>H<sub>5</sub>OH",
+    "CH<sub>3</sub>COONa và C<sub>2</sub>H<sub>5</sub>ONa",
+    "CH<sub>3</sub>COOH và C<sub>2</sub>H<sub>5</sub>ONa"
+   ],
+   "a": 1,
+   "e": "[Biết] RCOOR′ + NaOH → RCOONa + R′OH (phản ứng xà phòng hoá, một chiều)."
+  },
+  {
+   "type": "tf",
+   "q": "Chất béo là thành phần chính của dầu thực vật và mỡ động vật. Một triglyceride X được tạo thành từ glycerol và ba gốc acid béo; khi thuỷ phân hoàn toàn X trong dung dịch NaOH dư, đun nóng, thu được glycerol và muối sodium của acid béo. Xét tính đúng/sai của các phát biểu sau:",
+   "o": [
+    "X là triester của glycerol với acid béo",
+    "Phản ứng thuỷ phân X trong dung dịch NaOH là phản ứng thuận nghịch",
+    "Muối sodium của acid béo thu được có thể dùng làm xà phòng",
+    "Nếu X là chất béo lỏng, hydrogen hoá X (xúc tác Ni, t°) thu được chất béo rắn hơn"
+   ],
+   "a": [
+    true,
+    false,
+    true,
+    true
+   ],
+   "e": "[Hiểu] Phản ứng thuỷ phân trong môi trường kiềm (xà phòng hoá) là phản ứng một chiều nên phát biểu b sai."
+  },
+  {
+   "type": "short",
+   "q": "Ethyl acetate được dùng làm dung môi trong sơn và keo dán. Xà phòng hoá hoàn toàn 17,6 gam CH<sub>3</sub>COOC<sub>2</sub>H<sub>5</sub> bằng lượng dư dung dịch NaOH, đun nóng. Tính khối lượng sodium acetate thu được (đơn vị gam, làm tròn đến hàng phần mười).",
+   "a": "16,4",
+   "e": "[Vận dụng] n(CH<sub>3</sub>COOC<sub>2</sub>H<sub>5</sub>) = 17,6/88 = 0,2 mol; m(CH<sub>3</sub>COONa) = 0,2 × 82 = 16,4 g."
+  },
+  {
+   "type": "mcq",
+   "q": "Ester X có mùi thơm dễ chịu đặc trưng của quả lê và có công thức cấu tạo thu gọn là CH<sub>3</sub>COOCH<sub>2</sub>CH<sub>2</sub>CH<sub>3</sub>. Tên gọi của ester X là",
+   "o": [
+    "methyl butyrate",
+    "ethyl propionate",
+    "propyl acetate",
+    "propyl formate"
+   ],
+   "a": 2,
+   "e": "[Biết] Ester CH<sub>3</sub>COOCH<sub>2</sub>CH<sub>2</sub>CH<sub>3</sub> gồm gốc hydrocarbon của alcohol là –CH<sub>2</sub>CH<sub>2</sub>CH<sub>3</sub> (propyl) và gốc của carboxylic acid là CH<sub>3</sub>COO– (acetate). Ghép theo quy tắc tên gốc hydrocarbon R′ + tên gốc acid đuôi ate được propyl acetate."
+  },
+  {
+   "type": "mcq",
+   "q": "Phát biểu nào sau đây về phản ứng thủy phân ester đơn chức, mạch hở là đúng?",
+   "o": [
+    "Phản ứng thủy phân ester trong môi trường acid là phản ứng thuận nghịch, còn trong môi trường kiềm là phản ứng một chiều",
+    "Phản ứng thủy phân ester trong cả môi trường acid và môi trường kiềm đều là phản ứng thuận nghịch",
+    "Đun nóng ethyl acetate với dung dịch NaOH thu được sản phẩm gồm ethanoic acid và ethanol",
+    "Phản ứng xà phòng hóa methyl formate bằng dung dịch KOH tạo thành potassium acetate và methanol"
+   ],
+   "a": 0,
+   "e": "[Biết] Thủy phân ester trong môi trường acid là phản ứng thuận nghịch (RCOOR′ + H<sub>2</sub>O ⇌ RCOOH + R′OH), còn trong môi trường kiềm là phản ứng xà phòng hóa, xảy ra một chiều (RCOOR′ + NaOH → RCOONa + R′OH). Đun nóng ethyl acetate với NaOH tạo sodium acetate và ethanol; xà phòng hóa methyl formate với KOH tạo potassium formate và methanol."
+  },
+  {
+   "type": "mcq",
+   "q": "Biểu đồ cột dưới đây biểu diễn nhiệt độ sôi (ở áp suất 1 atm) của ba hợp chất hữu cơ có cùng phân tử khối M = 60 gồm ethanoic acid (CH<sub>3</sub>COOH), propan-1-ol (CH<sub>3</sub>CH<sub>2</sub>CH<sub>2</sub>OH) và methyl formate (HCOOCH<sub>3</sub>), được kí hiệu ngẫu nhiên là X, Y và Z:<br><svg viewBox='0 0 340 162' width='340'><line x1='52' y1='20' x2='52' y2='130' stroke='currentColor'/><line x1='52' y1='130' x2='320' y2='130' stroke='currentColor'/><text x='28' y='18' text-anchor='middle' font-size='12' fill='currentColor'>°C</text><text x='44' y='44' text-anchor='end' font-size='12' fill='currentColor'>120</text><text x='44' y='74' text-anchor='end' font-size='12' fill='currentColor'>80</text><text x='44' y='104' text-anchor='end' font-size='12' fill='currentColor'>40</text><text x='44' y='134' text-anchor='end' font-size='12' fill='currentColor'>0</text><rect x='82' y='106' width='42' height='24' fill='none' stroke='currentColor' stroke-width='1.5'/><text x='103' y='99' text-anchor='middle' font-size='12' fill='currentColor'>32</text><text x='103' y='149' text-anchor='middle' font-size='13' fill='currentColor'>X</text><rect x='166' y='42' width='42' height='88' fill='none' stroke='currentColor' stroke-width='1.5'/><text x='187' y='35' text-anchor='middle' font-size='12' fill='currentColor'>118</text><text x='187' y='149' text-anchor='middle' font-size='13' fill='currentColor'>Y</text><rect x='250' y='57' width='42' height='73' fill='none' stroke='currentColor' stroke-width='1.5'/><text x='271' y='50' text-anchor='middle' font-size='12' fill='currentColor'>97</text><text x='271' y='149' text-anchor='middle' font-size='13' fill='currentColor'>Z</text></svg><br>Dựa vào đặc điểm tương tác giữa các phân tử, các chất X, Y và Z lần lượt là",
+   "o": [
+    "propan-1-ol, ethanoic acid, methyl formate",
+    "methyl formate, propan-1-ol, ethanoic acid",
+    "ethanoic acid, methyl formate, propan-1-ol",
+    "methyl formate, ethanoic acid, propan-1-ol"
+   ],
+   "a": 3,
+   "e": "[Hiểu] Ba chất có cùng phân tử khối M = 60. Giữa các phân tử ester methyl formate (HCOOCH<sub>3</sub>) không có liên kết hydrogen nên có nhiệt độ sôi thấp nhất (32 °C, chất X). Giữa các phân tử ethanoic acid có liên kết hydrogen bền hơn giữa các phân tử propan-1-ol nên ethanoic acid có nhiệt độ sôi cao nhất (118 °C, chất Y) và propan-1-ol có nhiệt độ sôi 97 °C (chất Z)."
+  },
+  {
+   "type": "tf",
+   "q": "Trong phòng thí nghiệm, học sinh điều chế ethyl acetate (CH<sub>3</sub>COOC<sub>2</sub>H<sub>5</sub>) bằng cách đun nóng hỗn hợp ethanoic acid (CH<sub>3</sub>COOH) và ethanol (C<sub>2</sub>H<sub>5</sub>OH) có mặt dung dịch H<sub>2</sub>SO<sub>4</sub> đặc, sau đó làm lạnh và thêm dung dịch NaCl bão hòa để tách sản phẩm. Bảng dưới đây cho một số tính chất vật lí của các chất liên quan ở điều kiện thường:<table border='1'><tr><td>Chất</td><td>CH<sub>3</sub>COOH</td><td>C<sub>2</sub>H<sub>5</sub>OH</td><td>CH<sub>3</sub>COOC<sub>2</sub>H<sub>5</sub></td></tr><tr><td>Nhiệt độ sôi (°C)</td><td>118</td><td>78</td><td>77</td></tr><tr><td>Khối lượng riêng (g/cm<sup>3</sup>)</td><td>1,05</td><td>0,79</td><td>0,90</td></tr><tr><td>Độ tan trong nước</td><td>Tan vô hạn</td><td>Tan vô hạn</td><td>Ít tan</td></tr></table>Xét tính đúng/sai của các phát biểu sau:",
+   "o": [
+    "Phản ứng điều chế ethyl acetate từ ethanoic acid và ethanol là phản ứng thuận nghịch: CH<sub>3</sub>COOH + C<sub>2</sub>H<sub>5</sub>OH ⇌ CH<sub>3</sub>COOC<sub>2</sub>H<sub>5</sub> + H<sub>2</sub>O (H<sub>2</sub>SO<sub>4</sub> đặc, t°)",
+    "Trong thí nghiệm trên, dung dịch H<sub>2</sub>SO<sub>4</sub> đặc chỉ có vai trò làm xúc tác mà không làm tăng hiệu suất của phản ứng ester hóa",
+    "Sau khi thêm dung dịch NaCl bão hòa vào hỗn hợp sản phẩm và để yên, chất lỏng tách thành hai lớp, trong đó lớp chất lỏng nhẹ nổi ở phía trên chứa chủ yếu ethyl acetate",
+    "Nếu đun nóng 12,0 gam CH<sub>3</sub>COOH với 11,5 gam C<sub>2</sub>H<sub>5</sub>OH (xúc tác H<sub>2</sub>SO<sub>4</sub> đặc) và hiệu suất phản ứng đạt 60% thì khối lượng ethyl acetate thu được là 10,56 gam"
+   ],
+   "a": [
+    true,
+    false,
+    true,
+    true
+   ],
+   "e": "[Hiểu] a) Đúng, phản ứng ester hóa giữa carboxylic acid và alcohol là phản ứng thuận nghịch, cần xúc tác H<sub>2</sub>SO<sub>4</sub> đặc và đun nóng.<br>b) Sai, ngoài vai trò xúc tác, H<sub>2</sub>SO<sub>4</sub> đặc còn có tính háo nước nên hút bớt H<sub>2</sub>O sinh ra, làm cân bằng chuyển dịch theo chiều thuận và tăng hiệu suất tạo ester.<br>c) Đúng, ethyl acetate ít tan trong nước và có khối lượng riêng 0,90 g/cm<sup>3</sup> nhỏ hơn nước và dung dịch NaCl bão hòa nên tách lớp nổi lên trên.<br>d) Đúng, n(CH<sub>3</sub>COOH) = 12,0 / 60 = 0,20 mol và n(C<sub>2</sub>H<sub>5</sub>OH) = 11,5 / 46 = 0,25 mol nên tính hiệu suất theo CH<sub>3</sub>COOH. Với hiệu suất 60%, n(CH<sub>3</sub>COOC<sub>2</sub>H<sub>5</sub>) = 0,20 × 60 / 100 = 0,12 mol → m = 0,12 × 88 = 10,56 gam."
+  },
+  {
+   "type": "short",
+   "q": "Ethyl butyrate (CH<sub>3</sub>CH<sub>2</sub>CH<sub>2</sub>COOC<sub>2</sub>H<sub>5</sub>) là ester có mùi thơm của quả dứa, được ứng dụng làm hương liệu trong công nghiệp thực phẩm. Đun nóng 17,4 gam ethyl butyrate với 200 mL dung dịch NaOH 1,0 M đến khi phản ứng xà phòng hóa xảy ra hoàn toàn. Cô cạn dung dịch sau phản ứng để nước và ethanol bay hơi hết, tính khối lượng chất rắn khan thu được theo đơn vị gam (làm tròn kết quả đến hàng phần mười).",
+   "a": "18,5",
+   "e": "[Vận dụng] Khối lượng mol của ethyl butyrate (C<sub>6</sub>H<sub>12</sub>O<sub>2</sub>) là M = 6 × 12 + 12 × 1 + 2 × 16 = 116 g/mol → n(ester) = 17,4 / 116 = 0,15 mol.<br>Số mol NaOH ban đầu là: n(NaOH) = 0,2 × 1,0 = 0,20 mol.<br>Phương trình phản ứng xà phòng hóa: CH<sub>3</sub>CH<sub>2</sub>CH<sub>2</sub>COOC<sub>2</sub>H<sub>5</sub> + NaOH → CH<sub>3</sub>CH<sub>2</sub>CH<sub>2</sub>COONa + C<sub>2</sub>H<sub>5</sub>OH (t°).<br>Sau phản ứng, muối CH<sub>3</sub>CH<sub>2</sub>CH<sub>2</sub>COONa (M = 110 g/mol) tạo thành là 0,15 mol và NaOH còn dư là 0,20 − 0,15 = 0,05 mol.<br>Khối lượng chất rắn khan thu được là: 0,15 × 110 + 0,05 × 40 = 16,5 + 2,0 = 18,5 gam."
+  }
+ ],
+ "bai1-muc2": [
+  {
+   "type": "mcq",
+   "q": "Chất béo là triester của glycerol với acid béo. Trong các công thức sau đây, công thức của tristearin (một chất béo no thường có nhiều trong mỡ động vật) là",
+   "o": [
+    "(C<sub>15</sub>H<sub>31</sub>COO)<sub>3</sub>C<sub>3</sub>H<sub>5</sub>",
+    "(C<sub>17</sub>H<sub>35</sub>COO)<sub>3</sub>C<sub>3</sub>H<sub>5</sub>",
+    "(C<sub>17</sub>H<sub>33</sub>COO)<sub>3</sub>C<sub>3</sub>H<sub>5</sub>",
+    "(C<sub>17</sub>H<sub>31</sub>COO)<sub>3</sub>C<sub>3</sub>H<sub>5</sub>"
+   ],
+   "a": 1,
+   "e": "[Biết] Stearic acid là acid béo no có công thức C<sub>17</sub>H<sub>35</sub>COOH nên triester của glycerol với stearic acid (tristearin) có công thức là (C<sub>17</sub>H<sub>35</sub>COO)<sub>3</sub>C<sub>3</sub>H<sub>5</sub>. Các công thức còn lại lần lượt là tripalmitin, triolein và trilinolein."
+  },
+  {
+   "type": "mcq",
+   "q": "Phát biểu nào sau đây về chất béo, xà phòng và chất giặt rửa tổng hợp là đúng?",
+   "o": [
+    "Dầu thực vật và mỡ động vật đều tan tốt trong nước lạnh do tạo được liên kết hydrogen với nước",
+    "Khi để lâu trong không khí, chất béo no bị oxi hóa gây hiện tượng ôi thiu nhanh hơn chất béo không no",
+    "Xà phòng phát huy hiệu quả giặt rửa mạnh nhất trong nước cứng chứa nhiều ion Ca<sup>2+</sup> và Mg<sup>2+</sup>",
+    "Hydrogen hóa chất béo lỏng (có xúc tác Ni, đun nóng) thu được chất béo rắn hơn, ứng dụng trong sản xuất bơ thực vật"
+   ],
+   "a": 3,
+   "e": "[Biết] Khi hydrogen hóa chất béo lỏng (chứa các gốc acid béo không no có liên kết đôi C=C) với xúc tác Ni và đun nóng, liên kết đôi chuyển thành liên kết đơn tạo thành chất béo rắn hơn. Chất béo không tan trong nước; dầu chứa gốc acid béo không no dễ bị oxi hóa bởi oxygen không khí gây ôi thiu; xà phòng kém hiệu quả trong nước cứng do tạo kết tủa muối calcium, magnesium."
+  },
+  {
+   "type": "mcq",
+   "q": "Quan sát sơ đồ mô tả cấu tạo phân tử xà phòng sodium stearate (C<sub>17</sub>H<sub>35</sub>COONa) gồm hai phần (1) và (2):<br><svg viewBox='0 0 360 116' width='360'><text x='180' y='20' text-anchor='middle' font-size='12' fill='currentColor'>Cấu tạo phân tử sodium stearate</text><path d='M22,56 L38,44 L54,68 L70,44 L86,68 L102,44 L118,68 L134,44 L150,68 L166,44 L182,68 L198,44 L214,68 L230,56' fill='none' stroke='currentColor' stroke-width='1.8'/><circle cx='258' cy='56' r='26' fill='none' stroke='currentColor' stroke-width='1.8'/><text x='258' y='60' text-anchor='middle' font-size='12' fill='currentColor'>COO−</text><text x='304' y='60' text-anchor='middle' font-size='13' fill='currentColor'>Na+</text><line x1='22' y1='86' x2='224' y2='86' stroke='currentColor'/><line x1='22' y1='82' x2='22' y2='90' stroke='currentColor'/><line x1='224' y1='82' x2='224' y2='90' stroke='currentColor'/><text x='123' y='106' text-anchor='middle' font-size='12' fill='currentColor'>(1) Gốc C17H35–</text><line x1='232' y1='86' x2='284' y2='86' stroke='currentColor'/><line x1='232' y1='82' x2='232' y2='90' stroke='currentColor'/><line x1='284' y1='82' x2='284' y2='90' stroke='currentColor'/><text x='272' y='106' text-anchor='middle' font-size='12' fill='currentColor'>(2) Đầu –COO−</text></svg><br>Nhận xét nào sau đây giải thích đúng cơ chế giặt rửa vết dầu mỡ của xà phòng trong nước?",
+   "o": [
+    "Phần (1) là đuôi kị nước thâm nhập vào vết dầu mỡ, còn phần (2) là đầu ưa nước hướng ra phía nước giúp tách vết bẩn khỏi bề mặt vải",
+    "Phần (1) là đuôi ưa nước tan tốt trong nước, còn phần (2) là đầu kị nước bám chặt vào vết dầu mỡ",
+    "Cả phần (1) và phần (2) đều ưa nước nên hòa tan trực tiếp dầu mỡ thành dung dịch trong suốt",
+    "Phần (2) phản ứng hóa học với ion Ca<sup>2+</sup> trong nước cứng tạo muối tan làm tăng khả năng tẩy rửa"
+   ],
+   "a": 0,
+   "e": "[Hiểu] Phân tử xà phòng có đuôi hydrocarbon mạch dài không phân cực C<sub>17</sub>H<sub>35</sub>– (phần 1) kị nước nhưng ưa dầu mỡ và đầu phân cực –COO<sup>−</sup> (phần 2) ưa nước. Khi giặt rửa, đuôi kị nước cắm vào giọt dầu mỡ còn đầu ưa nước quay ra ngoài nước, giúp kéo vết dầu mỡ tách khỏi bề mặt vật liệu và phân tán vào nước."
+  },
+  {
+   "type": "tf",
+   "q": "Chất béo trong dầu thực vật và mỡ động vật được cấu tạo từ glycerol và các gốc acid béo no hoặc không no. Bảng dưới đây cung cấp công thức, số liên kết đôi C=C và nhiệt độ nóng chảy của bốn acid béo phổ biến trong tự nhiên:<table border='1'><tr><td>Tên acid béo</td><td>Công thức</td><td>Số liên kết đôi C=C</td><td>Nhiệt độ nóng chảy (°C)</td></tr><tr><td>Palmitic acid</td><td>C<sub>15</sub>H<sub>31</sub>COOH</td><td>0</td><td>63</td></tr><tr><td>Stearic acid</td><td>C<sub>17</sub>H<sub>35</sub>COOH</td><td>0</td><td>70</td></tr><tr><td>Oleic acid</td><td>C<sub>17</sub>H<sub>33</sub>COOH</td><td>1</td><td>13</td></tr><tr><td>Linoleic acid</td><td>C<sub>17</sub>H<sub>31</sub>COOH</td><td>2</td><td>−5</td></tr></table>Xét tính đúng/sai của các phát biểu sau:",
+   "o": [
+    "Cả bốn acid béo ở bảng trên đều là carboxylic acid đơn chức, mạch carbon không phân nhánh và có số nguyên tử carbon chẵn",
+    "Chất béo chứa chủ yếu các gốc acid béo không no như oleic và linoleic thường ở thể rắn ở điều kiện thường, còn chất béo chứa chủ yếu gốc stearic thường ở thể lỏng",
+    "Khi hydrogen hóa hoàn toàn 1 mol triolein (C<sub>17</sub>H<sub>33</sub>COO)<sub>3</sub>C<sub>3</sub>H<sub>5</sub> (xúc tác Ni, t°) cần vừa đủ 3 mol khí H<sub>2</sub> để tạo thành 1 mol tristearin (C<sub>17</sub>H<sub>35</sub>COO)<sub>3</sub>C<sub>3</sub>H<sub>5</sub>",
+    "Linoleic acid là một acid béo thiết yếu thuộc nhóm omega-6; khi xà phòng hóa hoàn toàn 17,68 gam triolein bằng dung dịch NaOH dư, đun nóng, thu được 18,24 gam muối sodium oleate (C<sub>17</sub>H<sub>33</sub>COONa)"
+   ],
+   "a": [
+    true,
+    false,
+    true,
+    true
+   ],
+   "e": "[Hiểu] a) Đúng, các acid béo thiên nhiên ở bảng trên đều là carboxylic acid đơn chức, mạch carbon dài không phân nhánh, có số nguyên tử carbon chẵn (16 và 18 nguyên tử carbon).<br>b) Sai, chất béo chứa chủ yếu gốc acid béo không no thường ở thể lỏng (dầu thực vật), còn chất béo chứa chủ yếu gốc acid béo no thường ở thể rắn (mỡ động vật).<br>c) Đúng, mỗi phân tử triolein có 3 gốc oleic chứa 3 liên kết đôi C=C nên phản ứng cộng vừa đủ với 3 mol H<sub>2</sub> (xúc tác Ni, t°) tạo thành 1 mol tristearin no.<br>d) Đúng, linoleic acid thuộc nhóm omega-6. Khối lượng mol của triolein (C<sub>57</sub>H<sub>104</sub>O<sub>6</sub>) là 884 g/mol → n(triolein) = 17,68 / 884 = 0,02 mol. Theo phương trình xà phòng hóa, số mol C<sub>17</sub>H<sub>33</sub>COONa (M = 304 g/mol) tạo thành là 3 × 0,02 = 0,06 mol, ứng với khối lượng 0,06 × 304 = 18,24 gam."
+  },
+  {
+   "type": "short",
+   "q": "Trong một cơ sở sản xuất xà phòng thủ công, người ta đun nóng 40,3 kg chất béo tripalmitin ((C<sub>15</sub>H<sub>31</sub>COO)<sub>3</sub>C<sub>3</sub>H<sub>5</sub>) với lượng dư dung dịch NaOH để thực hiện phản ứng xà phòng hóa. Biết hiệu suất của phản ứng xà phòng hóa đạt 80% và toàn bộ lượng muối sodium palmitate tạo thành được phối trộn phụ gia để đóng thành xà phòng bánh có chứa 75% muối sodium palmitate về khối lượng. Tính khối lượng xà phòng bánh (theo đơn vị kg) thu được từ quá trình trên (làm tròn kết quả đến hàng phần trăm).",
+   "a": "44,48",
+   "e": "[Vận dụng] Khối lượng mol của tripalmitin ((C<sub>15</sub>H<sub>31</sub>COO)<sub>3</sub>C<sub>3</sub>H<sub>5</sub> hay C<sub>51</sub>H<sub>98</sub>O<sub>6</sub>) là M = 806 g/mol.<br>Số mol tripalmitin ban đầu là: 40,3 / 806 = 0,05 kmol (50 mol).<br>Với hiệu suất phản ứng đạt 80%, số mol tripalmitin đã phản ứng là: 0,05 × 80 / 100 = 0,04 kmol.<br>Phương trình hóa học: (C<sub>15</sub>H<sub>31</sub>COO)<sub>3</sub>C<sub>3</sub>H<sub>5</sub> + 3NaOH → 3C<sub>15</sub>H<sub>31</sub>COONa + C<sub>3</sub>H<sub>5</sub>(OH)<sub>3</sub> (t°).<br>Số mol muối sodium palmitate (C<sub>15</sub>H<sub>31</sub>COONa, M = 278 g/mol) tạo thành là: 3 × 0,04 = 0,12 kmol, ứng với khối lượng là: 0,12 × 278 = 33,36 kg.<br>Vì muối sodium palmitate chiếm 75% khối lượng xà phòng bánh nên khối lượng xà phòng bánh thu được là: 33,36 × 100 / 75 = 44,48 kg."
+  }
+ ]
+}

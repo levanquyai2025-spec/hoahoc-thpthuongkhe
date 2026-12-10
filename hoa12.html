@@ -32,27 +32,39 @@ table{border-collapse:collapse}td,th{border:1px solid var(--bd);padding:4px 8px}
 .ex{margin-top:14px;padding:10px;border-left:4px solid var(--pr);background:var(--card)}
 #pin{font-size:1.2em;padding:8px;width:220px}.tfb button{margin-left:6px}
 .sc{display:none;gap:8px;padding:8px}.sc.on{display:flex;flex-wrap:wrap}.sc div{background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:6px 10px}
-</style></head><body>
+/* Chế độ Học sinh: ẩn toàn bộ nút quản trị, xóa, chỉnh sửa */
+body.student-mode .gv-only{display:none!important}
+#syncBar{font-size:.9rem;padding:7px 12px;border-radius:8px;margin-bottom:10px;display:none;align-items:center;gap:8px;border:1px solid var(--bd);background:var(--card)}
+#syncBar.ok-bar{display:flex;border-color:var(--ok);color:var(--ok);background:rgba(27,138,58,.08)}
+#syncBar.warn-bar{display:flex;border-color:#e65100;color:#e65100;background:rgba(230,81,0,.08)}
+#syncBar.info-bar{display:flex;border-color:var(--pr);color:var(--pr);background:rgba(21,101,192,.08)}
+</style></head><body class="student-mode">
+<script>
+var IS_GV = window.location.search.indexOf('gv=1') >= 0 || window.location.protocol === 'file:';
+if (IS_GV) document.body.classList.remove('student-mode');
+</script>
 <header>
 <h1>HÓA HỌC 12 KNTT – HỆ THỐNG CỦNG CỐ KIẾN THỨC THEO MỤC PRO</h1>
 <button class="g" onclick="guide()">📖 Hướng dẫn sử dụng</button>
-<button onclick="$('fw').click()">📄 Nạp từ File Word (.docx)</button>
-<button onclick="$('fj').click()">📥 Nạp JSON</button>
-<button onclick="pasteJson()">📋 Dán JSON từ AI</button>
-<button onclick="expJson()">📤 Xuất JSON</button>
-<button onclick="expWord(false)">📝 Xuất Word (mục)</button>
-<button onclick="expWord(true)">📝 Xuất Word (cả bài)</button>
+<button class="gv-only" onclick="$('fw').click()">📄 Nạp từ File Word (.docx)</button>
+<button class="gv-only" onclick="$('fj').click()">📥 Nạp JSON</button>
+<button class="gv-only" onclick="pasteJson()">📋 Dán JSON từ AI</button>
+<button class="gv-only" onclick="expJson()">📤 Xuất JSON</button>
+<button class="gv-only" onclick="expWord(false)">📝 Xuất Word (mục)</button>
+<button class="gv-only" onclick="expWord(true)">📝 Xuất Word (cả bài)</button>
+<button class="gv-only" onclick="syncFromGitHub(true)">🔄 Đồng bộ từ GitHub</button>
 <button class="p" onclick="present()">🖥️ Chế độ Trình chiếu</button>
 <input type="file" id="fw" accept=".docx" hidden onchange="readDocx(this)">
 <input type="file" id="fj" accept=".json,.txt,.md,application/json,text/plain" multiple hidden onchange="impJson(this)">
 </header>
 <main>
+<div id="syncBar"></div>
 <div class="row"><select id="sc" onchange="selC()"></select><select id="sl" onchange="selL()"></select>
-<button class="p" onclick="aiPrompt()">✨ Tạo Câu Lệnh AI cho Bài học này</button></div>
+<button class="p gv-only" onclick="aiPrompt()">✨ Tạo Câu Lệnh AI cho Bài học này</button></div>
 <div id="secs"></div>
 <div class="row"><b id="cnt" style="align-self:center"></b>
-<button onclick="selAll(true)">☑️ Chọn tất cả</button><button onclick="selAll(false)">🔲 Bỏ chọn</button>
-<button id="bdel" onclick="delSel()">🗑️ Xóa các câu đã chọn (0)</button><button onclick="delAll()">🧹 Xóa toàn bộ câu trong mục này</button></div>
+<button class="gv-only" onclick="selAll(true)">☑️ Chọn tất cả</button><button class="gv-only" onclick="selAll(false)">🔲 Bỏ chọn</button>
+<button class="gv-only" id="bdel" onclick="delSel()">🗑️ Xóa các câu đã chọn (0)</button><button class="gv-only" onclick="delAll()">🧹 Xóa toàn bộ câu trong mục này</button></div>
 <div id="qs"></div>
 </main>
 <div id="md" onclick="if(event.target==this)closeM()"><div class="box"><h3 id="mt"></h3><div id="mb"></div><p><button onclick="closeM()">Đóng</button></p></div></div>
@@ -105,6 +117,18 @@ var CUR=[
 ['Bài 30: Ôn tập chương 8',['I. Hệ thống hoá kiến thức','II. Luyện tập']]]]
 ];
 var DB={},cur={c:0,l:0,s:0},sel={},P={},PEND=[],TT=null;
+var SAMPLE_QS=[
+ {type:'mcq',q:'Thuỷ phân ester CH<sub>3</sub>COOC<sub>2</sub>H<sub>5</sub> trong dung dịch NaOH, đun nóng, thu được sản phẩm nào sau đây?',o:['CH<sub>3</sub>COOH và C<sub>2</sub>H<sub>5</sub>OH','CH<sub>3</sub>COONa và C<sub>2</sub>H<sub>5</sub>OH','CH<sub>3</sub>COONa và C<sub>2</sub>H<sub>5</sub>ONa','CH<sub>3</sub>COOH và C<sub>2</sub>H<sub>5</sub>ONa'],a:1,e:'[Biết] RCOOR′ + NaOH → RCOONa + R′OH (phản ứng xà phòng hoá, một chiều).'},
+ {type:'tf',q:'Chất béo là thành phần chính của dầu thực vật và mỡ động vật. Một triglyceride X được tạo thành từ glycerol và ba gốc acid béo; khi thuỷ phân hoàn toàn X trong dung dịch NaOH dư, đun nóng, thu được glycerol và muối sodium của acid béo. Xét tính đúng/sai của các phát biểu sau:',o:['X là triester của glycerol với acid béo','Phản ứng thuỷ phân X trong dung dịch NaOH là phản ứng thuận nghịch','Muối sodium của acid béo thu được có thể dùng làm xà phòng','Nếu X là chất béo lỏng, hydrogen hoá X (xúc tác Ni, t°) thu được chất béo rắn hơn'],a:[true,false,true,true],e:'[Hiểu] Phản ứng thuỷ phân trong môi trường kiềm (xà phòng hoá) là phản ứng một chiều nên phát biểu b sai.'},
+ {type:'short',q:'Ethyl acetate được dùng làm dung môi trong sơn và keo dán. Xà phòng hoá hoàn toàn 17,6 gam CH<sub>3</sub>COOC<sub>2</sub>H<sub>5</sub> bằng lượng dư dung dịch NaOH, đun nóng. Tính khối lượng sodium acetate thu được (đơn vị gam, làm tròn đến hàng phần mười).',a:'16,4',e:'[Vận dụng] n(CH<sub>3</sub>COOC<sub>2</sub>H<sub>5</sub>) = 17,6/88 = 0,2 mol; m(CH<sub>3</sub>COONa) = 0,2 × 82 = 16,4 g.'}
+];
+function isSampleQ(q){
+ if(!q||!q.q)return false;
+ var t=String(q.q).replace(/\s+/g,' ').trim();
+ return (t.indexOf('Thuỷ phân ester CH')===0 && t.indexOf('trong dung dịch NaOH, đun nóng, thu được sản phẩm nào sau đây?')>0) ||
+        (t.indexOf('Chất béo là thành phần chính của dầu thực vật và mỡ động vật. Một triglyceride X được tạo thành từ glycerol')===0) ||
+        (t.indexOf('Ethyl acetate được dùng làm dung môi trong sơn và keo dán. Xà phòng hoá hoàn toàn 17,6 gam')===0);
+}
 function $(i){return document.getElementById(i)}
 function key(c,l,s){return (c==null?cur.c:c)+'-'+(l==null?cur.l:l)+'-'+(s==null?cur.s:s)}
 function qs(k){k=k||key();return DB[k]||(DB[k]=[])}
@@ -114,11 +138,83 @@ function k2int(k){var m=String(k).match(/^b[aà]i\s*(\d+)\s*[-_]\s*m[uụ]c\s*(\
  if(m){for(c=0;c<CUR.length;c++)for(l=0;l<CUR[c][1].length;l++)if(parseInt(CUR[c][1][l][0].replace(/\D+/,''))==+m[1])return CUR[c][1][l][1][m[2]-1]!==undefined?c+'-'+l+'-'+(m[2]-1):null;return null}
  p=String(k).match(/^(\d+)-(\d+)-(\d+)$/);if(p&&(t=(LEG[p[1]+'-'+p[2]]||[])[+p[3]]))return p[1]+'-'+t[0]+'-'+t[1];return null}
 function load(){try{var d=localStorage.getItem('h12kntt2');if(d)DB=JSON.parse(d)}catch(e){}
- if(!Object.keys(DB).length)DB['0-0-0']=[
- {type:'mcq',q:'Thuỷ phân ester CH<sub>3</sub>COOC<sub>2</sub>H<sub>5</sub> trong dung dịch NaOH, đun nóng, thu được sản phẩm nào sau đây?',o:['CH<sub>3</sub>COOH và C<sub>2</sub>H<sub>5</sub>OH','CH<sub>3</sub>COONa và C<sub>2</sub>H<sub>5</sub>OH','CH<sub>3</sub>COONa và C<sub>2</sub>H<sub>5</sub>ONa','CH<sub>3</sub>COOH và C<sub>2</sub>H<sub>5</sub>ONa'],a:1,e:'[Biết] RCOOR′ + NaOH → RCOONa + R′OH (phản ứng xà phòng hoá, một chiều).'},
- {type:'tf',q:'Chất béo là thành phần chính của dầu thực vật và mỡ động vật. Một triglyceride X được tạo thành từ glycerol và ba gốc acid béo; khi thuỷ phân hoàn toàn X trong dung dịch NaOH dư, đun nóng, thu được glycerol và muối sodium của acid béo. Xét tính đúng/sai của các phát biểu sau:',o:['X là triester của glycerol với acid béo','Phản ứng thuỷ phân X trong dung dịch NaOH là phản ứng thuận nghịch','Muối sodium của acid béo thu được có thể dùng làm xà phòng','Nếu X là chất béo lỏng, hydrogen hoá X (xúc tác Ni, t°) thu được chất béo rắn hơn'],a:[true,false,true,true],e:'[Hiểu] Phản ứng thuỷ phân trong môi trường kiềm (xà phòng hoá) là phản ứng một chiều nên phát biểu b sai.'},
- {type:'short',q:'Ethyl acetate được dùng làm dung môi trong sơn và keo dán. Xà phòng hoá hoàn toàn 17,6 gam CH<sub>3</sub>COOC<sub>2</sub>H<sub>5</sub> bằng lượng dư dung dịch NaOH, đun nóng. Tính khối lượng sodium acetate thu được (đơn vị gam, làm tròn đến hàng phần mười).',a:'16,4',e:'[Vận dụng] n(CH<sub>3</sub>COOC<sub>2</sub>H<sub>5</sub>) = 17,6/88 = 0,2 mol; m(CH<sub>3</sub>COONa) = 0,2 × 82 = 16,4 g.'}]}
-function init(){load();var h='';CUR.forEach(function(c,i){h+='<option value="'+i+'">'+c[0]+'</option>'});$('sc').innerHTML=h;selC()}
+ if(!Object.keys(DB).length)DB['0-0-0']=SAMPLE_QS.slice()}
+
+/* ---- Tự động nạp và gộp toàn bộ tệp JSON bài học từ kho GitHub ---- */
+function setSyncBar(cls, html){
+ var b=$('syncBar');if(!b)return;
+ b.className=cls;b.innerHTML=html;
+}
+async function syncFromGitHub(force){
+ if(window.location.protocol==='file:')return;
+ if(IS_GV && !force){
+  var existingLessons=new Set();
+  Object.keys(DB).forEach(function(k){if(DB[k]&&DB[k].length)existingLessons.add(k.split('-').slice(0,2).join('-'))});
+  if(existingLessons.size>1){
+   setSyncBar('info-bar','ℹ️ Chế độ Giáo viên đang giữ dữ liệu soạn thảo trên máy ('+existingLessons.size+' bài). Bấm nút <b>🔄 Đồng bộ từ GitHub</b> phía trên nếu Thầy muốn cập nhật theo bản mới nhất trên kho.');
+   return;
+  }
+ }
+ var ver=force?Date.now():Math.floor(Date.now()/300000);
+ var urls=['data_hoa12.json','hoa12-kntt.json'];
+ for(var i=1;i<=30;i++){
+  urls.push('hoa12-bai'+i+'-kntt.json');
+  urls.push('hoa12_bai'+i+'.json');
+  urls.push('hoa12-bai'+i+'.json');
+ }
+
+ var results=await Promise.all(urls.map(function(u){
+  return fetch(u+'?v='+ver).then(function(r){return r.ok?r.json():null}).catch(function(){return null});
+ }));
+ var validFiles=results.filter(Boolean);
+ if(!validFiles.length){
+  setSyncBar('warn-bar','⚠️ Chưa tìm thấy tệp bài tập (.json) trên kho GitHub. Thầy vui lòng tải các tệp <b>hoa12-bai1-kntt.json</b> hoặc <b>hoa12_bai9.json</b> ... lên cùng thư mục với <b>hoa12.html</b>.');
+  return;
+ }
+
+ var merged={},seen={};
+ validFiles.forEach(function(obj){
+  if(!obj||typeof obj!=='object')return;
+  Object.keys(obj).forEach(function(rawKey){
+   var nk=k2int(rawKey);
+   if(!nk && /^\d+-\d+-\d+$/.test(rawKey))nk=rawKey;
+   var arr=obj[rawKey];
+   if(!nk || !Array.isArray(arr))return;
+   if(!merged[nk]){merged[nk]=[];seen[nk]={};}
+   arr.forEach(function(q){
+    if(!q||!q.q)return;
+    var sig=String(q.q).replace(/\s+/g,' ').trim();
+    if(!seen[nk][sig]){
+     seen[nk][sig]=true;
+     merged[nk].push(q);
+    }
+   });
+  });
+ });
+
+ // Nếu Bài 1 Mục I có câu hỏi thật thì loại bỏ 3 câu mẫu mặc định
+ if(merged['0-0-0']&&merged['0-0-0'].length>3){
+  var filtered=merged['0-0-0'].filter(function(q){return !isSampleQ(q)});
+  if(filtered.length>0)merged['0-0-0']=filtered;
+ }
+
+ var totalQs=0,lessonSet=new Set();
+ Object.keys(merged).forEach(function(k){
+  if(merged[k].length>0){
+   totalQs+=merged[k].length;
+   lessonSet.add(k.split('-').slice(0,2).join('-'));
+  }
+ });
+
+ if(totalQs>0){
+  DB=merged;
+  save();
+  render();
+  setSyncBar('ok-bar','✅ Đã cập nhật tự động <b>'+lessonSet.size+' bài học</b> ('+totalQs+' câu hỏi) từ kho học liệu.');
+ }
+}
+
+function init(){load();var h='';CUR.forEach(function(c,i){h+='<option value="'+i+'">'+c[0]+'</option>'});$('sc').innerHTML=h;selC();syncFromGitHub(false)}
 function selC(){cur.c=+$('sc').value;var h='';CUR[cur.c][1].forEach(function(l,i){h+='<option value="'+i+'">'+l[0]+'</option>'});$('sl').innerHTML=h;selL()}
 function selL(){cur.l=+$('sl').value;cur.s=0;sel={};render()}
 function pick(i){cur.s=i;sel={};render()}
@@ -128,9 +224,9 @@ function opts(q){if(q.type=='mcq')return '<div>'+q.o.map(function(o,i){return '<
 var TN={mcq:'Dạng 1 – Trắc nghiệm 4 lựa chọn',tf:'Dạng 2 – Đúng/Sai',short:'Dạng 3 – Trả lời ngắn'};
 function render(){var L=CUR[cur.c][1][cur.l],h='';
  $('secs').innerHTML=L[1].map(function(s,i){return '<div class="card'+(i==cur.s?' on':'')+'" onclick="pick('+i+')">'+s+'<br><small>'+qs(key(null,null,i)).length+' câu</small></div>'}).join('');
- qs().forEach(function(q,i){h+='<div class="q"><div class="h"><input type="checkbox" '+(sel[i]?'checked ':'')+'onchange="sel['+i+']=this.checked;upd()"><span class="tag">'+TN[q.type]+'</span><b>Câu '+(i+1)+'</b></div><div>'+q.q+'</div>'+opts(q)+
- '<div class="ans" id="a'+i+'"><b>'+ansTxt(q)+'</b><br>'+(q.e||'')+'</div><p><button onclick="$(\'a'+i+'\').classList.toggle(\'show\')">👁️ Đáp án</button> <button onclick="edit('+i+')">✏️ Chỉnh sửa</button></p></div>'});
- $('qs').innerHTML=h||'<p>Chưa có câu hỏi trong mục này. Hãy dùng Câu lệnh AI, nạp Word hoặc nạp JSON.</p>';
+ qs().forEach(function(q,i){h+='<div class="q"><div class="h"><input class="gv-only" type="checkbox" '+(sel[i]?'checked ':'')+'onchange="sel['+i+']=this.checked;upd()"><span class="tag">'+TN[q.type]+'</span><b>Câu '+(i+1)+'</b></div><div>'+q.q+'</div>'+opts(q)+
+ '<div class="ans" id="a'+i+'"><b>'+ansTxt(q)+'</b><br>'+(q.e||'')+'</div><p><button onclick="$(\'a'+i+'\').classList.toggle(\'show\')">👁️ Đáp án</button> <button class="gv-only" onclick="edit('+i+')">✏️ Chỉnh sửa</button></p></div>'});
+ $('qs').innerHTML=h||(IS_GV?'<p>Chưa có câu hỏi trong mục này. Hãy dùng Câu lệnh AI, nạp Word hoặc nạp JSON.</p>':'<p>Chưa có câu hỏi trong mục này.</p>');
  $('cnt').textContent=L[1][cur.s]+' – '+qs().length+' câu';upd()}
 function nSel(){return Object.keys(sel).filter(function(k){return sel[k]}).length}
 function upd(){$('bdel').textContent='🗑️ Xóa các câu đã chọn ('+nSel()+')'}
@@ -250,11 +346,6 @@ function buildP(sc){var L=CUR[cur.c][1][cur.l],ids=[],i,t=[],K=function(j){retur
 function pchg(v){$('pt').value=buildP(v)}
 function cp(b){var x=$('pt');x.select();document.execCommand('copy');b.textContent='✔ Đã sao chép'}
 function aiPrompt(){var L=CUR[cur.c][1][cur.l],h='<p>Phạm vi: <select id=ps onchange=pchg(this.value)><option value=all>Cả bài (mọi mục)</option>';L[1].forEach(function(s,i){h+='<option value='+i+'>Chỉ mục '+s.split('.')[0]+'</option>'});openM('Câu lệnh AI – '+L[0],h+'</select></p><textarea id=pt readonly></textarea><p><button class=p onclick=cp(this)>📋 Sao chép Câu lệnh</button></p><p><small>Mẹo: AI miễn phí hay bị cắt cụt khi trả lời dài → chọn từng mục, rồi dán kết quả vào 📋 Dán JSON từ AI.</small></p>');$('pt').value=buildP('all')}
-function aiPromptOld(){var L=CUR[cur.c][1][cur.l],isR=/Ôn tập/.test(L[0]);
- var t='Bạn là chuyên gia sư phạm Hóa học THPT (CT GDPT 2018, sách Kết nối tri thức Hóa học 12). Hãy xây dựng hệ thống câu hỏi củng cố cho '+L[0]+' ('+CUR[cur.c][0]+'), lần lượt cho TẤT CẢ các mục sau'+(isR?' (đây là bài Ôn tập: quét toàn bộ kiến thức trọng tâm nhất của chương)':'')+':\n';
- L[1].forEach(function(s){t+='- '+s+'\n'});
- t+='\nYÊU CẦU:\n1. Tỉ lệ nhận thức: 40% Biết – 40% Hiểu – 20% Vận dụng.\n2. MỖI MỤC đủ 3 dạng: Dạng 1 trắc nghiệm 4 lựa chọn A, B, C, D (2-4 câu); Dạng 2 Đúng/Sai với 4 ý a), b), c), d) (1-2 câu); Dạng 3 trả lời ngắn có đáp số là một con số (1-2 câu). Số câu hợp lí theo dung lượng kiến thức của mục.\n3. Bám sát yêu cầu cần đạt; tích hợp bảng <table>, đồ thị, sơ đồ, hình bằng mã <svg> nội tuyến khi cần.\n4. Chuẩn kí hiệu SGK và IUPAC: dùng <sub>, <sup> cho công thức hóa học, cấu hình electron (1s<sup>2</sup>2s<sup>2</sup>...), Δ<sub>r</sub>H°<sub>298</sub>; kí hiệu nguyên tử viết <span class="nuclide"><sup>A</sup><sub>Z</sub></span>X; mũi tên → hoặc ⇌.\n5. Mỗi câu có lời giải chi tiết.\n6. Xuất ra JSON dạng {"khóa mục":[câu hỏi,...]} với khóa mục có dạng "'+cur.c+'-'+cur.l+'-<chỉ số mục bắt đầu từ 0>". Mỗi câu hỏi là một trong ba dạng:\n{"type":"mcq","q":"...","o":["A","B","C","D"],"a":0,"e":"lời giải"} (a = chỉ số đáp án đúng 0-3)\n{"type":"tf","q":"...","o":["ý a","ý b","ý c","ý d"],"a":[true,false,true,false],"e":"..."}\n{"type":"short","q":"...","a":"12,5","e":"..."}\nChỉ trả về JSON, không kèm giải thích.';
- openM('Câu lệnh AI – '+L[0],'<textarea id="pt" readonly></textarea><p><button class="p" onclick="$(\'pt\').select();document.execCommand(\'copy\');this.textContent=\'✔ Đã sao chép\'">📋 Sao chép Câu lệnh</button> Sau khi AI trả về JSON, lưu thành file .json rồi bấm 📥 Nạp JSON.</p>');$('pt').value=t}
 /* ---- Word parser ---- */
 function st(s){return s.replace(/[\u0001\u0002\u0003]/g,'')}
 function runTxt(r){var t='',c=r.childNodes,i;for(i=0;i<c.length;i++){var n=c[i];if(n.localName=='t')t+=n.textContent;else if(n.localName=='tab')t+=' ';else if(n.localName=='br')t+='\n';else if(n.localName=='drawing'||n.localName=='AlternateContent'||n.localName=='object'||n.localName=='pict')t+=imgOf(n)}
@@ -263,7 +354,6 @@ function runTxt(r){var t='',c=r.childNodes,i;for(i=0;i<c.length;i++){var n=c[i];
  var u=pr.getElementsByTagName('w:u')[0],uv=u&&u.getAttribute('w:val'),co=pr.getElementsByTagName('w:color')[0],cv=co?(co.getAttribute('w:val')||'').toUpperCase():'';
  if((u&&uv!='none')||/^(FF0000|C00000|EE0000|RED|E00000|FF1111)$/.test(cv))t='\u0001'+t+'\u0002'}return t}
 function parTxt(p){var rs=p.getElementsByTagName('w:r'),t='';for(var i=0;i<rs.length;i++)t+=runTxt(rs[i]);return t}
-/* ---- Word: giữ hình ảnh, công thức MathType (WMF) và bảng ---- */
 var IM={},SYM={174:'→',190:'─',171:'↔',177:'±',180:'×',183:'·',176:'°',163:'≤',179:'≥',185:'≠',45:'−',222:'⇒',219:'⇔'};
 function norm(s){return s.split(/(<su[bp]>.*?<\/su[bp]>)/).map(function(t,i){return i%2?t:t.replace(/\s+/g,' ').replace(/\s*(⇌|⟶|=|↔|⇒)\s*/g,' $1 ').replace(/\s*\+\s*/g,' + ')}).join('').replace(/ +/g,' ').trim()}
 function wmfHtml(u8){var dv=new DataView(u8.buffer,u8.byteOffset,u8.byteLength),off=(dv.getUint32(0,true)==0x9AC6CDD7?22:0)+18,objs=[],cur=null,pos=[0,0],runs=[],G=[],k;
@@ -327,41 +417,6 @@ function readDocx(f){var file=f.files[0],Z;f.value='';if(!file)return;if(typeof 
   var d=new DOMParser().parseFromString(x,'application/xml'),body=d.getElementsByTagName('w:body')[0],lines=[],i;
   for(i=0;i<body.childNodes.length;i++){var n=body.childNodes[i];if(n.localName=='p')lines.push(parTxt(n));else if(n.localName=='tbl')tblLines(n,lines)}
   PEND=parseLines(lines);showPrev()}).catch(function(e){alert('Không đọc được file .docx: '+e.message)})}
-function readDocxOld(f){var file=f.files[0];f.value='';if(!file)return;if(typeof JSZip=='undefined'){alert('Không tải được thư viện JSZip (cần Internet).');return}
- JSZip.loadAsync(file).then(function(z){return z.file('word/document.xml').async('string')}).then(function(x){
- var d=new DOMParser().parseFromString(x,'application/xml'),body=d.getElementsByTagName('w:body')[0],lines=[];
- for(var i=0;i<body.childNodes.length;i++){var n=body.childNodes[i];
-  if(n.localName=='p')lines.push(parTxt(n));
-  else if(n.localName=='tbl'){var rows=n.getElementsByTagName('w:tr');for(var r=0;r<rows.length;r++){var cs=rows[r].getElementsByTagName('w:tc'),a=[];for(var c=0;c<cs.length;c++){var ps=cs[c].getElementsByTagName('w:p'),s='';for(var k=0;k<ps.length;k++)s+=parTxt(ps[k])+' ';a.push(s.trim())}lines.push(a.join(' '))}}}
- PEND=parseLines(lines);showPrev()}).catch(function(e){alert('Không đọc được file .docx: '+e.message)})}
-function spOld(raw,re){var ms=[],x;re.lastIndex=0;while((x=re.exec(raw)))ms.push({i:x.index,e:re.lastIndex,f:!!x[1],l:x[2]});return ms}
-function pick4Old(raw,ms,abc){var o=ms.map(function(m){return m.l}).join(''),k=o.indexOf(abc);if(k<0)return null;ms=ms.slice(k,k+4);
- var r={stem:raw.slice(0,ms[0].i),o:[],f:[]};for(var j=0;j<4;j++){var seg=raw.slice(ms[j].e,j<3?ms[j+1].i:raw.length);
- var neg=/\u0001\s*(Sai|S)\s*\u0002?\s*$/.test(seg);r.f.push(!neg&&(ms[j].f||seg.indexOf('\u0001')>=0));r.o.push(st(seg).trim())}return r}
-function mkOld(raw,n,K){var NUM='(-?\\d+(?:[.,]\\d+)?)',r=pick4(raw,sp(raw,/(?:^|\s)(\u0001?)([A-D])[\.\)]\s*/g),'ABCD'),a;
- if(r){a=r.f.indexOf(true);if(a<0&&K.mcq[n])a='ABCD'.indexOf(K.mcq[n]);return {type:'mcq',q:st(r.stem).trim().replace(/\n/g,'<br>'),o:r.o,a:a,e:''}}
- r=pick4(raw,sp(raw,/(?:^|\s)(\u0001?)([a-d])[\.\)]\s*/g),'abcd');
- if(r){a=r.f.map(function(v,j){return K.tf[n]&&!v&&!/\u0001/.test(raw)?K.tf[n][j]:v});return {type:'tf',q:st(r.stem).trim().replace(/\n/g,'<br>'),o:r.o,a:a,e:''}}
- var m=raw.match(new RegExp('(?:Đáp án|ĐS|Trả lời)\\s*:?\\s*\u0001?\\s*'+NUM,'i')),ans=m?m[1]:'';
- var stem=m?raw.slice(0,m.index):raw;
- if(!ans){m=raw.match(new RegExp('\u0001\\s*'+NUM+'\\s*\u0002\\s*$'));if(m)ans=m[1]}
- if(!ans&&K.sh[n])ans=K.sh[n];
- return {type:'short',q:st(stem).trim().replace(/\n/g,'<br>'),a:ans,e:''}}
-function parseLinesOld(lines){var ki=-1,i;
- for(i=0;i<lines.length;i++)if(/^\s*\u0001?(BẢNG ĐÁP ÁN|ĐÁP ÁN|HƯỚNG DẪN GIẢI)[\s:\u0002]*$/i.test(lines[i])){ki=i;break}
- var ql=ki<0?lines:lines.slice(0,ki),kl=ki<0?[]:lines.slice(ki+1),K={mcq:{},tf:{},sh:{}},B=[],b=null,sec=-1,RM={I:0,II:1,III:2,IV:3,V:4};
- kl.forEach(function(l){l=st(l);var m=l.match(/^\s*Câu\s*(\d+)\s*[:\.\-]?\s*(.*)$/i);
-  if(m){var r=m[2],tk=r.replace(/[a-d][\)\.\-:]/g,' ').match(/Đúng|Sai|Đ|S/g);
-   if(tk&&tk.length>=4){K.tf[m[1]]=tk.slice(0,4).map(function(x){return x[0]=='Đ'});return}
-   if(/^[A-D]\b/.test(r.trim())){K.mcq[m[1]]=r.trim()[0];return}
-   var nm=r.match(/-?\d+(?:[.,]\d+)?/);if(nm){K.sh[m[1]]=nm[0];return}}
-  var re=/(\d+)\s*[\.\-:\)]?\s*([A-D])(?![A-Za-zÀ-ỹ])/g,x;while((x=re.exec(l)))K.mcq[x[1]]=x[2]});
- ql.forEach(function(l){var p=st(l),m=p.match(/^\s*Mục\s+(IV|V|I{1,3})\b/i);
-  if(m){sec=RM[m[1].toUpperCase()];b=null;return}
-  m=p.match(/^\s*Câu\s*(\d+)/i);
-  if(m){b={n:m[1],sec:sec,t:[l]};B.push(b)}else if(b&&!/^\s*Phần\s+(I|II|III)\b/i.test(p))b.t.push(l)});
- var out=[];B.forEach(function(b){var raw=b.t.join('\n').replace(/^\s*Câu\s*\d+\s*[\.:]?\s*/i,''),q=mk(raw,b.n,K);if(q){q.sec=b.sec;out.push(q)}});return out}
-/* ---- Word: quy tắc nhận diện chuẩn hóa ---- */
 var TAIL=/^\s*(?:(?:lời giải|giải|hướng dẫn giải|hướng dẫn|hdg|đáp án|đa|đ\/a|đáp số|đs)\s*(?:[:.\-–]|$)|(?:chọn|đáp án|đa)\s+(?:là\s+)?[A-D]\b)/i;
 function fmt(s){return st(s).trim().replace(/\n/g,'<br>').replace(/<br>\s*(<table)/g,'$1').replace(/(<\/table>)\s*<br>/g,'$1')}
 function partOf(p){var s=p.toLowerCase(),m,c=(/trả lời ngắn/.test(s)?1:0)+(/đúng\s*[\/\-–]?\s*sai/.test(s)?1:0)+(/nhiều lựa chọn|4 lựa chọn|bốn lựa chọn/.test(s)?1:0);if(c>1)return null;if(/trả lời ngắn/.test(s))return 'short';if(/đúng\s*[\/\-–]?\s*sai/.test(s))return 'tf';if(/nhiều lựa chọn|4 lựa chọn|bốn lựa chọn/.test(s))return 'mcq';m=s.match(/^\s*phần\s*(iii|ii|i|3|2|1)\b/);return m?{i:'mcq',1:'mcq',ii:'tf',2:'tf',iii:'short',3:'short'}[m[1]]:null}
@@ -428,7 +483,13 @@ function showPrev(){var L=CUR[cur.c][1][cur.l],h='<p>Nhận diện <b>'+PEND.len
  openM('Xem trước kết quả nhận diện',h+'<p><button class="p" onclick="okImp()">✅ Xác nhận Nạp</button></p>')}
 function okImp(){PEND.forEach(function(q){var kk=q.k,p=kk&&kk.split('-'),c=p&&CUR[p[0]],l=c&&c[1][p[1]];if(!(l&&l[1][p[2]]))kk=null;var s=q.sec>=0&&q.sec<CUR[cur.c][1][cur.l][1].length?q.sec:cur.s;delete q.sec;delete q.k;delete q._bad;qs(kk||key(null,null,s)).push(q)});save();closeM();render()}
 /* ---- Guide ---- */
-function guide(){openM('📖 Hướng dẫn sử dụng','<ol><li><b>Bước 1 – Chọn bài học:</b> chọn Chương, Bài học ở hai ô phía trên rồi bấm vào thẻ Mục kiến thức để xem các câu hỏi (3 dạng).</li><li><b>Bước 2 – Tạo câu hỏi:</b> Quý thầy cô <u>chọn MỘT trong hai cách</u> dưới đây (không cần làm cả hai; có thể mỗi mục dùng một cách khác nhau).<ul><li><b>Cách A – Nhờ AI soạn câu hỏi:</b> bấm ✨ Tạo Câu Lệnh AI (chọn “Cả bài” hoặc từng mục) → 📋 Sao chép Câu lệnh → dán vào AI (Claude, ChatGPT, Gemini…). Khi AI trả về kết quả JSON, bấm 📋 Dán JSON từ AI (hoặc lưu thành file .json rồi bấm 📥 Nạp JSON), xem trước rồi bấm Xác nhận Nạp. AI miễn phí hay bị cắt khi trả lời dài, Quý thầy cô nên chọn từng mục.</li><li><b>Cách B – Nạp từ đề có sẵn trong file Word (.docx):</b> soạn file theo quy tắc sau để app nhận đúng – ghi "Câu 1.", "Câu 2."… Trắc nghiệm: phương án A. B. C. D.; <u>gạch chân</u> hoặc <span style="color:red">tô đỏ</span> phương án đúng. Đúng/Sai: ý a) b) c) d), gạch chân/tô đỏ các ý Đúng. Trả lời ngắn: không có A-D hay a-d, ghi "Đáp án: 12,5". Hoặc cuối file thêm dòng "ĐÁP ÁN" rồi: "1.A", "Câu 5: a-Đ, b-S, c-Đ, d-S", "Câu 9: 12,5" (có thể dạng bảng). Đáp án cũng có thể ghi ngay sau chữ "Lời giải:", "Giải:", "Đáp án:" của từng câu, hoặc đặt cuối đề sau tiêu đề VIẾT HOA như "ĐÁP ÁN", "LỜI GIẢI". Quy tắc nhận dạng: có đủ A. B. C. D. (cùng 1 hàng, 2 hàng hay 4 hàng) là Dạng 1; có 4 dòng a) b) c) d) là Dạng 2; không có các dấu hiệu trên là Dạng 3. Có thể chia phần bằng "Phần I/II/III". Dùng tiêu đề "Mục I", "Mục II" để tự phân mục. Bấm 📄 Nạp từ File Word, xem trước rồi Xác nhận Nạp. Hình ảnh, bảng số liệu và công thức MathType đơn giản trong file được giữ lại.</li></ul></li><li><b>Bước 3 – Kiểm tra, sửa, xóa, xuất:</b> ✏️ sửa từng câu; tích ô chọn rồi 🗑️ xóa hàng loạt; 📝 xuất Word (mở bằng Word), 📤 xuất JSON để sao lưu.</li><li><b>Bước 4 – Trình chiếu trên lớp:</b> bấm 🖥️ Chế độ Trình chiếu: 1 câu/màn hình, học sinh chọn đáp án, bấm Kiểm tra để xem giải thích; A+/A- chỉnh cỡ chữ; đồng hồ đếm ngược có âm báo; 🏆 bảng điểm 4 nhóm.</li></ol>')}
+function guide(){
+ if(!IS_GV){
+  openM('📖 Hướng dẫn làm bài cho Học sinh','<ol><li><b>Bước 1 – Chọn bài học:</b> Chọn <b>Chương</b> và <b>Bài học</b> ở hai ô phía trên, sau đó bấm vào từng thẻ <b>Mục kiến thức</b> (I, II, III...) để xem danh sách câu hỏi luyện tập.</li><li><b>Bước 2 – Tự luyện tập và kiểm tra đáp án:</b> Đọc đề bài, tự giải ra nháp rồi bấm nút <b>👁️ Đáp án</b> ngay dưới mỗi câu để đối chiếu kết quả và xem hướng dẫn giải chi tiết.</li><li><b>Bước 3 – Thi thử toàn màn hình:</b> Bấm nút <b>🖥️ Chế độ Trình chiếu</b> ở góc trên bên phải để làm từng câu một trên màn hình lớn, chọn đáp án trực tiếp và bấm <b>✔️ Kiểm tra đáp án & Xem giải thích</b>.</li></ol>');
+  return;
+ }
+ openM('📖 Hướng dẫn sử dụng','<ol><li><b>Bước 1 – Chọn bài học:</b> chọn Chương, Bài học ở hai ô phía trên rồi bấm vào thẻ Mục kiến thức để xem các câu hỏi (3 dạng).</li><li><b>Bước 2 – Tạo câu hỏi:</b> Quý thầy cô <u>chọn MỘT trong hai cách</u> dưới đây (không cần làm cả hai; có thể mỗi mục dùng một cách khác nhau).<ul><li><b>Cách A – Nhờ AI soạn câu hỏi:</b> bấm ✨ Tạo Câu Lệnh AI (chọn “Cả bài” hoặc từng mục) → 📋 Sao chép Câu lệnh → dán vào AI (Claude, ChatGPT, Gemini…). Khi AI trả về kết quả JSON, bấm 📋 Dán JSON từ AI (hoặc lưu thành file .json rồi bấm 📥 Nạp JSON), xem trước rồi bấm Xác nhận Nạp.</li><li><b>Cách B – Nạp từ đề có sẵn trong file Word (.docx):</b> soạn file theo quy tắc gạch chân/tô đỏ đáp án đúng hoặc đặt bảng ĐÁP ÁN ở cuối file rồi bấm 📄 Nạp từ File Word.</li></ul></li><li><b>Bước 3 – Cập nhật cho Học sinh trên GitHub:</b> Bấm 📤 Xuất JSON, đặt tên theo mẫu <b>hoa12-bai{số}-kntt.json</b> (ví dụ <code>hoa12-bai1-kntt.json</code>) hoặc <b>hoa12_bai{số}.json</b> (ví dụ <code>hoa12_bai9.json</code>) và tải lên cùng thư mục với <code>hoa12.html</code> trên GitHub.</li><li><b>Bước 4 – Trình chiếu trên lớp:</b> bấm 🖥️ Chế độ Trình chiếu.</li></ol>');
+}
 /* ---- Presentation ---- */
 function present(){var l=[];CUR[cur.c][1][cur.l][1].forEach(function(s,i){if(i==cur.s||false)l=l.concat(qs(key(null,null,i)))});
  if(!l.length){alert('Mục này chưa có câu hỏi.');return}P={l:l,i:0,a:{},c:false,f:26,s:[0,0,0,0]};sc();$('pr').classList.add('on');pshow()}
@@ -447,31 +508,3 @@ function tm(s){clearInterval(TT);var t=s;$('tv').textContent=t+'s';TT=setInterva
 function sc(){var h='';P.s.forEach(function(v,i){h+='<div>Nhóm '+(i+1)+': <b>'+v+'</b> <button onclick="P.s['+i+']++;sc()">+1</button><button onclick="P.s['+i+']--;sc()">−1</button></div>'});$('scb').innerHTML=h}
 init();
 </script></body></html>
-<script>
-(function () {
-  if (window.location.search.includes('gv=1')) return;
-  const danhSachAn = [
-    'Xóa các câu đã chọn',
-    'Xóa toàn bộ câu trong mục này',
-    'Chỉnh sửa',
-    'Chọn tất cả',
-    'Bỏ chọn',
-    'Nạp từ File Word',
-    'Nạp JSON',
-    'Dán JSON từ AI',
-    'Xuất JSON',
-    'Xuất Word',
-    'Tạo Câu Lệnh AI'
-  ];
-  function anNutQuanTri() {
-    document.querySelectorAll('button, a, label').forEach(function (el) {
-      const txt = (el.textContent || '').trim();
-      if (txt.length < 60 && danhSachAn.some(function (tu) { return txt.includes(tu); })) {
-        el.style.display = 'none';
-      }
-    });
-  }
-  anNutQuanTri();
-  new MutationObserver(anNutQuanTri).observe(document.body, { childList: true, subtree: true });
-})();
-</script>
