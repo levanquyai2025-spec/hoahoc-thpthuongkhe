@@ -934,6 +934,10 @@
                     <div class="flex flex-wrap items-center gap-2 flex-1 min-w-[240px]">
                         <span class="text-xs sm:text-sm font-extrabold text-accent-sky shrink-0">☁️ Chọn nhanh đề từ Kho GitHub:</span>
                         <select id="gameGhDeckSelect" onchange="loadGitHubDeckByFile(this.value, true)" class="edu-select flex-1 min-w-[220px] px-3 py-2 rounded-xl text-xs sm:text-sm font-bold"></select>
+                        <button id="btnToggleGameGhTitle" type="button" onclick="toggleGameGhTitleVisibility()" class="px-3 py-2 rounded-xl edu-btn-neutral font-extrabold text-xs sm:text-sm flex items-center gap-1.5 shrink-0 shadow-sm" title="Ẩn hoặc hiện tên bài học trong danh sách chọn đề từ GitHub">
+                            <span id="gameGhTitleIcon">👁️</span>
+                            <span id="gameGhTitleLabel">Hiện tên bài</span>
+                        </button>
                     </div>
                     <div class="gv-studio-only flex items-center gap-2">
                         <button type="button" onclick="copyDirectGitHubLink(false)" class="px-3 py-2 rounded-xl edu-btn-neutral font-bold text-xs">🔗 Link Chiếu</button>
@@ -3673,6 +3677,68 @@ CHỈ TRẢ VỀ DUY NHẤT 1 KHỐI JSON HỢP LỆ (không thêm giải thích
             );
         }
 
+        const STORAGE_KEY_HIDE_GAME_GH_TITLE = "SMART_CROSSWORD_HIDE_GAME_GH_TITLE_LVQ";
+        let hideGameGhTitles = true;
+
+        function initHideGameGhTitlesState() {
+            if (isStudentOnlyMode) {
+                hideGameGhTitles = true;
+                updateGameGhTitleToggleBtn();
+                return;
+            }
+            try {
+                const stored = localStorage.getItem(STORAGE_KEY_HIDE_GAME_GH_TITLE);
+                if (stored === "0" || stored === "1") {
+                    hideGameGhTitles = stored === "1";
+                } else {
+                    hideGameGhTitles = Boolean(appState.hideLessonTitle);
+                }
+            } catch (_) {
+                hideGameGhTitles = true;
+            }
+            updateGameGhTitleToggleBtn();
+        }
+
+        function updateGameGhTitleToggleBtn() {
+            const btn = document.getElementById("btnToggleGameGhTitle");
+            const icon = document.getElementById("gameGhTitleIcon");
+            const label = document.getElementById("gameGhTitleLabel");
+            if (!btn || !icon || !label) return;
+            if (hideGameGhTitles) {
+                btn.className = "px-3 py-2 rounded-xl bg-amber-500/20 border border-amber-500/60 text-accent-amber font-extrabold text-xs sm:text-sm flex items-center gap-1.5 shrink-0 shadow-sm hover:bg-amber-500/30 transition";
+                icon.textContent = "👁️";
+                label.textContent = "Hiện tên bài";
+            } else {
+                btn.className = "px-3 py-2 rounded-xl edu-btn-neutral font-extrabold text-xs sm:text-sm flex items-center gap-1.5 shrink-0 shadow-sm";
+                icon.textContent = "🙈";
+                label.textContent = "Ẩn tên bài";
+            }
+        }
+
+        function toggleGameGhTitleVisibility() {
+            hideGameGhTitles = !hideGameGhTitles;
+            if (!isStudentOnlyMode) {
+                try {
+                    localStorage.setItem(STORAGE_KEY_HIDE_GAME_GH_TITLE, hideGameGhTitles ? "1" : "0");
+                } catch (_) {}
+            }
+            updateGameGhTitleToggleBtn();
+            renderGitHubLibraryUI();
+            playSoundEffect("tick");
+            showToast(
+                hideGameGhTitles
+                    ? "🙈 Đã ẩn tên bài học trên dòng chọn đề từ GitHub."
+                    : "👁️ Đã hiện đầy đủ tên bài học trên dòng chọn đề từ GitHub.",
+                "info"
+            );
+        }
+
+        function formatMaskedLessonOption(d, idx) {
+            const m = String(d.lessonTitle || "").match(/^(b[aà]i\s*\d+)/i);
+            const prefix = m ? m[1].replace(/^b/, "B") : `Bộ ô chữ số ${idx + 1}`;
+            return `[${d.subject}] ${prefix} — 🔒 Tên bài đang ẩn (${d.rowCount} hàng)`;
+        }
+
         function getUrlParams() {
             try {
                 const sp = new URLSearchParams(window.location.search || "");
@@ -3758,7 +3824,13 @@ CHỈ TRẢ VỀ DUY NHẤT 1 KHỐI JSON HỢP LỆ (không thêm giải thích
             }
             if (!options.silent) {
                 playSoundEffect("correct");
-                showToast(`📂 Đã nạp thành công bộ ô chữ "${d.verticalKeyword || sourceName}"!`, "success");
+                const maskToast = isStudentOnlyMode || hideLoadedKeywords || (options.goGame && (hideGameGhTitles || appState.hideLessonTitle));
+                showToast(
+                    maskToast
+                        ? `📂 Đã nạp thành công bộ ô chữ (${appState.rows.length} hàng ngang)!`
+                        : `📂 Đã nạp thành công bộ ô chữ "${appState.verticalKeyword || sourceName}"!`,
+                    "success"
+                );
             }
             renderGitHubLibraryUI();
         }
@@ -3927,7 +3999,13 @@ CHỈ TRẢ VỀ DUY NHẤT 1 KHỐI JSON HỢP LỆ (không thêm giải thích
                         goGame: params.play || params.hs,
                         silent: true
                     });
-                    showToast(`☁️ Đã nạp trực tiếp bộ ô chữ "${d.verticalKeyword || cand}" từ GitHub!`, "success");
+                    const maskDirectToast = isStudentOnlyMode || hideLoadedKeywords || hideGameGhTitles || appState.hideLessonTitle;
+                    showToast(
+                        maskDirectToast
+                            ? `☁️ Đã nạp trực tiếp bộ ô chữ (${d.rows.length} hàng ngang) từ GitHub!`
+                            : `☁️ Đã nạp trực tiếp bộ ô chữ "${d.verticalKeyword || cand}" từ GitHub!`,
+                        "success"
+                    );
                     return true;
                 }
             }
@@ -4040,12 +4118,17 @@ CHỈ TRẢ VỀ DUY NHẤT 1 KHỐI JSON HỢP LỆ (không thêm giải thích
                 }
             }
 
+            updateGameGhTitleToggleBtn();
             if (gameSelectEl) {
-                gameSelectEl.innerHTML = githubLibrary.map((d, idx) =>
-                    `<option value="${escapeHtml(d.relUrl)}">[${escapeHtml(d.subject)}] ${escapeHtml(safeLabel(d, idx))} (${d.rowCount} hàng)</option>`
-                ).join("");
-                if (githubLibrary.some(d => d.relUrl === activeGitHubFile)) {
-                    gameSelectEl.value = activeGitHubFile;
+                gameSelectEl.innerHTML = githubLibrary.map((d, idx) => {
+                    const text = hideGameGhTitles
+                        ? formatMaskedLessonOption(d, idx)
+                        : `[${d.subject}] ${safeLabel(d, idx)} (${d.rowCount} hàng)`;
+                    return `<option value="${escapeHtml(d.relUrl)}">${escapeHtml(text)}</option>`;
+                }).join("");
+                const matched = githubLibrary.find(d => d.relUrl.toLowerCase() === String(activeGitHubFile || "").toLowerCase());
+                if (matched) {
+                    gameSelectEl.value = matched.relUrl;
                 }
             }
 
@@ -4201,6 +4284,7 @@ CHỈ TRẢ VỀ DUY NHẤT 1 KHỐI JSON HỢP LỆ (không thêm giải thích
 
             initTheme();
             const hadSavedState = loadStateFromLocalStorage();
+            initHideGameGhTitlesState();
             try {
                 const storedTheme = localStorage.getItem(STORAGE_KEY_THEME);
                 if (storedTheme === "light" || storedTheme === "dark") {
