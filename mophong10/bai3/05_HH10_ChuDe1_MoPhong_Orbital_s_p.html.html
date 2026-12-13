@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mô Hình Tương Tác 3D - Orbital s & p</title>
+    <style>
+        body {
+            margin: 0;
+            overflow: hidden;
+            background-color: #0d1117; /* Nền tối không gian khoa học */
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: #ffffff;
+        }
+        #canvas-container {
+            width: 100vw;
+            height: 100vh;
+            display: block;
+        }
+        /* Bảng điều khiển nút bấm */
+        #controls {
+            position: absolute;
+            top: 30px;
+            left: 30px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            z-index: 10;
+        }
+        button {
+            background: rgba(30, 41, 59, 0.8);
+            border: 1px solid #38bdf8;
+            color: #38bdf8;
+            padding: 12px 24px;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(5px);
+        }
+        button:hover, button.active {
+            background: #38bdf8;
+            color: #0f172a;
+            box-shadow: 0 0 15px #38bdf8;
+        }
+        /* Bảng chú thích khoa học */
+        #info-panel {
+            position: absolute;
+            bottom: 30px;
+            right: 30px;
+            width: 350px;
+            background: rgba(15, 23, 42, 0.85);
+            border-left: 4px solid #38bdf8;
+            padding: 20px;
+            border-radius: 8px;
+            backdrop-filter: blur(8px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+            z-index: 10;
+        }
+        #info-panel h2 {
+            margin: 0 0 10px 0;
+            font-size: 20px;
+            color: #f8fafc;
+        }
+        #info-panel p {
+            margin: 0;
+            font-size: 14px;
+            line-height: 1.6;
+            color: #cbd5e1;
+        }
+        /* Hướng dẫn tương tác */
+        #hint {
+            position: absolute;
+            bottom: 30px;
+            left: 30px;
+            font-size: 13px;
+            color: #94a3b8;
+            pointer-events: none;
+            background: rgba(0,0,0,0.5);
+            padding: 8px 12px;
+            border-radius: 6px;
+        }
+            #info-panel ul { margin: 0; padding-left: 18px; font-size: 14px; line-height: 1.6; color: #cbd5e1; }
+        @media (max-width: 800px) {
+            #controls { top: 10px; left: 10px; right: 10px; flex-direction: row; flex-wrap: wrap; gap: 6px; }
+            button { padding: 8px 12px; font-size: 14px; }
+            #info-panel { left: 10px; right: 10px; bottom: 10px; width: auto; padding: 10px 14px; max-height: 32vh; overflow: auto; }
+            #info-panel h2 { font-size: 16px; margin-bottom: 4px; }
+            #info-panel ul { font-size: 13px; line-height: 1.45; }
+            #hint { display: none; }
+        }
+        #hint { max-width: calc(100vw - 470px); }
+    </style>
+    <!-- Tải thư viện Three.js và OrbitControls qua CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+</head>
+<body>
+
+    <div id="controls">
+        <button data-view="s">Orbital s</button>
+        <button data-view="p">Ba orbital p</button>
+        <button data-view="px">AO p<sub>x</sub></button>
+        <button data-view="py">AO p<sub>y</sub></button>
+        <button data-view="pz">AO p<sub>z</sub></button>
+    </div>
+
+    <div id="info-panel">
+        <h2 id="info-title"></h2>
+        <ul id="info-desc"></ul>
+    </div>
+
+    <div id="hint">
+        🖱️ Kéo để xoay, lăn chuột hoặc chụm hai ngón để thu phóng
+    </div>
+
+    <div id="canvas-container"></div>
+
+    <script>
+        // 1. KHỞI TẠO SCENE, CAMERA VÀ RENDERER
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 1000);
+        camera.position.set(15, 11, 30); // Góc nhìn ban đầu chéo từ trên xuống
+
+        const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        document.getElementById('canvas-container').appendChild(renderer.domElement);
+
+        // 2. THÊM TƯƠNG TÁC CHUỘT (ORBIT CONTROLS)
+        const controls = new THREE.OrbitControls(camera, renderer.domElement);
+        controls.enableDamping = true; 
+        controls.dampingFactor = 0.05;
+        controls.autoRotate = true; // Cho phép mô hình tự xoay nhẹ
+        controls.autoRotateSpeed = 0.5;
+
+        // 3. THÊM ÁNH SÁNG
+        const ambientLight = new THREE.AmbientLight(0xffffff, 0.6);
+        scene.add(ambientLight);
+        const directionalLight1 = new THREE.DirectionalLight(0xffffff, 0.8);
+        directionalLight1.position.set(10, 20, 10);
+        scene.add(directionalLight1);
+        const directionalLight2 = new THREE.DirectionalLight(0xffffff, 0.5);
+        directionalLight2.position.set(-10, -20, -10);
+        scene.add(directionalLight2);
+
+        // 4. HỆ TRỤC TOẠ ĐỘ THEO HÌNH 3.3 SGK: z hướng lên, y sang phải, x về phía người xem
+        // (Three.js lấy trục đứng là Y nên phải đổi: x -> Z, y -> X, z -> Y)
+        const AXES = {
+            x: { dir: new THREE.Vector3(0, 0, 1), color: 0xff5555 },
+            y: { dir: new THREE.Vector3(1, 0, 0), color: 0x44dd66 },
+            z: { dir: new THREE.Vector3(0, 1, 0), color: 0x4f94ff }
+        };
+
+        function createLabel(text, color) {
+            const c = document.createElement('canvas');
+            c.width = c.height = 128;
+            const g = c.getContext('2d');
+            g.font = 'bold 90px Segoe UI, Arial';
+            g.textAlign = 'center';
+            g.textBaseline = 'middle';
+            g.fillStyle = '#' + color.toString(16).padStart(6, '0');
+            g.fillText(text, 64, 64);
+            const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthTest: false }));
+            sprite.scale.set(1.8, 1.8, 1);
+            return sprite;
+        }
+
+        Object.entries(AXES).forEach(([name, a]) => {
+            const points = [a.dir.clone().multiplyScalar(-10), a.dir.clone().multiplyScalar(10)];
+            scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(points),
+                                     new THREE.LineBasicMaterial({ color: a.color })));
+            scene.add(new THREE.ArrowHelper(a.dir, a.dir.clone().multiplyScalar(9.5), 1.2, a.color, 1, 0.5));
+            const label = createLabel(name, a.color);
+            label.position.copy(a.dir).multiplyScalar(11.6);
+            scene.add(label);
+        });
+
+        // Hạt nhân
+        scene.add(new THREE.Mesh(new THREE.SphereGeometry(0.45, 32, 32),
+                                 new THREE.MeshPhongMaterial({ color: 0xffd166, emissive: 0x805000 })));
+
+        function createOrbitalMaterial(colorHex) {
+            return new THREE.MeshPhongMaterial({
+                color: colorHex, transparent: true, opacity: 0.55,
+                shininess: 100, side: THREE.DoubleSide, depthWrite: false
+            });
+        }
+
+        // 5. AO s: hình cầu
+        const views = {};
+        views.s = new THREE.Mesh(new THREE.SphereGeometry(5, 64, 64), createOrbitalMaterial(0x38bdf8));
+        scene.add(views.s);
+
+        // 6. AO p: hình số 8 nổi, hai thuỳ chỉ gặp nhau tại hạt nhân
+        const profile = [];
+        for (let i = 0; i <= 48; i++) {
+            const t = (Math.PI / 2) * (1 - i / 48);
+            const r = 8 * Math.pow(Math.cos(t), 2);
+            profile.push(new THREE.Vector2(r * Math.sin(t), r * Math.cos(t)));
+        }
+        const lobeGeometry = new THREE.LatheGeometry(profile, 48);
+
+        function createPOrbital(axis) {
+            const orbital = new THREE.Group();
+            const material = createOrbitalMaterial(AXES[axis].color);
+            [1, -1].forEach(sign => {
+                const lobe = new THREE.Mesh(lobeGeometry, material);
+                lobe.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0),
+                                                   AXES[axis].dir.clone().multiplyScalar(sign));
+                orbital.add(lobe);
+            });
+            scene.add(orbital);
+            return orbital;
+        }
+        ['x', 'y', 'z'].forEach(axis => views['p' + axis] = createPOrbital(axis));
+
+        // 7. NỘI DUNG CHÚ THÍCH VÀ CHUYỂN ĐỔI
+        const common = 'Mỗi AO chứa tối đa 2 electron có chiều tự quay ngược nhau.';
+        const zone = 'Là vùng có xác suất tìm thấy electron khoảng 90%.';
+        const INFO = {
+            s: ['Orbital s', ['Dạng hình cầu, tâm là hạt nhân.', zone, common]],
+            p: ['Ba orbital p', ['Mỗi AO có dạng hình số 8 nổi.',
+                 'p<sub>x</sub>, p<sub>y</sub>, p<sub>z</sub> định hướng theo ba trục x, y, z, vuông góc với nhau.',
+                 'Phân lớp p có 3 AO, chứa tối đa 6 electron.']]
+        };
+        ['x', 'y', 'z'].forEach(a => INFO['p' + a] = ['Orbital p<sub>' + a + '</sub>',
+            ['Hình số 8 nổi, định hướng dọc theo trục ' + a + '.', zone, common]]);
+
+        const buttons = document.querySelectorAll('#controls button');
+        function switchOrbital(type) {
+            Object.entries(views).forEach(([key, mesh]) =>
+                mesh.visible = key === type || (type === 'p' && key !== 's'));
+            buttons.forEach(b => b.className = b.dataset.view === type ? 'active' : '');
+            document.getElementById('info-title').innerHTML = INFO[type][0];
+            document.getElementById('info-desc').innerHTML = INFO[type][1].map(t => '<li>' + t + '</li>').join('');
+        }
+        buttons.forEach(b => b.onclick = () => switchOrbital(b.dataset.view));
+        switchOrbital('s');
+
+        // Tạm dừng tự động xoay khi người dùng thao tác chuột
+        controls.addEventListener('start', function(){ controls.autoRotate = false; });
+
+        // Vừa khung hình, kể cả điện thoại màn hình dọc
+        function fit() {
+            const aspect = window.innerWidth / window.innerHeight;
+            camera.aspect = aspect;
+            camera.zoom = Math.min(1, aspect * 1.1);
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        }
+        window.addEventListener('resize', fit);
+        fit();
+
+        // 8. VÒNG LẶP RENDER (ANIMATION LOOP)
+        function animate() {
+            requestAnimationFrame(animate);
+            controls.update(); // Cập nhật nội suy cho OrbitControls
+            renderer.render(scene, camera);
+        }
+        animate();
+    </script>
+</body>
+</html>

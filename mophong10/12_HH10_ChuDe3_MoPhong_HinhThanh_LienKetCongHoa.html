@@ -1,0 +1,3302 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Xưởng lắp ráp phân tử Lewis – Liên kết cộng hóa trị, Cho – nhận &amp; Độ phân cực</title>
+    <style>
+        /* =====================================================================
+           HỆ THỐNG GIAO DIỆN NỀN TỐI KHOA HỌC (DARK MODE – TƯƠNG PHẢN CAO)
+           Tối ưu trình chiếu máy chiếu lớp học, máy tính và màn hình cảm ứng
+           ===================================================================== */
+        :root {
+            --bg-main: #090e1a;
+            --bg-surface: #111827;
+            --bg-panel: #182235;
+            --bg-panel-soft: #22304a;
+            --border-subtle: #2b3a55;
+            --border-strong: #41557a;
+
+            --text-primary: #f8fafc;
+            --text-secondary: #cbd5e1;
+            --text-muted: #94a3b8;
+
+            --accent-blue: #38bdf8;
+            --accent-emerald: #10b981;
+            --accent-amber: #f59e0b;
+            --accent-rose: #fb7185;
+            --accent-purple: #c084fc;
+            --accent-teal: #2dd4bf;
+
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+            --shadow-card: 0 12px 32px rgba(0, 0, 0, 0.45);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
+            background: radial-gradient(circle at 82% 4%, #172544 0%, var(--bg-main) 58%);
+            color: var(--text-primary);
+            min-height: 100vh;
+            line-height: 1.55;
+            overflow-x: hidden;
+        }
+
+        /* =====================================================================
+           THANH TIÊU ĐỀ & ĐIỀU HƯỚNG 3 THẺ CHỨC NĂNG
+           ===================================================================== */
+        .app-header {
+            background: rgba(9, 14, 26, 0.94);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border-subtle);
+            position: sticky;
+            top: 0;
+            z-index: 60;
+            padding: 12px 20px;
+        }
+
+        .header-inner {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .brand-group {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, rgba(56, 189, 248, 0.2), rgba(192, 132, 252, 0.24));
+            border: 1px solid rgba(56, 189, 248, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .brand-title {
+            font-size: clamp(1rem, 1.65vw, 1.26rem);
+            font-weight: 800;
+            color: var(--text-primary);
+            letter-spacing: 0.2px;
+        }
+
+        .brand-sub {
+            font-size: 0.82rem;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        .nav-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .tab-btn {
+            appearance: none;
+            background: var(--bg-panel);
+            color: var(--text-secondary);
+            border: 1px solid var(--border-subtle);
+            border-radius: 10px;
+            padding: 9px 15px;
+            font-size: 0.89rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .tab-btn:hover {
+            border-color: var(--accent-blue);
+            color: #ffffff;
+            transform: translateY(-1px);
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(135deg, #0284c7, #2563eb);
+            border-color: #38bdf8;
+            color: #ffffff;
+            box-shadow: 0 4px 16px rgba(2, 132, 199, 0.38);
+        }
+
+        .tab-num {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.18);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.78rem;
+            font-weight: 800;
+        }
+
+        /* =====================================================================
+           KHUNG NỘI DUNG & THÀNH PHẦN DÙNG CHUNG
+           ===================================================================== */
+        .main-wrap {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 18px 20px 40px;
+        }
+
+        .tab-panel {
+            display: none;
+            animation: panelIn 0.25s ease;
+        }
+
+        .tab-panel.active {
+            display: block;
+        }
+
+        @keyframes panelIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .card {
+            background: var(--bg-panel);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
+            padding: 16px 18px;
+            box-shadow: var(--shadow-card);
+        }
+
+        .section-title {
+            font-size: 1.02rem;
+            font-weight: 800;
+            color: var(--text-primary);
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn {
+            appearance: none;
+            background: var(--bg-panel-soft);
+            color: var(--text-primary);
+            border: 1px solid var(--border-strong);
+            border-radius: 9px;
+            padding: 9px 14px;
+            font-size: 0.87rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.18s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+        }
+
+        .btn:hover:not(:disabled) {
+            background: #2f4265;
+            border-color: var(--accent-blue);
+            transform: translateY(-1px);
+        }
+
+        .btn:disabled {
+            opacity: 0.42;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-blue {
+            background: linear-gradient(135deg, #0284c7, #0ea5e9);
+            border-color: #38bdf8;
+            color: #ffffff;
+        }
+
+        .btn-blue:hover:not(:disabled) {
+            background: linear-gradient(135deg, #0369a1, #0284c7);
+            box-shadow: 0 4px 14px rgba(14, 165, 233, 0.35);
+        }
+
+        .btn-amber {
+            background: linear-gradient(135deg, #d97706, #f59e0b);
+            border-color: #fbbf24;
+            color: #090e1a;
+        }
+
+        .btn-amber.glow-amber {
+            animation: amberPulse 1.8s infinite ease-in-out;
+        }
+
+        .btn-amber:hover:not(:disabled) {
+            background: linear-gradient(135deg, #b45309, #d97706);
+            color: #ffffff;
+        }
+
+        @keyframes amberPulse {
+            0%, 100% { box-shadow: 0 0 8px rgba(245, 158, 11, 0.45); }
+            50% { box-shadow: 0 0 22px rgba(251, 191, 36, 0.85); }
+        }
+
+        .btn-emerald {
+            background: linear-gradient(135deg, #059669, #10b981);
+            border-color: #34d399;
+            color: #ffffff;
+        }
+
+        .btn-emerald:hover:not(:disabled) {
+            background: linear-gradient(135deg, #047857, #059669);
+            box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35);
+        }
+
+        .btn-danger-soft {
+            background: rgba(251, 113, 133, 0.14);
+            border-color: rgba(251, 113, 133, 0.45);
+            color: #fecdd3;
+        }
+
+        .btn-danger-soft:hover:not(:disabled) {
+            background: rgba(251, 113, 133, 0.25);
+            border-color: #fb7185;
+        }
+
+        .toggle-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: 999px;
+            padding: 6px 13px;
+            font-size: 0.84rem;
+            font-weight: 700;
+            color: var(--text-secondary);
+            cursor: pointer;
+            user-select: none;
+            transition: border-color 0.2s ease;
+        }
+
+        .toggle-pill:hover {
+            border-color: var(--accent-blue);
+        }
+
+        .toggle-pill.polar-pill {
+            border-color: rgba(56, 189, 248, 0.5);
+            background: rgba(56, 189, 248, 0.09);
+            color: #e0f2fe;
+        }
+
+        .toggle-pill input {
+            accent-color: var(--accent-blue);
+            width: 16px;
+            height: 16px;
+            cursor: pointer;
+        }
+
+        /* =====================================================================
+           THẺ 1: XƯỞNG LẮP RÁP PHÂN TỬ LEWIS (14 PHÂN TỬ & ION)
+           ===================================================================== */
+        .molecule-selector {
+            background: var(--bg-panel);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
+            padding: 13px 16px;
+            margin-bottom: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            box-shadow: var(--shadow-card);
+        }
+
+        .mol-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .mol-row-label {
+            min-width: 195px;
+            font-size: 0.79rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .row-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        .mol-btn {
+            appearance: none;
+            background: var(--bg-surface);
+            color: var(--text-secondary);
+            border: 1.5px solid var(--border-subtle);
+            border-radius: 9px;
+            padding: 7px 13px;
+            font-size: 0.89rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.18s ease;
+        }
+
+        .mol-btn:hover {
+            color: #ffffff;
+            transform: translateY(-1px);
+        }
+
+        .mol-btn.g-single:hover, .mol-btn.g-single.active {
+            border-color: #2dd4bf;
+            background: rgba(45, 212, 191, 0.16);
+            color: #ccfbf1;
+            box-shadow: 0 0 12px rgba(45, 212, 191, 0.25);
+        }
+
+        .mol-btn.g-double:hover, .mol-btn.g-double.active {
+            border-color: #38bdf8;
+            background: rgba(56, 189, 248, 0.18);
+            color: #e0f2fe;
+            box-shadow: 0 0 12px rgba(56, 189, 248, 0.25);
+        }
+
+        .mol-btn.g-triple:hover, .mol-btn.g-triple.active {
+            border-color: #f472b6;
+            background: rgba(244, 114, 182, 0.18);
+            color: #fce7f3;
+            box-shadow: 0 0 12px rgba(244, 114, 182, 0.25);
+        }
+
+        .mol-btn.g-coord:hover, .mol-btn.g-coord.active {
+            border-color: #f59e0b;
+            background: rgba(245, 158, 11, 0.18);
+            color: #fef3c7;
+            box-shadow: 0 0 14px rgba(245, 158, 11, 0.28);
+        }
+
+        .mol-divider {
+            width: 1px;
+            height: 24px;
+            background: var(--border-strong);
+            margin: 0 4px;
+        }
+
+        .workbench-controls {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            background: var(--bg-panel);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            padding: 11px 15px;
+            margin-bottom: 14px;
+        }
+
+        .ctrl-left, .ctrl-right {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .workbench-grid {
+            display: grid;
+            grid-template-columns: 1.85fr 1fr;
+            gap: 16px;
+            align-items: start;
+        }
+
+        .stage-card {
+            background: radial-gradient(circle at 50% 45%, #16233d 0%, #0d1527 72%, #080d19 100%);
+            border: 1.5px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
+            padding: 12px 14px 14px;
+            box-shadow: var(--shadow-card);
+            transition: border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .stage-card.completed {
+            border-color: var(--accent-emerald);
+            box-shadow: 0 0 28px rgba(16, 185, 129, 0.22);
+        }
+
+        .stage-header-bar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            background: rgba(15, 23, 42, 0.82);
+            border: 1px solid var(--border-subtle);
+            border-radius: 10px;
+            padding: 8px 13px;
+            margin-bottom: 8px;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        .stage-mol-badge {
+            font-weight: 800;
+            color: #ffffff;
+            font-size: 0.96rem;
+        }
+
+        .color-legend-inline {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+            font-size: 0.79rem;
+            color: var(--text-secondary);
+        }
+
+        .legend-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            background: rgba(30, 41, 59, 0.82);
+            border: 1px solid var(--border-subtle);
+            padding: 3px 8px;
+            border-radius: 999px;
+            font-weight: 700;
+        }
+
+        .legend-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        #lewisSvg {
+            width: 100%;
+            height: auto;
+            max-height: 465px;
+            display: block;
+            touch-action: none;
+            user-select: none;
+        }
+
+        .drag-handle {
+            cursor: grab;
+        }
+
+        .drag-handle:active {
+            cursor: grabbing;
+        }
+
+        @keyframes lonePairPulse {
+            0%, 100% { filter: drop-shadow(0 0 4px rgba(250, 204, 21, 0.78)); opacity: 1; }
+            50% { filter: drop-shadow(0 0 11px rgba(250, 204, 21, 1)); opacity: 0.78; }
+        }
+
+        .lewis-lp-highlight {
+            animation: lonePairPulse 1.5s infinite ease-in-out;
+        }
+
+        /* Bộ chuyển đổi tức thời 3 dạng công thức (Chuẩn Bảng 12.1) */
+        .formula-switcher-bar {
+            margin-top: 12px;
+            background: rgba(15, 23, 42, 0.86);
+            border: 1px solid var(--border-subtle);
+            border-radius: 12px;
+            padding: 12px 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .switcher-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .mode-btn-group {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .mode-btn {
+            appearance: none;
+            background: var(--bg-panel);
+            color: var(--text-secondary);
+            border: 1.5px solid var(--border-strong);
+            border-radius: 10px;
+            padding: 9px 14px;
+            font-size: 0.88rem;
+            font-weight: 800;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .mode-btn:hover:not(:disabled) {
+            border-color: var(--accent-blue);
+            color: #ffffff;
+        }
+
+        .mode-btn.active {
+            background: linear-gradient(135deg, #059669, #10b981);
+            border-color: #34d399;
+            color: #ffffff;
+            box-shadow: 0 0 16px rgba(16, 185, 129, 0.35);
+        }
+
+        .mode-btn:disabled {
+            opacity: 0.42;
+            cursor: not-allowed;
+        }
+
+        .mode-arrow {
+            color: var(--text-muted);
+            font-weight: 800;
+        }
+
+        .sub-options-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding-top: 8px;
+            border-top: 1px dashed var(--border-subtle);
+            font-size: 0.83rem;
+        }
+
+        .lewis-stats-banner {
+            display: none;
+            background: rgba(245, 158, 11, 0.14);
+            border: 1.5px solid var(--accent-amber);
+            border-radius: 10px;
+            padding: 9px 14px;
+            color: #fef3c7;
+            font-size: 0.87rem;
+            font-weight: 700;
+        }
+
+        .lewis-stats-banner.visible {
+            display: block;
+        }
+
+        .scientific-callout {
+            display: none;
+            background: rgba(16, 185, 129, 0.13);
+            border-left: 4px solid var(--accent-emerald);
+            border-radius: 8px;
+            padding: 10px 14px;
+            font-size: 0.87rem;
+            color: #d1fae5;
+            line-height: 1.55;
+        }
+
+        .scientific-callout.visible {
+            display: block;
+        }
+
+        /* Bảng kiểm tra bên phải */
+        .side-inspector {
+            display: flex;
+            flex-direction: column;
+            gap: 13px;
+        }
+
+        .atom-counter-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .atom-stat-card {
+            background: var(--bg-surface);
+            border: 1.5px solid var(--border-subtle);
+            border-radius: 10px;
+            padding: 9px 12px;
+            transition: all 0.22s ease;
+        }
+
+        .atom-stat-card.ok {
+            border-color: var(--accent-emerald);
+            background: rgba(16, 185, 129, 0.09);
+        }
+
+        .atom-stat-card.incomplete {
+            border-color: rgba(245, 158, 11, 0.55);
+        }
+
+        .atom-stat-card.over {
+            border-color: var(--accent-rose);
+            background: rgba(251, 113, 133, 0.1);
+        }
+
+        .stat-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 3px;
+            gap: 8px;
+        }
+
+        .stat-sym {
+            font-size: 0.96rem;
+            font-weight: 800;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .stat-chi-mini {
+            font-size: 0.77rem;
+            font-weight: 700;
+            color: #93c5fd;
+            background: rgba(56, 189, 248, 0.12);
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            border-radius: 6px;
+            padding: 1px 6px;
+        }
+
+        .stat-badge {
+            font-size: 0.73rem;
+            font-weight: 800;
+            padding: 2px 8px;
+            border-radius: 999px;
+        }
+
+        .stat-badge.ok {
+            background: rgba(16, 185, 129, 0.22);
+            color: #6ee7b7;
+        }
+
+        .stat-badge.incomplete {
+            background: rgba(245, 158, 11, 0.2);
+            color: #fcd34d;
+        }
+
+        .stat-badge.over {
+            background: rgba(251, 113, 133, 0.22);
+            color: #fda4af;
+        }
+
+        .stat-math {
+            font-size: 0.85rem;
+            color: var(--text-primary);
+            font-weight: 600;
+        }
+
+        /* Bảng phân tích độ phân cực theo độ âm điện Pauling */
+        .polarity-card {
+            background: var(--bg-panel);
+            border: 1.5px solid rgba(56, 189, 248, 0.42);
+            border-radius: var(--radius-lg);
+            padding: 14px 16px;
+            box-shadow: var(--shadow-card);
+        }
+
+        .polarity-item {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: 10px;
+            padding: 9px 12px;
+            margin-bottom: 8px;
+            font-size: 0.85rem;
+            line-height: 1.55;
+        }
+
+        .polarity-item:last-of-type {
+            margin-bottom: 0;
+        }
+
+        .pol-badge {
+            display: inline-block;
+            font-size: 0.74rem;
+            font-weight: 800;
+            padding: 2px 8px;
+            border-radius: 999px;
+            margin-left: 6px;
+        }
+
+        .pol-badge.polar {
+            background: rgba(251, 113, 133, 0.2);
+            color: #fda4af;
+            border: 1px solid rgba(251, 113, 133, 0.45);
+        }
+
+        .pol-badge.nonpolar {
+            background: rgba(45, 212, 191, 0.16);
+            color: #5eead4;
+            border: 1px solid rgba(45, 212, 191, 0.4);
+        }
+
+        .pol-note {
+            margin-top: 9px;
+            padding: 8px 11px;
+            border-radius: 8px;
+            background: rgba(56, 189, 248, 0.1);
+            border-left: 3px solid var(--accent-blue);
+            font-size: 0.83rem;
+            color: #e0f2fe;
+            line-height: 1.55;
+        }
+
+        .origin-info-box {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: 10px;
+            padding: 11px 13px;
+            font-size: 0.84rem;
+            color: var(--text-secondary);
+            line-height: 1.58;
+        }
+
+        .origin-info-box strong {
+            color: var(--text-primary);
+        }
+
+        .hint-toast {
+            display: none;
+            background: rgba(56, 189, 248, 0.14);
+            border: 1px solid rgba(56, 189, 248, 0.48);
+            border-radius: 10px;
+            padding: 9px 13px;
+            font-size: 0.85rem;
+            color: #e0f2fe;
+            font-weight: 600;
+        }
+
+        .hint-toast.visible {
+            display: block;
+        }
+
+        /* =====================================================================
+           THẺ 2: KÍNH HIỂN VI SO SÁNH "CỘNG HÓA TRỊ THƯỜNG VS. CHO – NHẬN"
+           ===================================================================== */
+        .compare-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            background: var(--bg-panel);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
+            padding: 14px 18px;
+            margin-bottom: 16px;
+        }
+
+        .step-slider-wrap {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .step-slider-wrap input[type="range"] {
+            width: 180px;
+            accent-color: var(--accent-amber);
+            cursor: pointer;
+        }
+
+        .step-pills {
+            display: inline-flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .step-pill-btn {
+            appearance: none;
+            background: var(--bg-surface);
+            color: var(--text-secondary);
+            border: 1px solid var(--border-strong);
+            border-radius: 8px;
+            padding: 7px 12px;
+            font-size: 0.84rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.18s ease;
+        }
+
+        .step-pill-btn.active {
+            background: linear-gradient(135deg, #0284c7, #2563eb);
+            border-color: #38bdf8;
+            color: #ffffff;
+        }
+
+        .microscope-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+        }
+
+        .scope-card {
+            background: var(--bg-panel);
+            border: 1.5px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
+            padding: 18px;
+            box-shadow: var(--shadow-card);
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .scope-card.normal-scope {
+            border-top: 4px solid #38bdf8;
+        }
+
+        .scope-card.coord-scope {
+            border-top: 4px solid #f59e0b;
+        }
+
+        .coord-model-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 7px;
+        }
+
+        .scope-svg-wrap {
+            background: radial-gradient(circle at 50% 45%, #162440 0%, #0c1324 75%);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            padding: 10px;
+        }
+
+        .scope-svg-wrap svg {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        .scope-caption-box {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: 10px;
+            padding: 12px 14px;
+            font-size: 0.89rem;
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        .compare-summary-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 12px;
+            font-size: 0.89rem;
+            overflow: hidden;
+            border-radius: var(--radius-md);
+        }
+
+        .compare-summary-table th,
+        .compare-summary-table td {
+            border: 1px solid var(--border-subtle);
+            padding: 11px 14px;
+            text-align: left;
+            vertical-align: top;
+        }
+
+        .compare-summary-table th {
+            background: #131d32;
+            color: #e2e8f0;
+            font-weight: 800;
+        }
+
+        .compare-summary-table td {
+            background: rgba(17, 24, 39, 0.72);
+            color: var(--text-secondary);
+        }
+
+        /* =====================================================================
+           THẺ 3: THỬ THÁCH "SOI LỖI LEWIS, CHO – NHẬN & ĐỘ PHÂN CỰC"
+           ===================================================================== */
+        .quiz-header {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 14px;
+        }
+
+        .quiz-progress-track {
+            width: 100%;
+            height: 10px;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: 999px;
+            overflow: hidden;
+            margin-bottom: 18px;
+        }
+
+        .quiz-progress-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #0ea5e9, #10b981);
+            transition: width 0.35s ease;
+        }
+
+        .quiz-list {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .quiz-card {
+            background: var(--bg-surface);
+            border: 1.5px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            padding: 18px;
+            transition: border-color 0.25s ease;
+        }
+
+        .quiz-card.q-correct {
+            border-color: var(--accent-emerald);
+        }
+
+        .quiz-card.q-wrong {
+            border-color: var(--accent-rose);
+        }
+
+        .quiz-q-head {
+            font-size: 0.99rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 12px;
+        }
+
+        .q-badge {
+            display: inline-block;
+            background: rgba(56, 189, 248, 0.2);
+            color: #7dd3fc;
+            border: 1px solid rgba(56, 189, 248, 0.45);
+            border-radius: 6px;
+            padding: 2px 8px;
+            font-size: 0.79rem;
+            margin-right: 8px;
+        }
+
+        .q1-interactive-wrap {
+            display: grid;
+            grid-template-columns: 1.25fr 1fr;
+            gap: 16px;
+            align-items: center;
+            background: var(--bg-panel);
+            border: 1px solid var(--border-subtle);
+            border-radius: 12px;
+            padding: 14px;
+            margin-bottom: 12px;
+        }
+
+        .q-opts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(255px, 1fr));
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .q-opt {
+            appearance: none;
+            text-align: left;
+            background: var(--bg-panel);
+            color: var(--text-secondary);
+            border: 1.5px solid var(--border-subtle);
+            border-radius: 10px;
+            padding: 11px 14px;
+            font-size: 0.91rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.18s ease;
+        }
+
+        .q-opt:hover:not(:disabled) {
+            border-color: var(--accent-blue);
+            color: #ffffff;
+        }
+
+        .q-opt.selected {
+            border-color: var(--accent-blue);
+            background: rgba(56, 189, 248, 0.18);
+            color: #ffffff;
+        }
+
+        .q-opt.correct {
+            border-color: var(--accent-emerald);
+            background: rgba(16, 185, 129, 0.22);
+            color: #ecfdf5;
+        }
+
+        .q-opt.wrong {
+            border-color: var(--accent-rose);
+            background: rgba(251, 113, 133, 0.22);
+            color: #fff1f2;
+        }
+
+        .q-explain {
+            display: none;
+            margin-top: 10px;
+            padding: 11px 14px;
+            border-radius: 10px;
+            font-size: 0.89rem;
+            line-height: 1.6;
+        }
+
+        .q-explain.visible {
+            display: block;
+        }
+
+        .q-explain.ok {
+            background: rgba(16, 185, 129, 0.13);
+            border-left: 4px solid var(--accent-emerald);
+            color: #d1fae5;
+        }
+
+        .q-explain.err {
+            background: rgba(251, 113, 133, 0.13);
+            border-left: 4px solid var(--accent-rose);
+            color: #ffe4e6;
+        }
+
+        .quiz-final-banner {
+            display: none;
+            margin-top: 18px;
+            padding: 18px 20px;
+            border-radius: var(--radius-md);
+            background: linear-gradient(135deg, rgba(2, 132, 199, 0.24), rgba(16, 185, 129, 0.22));
+            border: 1.5px solid var(--accent-emerald);
+            text-align: center;
+        }
+
+        .quiz-final-banner.visible {
+            display: block;
+        }
+
+        /* =====================================================================
+           ĐÁP ỨNG ĐA THIẾT BỊ (MÁY CHIẾU, MÁY TÍNH BẢNG, ĐIỆN THOẠI)
+           ===================================================================== */
+        @media (max-width: 1080px) {
+            .workbench-grid,
+            .microscope-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 760px) {
+            .q1-interactive-wrap {
+                grid-template-columns: 1fr;
+            }
+            .mol-row-label {
+                min-width: 100%;
+            }
+            .main-wrap {
+                padding: 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ===================================================================
+         THANH TIÊU ĐỀ VÀ ĐIỀU HƯỚNG 3 THẺ CHỨC NĂNG
+         =================================================================== -->
+    <header class="app-header">
+        <div class="header-inner">
+            <div class="brand-group">
+                <div class="brand-icon" aria-hidden="true">
+                    <svg width="28" height="28" viewBox="0 0 34 34" fill="none">
+                        <circle cx="9" cy="17" r="5.5" fill="rgba(45,212,191,0.22)" stroke="#2dd4bf" stroke-width="1.8"/>
+                        <circle cx="25" cy="17" r="6" fill="rgba(251,113,133,0.25)" stroke="#fb7185" stroke-width="1.8"/>
+                        <line x1="17" y1="9" x2="17" y2="25" stroke="#64748b" stroke-width="1.2" stroke-dasharray="2 2"/>
+                        <circle cx="19.5" cy="14.5" r="1.9" fill="#2dd4bf"/>
+                        <circle cx="22.8" cy="14.5" r="1.9" fill="#fb7185"/>
+                        <circle cx="19.5" cy="19.5" r="1.9" fill="#f59e0b"/>
+                        <circle cx="22.8" cy="19.5" r="1.9" fill="#f59e0b"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="brand-title">Xưởng lắp ráp phân tử Lewis – Liên kết cộng hóa trị và Liên kết cho – nhận</h1>
+                    <p class="brand-sub">Hóa học lớp 10 (Chương trình GDPT 2018 – Kết nối tri thức với cuộc sống, trang 55–57, Bảng 12.1) • Mô phỏng sự lệch cặp electron chung theo độ âm điện Pauling</p>
+                </div>
+            </div>
+
+            <nav class="nav-tabs" role="tablist" aria-label="Điều hướng 3 khu vực chức năng">
+                <button class="tab-btn active" role="tab" aria-selected="true" data-tab="tab-workshop">
+                    <span class="tab-num">1</span> Xưởng lắp ráp phân tử Lewis
+                </button>
+                <button class="tab-btn" role="tab" aria-selected="false" data-tab="tab-microscope">
+                    <span class="tab-num">2</span> Kính hiển vi So sánh Thường vs. Cho – Nhận
+                </button>
+                <button class="tab-btn" role="tab" aria-selected="false" data-tab="tab-quiz">
+                    <span class="tab-num">3</span> Thử thách Soi lỗi Lewis, Cho – Nhận &amp; Phân cực
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <main class="main-wrap">
+
+        <!-- ===============================================================
+             THẺ 1: XƯỞNG LẮP RÁP PHÂN TỬ LEWIS (TRỌNG TÂM)
+             =============================================================== -->
+        <section id="tab-workshop" class="tab-panel active" role="tabpanel">
+            <!-- Bảng chọn danh mục 14 phân tử & ion chia 3 hàng màu sắc theo 4 nhóm -->
+            <div class="molecule-selector" aria-label="Danh mục 14 phân tử và ion">
+                <div class="mol-row">
+                    <span class="mol-row-label" style="color: #5eead4;">
+                        <span class="row-dot" style="background: #2dd4bf;"></span> Nhóm A – Liên kết đơn (6):
+                    </span>
+                    <div id="rowSingle" style="display:flex;flex-wrap:wrap;gap:7px;"></div>
+                </div>
+                <div class="mol-row">
+                    <span class="mol-row-label" style="color: #7dd3fc;">
+                        <span class="row-dot" style="background: #38bdf8;"></span> Nhóm B &amp; C – Đôi &amp; Ba (5):
+                    </span>
+                    <div id="rowDoubleTriple" style="display:flex;flex-wrap:wrap;gap:7px;align-items:center;"></div>
+                </div>
+                <div class="mol-row">
+                    <span class="mol-row-label" style="color: #fcd34d;">
+                        <span class="row-dot" style="background: #f59e0b;"></span> Nhóm D – Cho – nhận (3):
+                    </span>
+                    <div id="rowCoord" style="display:flex;flex-wrap:wrap;gap:7px;"></div>
+                </div>
+            </div>
+
+            <!-- Bảng nút hỗ trợ thông minh & công tắc độ âm điện / xem trước GV -->
+            <div class="workbench-controls">
+                <div class="ctrl-left">
+                    <button id="btnAddNormal" class="btn btn-blue" type="button">+ Góp 1 cặp thường (1e + 1e)</button>
+                    <button id="btnAddCoord" class="btn btn-amber" type="button">+ Tạo 1 cặp cho – nhận (2e từ 1 nguyên tử)</button>
+                    <button id="btnAutoDemo" class="btn btn-emerald" type="button">Hoàn thiện từng bước (Minh họa)</button>
+                    <button id="btnResetMol" class="btn btn-danger-soft" type="button">Làm lại</button>
+                </div>
+                <div class="ctrl-right">
+                    <label class="toggle-pill polar-pill" title="Bật/tắt hiển thị giá trị độ âm điện Pauling, vạch mốc trung điểm, độ lệch cặp electron chung và điện tích từng phần">
+                        <input type="checkbox" id="togglePolarity" checked>
+                        <span>Hiển thị độ âm điện (χ) &amp; độ lệch cặp e chung</span>
+                    </label>
+                    <label class="toggle-pill" title="Mở khóa ngay cấu trúc hoàn chỉnh để giáo viên minh họa 3 dạng công thức bất cứ lúc nào">
+                        <input type="checkbox" id="toggleTeacherPreview">
+                        <span>Xem trước đáp án cho giáo viên</span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Sân khấu SVG + Bảng đếm Octet/Duet & Bảng phân tích phân cực bên phải -->
+            <div class="workbench-grid">
+                <div id="stageCard" class="stage-card">
+                    <div class="stage-header-bar">
+                        <div>
+                            <span id="stageMolTitle" class="stage-mol-badge">Phân tử Hydrogen chloride (HCl)</span>
+                            <span id="stageMolSub" style="margin-left:8px;font-size:0.81rem;color:#94a3b8;"></span>
+                        </div>
+                        <div id="stageColorLegend" class="color-legend-inline"></div>
+                    </div>
+
+                    <svg id="lewisSvg" viewBox="0 0 860 450" role="img" aria-label="Sân khấu lắp ráp phân tử Lewis 2D có mô phỏng độ lệch cặp electron chung"></svg>
+
+                    <!-- Bộ chuyển đổi tức thời 3 dạng biểu diễn (Chuẩn Bảng 12.1) -->
+                    <div class="formula-switcher-bar">
+                        <div class="switcher-row">
+                            <div class="mode-btn-group" role="group" aria-label="Chuyển đổi 3 dạng công thức">
+                                <button id="modeBtnElectron" class="mode-btn active" type="button">1. Công thức electron</button>
+                                <span class="mode-arrow">⇄</span>
+                                <button id="modeBtnLewis" class="mode-btn" type="button" disabled>2. Công thức Lewis</button>
+                                <span class="mode-arrow">⇄</span>
+                                <button id="modeBtnStruct" class="mode-btn" type="button" disabled>3. Công thức cấu tạo</button>
+                            </div>
+                            <span id="unlockStatusHint" style="font-size:0.82rem;color:#fcd34d;font-weight:700;"></span>
+                        </div>
+
+                        <div class="sub-options-row">
+                            <label id="wrapToggleCircles" class="toggle-pill">
+                                <input type="checkbox" id="toggleOctetCircles">
+                                <span>Hiện vòng tròn kiểm đếm Octet (8e) / Duet (2e)</span>
+                            </label>
+
+                            <label id="wrapLewisCoordStyle" class="toggle-pill" style="display:none;">
+                                <input type="checkbox" id="toggleLewisArrow" checked>
+                                <span>Hiển thị cặp cho – nhận bằng mũi tên (→) trong Công thức Lewis</span>
+                            </label>
+                        </div>
+
+                        <div id="lewisStatsBanner" class="lewis-stats-banner"></div>
+                        <div id="scientificCallout" class="scientific-callout"></div>
+                    </div>
+                </div>
+
+                <!-- Cột thông tin chuyên sâu bên phải -->
+                <aside class="side-inspector">
+                    <!-- Bảng đếm Octet / Duet thời gian thực -->
+                    <div class="card">
+                        <h2 class="section-title">Bảng đếm quy tắc bát tử (Octet) / bộ đôi (Duet)</h2>
+                        <div id="atomCounterList" class="atom-counter-list"></div>
+                    </div>
+
+                    <!-- Thông báo thao tác -->
+                    <div id="hintToast" class="hint-toast" role="status"></div>
+
+                    <!-- Bảng phân tích độ phân cực theo độ âm điện Pauling -->
+                    <div class="polarity-card">
+                        <h2 class="section-title" style="color:#7dd3fc;">Phân tích độ phân cực (Thang Pauling – Bảng 6.2)</h2>
+                        <div id="polarityAnalysisBox"></div>
+                    </div>
+
+                    <!-- Hộp giải thích nguồn gốc cặp electron & hướng dẫn -->
+                    <div class="card">
+                        <h2 class="section-title">Nhận diện nguồn gốc cặp electron &amp; Hướng dẫn</h2>
+                        <div id="originInfoBox" class="origin-info-box"></div>
+                    </div>
+                </aside>
+            </div>
+        </section>
+
+        <!-- ===============================================================
+             THẺ 2: KÍNH HIỂN VI SO SÁNH "CỘNG HÓA TRỊ THƯỜNG VS. CHO – NHẬN"
+             =============================================================== -->
+        <section id="tab-microscope" class="tab-panel" role="tabpanel">
+            <div class="compare-toolbar">
+                <div>
+                    <h2 class="section-title" style="margin-bottom:2px;">Điều khiển 3 bước hoạt ảnh đối sánh đồng bộ</h2>
+                    <p style="font-size:0.85rem;color:var(--text-muted);">Kéo thanh trượt hoặc bấm từng bước để quan sát đồng thời nguồn gốc cặp electron chung và sự dịch lệch về phía nguyên tử có độ âm điện lớn hơn.</p>
+                </div>
+
+                <div class="step-slider-wrap">
+                    <div class="step-pills">
+                        <button class="step-pill-btn active" type="button" data-step="1">Bước 1: Trước liên kết</button>
+                        <button class="step-pill-btn" type="button" data-step="2">Bước 2: Chuyển cặp e</button>
+                        <button class="step-pill-btn" type="button" data-step="3">Bước 3: Hoàn thiện</button>
+                    </div>
+                    <input type="range" id="scopeStepSlider" min="1" max="3" step="1" value="1" aria-label="Thanh trượt 3 bước hoạt ảnh">
+                    <button id="btnPlayScope" class="btn btn-emerald" type="button">▶ Chạy tự động</button>
+                </div>
+            </div>
+
+            <div class="microscope-grid">
+                <!-- Khung trái: Liên kết cộng hóa trị thông thường (N-H trong NH3) -->
+                <div class="scope-card normal-scope">
+                    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+                        <h3 class="section-title" style="margin-bottom:0;color:#7dd3fc;">Liên kết cộng hóa trị thông thường</h3>
+                        <span style="font-size:0.79rem;font-weight:800;padding:3px 10px;border-radius:999px;background:rgba(56,189,248,0.18);color:#bae6fd;">N–H trong NH₃ (Δχ = 0,84 – lệch về phía N)</span>
+                    </div>
+
+                    <div class="scope-svg-wrap">
+                        <svg id="scopeNormalSvg" viewBox="0 0 460 285" role="img" aria-label="Minh họa liên kết cộng hóa trị thông thường N-H có độ lệch về phía N"></svg>
+                    </div>
+
+                    <div id="scopeNormalCaption" class="scope-caption-box"></div>
+                </div>
+
+                <!-- Khung phải: Liên kết cho - nhận (NH3 + H+ -> NH4+, CO, SO2) -->
+                <div class="scope-card coord-scope">
+                    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+                        <h3 class="section-title" style="margin-bottom:0;color:#fcd34d;">Liên kết cho – nhận (Liên kết phối trí)</h3>
+                        <div class="coord-model-bar" id="coordModelBar">
+                            <button class="mol-btn g-coord active" type="button" data-cmodel="nh4">NH₃ + H⁺ → NH₄⁺</button>
+                            <button class="mol-btn g-coord" type="button" data-cmodel="co">CO (O→C)</button>
+                            <button class="mol-btn g-coord" type="button" data-cmodel="so2">SO₂ (S→O)</button>
+                        </div>
+                    </div>
+
+                    <div class="scope-svg-wrap">
+                        <svg id="scopeCoordSvg" viewBox="0 0 460 285" role="img" aria-label="Minh họa liên kết cho nhận và độ lệch cặp electron"></svg>
+                    </div>
+
+                    <div id="scopeCoordCaption" class="scope-caption-box"></div>
+                </div>
+            </div>
+
+            <div class="card" style="margin-top:18px;">
+                <h3 class="section-title">Bảng đối sánh cốt lõi: Cộng hóa trị thông thường và Liên kết cho – nhận</h3>
+                <div style="overflow-x:auto;">
+                    <table class="compare-summary-table">
+                        <thead>
+                            <tr>
+                                <th style="width:24%;">Tiêu chí đối sánh</th>
+                                <th style="width:38%;color:#7dd3fc;">Liên kết cộng hóa trị thông thường</th>
+                                <th style="width:38%;color:#fcd34d;">Liên kết cho – nhận</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Nguồn gốc cặp electron dùng chung</strong></td>
+                                <td>Mỗi nguyên tử góp <strong>1 electron</strong> (tạo cặp 2 chấm <strong>khác màu</strong>).</td>
+                                <td>Cả <strong>2 electron</strong> đều do <strong>1 nguyên tử cho</strong> đóng góp từ cặp electron riêng (tạo cặp 2 chấm <strong>cùng màu</strong>).</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Điều kiện hình thành</strong></td>
+                                <td>Cả hai nguyên tử đều có electron độc thân cần góp chung để đạt Octet/Duet.</td>
+                                <td><strong>Nguyên tử cho</strong> còn cặp electron riêng; <strong>nguyên tử nhận</strong> có orbital trống thiếu 2 electron.</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Sự lệch cặp electron chung</strong></td>
+                                <td>Khi Δχ ≥ 0,4, cặp electron chung lệch về phía nguyên tử có <strong>độ âm điện (χ) lớn hơn</strong> (ví dụ: N trong N–H, Cl trong H–Cl, O trong O–H).</td>
+                                <td>Cặp electron chung vẫn chịu lực hút mạnh hơn từ nguyên tử có <strong>χ lớn hơn</strong> (lệch về phía N trong NH₄⁺, phía O trong CO và SO₂).</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Kí hiệu trong công thức cấu tạo</strong></td>
+                                <td>Gạch nối đơn (–), đôi (=), ba (≡).</td>
+                                <td>Mũi tên (<strong>→</strong>) hướng từ <strong>nguyên tử cho</strong> sang <strong>nguyên tử nhận</strong> (N→H, O→C, S→O).</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===============================================================
+             THẺ 3: THỬ THÁCH "SOI LỖI LEWIS, CHO – NHẬN & ĐỘ PHÂN CỰC"
+             =============================================================== -->
+        <section id="tab-quiz" class="tab-panel" role="tabpanel">
+            <div class="card">
+                <div class="quiz-header">
+                    <div>
+                        <h2 class="section-title" style="margin-bottom:3px;">Thử thách "Soi lỗi Công thức Lewis, Liên kết Cho – Nhận &amp; Độ phân cực"</h2>
+                        <p style="font-size:0.88rem;color:var(--text-muted);">Gồm 6 câu hỏi tương tác (kết hợp sửa lỗi trực tiếp trên hình SVG H₂O và trắc nghiệm có giải thích chi tiết chuẩn GDPT 2018).</p>
+                    </div>
+                    <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
+                        <span class="toggle-pill" style="cursor:default;">Hoàn thành: <strong id="quizDoneText" style="color:#7dd3fc;margin-left:4px;">0 / 6</strong></span>
+                        <span class="toggle-pill" style="cursor:default;">Điểm số: <strong id="quizScoreText" style="color:#6ee7b7;margin-left:4px;">0 / 6</strong></span>
+                        <button id="btnResetQuiz" class="btn btn-danger-soft" type="button">Làm lại toàn bộ</button>
+                    </div>
+                </div>
+
+                <div class="quiz-progress-track">
+                    <div id="quizProgressFill" class="quiz-progress-fill"></div>
+                </div>
+
+                <div id="quizList" class="quiz-list"></div>
+
+                <div id="quizFinalBanner" class="quiz-final-banner">
+                    <h3 id="quizFinalTitle" style="font-size:1.22rem;margin-bottom:6px;"></h3>
+                    <p id="quizFinalDesc" style="font-size:0.94rem;color:var(--text-secondary);"></p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        (function () {
+            'use strict';
+
+            /* =================================================================
+               1. BẢNG ĐỘ ÂM ĐIỆN L. C. PAULING (CHUẨN BẢNG 6.2 SGK HÓA HỌC 10)
+               ================================================================= */
+            const PAULING_CHI = {
+                H: 2.20,
+                C: 2.55,
+                S: 2.58,
+                N: 3.04,
+                Cl: 3.16,
+                O: 3.44
+            };
+
+            // Định dạng số thập phân chuẩn tiếng Việt (dùng dấu phẩy)
+            function fmtNum(val) {
+                return Number(val).toFixed(2).replace('.', ',');
+            }
+
+            /* =================================================================
+               2. CƠ SỞ DỮ LIỆU KHÓA CỨNG ĐẦY ĐỦ 14 PHÂN TỬ VÀ ION (viewBox 860x450)
+               - Tọa độ rộng rãi bảo đảm khi cặp e chung lệch về phía nguyên tử có χ
+                 lớn hơn vẫn tuyệt đối không đè lên ký hiệu nguyên tử hay cặp e riêng.
+               - Định nghĩa vị trí chiOffset & deltaOffset riêng cho từng nguyên tử
+                 để nhãn χ và δ⁺/δ⁻ luôn thoáng, rõ nét trên máy chiếu.
+               ================================================================= */
+            const MOLECULES = {
+                /* ---------------- NHÓM A: LIÊN KẾT ĐƠN (6 PHÂN TỬ) ---------------- */
+                H2: {
+                    id: 'H2', group: 'single', formula: 'H₂', name: 'Hydrogen',
+                    shortBtn: 'H₂', structText: 'H–H',
+                    summary: 'Hai nguyên tử Hydrogen góp chung 1 cặp electron thường để mỗi nguyên tử đạt 2e giống khí hiếm Helium (quy tắc bộ đôi – duet).',
+                    polarityNote: 'Hai nguyên tử H giống hệt nhau (Δχ = 0 < 0,4) nên cặp electron dùng chung nằm chính giữa đoạn nối hai hạt nhân → liên kết cộng hóa trị không phân cực.',
+                    atoms: [
+                        { id: 'H1', sym: 'H', label: 'H₁', valence: 1, target: 2, color: '#2dd4bf', x: 275, y: 225, lpAngles: [180], initAngles: [180], chiOff: [0, 52], delta: null },
+                        { id: 'H2', sym: 'H', label: 'H₂', valence: 1, target: 2, color: '#fb923c', x: 585, y: 225, lpAngles: [0], initAngles: [0], chiOff: [0, 52], delta: null }
+                    ],
+                    bonds: [
+                        { id: 'b0', a: 'H1', b: 'H2', reqNormal: 1, reqCoord: 0, donor: null, polarT: 0.50 }
+                    ]
+                },
+                Cl2: {
+                    id: 'Cl2', group: 'single', formula: 'Cl₂', name: 'Chlorine',
+                    shortBtn: 'Cl₂', structText: 'Cl–Cl',
+                    summary: 'Mỗi nguyên tử Chlorine có 7e hóa trị, góp chung 1e tạo 1 liên kết đơn Cl–Cl và giữ lại 3 cặp electron riêng (tổng 6 cặp riêng).',
+                    polarityNote: 'Hai nguyên tử Cl giống nhau (Δχ = 0 < 0,4) nên cặp electron dùng chung nằm chính giữa → liên kết cộng hóa trị không phân cực.',
+                    atoms: [
+                        { id: 'Cl1', sym: 'Cl', label: 'Cl₁', valence: 7, target: 8, color: '#4ade80', x: 270, y: 225, lpAngles: [180, -90, 90], initAngles: [180, -90, 90, -25], chiOff: [0, 82], delta: null },
+                        { id: 'Cl2', sym: 'Cl', label: 'Cl₂', valence: 7, target: 8, color: '#fb923c', x: 590, y: 225, lpAngles: [0, -90, 90], initAngles: [0, -90, 90, 155], chiOff: [0, 82], delta: null }
+                    ],
+                    bonds: [
+                        { id: 'b0', a: 'Cl1', b: 'Cl2', reqNormal: 1, reqCoord: 0, donor: null, polarT: 0.50 }
+                    ]
+                },
+                HCl: {
+                    id: 'HCl', group: 'single', formula: 'HCl', name: 'Hydrogen chloride',
+                    shortBtn: 'HCl', structText: 'H–Cl',
+                    summary: 'Nguyên tử H (1e) và Cl (7e) góp chung 1 cặp electron thường: H đạt 2e (duet giống He), Cl đạt 8e (octet giống Ar) và còn 3 cặp electron riêng.',
+                    polarityNote: 'Vì χ(Cl) = 3,16 > χ(H) = 2,20 (Δχ = 0,96 ≥ 0,4), cặp electron dùng chung lệch rõ về phía Cl (t ≈ 0,63 từ H sang Cl), tạo đầu mang một phần điện tích âm (δ⁻) ở Cl và dương (δ⁺) ở H.',
+                    atoms: [
+                        { id: 'H1', sym: 'H', label: 'H', valence: 1, target: 2, color: '#2dd4bf', x: 260, y: 225, lpAngles: [180], initAngles: [180], chiOff: [0, 56], delta: 'δ⁺', deltaOff: [0, -52] },
+                        { id: 'Cl1', sym: 'Cl', label: 'Cl', valence: 7, target: 8, color: '#4ade80', x: 600, y: 225, lpAngles: [0, -90, 90], initAngles: [0, -90, 90, 155], chiOff: [0, 82], delta: 'δ⁻', deltaOff: [42, -46] }
+                    ],
+                    bonds: [
+                        { id: 'b0', a: 'H1', b: 'Cl1', reqNormal: 1, reqCoord: 0, donor: null, polarT: 0.63 }
+                    ]
+                },
+                H2O: {
+                    id: 'H2O', group: 'single', formula: 'H₂O', name: 'Nước (Water)',
+                    shortBtn: 'H₂O', structText: 'H–O–H (dạng góc)',
+                    summary: 'Nguyên tử Oxygen ở tâm (6e) tạo 2 liên kết đơn với 2 nguyên tử Hydrogen và còn lại 2 cặp electron riêng nổi bật phía trên nguyên tử O.',
+                    polarityNote: 'Vì χ(O) = 3,44 > χ(H) = 2,20 (Δχ = 1,24 ≥ 0,4), cả 2 cặp electron dùng chung đều lệch mạnh về phía O (t ≈ 0,64 từ H sang O), làm O mang điện tích từng phần âm (δ⁻) và mỗi H mang điện tích từng phần dương (δ⁺).',
+                    atoms: [
+                        { id: 'H1', sym: 'H', label: 'H₁', valence: 1, target: 2, color: '#2dd4bf', x: 225, y: 330, lpAngles: [150], initAngles: [150], chiOff: [0, 48], delta: 'δ⁺', deltaOff: [-42, -16] },
+                        { id: 'O1', sym: 'O', label: 'O', valence: 6, target: 8, color: '#fb7185', x: 430, y: 168, lpAngles: [-130, -50], initAngles: [-130, -50, 115, 65], chiOff: [0, 56], delta: 'δ⁻', deltaOff: [0, -64] },
+                        { id: 'H2', sym: 'H', label: 'H₂', valence: 1, target: 2, color: '#2dd4bf', x: 635, y: 330, lpAngles: [30], initAngles: [30], chiOff: [0, 48], delta: 'δ⁺', deltaOff: [42, -16] }
+                    ],
+                    bonds: [
+                        { id: 'b0', a: 'H1', b: 'O1', reqNormal: 1, reqCoord: 0, donor: null, polarT: 0.64 },
+                        { id: 'b1', a: 'H2', b: 'O1', reqNormal: 1, reqCoord: 0, donor: null, polarT: 0.64 }
+                    ]
+                },
+                NH3: {
+                    id: 'NH3', group: 'single', formula: 'NH₃', name: 'Ammonia',
+                    shortBtn: 'NH₃', structText: 'NH₃ (3 gạch đơn N–H)',
+                    summary: 'Nguyên tử Nitrogen ở tâm (5e) tạo 3 liên kết đơn với 3 nguyên tử H và còn 1 cặp electron riêng ở đỉnh trên – tiền đề hình thành ion NH₄⁺.',
+                    polarityNote: 'Vì χ(N) = 3,04 > χ(H) = 2,20 (Δχ = 0,84 ≥ 0,4), cả 3 cặp electron dùng chung đều lệch về phía N (t ≈ 0,61 từ H sang N), tạo đầu δ⁻ ở N và đầu δ⁺ ở các nguyên tử H.',
+                    atoms: [
+                        { id: 'H1', sym: 'H', label: 'H₁', valence: 1, target: 2, color: '#2dd4bf', x: 215, y: 272, lpAngles: [165], initAngles: [165], chiOff: [0, 48], delta: 'δ⁺', deltaOff: [-42, -14] },
+                        { id: 'N1', sym: 'N', label: 'N', valence: 5, target: 8, color: '#38bdf8', x: 430, y: 182, lpAngles: [-90], initAngles: [-90, 130, 50, 180], chiOff: [64, -36], delta: 'δ⁻', deltaOff: [-56, -36] },
+                        { id: 'H2', sym: 'H', label: 'H₂', valence: 1, target: 2, color: '#2dd4bf', x: 430, y: 392, lpAngles: [90], initAngles: [90], chiOff: [68, 4], delta: 'δ⁺', deltaOff: [-46, 4] },
+                        { id: 'H3', sym: 'H', label: 'H₃', valence: 1, target: 2, color: '#2dd4bf', x: 645, y: 272, lpAngles: [15], initAngles: [15], chiOff: [0, 48], delta: 'δ⁺', deltaOff: [42, -14] }
+                    ],
+                    bonds: [
+                        { id: 'b0', a: 'H1', b: 'N1', reqNormal: 1, reqCoord: 0, donor: null, polarT: 0.61 },
+                        { id: 'b1', a: 'H2', b: 'N1', reqNormal: 1, reqCoord: 0, donor: null, polarT: 0.61 },
+                        { id: 'b2', a: 'H3', b: 'N1', reqNormal: 1, reqCoord: 0, donor: null, polarT: 0.61 }
+                    ]
+                },
+                CH4: {
+                    id: 'CH4', group: 'single', formula: 'CH₄', name: 'Methane',
+                    shortBtn: 'CH₄', structText: 'CH₄ (4 gạch đơn C–H)',
+                    summary: 'Nguyên tử Carbon (4e) góp chung đủ cả 4 electron hóa trị với 4 nguyên tử Hydrogen tạo 4 liên kết đơn C–H; không còn cặp electron riêng nào.',
+                    polarityNote: 'Hiệu độ âm điện giữa C và H là Δχ = |2,55 − 2,20| = 0,35 < 0,4 → liên kết C–H được xếp vào loại liên kết cộng hóa trị không phân cực, cặp electron dùng chung nằm chính giữa (t = 0,50).',
+                    atoms: [
+                        { id: 'C1', sym: 'C', label: 'C', valence: 4, target: 8, color: '#facc15', x: 430, y: 225, lpAngles: [-45, 45, 135, -135], initAngles: [-45, 45, 135, -135], chiOff: [62, -38], delta: null },
+                        { id: 'H1', sym: 'H', label: 'H₁', valence: 1, target: 2, color: '#2dd4bf', x: 430, y: 60, lpAngles: [-90], initAngles: [-90], chiOff: [66, 0], delta: null },
+                        { id: 'H2', sym: 'H', label: 'H₂', valence: 1, target: 2, color: '#2dd4bf', x: 430, y: 390, lpAngles: [90], initAngles: [90], chiOff: [66, 0], delta: null },
+                        { id: 'H3', sym: 'H', label: 'H₃', valence: 1, target: 2, color: '#2dd4bf', x: 240, y: 225, lpAngles: [180], initAngles: [180], chiOff: [0, 48], delta: null },
+                        { id: 'H4', sym: 'H', label: 'H₄', valence: 1, target: 2, color: '#2dd4bf', x: 620, y: 225, lpAngles: [0], initAngles: [0], chiOff: [0, 48], delta: null }
+                    ],
+                    bonds: [
+                        { id: 'b0', a: 'C1', b: 'H1', reqNormal: 1, reqCoord: 0, donor: null, polarT: 0.50 },
+                        { id: 'b1', a: 'C1', b: 'H2', reqNormal: 1, reqCoord: 0, donor: null, polarT: 0.50 },
+                        { id: 'b2', a: 'C1', b: 'H3', reqNormal: 1, reqCoord: 0, donor: null, polarT: 0.50 },
+                        { id: 'b3', a: 'C1', b: 'H4', reqNormal: 1, reqCoord: 0, donor: null, polarT: 0.50 }
+                    ]
+                },
+
+                /* ---------------- NHÓM B: LIÊN KẾT ĐÔI (3 PHÂN TỬ) ---------------- */
+                O2: {
+                    id: 'O2', group: 'double', formula: 'O₂', name: 'Oxygen',
+                    shortBtn: 'O₂', structText: 'O=O',
+                    summary: 'Mỗi nguyên tử Oxygen (6e) góp chung 2 electron tạo 2 cặp dùng chung (liên kết đôi O=O) và mỗi nguyên tử còn lại 2 cặp electron riêng (tổng 4 cặp riêng).',
+                    polarityNote: 'Hai nguyên tử O giống nhau (Δχ = 0 < 0,4) nên cả 2 cặp electron dùng chung nằm chính giữa → liên kết cộng hóa trị không phân cực.',
+                    atoms: [
+                        { id: 'O1', sym: 'O', label: 'O₁', valence: 6, target: 8, color: '#fb7185', x: 265, y: 225, lpAngles: [-130, 130], initAngles: [-130, 130, -45, 45], chiOff: [0, 74], delta: null },
+                        { id: 'O2', sym: 'O', label: 'O₂', valence: 6, target: 8, color: '#fb923c', x: 595, y: 225, lpAngles: [-50, 50], initAngles: [-50, 50, -135, 135], chiOff: [0, 74], delta: null }
+                    ],
+                    bonds: [
+                        { id: 'b0', a: 'O1', b: 'O2', reqNormal: 2, reqCoord: 0, donor: null, polarT: 0.50 }
+                    ]
+                },
+                CO2: {
+                    id: 'CO2', group: 'double', formula: 'CO₂', name: 'Carbon dioxide',
+                    shortBtn: 'CO₂', structText: 'O=C=O',
+                    summary: 'Nguyên tử C ở tâm (4e) tạo 2 liên kết đôi với 2 nguyên tử O hai bên; C không còn cặp riêng, mỗi nguyên tử O còn 2 cặp electron riêng (tổng 4 cặp riêng).',
+                    polarityNote: 'Từng liên kết C=O đều phân cực về phía O (Δχ = |3,44 − 2,55| = 0,89 ≥ 0,4; t ≈ 0,62 từ C sang O). Tuy nhiên, do phân tử CO₂ có cấu tạo thẳng đối xứng (O=C=O) nên hai chiều phân cực triệt tiêu nhau → toàn phân tử CO₂ không phân cực!',
+                    atoms: [
+                        { id: 'O1', sym: 'O', label: 'O₁', valence: 6, target: 8, color: '#fb7185', x: 155, y: 225, lpAngles: [-130, 130], initAngles: [-130, 130, -45, 45], chiOff: [0, 76], delta: 'δ⁻', deltaOff: [0, -72] },
+                        { id: 'C1', sym: 'C', label: 'C', valence: 4, target: 8, color: '#facc15', x: 430, y: 225, lpAngles: [-125, -55, 55, 125], initAngles: [-125, -55, 55, 125], chiOff: [0, 56], delta: 'δ⁺', deltaOff: [0, -52] },
+                        { id: 'O2', sym: 'O', label: 'O₂', valence: 6, target: 8, color: '#fb7185', x: 705, y: 225, lpAngles: [-50, 50], initAngles: [-50, 50, -135, 135], chiOff: [0, 76], delta: 'δ⁻', deltaOff: [0, -72] }
+                    ],
+                    bonds: [
+                        { id: 'b0', a: 'C1', b: 'O1', reqNormal: 2, reqCoord: 0, donor: null, polarT: 0.62 },
+                        { id: 'b1', a: 'C1', b: 'O2', reqNormal: 2, reqCoord: 0, donor: null, polarT: 0.62 }
+                    ]
+                },
+                C2H4: {
+                    id: 'C2H4', group: 'double', formula: 'C₂H₄', name: 'Ethene (Ethylene)',
+                    shortBtn: 'C₂H₄', structText: 'H₂C=CH₂',
+                    summary: 'Giữa hai nguyên tử Carbon hình thành liên kết đôi (2 cặp chung thường), đồng thời mỗi Carbon liên kết đơn với 2 nguyên tử Hydrogen; 0 cặp electron riêng.',
+                    polarityNote: 'Cả liên kết C=C (Δχ = 0) và liên kết C–H (Δχ = 0,35 < 0,4) đều là liên kết cộng hóa trị không phân cực nên các cặp electron dùng chung đều nằm chính giữa (t = 0,50).',
+                    atoms: [
+                        { id: 'H1', sym: 'H', label: 'H₁', valence: 1, target: 2, color: '#2dd4bf', x: 165, y: 95, lpAngles: [-135], initAngles: [-135], chiOff: [-66, 0], delta: null },
+                        { id: 'H2', sym: 'H', label: 'H₂', valence: 1, target: 2, color: '#2dd4bf', x: 165, y: 355, lpAngles: [135], initAngles: [135], chiOff: [-66, 0], delta: null },
+                        { id: 'C1', sym: 'C', label: 'C₁', valence: 4, target: 8, color: '#facc15', x: 315, y: 225, lpAngles: [-85, 85, 180, -35], initAngles: [-85, 85, 180, -35], chiOff: [0, 56], delta: null },
+                        { id: 'C2', sym: 'C', label: 'C₂', valence: 4, target: 8, color: '#fb923c', x: 545, y: 225, lpAngles: [-95, 95, 0, 145], initAngles: [-95, 95, 0, 145], chiOff: [0, 56], delta: null },
+                        { id: 'H3', sym: 'H', label: 'H₃', valence: 1, target: 2, color: '#2dd4bf', x: 695, y: 95, lpAngles: [-45], initAngles: [-45], chiOff: [66, 0], delta: null },
+                        { id: 'H4', sym: 'H', label: 'H₄', valence: 1, target: 2, color: '#2dd4bf', x: 695, y: 355, lpAngles: [45], initAngles: [45], chiOff: [66, 0], delta: null }
+                    ],
+                    bonds: [
+                        { id: 'b0', a: 'C1', b: 'C2', reqNormal: 2, reqCoord: 0, donor: null, polarT: 0.50 },
+                        { id: 'b1', a: 'C1', b: 'H1', reqNormal: 1, reqCoord: 0, donor: null, polarT: 0.50 },
+                        { id: 'b2', a: 'C1', b: 'H2', reqNormal: 1, reqCoord: 0, donor: null, polarT: 0.50 },
+                        { id: 'b3', a: 'C2', b: 'H3', reqNormal: 1, reqCoord: 0, donor: null, polarT: 0.50 },
+                        { id: 'b4', a: 'C2', b: 'H4', reqNormal: 1, reqCoord: 0, donor: null, polarT: 0.50 }
+                    ]
+                },
+
+                /* ---------------- NHÓM C: LIÊN KẾT BA (2 PHÂN TỬ) ---------------- */
+                N2: {
+                    id: 'N2', group: 'triple', formula: 'N₂', name: 'Nitrogen',
+                    shortBtn: 'N₂', structText: 'N≡N',
+                    summary: 'Mỗi nguyên tử Nitrogen (5e) góp chung 3 electron tạo 3 cặp electron dùng chung xếp thành 3 hàng đôi ngay ngắn (liên kết ba N≡N) và còn 1 cặp electron riêng ở phía ngoài.',
+                    polarityNote: 'Hai nguyên tử N giống hệt nhau (Δχ = 0 < 0,4) nên cả 3 cặp electron dùng chung nằm chính giữa → liên kết cộng hóa trị không phân cực.',
+                    atoms: [
+                        { id: 'N1', sym: 'N', label: 'N₁', valence: 5, target: 8, color: '#38bdf8', x: 260, y: 225, lpAngles: [180], initAngles: [180, -70, 70, 130], chiOff: [0, 56], delta: null },
+                        { id: 'N2', sym: 'N', label: 'N₂', valence: 5, target: 8, color: '#f472b6', x: 600, y: 225, lpAngles: [0], initAngles: [0, -110, 110, 50], chiOff: [0, 56], delta: null }
+                    ],
+                    bonds: [
+                        { id: 'b0', a: 'N1', b: 'N2', reqNormal: 3, reqCoord: 0, donor: null, polarT: 0.50 }
+                    ]
+                },
+                C2H2: {
+                    id: 'C2H2', group: 'triple', formula: 'C₂H₂', name: 'Ethyne (Acetylene)',
+                    shortBtn: 'C₂H₂', structText: 'H–C≡C–H',
+                    summary: 'Bốn nguyên tử H₁–C₁–C₂–H₂ thẳng hàng: giữa C₁–C₂ có 3 cặp electron dùng chung (liên kết ba), hai đầu có 2 liên kết đơn C–H; 0 cặp electron riêng.',
+                    polarityNote: 'Liên kết C≡C (Δχ = 0) và liên kết C–H (Δχ = 0,35 < 0,4) đều không phân cực, mọi cặp electron dùng chung nằm chính giữa (t = 0,50).',
+                    atoms: [
+                        { id: 'H1', sym: 'H', label: 'H₁', valence: 1, target: 2, color: '#2dd4bf', x: 105, y: 225, lpAngles: [180], initAngles: [180], chiOff: [0, 50], delta: null },
+                        { id: 'C1', sym: 'C', label: 'C₁', valence: 4, target: 8, color: '#facc15', x: 290, y: 225, lpAngles: [-110, -65, 65, 110], initAngles: [-110, -65, 65, 110], chiOff: [0, 56], delta: null },
+                        { id: 'C2', sym: 'C', label: 'C₂', valence: 4, target: 8, color: '#fb923c', x: 570, y: 225, lpAngles: [-115, -70, 70, 115], initAngles: [-115, -70, 70, 115], chiOff: [0, 56], delta: null },
+                        { id: 'H2', sym: 'H', label: 'H₂', valence: 1, target: 2, color: '#2dd4bf', x: 755, y: 225, lpAngles: [0], initAngles: [0], chiOff: [0, 50], delta: null }
+                    ],
+                    bonds: [
+                        { id: 'b0', a: 'C1', b: 'C2', reqNormal: 3, reqCoord: 0, donor: null, polarT: 0.50 },
+                        { id: 'b1', a: 'H1', b: 'C1', reqNormal: 1, reqCoord: 0, donor: null, polarT: 0.50 },
+                        { id: 'b2', a: 'C2', b: 'H2', reqNormal: 1, reqCoord: 0, donor: null, polarT: 0.50 }
+                    ]
+                },
+
+                /* ---------------- NHÓM D: LIÊN KẾT CHO – NHẬN (3 ĐỐI TƯỢNG CHUẨN SGK) ---------------- */
+                NH4: {
+                    id: 'NH4', group: 'coord', formula: 'NH₄⁺', name: 'Ion ammonium (NH₃ + H⁺)',
+                    shortBtn: 'NH₄⁺ (NH₃ + H⁺)', structText: '[NH₄]⁺ (3 gạch N–H & 1 mũi tên N→H)',
+                    isIon: true, ionCharge: '+', suppressPartialCharges: true,
+                    bracketBox: { x: 155, y: 22, w: 550, h: 414 },
+                    scientificNote: 'Khi hình thành xong, 4 liên kết N–H trong NH₄⁺ là hoàn toàn tương đương; mũi tên → chỉ rõ nguồn gốc hình thành liên kết cho – nhận.',
+                    summary: 'Phân tử NH₃ đã có sẵn 3 liên kết đơn N–H và còn 1 cặp electron riêng màu xanh lam ở đỉnh trên của N. Cả 2 electron này được đưa sang orbital trống (0e) của ion H⁺ tạo liên kết cho – nhận N→H.',
+                    polarityNote: 'Vì χ(N) = 3,04 > χ(H) = 2,20 (Δχ = 0,84 ≥ 0,4), cả 4 cặp electron dùng chung (3 cặp thường + 1 cặp cho – nhận) đều lệch về phía N (t ≈ 0,61 từ H sang N). Lưu ý: NH₄⁺ là ion mang điện tích dương chung nên không gắn δ⁻ lên N.',
+                    atoms: [
+                        { id: 'N1', sym: 'N', label: 'N', valence: 5, target: 8, color: '#38bdf8', x: 430, y: 240, lpAngles: [-90], initAngles: [-90], chiOff: [60, -34], delta: null },
+                        { id: 'H1', sym: 'H', label: 'H₁', valence: 1, target: 2, color: '#2dd4bf', x: 225, y: 240, lpAngles: [180], initAngles: [180], chiOff: [0, 48], delta: null },
+                        { id: 'H2', sym: 'H', label: 'H₂', valence: 1, target: 2, color: '#2dd4bf', x: 430, y: 404, lpAngles: [90], initAngles: [90], chiOff: [66, 2], delta: null },
+                        { id: 'H3', sym: 'H', label: 'H₃', valence: 1, target: 2, color: '#2dd4bf', x: 635, y: 240, lpAngles: [0], initAngles: [0], chiOff: [0, 48], delta: null },
+                        { id: 'H4', sym: 'H', label: 'H⁺', valence: 0, target: 2, color: '#fde047', x: 430, y: 72, lpAngles: [-90], initAngles: [-90], chiOff: [68, -2], delta: null, isHPlus: true }
+                    ],
+                    bonds: [
+                        { id: 'b0', a: 'H1', b: 'N1', reqNormal: 1, reqCoord: 0, donor: null, preFormedNormal: 1, polarT: 0.61 },
+                        { id: 'b1', a: 'H2', b: 'N1', reqNormal: 1, reqCoord: 0, donor: null, preFormedNormal: 1, polarT: 0.61 },
+                        { id: 'b2', a: 'H3', b: 'N1', reqNormal: 1, reqCoord: 0, donor: null, preFormedNormal: 1, polarT: 0.61 },
+                        { id: 'b3', a: 'H4', b: 'N1', reqNormal: 0, reqCoord: 1, donor: 'N1', donorName: 'Nitrogen (N)', acceptor: 'H4', polarT: 0.61 }
+                    ]
+                },
+                CO: {
+                    id: 'CO', group: 'coord', formula: 'CO', name: 'Carbon monoxide',
+                    shortBtn: 'CO', structText: 'C≡O (2 gạch thường & 1 mũi tên O→C)',
+                    scientificNote: 'Trong phân tử CO, sau khi góp chung 2 cặp thường, O đã đạt 8e còn C mới có 6e (còn 1 orbital trống). Do đó O đóng góp thêm 1 cặp electron riêng tạo liên kết cho – nhận hướng từ O sang C (O→C).',
+                    summary: 'Giữa C (4e, vàng kim) và O (6e, đỏ san hô) có 2 cặp chung thường (khác màu) và 1 cặp cho – nhận gồm 2 chấm cùng màu đỏ từ O sang C (O→C); mỗi nguyên tử còn lại 1 cặp electron riêng.',
+                    polarityNote: 'Vì χ(O) = 3,44 > χ(C) = 2,55 (Δχ = 0,89 ≥ 0,4), cả 3 cặp electron dùng chung (2 cặp thường + 1 cặp cho – nhận O→C) đều hơi lệch về phía O (t ≈ 0,60 từ C sang O).',
+                    atoms: [
+                        { id: 'C1', sym: 'C', label: 'C', valence: 4, target: 8, color: '#facc15', x: 255, y: 225, lpAngles: [180], initAngles: [180, -70, 70], chiOff: [0, 56], delta: 'δ⁺', deltaOff: [0, -52] },
+                        { id: 'O1', sym: 'O', label: 'O', valence: 6, target: 8, color: '#fb7185', x: 605, y: 225, lpAngles: [0, -90], initAngles: [0, -90, 90, 145], chiOff: [0, 56], delta: 'δ⁻', deltaOff: [0, -52] }
+                    ],
+                    bonds: [
+                        { id: 'b0', a: 'C1', b: 'O1', reqNormal: 2, reqCoord: 1, donor: 'O1', donorName: 'Oxygen (O)', acceptor: 'C1', polarT: 0.60 }
+                    ]
+                },
+                SO2: {
+                    id: 'SO2', group: 'coord', formula: 'SO₂', name: 'Sulfur dioxide',
+                    shortBtn: 'SO₂', structText: 'O=S→O (tuân thủ quy tắc bát tử)',
+                    scientificNote: 'Theo quy tắc bát tử (SGK Hóa học 10 GDPT 2018), phân tử SO₂ gồm 1 liên kết đôi S=O₁ và 1 liên kết cho – nhận S→O₂; cả 3 nguyên tử S, O₁ và O₂ đều có đúng 8 electron ở lớp ngoài cùng.',
+                    summary: 'S ở tâm (6e, tím hoa cà) góp chung 2 cặp thường với O₁ (tạo O₁=S) đạt 8e, sau đó đưa 1 cặp electron riêng màu tím sang vùng chung với O₂ (tạo S→O₂). Kết quả: O₁ còn 2 cặp riêng, S còn 1 cặp riêng, O₂ giữ nguyên 3 cặp riêng.',
+                    polarityNote: 'Vì χ(O) = 3,44 > χ(S) = 2,58 (Δχ = 0,86 ≥ 0,4), cả 2 cặp e ở liên kết đôi S=O₁ và 1 cặp e cho – nhận ở S→O₂ đều lệch về phía nguyên tử O (t ≈ 0,62 từ S sang O), tạo δ⁻ ở hai nguyên tử O và δ⁺ ở nguyên tử S.',
+                    atoms: [
+                        { id: 'O1', sym: 'O', label: 'O₁', valence: 6, target: 8, color: '#fb7185', x: 150, y: 225, lpAngles: [-130, 130], initAngles: [-130, 130, -45, 45], chiOff: [0, 76], delta: 'δ⁻', deltaOff: [0, -72] },
+                        { id: 'S1', sym: 'S', label: 'S', valence: 6, target: 8, color: '#c084fc', x: 430, y: 225, lpAngles: [-90, 90], initAngles: [-90, 90, -145, 145], chiOff: [0, 76], delta: 'δ⁺', deltaOff: [-44, -44] },
+                        { id: 'O2', sym: 'O', label: 'O₂', valence: 6, target: 8, color: '#fb7185', x: 710, y: 225, lpAngles: [0, -90, 90], initAngles: [0, -90, 90], chiOff: [0, 82], delta: 'δ⁻', deltaOff: [42, -46] }
+                    ],
+                    bonds: [
+                        { id: 'b0', a: 'S1', b: 'O1', reqNormal: 2, reqCoord: 0, donor: null, polarT: 0.62 },
+                        { id: 'b1', a: 'S1', b: 'O2', reqNormal: 0, reqCoord: 1, donor: 'S1', donorName: 'Sulfur (S)', acceptor: 'O2', polarT: 0.62 }
+                    ]
+                }
+            };
+
+            const GROUP_SINGLE = ['H2', 'Cl2', 'HCl', 'H2O', 'NH3', 'CH4'];
+            const GROUP_DOUBLE = ['O2', 'CO2', 'C2H4'];
+            const GROUP_TRIPLE = ['N2', 'C2H2'];
+            const GROUP_COORD = ['NH4', 'CO', 'SO2'];
+
+            /* =================================================================
+               3. TRẠNG THÁI ỨNG DỤNG & HÀM TÍNH HÌNH HỌC / ĐỘ PHÂN CỰC
+               ================================================================= */
+            const appState = {
+                molId: 'HCl', // Mở mặc định HCl để thấy ngay sự lệch cặp e chung trực quan
+                bondState: {},
+                formulaMode: 'electron', // 'electron' | 'lewis' | 'structural'
+                showPolarity: true,      // Mặc định BẬT hiển thị χ & độ lệch cặp e chung
+                teacherPreview: false,
+                showOctetCircles: false,
+                lewisShowArrow: true,
+                drag: null,
+                autoTimer: null
+            };
+
+            function getMol() {
+                return MOLECULES[appState.molId];
+            }
+
+            function getAtomById(mol, atomId) {
+                return mol.atoms.find(a => a.id === atomId);
+            }
+
+            // Tính thông số phân cực & tọa độ thực tế của liên kết (từ a sang b)
+            function getBondGeometry(mol, bond) {
+                const a = getAtomById(mol, bond.a);
+                const b = getAtomById(mol, bond.b);
+                const dx = b.x - a.x;
+                const dy = b.y - a.y;
+                const len = Math.hypot(dx, dy) || 1;
+                const ux = dx / len;
+                const uy = dy / len;
+                const nx = -uy;
+                const ny = ux;
+
+                // Trung điểm hình học chính xác (t = 0.50)
+                const midX = (a.x + b.x) / 2;
+                const midY = (a.y + b.y) / 2;
+
+                // Tính hiệu độ âm điện Pauling
+                const chiA = PAULING_CHI[a.sym];
+                const chiB = PAULING_CHI[b.sym];
+                const deltaChi = Math.round(Math.abs(chiA - chiB) * 100) / 100;
+                const isPolar = deltaChi >= 0.4;
+
+                // Xác định tham số t dọc theo đoạn A → B (t = 0.5 nếu không phân cực hoặc đang tắt chế độ phân cực)
+                let t = 0.5;
+                let higherAtom = null;
+                let lowerAtom = null;
+                if (isPolar) {
+                    const polarMagnitude = bond.polarT || 0.62; // luôn > 0.5 hướng về nguyên tử có χ lớn hơn
+                    if (chiB > chiA) {
+                        higherAtom = b;
+                        lowerAtom = a;
+                        t = appState.showPolarity ? polarMagnitude : 0.5;
+                    } else {
+                        higherAtom = a;
+                        lowerAtom = b;
+                        t = appState.showPolarity ? (1 - polarMagnitude) : 0.5;
+                    }
+                }
+
+                // Tâm thực tế của vùng dùng chung (đã dịch lệch về phía nguyên tử có χ lớn hơn khi bật)
+                const cx = a.x + dx * t;
+                const cy = a.y + dy * t;
+
+                return {
+                    a, b, dx, dy, len, ux, uy, nx, ny,
+                    midX, midY, cx, cy,
+                    chiA, chiB, deltaChi, isPolar, t, higherAtom, lowerAtom
+                };
+            }
+
+            // Đếm số electron đã dùng & tổng electron quanh mỗi nguyên tử
+            function computeAtomMetrics(mol, atom) {
+                let contributed = 0;
+                let sharedTotal = 0;
+
+                mol.bonds.forEach(b => {
+                    const bs = appState.bondState[b.id];
+                    if (!bs) return;
+                    if (b.a !== atom.id && b.b !== atom.id) return;
+
+                    bs.pairs.forEach(p => {
+                        sharedTotal += 2;
+                        if (p.type === 'normal') contributed += 1;
+                        else if (p.type === 'coord' && p.donorId === atom.id) contributed += 2;
+                    });
+                    if (bs.pendingAtomId === atom.id) {
+                        contributed += 1;
+                        sharedTotal += 1;
+                    }
+                });
+
+                const remainingOwn = Math.max(0, atom.valence - contributed);
+                const totalAround = remainingOwn + sharedTotal;
+                return {
+                    contributed,
+                    remainingOwn,
+                    sharedTotal,
+                    totalAround,
+                    isMet: totalAround === atom.target,
+                    isOver: totalAround > atom.target
+                };
+            }
+
+            function isMoleculeComplete(mol) {
+                for (const b of mol.bonds) {
+                    const bs = appState.bondState[b.id];
+                    if (!bs || bs.pendingAtomId) return false;
+                    const normalCount = bs.pairs.filter(p => p.type === 'normal').length;
+                    const coordCount = bs.pairs.filter(p => p.type === 'coord' && p.donorId === b.donor).length;
+                    if (normalCount !== b.reqNormal || coordCount !== b.reqCoord) return false;
+                }
+                return mol.atoms.every(a => computeAtomMetrics(mol, a).isMet);
+            }
+
+            function countTotalPairs(mol) {
+                let sharedPairs = 0;
+                mol.bonds.forEach(b => {
+                    const bs = appState.bondState[b.id];
+                    if (bs) sharedPairs += bs.pairs.length;
+                });
+                let lonePairs = 0;
+                mol.atoms.forEach(a => {
+                    const m = computeAtomMetrics(mol, a);
+                    lonePairs += Math.floor(m.remainingOwn / 2);
+                });
+                return { sharedPairs, lonePairs };
+            }
+
+            function stopAutoDemo() {
+                if (appState.autoTimer) {
+                    clearInterval(appState.autoTimer);
+                    appState.autoTimer = null;
+                }
+            }
+
+            function showHint(msg) {
+                const box = document.getElementById('hintToast');
+                if (!msg) {
+                    box.classList.remove('visible');
+                    box.textContent = '';
+                    return;
+                }
+                box.textContent = msg;
+                box.classList.add('visible');
+            }
+
+            /* =================================================================
+               4. ĐIỀU HƯỚNG 3 THẺ CHỨC NĂNG
+               ================================================================= */
+            const tabBtns = document.querySelectorAll('.tab-btn');
+            const tabPanels = document.querySelectorAll('.tab-panel');
+            tabBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const tid = btn.dataset.tab;
+                    tabBtns.forEach(b => {
+                        const on = b.dataset.tab === tid;
+                        b.classList.toggle('active', on);
+                        b.setAttribute('aria-selected', String(on));
+                    });
+                    tabPanels.forEach(p => p.classList.toggle('active', p.id === tid));
+                });
+            });
+
+            /* =================================================================
+               5. PHẦN THẺ 1: QUẢN LÝ 14 PHÂN TỬ, NÚT THAO TÁC & KÉO THẢ SVG
+               ================================================================= */
+            function initMoleculeButtons() {
+                const rowSingle = document.getElementById('rowSingle');
+                const rowDT = document.getElementById('rowDoubleTriple');
+                const rowCoord = document.getElementById('rowCoord');
+
+                function makeBtn(id, cls) {
+                    const m = MOLECULES[id];
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = `mol-btn ${cls}`;
+                    btn.dataset.mid = id;
+                    btn.textContent = m.shortBtn;
+                    btn.addEventListener('click', () => selectMolecule(id));
+                    return btn;
+                }
+
+                GROUP_SINGLE.forEach(id => rowSingle.appendChild(makeBtn(id, 'g-single')));
+                GROUP_DOUBLE.forEach(id => rowDT.appendChild(makeBtn(id, 'g-double')));
+                const div = document.createElement('span');
+                div.className = 'mol-divider';
+                rowDT.appendChild(div);
+                GROUP_TRIPLE.forEach(id => rowDT.appendChild(makeBtn(id, 'g-triple')));
+                GROUP_COORD.forEach(id => rowCoord.appendChild(makeBtn(id, 'g-coord')));
+            }
+
+            function resetBondStateForMolecule(mol, fillComplete = false) {
+                appState.bondState = {};
+                mol.bonds.forEach(b => {
+                    const atomA = getAtomById(mol, b.a);
+                    const atomB = getAtomById(mol, b.b);
+                    const pairs = [];
+                    if (fillComplete) {
+                        for (let i = 0; i < b.reqNormal; i++) {
+                            pairs.push({ type: 'normal', colorA: atomA.color, colorB: atomB.color, donorId: null });
+                        }
+                        for (let i = 0; i < b.reqCoord; i++) {
+                            const donor = getAtomById(mol, b.donor);
+                            pairs.push({ type: 'coord', colorA: donor.color, colorB: donor.color, donorId: b.donor });
+                        }
+                    } else if (b.preFormedNormal) {
+                        for (let i = 0; i < b.preFormedNormal; i++) {
+                            pairs.push({ type: 'normal', colorA: atomA.color, colorB: atomB.color, donorId: null });
+                        }
+                    }
+                    appState.bondState[b.id] = { pairs, pendingAtomId: null };
+                });
+            }
+
+            function selectMolecule(molId) {
+                stopAutoDemo();
+                appState.molId = molId;
+                appState.drag = null;
+                appState.formulaMode = 'electron';
+                const mol = getMol();
+                resetBondStateForMolecule(mol, appState.teacherPreview);
+                showHint('');
+                renderWorkshopAll();
+            }
+
+            function stepAddNormalPair() {
+                const mol = getMol();
+                for (const b of mol.bonds) {
+                    const bs = appState.bondState[b.id];
+                    const curNorm = bs.pairs.filter(p => p.type === 'normal').length;
+                    if (curNorm < b.reqNormal) {
+                        const a = getAtomById(mol, b.a);
+                        const bb = getAtomById(mol, b.b);
+                        const g = getBondGeometry(mol, b);
+                        bs.pendingAtomId = null;
+                        bs.pairs.push({ type: 'normal', colorA: a.color, colorB: bb.color, donorId: null });
+                        const shiftMsg = (g.isPolar && appState.showPolarity)
+                            ? ` Cặp electron chung lệch về phía ${g.higherAtom.sym} (χ = ${fmtNum(PAULING_CHI[g.higherAtom.sym])}).`
+                            : '';
+                        showHint(`Đã góp 1 cặp electron dùng chung thường giữa ${a.label} và ${bb.label}.${shiftMsg}`);
+                        renderWorkshopAll();
+                        return true;
+                    }
+                }
+                showHint('Tất cả các cặp liên kết cộng hóa trị thông thường của phân tử này đã đủ.');
+                return false;
+            }
+
+            function stepAddCoordPair() {
+                const mol = getMol();
+                const coordBond = mol.bonds.find(b => b.reqCoord > 0);
+                if (!coordBond) {
+                    showHint(`Phân tử ${mol.formula} chỉ gồm liên kết cộng hóa trị thông thường, không có liên kết cho – nhận.`);
+                    return false;
+                }
+                const bs = appState.bondState[coordBond.id];
+                const curCoord = bs.pairs.filter(p => p.type === 'coord').length;
+                if (curCoord < coordBond.reqCoord) {
+                    const donor = getAtomById(mol, coordBond.donor);
+                    const acc = getAtomById(mol, coordBond.acceptor);
+                    const mDonor = computeAtomMetrics(mol, donor);
+                    if (mDonor.remainingOwn < 2) {
+                        showHint(`${donor.label} không đủ 2 electron tự do để tạo liên kết cho – nhận.`);
+                        return false;
+                    }
+                    const g = getBondGeometry(mol, coordBond);
+                    bs.pendingAtomId = null;
+                    bs.pairs.push({ type: 'coord', colorA: donor.color, colorB: donor.color, donorId: donor.id });
+                    const shiftMsg = (g.isPolar && appState.showPolarity)
+                        ? ` Vì χ(${g.higherAtom.sym}) > χ(${g.lowerAtom.sym}), cặp e chung lệch về phía ${g.higherAtom.sym}.`
+                        : '';
+                    showHint(`Đã tạo 1 cặp cho – nhận: cả 2 electron cùng màu từ ${donor.label} đưa sang vùng chung với ${acc.label} (${donor.sym}→${acc.sym}).${shiftMsg}`);
+                    renderWorkshopAll();
+                    return true;
+                }
+                showHint('Liên kết cho – nhận trong phân tử/ion này đã được hình thành đầy đủ.');
+                return false;
+            }
+
+            function runAutoDemo() {
+                stopAutoDemo();
+                const mol = getMol();
+                if (isMoleculeComplete(mol)) {
+                    resetBondStateForMolecule(mol, false);
+                    appState.formulaMode = 'electron';
+                    renderWorkshopAll();
+                }
+
+                appState.autoTimer = setInterval(() => {
+                    const curMol = getMol();
+                    if (isMoleculeComplete(curMol)) {
+                        stopAutoDemo();
+                        showHint(`Hoàn tất lắp ráp ${curMol.formula}! Hãy quan sát vị trí cặp electron chung so với vạch mốc trung điểm và chuyển đổi 3 dạng công thức Bảng 12.1.`);
+                        return;
+                    }
+                    const didNormal = curMol.bonds.some(b => appState.bondState[b.id].pairs.filter(p => p.type === 'normal').length < b.reqNormal);
+                    if (didNormal) stepAddNormalPair();
+                    else stepAddCoordPair();
+                }, 650);
+            }
+
+            // Tính vị trí các nhóm electron còn lại quanh 1 nguyên tử
+            function getRemainingElectronClusters(mol, atom) {
+                const metrics = computeAtomMetrics(mol, atom);
+                const rem = metrics.remainingOwn;
+                if (rem <= 0) return [];
+
+                const clusters = [];
+                const numPairs = Math.floor(rem / 2);
+                const hasOdd = rem % 2 === 1;
+                const anglePool = (numPairs + (hasOdd ? 1 : 0) <= atom.lpAngles.length)
+                    ? atom.lpAngles
+                    : atom.initAngles;
+
+                const rDist = atom.sym === 'H' ? 40 : 46;
+                let slotIdx = 0;
+
+                const activeCoordBond = mol.bonds.find(b =>
+                    b.reqCoord > 0 && b.donor === atom.id &&
+                    appState.bondState[b.id].pairs.filter(p => p.type === 'coord').length < b.reqCoord
+                );
+
+                for (let i = 0; i < numPairs; i++) {
+                    const deg = anglePool[slotIdx % anglePool.length];
+                    slotIdx++;
+                    const rad = (deg * Math.PI) / 180;
+                    const cx = atom.x + rDist * Math.cos(rad);
+                    const cy = atom.y + rDist * Math.sin(rad);
+                    const tx = -Math.sin(rad);
+                    const ty = Math.cos(rad);
+                    const isDonorPair = Boolean(activeCoordBond && i === (numPairs - 1));
+                    clusters.push({
+                        size: 2,
+                        cx, cy,
+                        dots: [
+                            { x: cx - tx * 7.8, y: cy - ty * 7.8 },
+                            { x: cx + tx * 7.8, y: cy + ty * 7.8 }
+                        ],
+                        isDonorPair
+                    });
+                }
+
+                if (hasOdd) {
+                    const deg = anglePool[slotIdx % anglePool.length];
+                    const rad = (deg * Math.PI) / 180;
+                    const cx = atom.x + rDist * Math.cos(rad);
+                    const cy = atom.y + rDist * Math.sin(rad);
+                    clusters.push({
+                        size: 1,
+                        cx, cy,
+                        dots: [{ x: cx, y: cy }],
+                        isDonorPair: false
+                    });
+                }
+                return clusters;
+            }
+
+            /* =================================================================
+               6. VẼ SÂN KHẤU SVG 2D (CÓ ĐỘ ÂM ĐIỆN, MỐC TRUNG ĐIỂM, ĐỘ LỆCH & δ±)
+               ================================================================= */
+            function renderLewisSvg() {
+                const svg = document.getElementById('lewisSvg');
+                const mol = getMol();
+                const complete = isMoleculeComplete(mol);
+                const mode = appState.formulaMode;
+                const showPol = appState.showPolarity;
+
+                let defs = `
+                    <defs>
+                        <filter id="dotGlow" x="-60%" y="-60%" width="220%" height="220%">
+                            <feGaussianBlur stdDeviation="2.3" result="blur"/>
+                            <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+                        </filter>
+                        <filter id="amberGlow" x="-50%" y="-50%" width="200%" height="200%">
+                            <feGaussianBlur stdDeviation="3.4" result="blur"/>
+                            <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+                        </filter>
+                        <marker id="arrowAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                            <path d="M 0 1 L 10 5 L 0 9 z" fill="#fbbf24"/>
+                        </marker>
+                        <marker id="shiftTinyArrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto">
+                            <path d="M 0 1 L 10 5 L 0 9 z" fill="#fb7185"/>
+                        </marker>
+                    </defs>
+                `;
+
+                let backLayer = '';
+                let midMarkLayer = '';
+                let bondLayer = '';
+                let atomLayer = '';
+                let dotLayer = '';
+                let topLayer = '';
+
+                // 0. Vòng tròn kiểm đếm Octet/Duet (chế độ Công thức electron)
+                if (mode === 'electron' && appState.showOctetCircles) {
+                    mol.atoms.forEach(atom => {
+                        const metrics = computeAtomMetrics(mol, atom);
+                        const circleR = atom.sym === 'H' ? 114 : 138;
+                        backLayer += `
+                            <circle cx="${atom.x}" cy="${atom.y}" r="${circleR}"
+                                    fill="${metrics.isMet ? 'rgba(16,185,129,0.06)' : 'rgba(245,158,11,0.05)'}"
+                                    stroke="${metrics.isMet ? '#10b981' : '#f59e0b'}"
+                                    stroke-width="1.9" stroke-dasharray="8 5" opacity="0.78"/>
+                        `;
+                    });
+                }
+
+                // 1. Vẽ liên kết, mốc trung điểm (khi phân cực) và các cặp electron dùng chung lệch về phía χ lớn hơn
+                mol.bonds.forEach(bond => {
+                    const g = getBondGeometry(mol, bond);
+                    const bs = appState.bondState[bond.id];
+                    const pairs = bs.pairs;
+                    const maxPairs = bond.reqNormal + bond.reqCoord;
+                    const isHovered = appState.drag && appState.drag.hoveredBondId === bond.id;
+                    const isVertical = Math.abs(g.dy) > Math.abs(g.dx);
+                    const angleDeg = (Math.atan2(g.dy, g.dx) * 180) / Math.PI;
+
+                    // VẠCH MỐC TRUNG ĐIỂM NÉT ĐỨT CỰC MẢNH CHO LIÊN KẾT PHÂN CỰC (KHI BẬT CÔNG TẮC)
+                    if (showPol && g.isPolar) {
+                        const tickHalf = mode === 'electron'
+                            ? (maxPairs === 3 ? 58 : (maxPairs === 2 ? 44 : 32))
+                            : 24;
+                        const t1x = g.midX - g.nx * tickHalf;
+                        const t1y = g.midY - g.ny * tickHalf;
+                        const t2x = g.midX + g.nx * tickHalf;
+                        const t2y = g.midY + g.ny * tickHalf;
+
+                        midMarkLayer += `
+                            <line x1="${t1x.toFixed(1)}" y1="${t1y.toFixed(1)}" x2="${t2x.toFixed(1)}" y2="${t2y.toFixed(1)}"
+                                  stroke="rgba(148, 163, 184, 0.58)" stroke-width="1.25" stroke-dasharray="4 3"/>
+                            <circle cx="${g.midX.toFixed(1)}" cy="${g.midY.toFixed(1)}" r="2.4" fill="#94a3b8"/>
+                        `;
+
+                        // Nhãn nhỏ "Mốc giữa" ở một đầu vạch mốc (chỉ hiển thị gọn ở chế độ Electron khi không quá nhiều liên kết)
+                        if (mode === 'electron' && mol.bonds.length <= 3) {
+                            const lblX = g.midX + g.nx * (tickHalf + 11);
+                            const lblY = g.midY + g.ny * (tickHalf + 11);
+                            midMarkLayer += `
+                                <text x="${lblX.toFixed(1)}" y="${(lblY + 3).toFixed(1)}" text-anchor="middle"
+                                      fill="#94a3b8" font-size="9.5" font-weight="700">Trung điểm</text>
+                            `;
+                        }
+
+                        // Mũi tên mảnh chỉ chiều lệch từ trung điểm sang tâm cặp electron đã dịch lệch (chế độ Electron)
+                        if (mode === 'electron' && pairs.length > 0) {
+                            const offsetY = -(maxPairs === 3 ? 54 : (maxPairs === 2 ? 42 : 30));
+                            const sx = g.midX + g.nx * offsetY;
+                            const sy = g.midY + g.ny * offsetY;
+                            const ex = g.cx + g.nx * offsetY;
+                            const ey = g.cy + g.ny * offsetY;
+                            midMarkLayer += `
+                                <line x1="${sx.toFixed(1)}" y1="${sy.toFixed(1)}" x2="${ex.toFixed(1)}" y2="${ey.toFixed(1)}"
+                                      stroke="#fb7185" stroke-width="1.6" marker-end="url(#shiftTinyArrow)" opacity="0.9"/>
+                            `;
+                        }
+                    }
+
+                    if (mode === 'electron') {
+                        // Vùng giao nhau hình bầu dục ĐẶT TẠI TÂM DỊCH LỆCH (g.cx, g.cy)
+                        const rx = Math.min(42, g.len * 0.22);
+                        const ry = maxPairs === 3 ? 50 : (maxPairs === 2 ? 36 : 24);
+                        const strokeCol = isHovered
+                            ? '#38bdf8'
+                            : (pairs.some(p => p.type === 'coord') ? '#f59e0b' : (showPol && g.isPolar ? 'rgba(251, 113, 133, 0.55)' : 'rgba(148, 163, 184, 0.45)'));
+                        const fillCol = isHovered
+                            ? 'rgba(56, 189, 248, 0.16)'
+                            : (pairs.length > 0 ? 'rgba(30, 41, 59, 0.66)' : 'rgba(15, 23, 42, 0.5)');
+
+                        bondLayer += `
+                            <g transform="translate(${g.cx.toFixed(1)}, ${g.cy.toFixed(1)}) rotate(${angleDeg.toFixed(1)})">
+                                <ellipse cx="0" cy="0" rx="${rx.toFixed(1)}" ry="${ry}"
+                                         fill="${fillCol}" stroke="${strokeCol}"
+                                         stroke-width="${isHovered ? 2.6 : 1.7}" stroke-dasharray="${pairs.length === maxPairs ? 'none' : '6 4'}"/>
+                            </g>
+                        `;
+
+                        // Ô neo mờ gợi ý vị trí thả electron khi chưa có cặp nào
+                        if (pairs.length === 0 && !bs.pendingAtomId) {
+                            const emptyOffsets = maxPairs === 3 ? [-24, 0, 24] : (maxPairs === 2 ? [-15, 15] : [0]);
+                            emptyOffsets.forEach(off => {
+                                const px = g.cx + g.nx * off;
+                                const py = g.cy + g.ny * off;
+                                bondLayer += `
+                                    <circle cx="${(px - g.ux * 9.5).toFixed(1)}" cy="${(py - g.uy * 9.5).toFixed(1)}" r="4.2"
+                                            fill="none" stroke="rgba(148,163,184,0.45)" stroke-width="1.2" stroke-dasharray="2.5 2"/>
+                                    <circle cx="${(px + g.ux * 9.5).toFixed(1)}" cy="${(py + g.uy * 9.5).toFixed(1)}" r="4.2"
+                                            fill="none" stroke="rgba(148,163,184,0.45)" stroke-width="1.2" stroke-dasharray="2.5 2"/>
+                                `;
+                            });
+                        }
+
+                        // Các cặp electron dùng chung ĐẶT TẠI (g.cx, g.cy) – lệch rõ về phía nguyên tử có χ lớn hơn!
+                        const totalItems = pairs.length + (bs.pendingAtomId ? 1 : 0);
+                        const offsets = totalItems === 3 ? [-25, 0, 25] : (totalItems === 2 ? [-15, 15] : [0]);
+
+                        pairs.forEach((p, idx) => {
+                            const off = offsets[idx] || 0;
+                            const px = g.cx + g.nx * off;
+                            const py = g.cy + g.ny * off;
+                            const d1x = px - g.ux * 9.8, d1y = py - g.uy * 9.8;
+                            const d2x = px + g.ux * 9.8, d2y = py + g.uy * 9.8;
+
+                            const isCoord = p.type === 'coord';
+                            const pillStroke = isCoord ? '#fbbf24' : 'rgba(125, 211, 252, 0.58)';
+                            const pillFill = isCoord ? 'rgba(245, 158, 11, 0.22)' : 'rgba(15, 23, 42, 0.76)';
+
+                            dotLayer += `
+                                <g transform="translate(${px.toFixed(1)}, ${py.toFixed(1)}) rotate(${angleDeg.toFixed(1)})">
+                                    <rect x="-19.5" y="-9.5" width="39" height="19" rx="9.5"
+                                          fill="${pillFill}" stroke="${pillStroke}" stroke-width="${isCoord ? 1.8 : 1.1}"/>
+                                </g>
+                                <circle cx="${d1x.toFixed(1)}" cy="${d1y.toFixed(1)}" r="5.8"
+                                        fill="${p.colorA}" stroke="#ffffff" stroke-width="1.3" filter="url(#dotGlow)"/>
+                                <circle cx="${d2x.toFixed(1)}" cy="${d2y.toFixed(1)}" r="5.8"
+                                        fill="${p.colorB}" stroke="#ffffff" stroke-width="1.3" filter="url(#dotGlow)"/>
+                            `;
+                        });
+
+                        // Nếu đang có 1 electron đơn chờ ghép cặp
+                        if (bs.pendingAtomId) {
+                            const off = offsets[pairs.length] || 0;
+                            const px = g.cx + g.nx * off;
+                            const py = g.cy + g.ny * off;
+                            const pAtom = getAtomById(mol, bs.pendingAtomId);
+                            const shift = (bs.pendingAtomId === bond.a) ? -9.5 : 9.5;
+                            dotLayer += `
+                                <circle cx="${(px + g.ux * shift).toFixed(1)}" cy="${(py + g.uy * shift).toFixed(1)}" r="6.2"
+                                        fill="${pAtom.color}" stroke="#ffffff" stroke-width="1.6" filter="url(#dotGlow)"/>
+                                <circle cx="${(px - g.ux * shift).toFixed(1)}" cy="${(py - g.uy * shift).toFixed(1)}" r="5.8"
+                                        fill="rgba(56,189,248,0.12)" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="3 2"/>
+                            `;
+                        }
+
+                        // Nhãn động nguồn gốc cặp thường / cho – nhận
+                        if (pairs.length > 0) {
+                            const hasCoord = pairs.some(p => p.type === 'coord');
+                            const lx = isVertical ? (g.cx + (g.cx >= 430 ? 136 : -136)) : g.cx;
+                            const ly = isVertical ? g.cy : (g.cy - ry - 26);
+
+                            if (hasCoord) {
+                                const dAtom = getAtomById(mol, bond.donor);
+                                const accAtom = getAtomById(mol, bond.acceptor);
+                                const lblText = `Cặp cho – nhận (2e từ ${dAtom.sym}→${accAtom.sym})`;
+                                const lw = 194;
+                                topLayer += `
+                                    <g>
+                                        <rect x="${(lx - lw / 2).toFixed(1)}" y="${(ly - 11).toFixed(1)}" width="${lw}" height="21" rx="10.5"
+                                              fill="rgba(120, 53, 15, 0.92)" stroke="#fbbf24" stroke-width="1.3"/>
+                                        <text x="${lx.toFixed(1)}" y="${(ly + 3).toFixed(1)}" text-anchor="middle"
+                                              fill="#fef3c7" font-size="10.8" font-weight="800">${lblText}</text>
+                                    </g>
+                                `;
+                            } else if (mol.bonds.length <= 2) {
+                                const lblText = (showPol && g.isPolar)
+                                    ? `Cặp chung thường • Lệch về phía ${g.higherAtom.sym}`
+                                    : 'Cặp chung thường (mỗi nguyên tử góp 1e)';
+                                const lw = 228;
+                                topLayer += `
+                                    <g>
+                                        <rect x="${(lx - lw / 2).toFixed(1)}" y="${(ly - 11).toFixed(1)}" width="${lw}" height="21" rx="10.5"
+                                              fill="rgba(15, 23, 42, 0.9)" stroke="rgba(125,211,252,0.45)" stroke-width="1"/>
+                                        <text x="${lx.toFixed(1)}" y="${(ly + 3).toFixed(1)}" text-anchor="middle"
+                                              fill="#bae6fd" font-size="10.6" font-weight="700">${lblText}</text>
+                                    </g>
+                                `;
+                            }
+                        }
+                    } else {
+                        // CHẾ ĐỘ 2 (LEWIS) & CHẾ ĐỘ 3 (CẤU TẠO): GẠCH NỐI & MŨI TÊN CHO – NHẬN
+                        const k = pairs.length;
+                        const offsets = k === 3 ? [-13, 0, 13] : (k === 2 ? [-7.5, 7.5] : [0]);
+                        const trim = 35;
+
+                        pairs.forEach((p, idx) => {
+                            const off = offsets[idx] || 0;
+                            const sx = g.a.x + g.ux * trim + g.nx * off;
+                            const sy = g.a.y + g.uy * trim + g.ny * off;
+                            const ex = g.b.x - g.ux * trim + g.nx * off;
+                            const ey = g.b.y - g.uy * trim + g.ny * off;
+
+                            const drawAsArrow = (p.type === 'coord') && (mode === 'structural' || appState.lewisShowArrow);
+                            if (drawAsArrow) {
+                                const fromA = (p.donorId === bond.a);
+                                const x1 = fromA ? sx : ex;
+                                const y1 = fromA ? sy : ey;
+                                const x2 = fromA ? ex : sx;
+                                const y2 = fromA ? ey : sy;
+
+                                bondLayer += `
+                                    <line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}"
+                                          stroke="#fbbf24" stroke-width="3.8" stroke-linecap="round"
+                                          marker-end="url(#arrowAmber)"/>
+                                `;
+                            } else {
+                                const isCoordBar = p.type === 'coord';
+                                bondLayer += `
+                                    <line x1="${sx.toFixed(1)}" y1="${sy.toFixed(1)}" x2="${ex.toFixed(1)}" y2="${ey.toFixed(1)}"
+                                          stroke="${isCoordBar ? '#fbbf24' : '#e2e8f0'}"
+                                          stroke-width="3.8" stroke-linecap="round"
+                                          ${isCoordBar ? 'stroke-dasharray="8 3"' : ''}/>
+                                `;
+                            }
+                        });
+
+                        // Chấm nhấn tinh tế ngay tại tâm dịch lệch trên gạch nối khi bật chế độ phân cực
+                        if (showPol && g.isPolar && pairs.length > 0) {
+                            const tipX = g.cx + g.nx * 18;
+                            const tipY = g.cy + g.ny * 18;
+                            topLayer += `
+                                <circle cx="${g.cx.toFixed(1)}" cy="${g.cy.toFixed(1)}" r="4.2"
+                                        fill="#fb7185" stroke="#ffffff" stroke-width="1.2"/>
+                            `;
+                            if (mol.bonds.length <= 2) {
+                                topLayer += `
+                                    <text x="${tipX.toFixed(1)}" y="${(tipY + 12).toFixed(1)}" text-anchor="middle"
+                                          fill="#fda4af" font-size="10.2" font-weight="700">Lệch về ${g.higherAtom.sym}</text>
+                                `;
+                            }
+                        }
+
+                        // Nhãn chiều mũi tên cho – nhận
+                        const coordPair = pairs.find(p => p.type === 'coord');
+                        if (coordPair) {
+                            const dAtom = getAtomById(mol, bond.donor);
+                            const accAtom = getAtomById(mol, bond.acceptor);
+                            const lx = isVertical ? (g.cx + 102) : g.cx;
+                            const ly = isVertical ? g.cy : (g.cy - 34);
+                            topLayer += `
+                                <g>
+                                    <rect x="${(lx - 66).toFixed(1)}" y="${(ly - 11).toFixed(1)}" width="132" height="21" rx="10.5"
+                                          fill="rgba(120,53,15,0.9)" stroke="#fbbf24" stroke-width="1.2"/>
+                                    <text x="${lx.toFixed(1)}" y="${(ly + 3).toFixed(1)}" text-anchor="middle"
+                                          fill="#fef3c7" font-size="11" font-weight="800">Cho – nhận (${dAtom.sym}→${accAtom.sym})</text>
+                                </g>
+                            `;
+                        }
+                    }
+                });
+
+                // 2. Vẽ các nguyên tử, nhãn χ (Pauling), ký hiệu điện tích từng phần (δ⁺/δ⁻) và cặp e riêng
+                mol.atoms.forEach(atom => {
+                    const metrics = computeAtomMetrics(mol, atom);
+                    const haloR = atom.sym === 'H' ? 38 : 45;
+
+                    if (mode === 'electron') {
+                        atomLayer += `
+                            <circle cx="${atom.x}" cy="${atom.y}" r="${haloR}"
+                                    fill="none" stroke="${atom.color}" stroke-width="1.35"
+                                    stroke-opacity="0.3" stroke-dasharray="4 4"/>
+                        `;
+                    }
+
+                    // Ô orbital trống 0e cho H⁺ trong NH4+
+                    if (atom.isHPlus && metrics.totalAround === 0) {
+                        atomLayer += `
+                            <rect x="${atom.x - 29}" y="${atom.y + 30}" width="58" height="20" rx="6"
+                                  fill="rgba(253, 224, 71, 0.1)" stroke="#fde047" stroke-width="1.5" stroke-dasharray="4 3"/>
+                            <text x="${atom.x}" y="${atom.y + 44}" text-anchor="middle"
+                                  fill="#fef08a" font-size="10.8" font-weight="800">0e (trống)</text>
+                        `;
+                    }
+
+                    // Vòng tròn nhân nguyên tử
+                    const fillNuc = mode === 'structural' ? 'rgba(15, 23, 42, 0.94)' : '#131d33';
+                    const strokeNuc = metrics.isMet ? '#10b981' : atom.color;
+                    atomLayer += `
+                        <circle cx="${atom.x}" cy="${atom.y}" r="24.5"
+                                fill="${fillNuc}" stroke="${strokeNuc}" stroke-width="${metrics.isMet ? 2.7 : 2.1}"/>
+                        <text x="${atom.x}" y="${atom.y + 7}" text-anchor="middle"
+                              fill="#ffffff" font-size="20" font-weight="900">${atom.isHPlus && !complete ? 'H⁺' : atom.sym}</text>
+                    `;
+
+                    // NHÃN ĐỘ ÂM ĐIỆN (χ = ...) KHI BẬT CÔNG TẮC PHÂN CỰC
+                    if (showPol && atom.chiOff) {
+                        const cxLbl = atom.x + atom.chiOff[0];
+                        const cyLbl = atom.y + atom.chiOff[1];
+                        const chiVal = fmtNum(PAULING_CHI[atom.sym]);
+                        topLayer += `
+                            <g>
+                                <rect x="${(cxLbl - 31).toFixed(1)}" y="${(cyLbl - 10).toFixed(1)}" width="62" height="19" rx="9.5"
+                                      fill="rgba(15, 23, 42, 0.9)" stroke="rgba(148, 163, 184, 0.48)" stroke-width="1"/>
+                                <text x="${cxLbl.toFixed(1)}" y="${(cyLbl + 3).toFixed(1)}" text-anchor="middle"
+                                      fill="#bae6fd" font-size="10.5" font-weight="700">χ = ${chiVal}</text>
+                            </g>
+                        `;
+                    }
+
+                    // KÝ HIỆU ĐIỆN TÍCH TỪNG PHẦN (δ⁺ / δ⁻) KHI PHÂN TỬ PHÂN CỰC ĐÃ LẮP XONG (CẢ 3 CHẾ ĐỘ)
+                    // Riêng NH4+ (suppressPartialCharges = true) không gắn δ⁻ lên N
+                    if (showPol && complete && atom.delta && !mol.suppressPartialCharges && atom.deltaOff) {
+                        const dxLbl = atom.x + atom.deltaOff[0];
+                        const dyLbl = atom.y + atom.deltaOff[1];
+                        const isNeg = atom.delta === 'δ⁻';
+                        topLayer += `
+                            <g>
+                                <rect x="${(dxLbl - 17).toFixed(1)}" y="${(dyLbl - 11).toFixed(1)}" width="34" height="21" rx="8"
+                                      fill="${isNeg ? 'rgba(225, 29, 72, 0.88)' : 'rgba(2, 132, 199, 0.88)'}"
+                                      stroke="${isNeg ? '#fda4af' : '#7dd3fc'}" stroke-width="1.3"/>
+                                <text x="${dxLbl.toFixed(1)}" y="${(dyLbl + 4).toFixed(1)}" text-anchor="middle"
+                                      fill="#ffffff" font-size="13" font-weight="900">${atom.delta}</text>
+                            </g>
+                        `;
+                    }
+
+                    // Vẽ các chấm electron còn lại / cặp electron riêng (HIỆN ở Electron & Lewis; ẨN ở Cấu tạo)
+                    if (mode !== 'structural') {
+                        const clusters = getRemainingElectronClusters(mol, atom);
+                        const isLewisMode = (mode === 'lewis');
+
+                        clusters.forEach((cl, cIdx) => {
+                            const canDrag = (mode === 'electron') && !complete && !appState.teacherPreview;
+                            const dragKind = cl.isDonorPair ? 'pair' : 'single';
+                            const isBeingDragged = appState.drag && appState.drag.atomId === atom.id && appState.drag.clusterIdx === cIdx;
+                            if (isBeingDragged) return;
+
+                            const highlightCls = isLewisMode ? 'lewis-lp-highlight' : '';
+                            const dragAttrs = canDrag
+                                ? `class="drag-handle ${highlightCls}" data-drag-atom="${atom.id}" data-drag-kind="${dragKind}" data-drag-cidx="${cIdx}"`
+                                : `class="${highlightCls}"`;
+
+                            let clusterMarkup = `<g ${dragAttrs}>`;
+                            if (isLewisMode && cl.size === 2) {
+                                clusterMarkup += `
+                                    <circle cx="${cl.cx.toFixed(1)}" cy="${cl.cy.toFixed(1)}" r="14.5"
+                                            fill="rgba(250, 204, 21, 0.16)" stroke="#facc15" stroke-width="1.5"/>
+                                `;
+                            } else if (canDrag && cl.isDonorPair) {
+                                clusterMarkup += `
+                                    <circle cx="${cl.cx.toFixed(1)}" cy="${cl.cy.toFixed(1)}" r="15.5"
+                                            fill="rgba(245, 158, 11, 0.22)" stroke="#fbbf24" stroke-width="1.7" stroke-dasharray="4 2.5"/>
+                                `;
+                            } else if (canDrag) {
+                                clusterMarkup += `<circle cx="${cl.cx.toFixed(1)}" cy="${cl.cy.toFixed(1)}" r="15.5" fill="transparent"/>`;
+                            }
+
+                            cl.dots.forEach(d => {
+                                clusterMarkup += `
+                                    <circle cx="${d.x.toFixed(1)}" cy="${d.y.toFixed(1)}" r="${isLewisMode ? 6 : 5.6}"
+                                            fill="${atom.color}" stroke="#ffffff" stroke-width="1.3" filter="url(#dotGlow)"/>
+                                `;
+                            });
+                            clusterMarkup += '</g>';
+                            dotLayer += clusterMarkup;
+                        });
+                    }
+                });
+
+                // 3. Ngoặc vuông [...]⁺ cho ion NH4+ khi đã hoàn tất lắp ráp
+                if (mol.isIon && complete && mol.bracketBox) {
+                    const bb = mol.bracketBox;
+                    const xL = bb.x, xR = bb.x + bb.w, yT = bb.y, yB = bb.y + bb.h;
+                    topLayer += `
+                        <path d="M ${xL + 22} ${yT} L ${xL} ${yT} L ${xL} ${yB} L ${xL + 22} ${yB}"
+                              fill="none" stroke="#38bdf8" stroke-width="3.4" stroke-linecap="round"/>
+                        <path d="M ${xR - 22} ${yT} L ${xR} ${yT} L ${xR} ${yB} L ${xR - 22} ${yB}"
+                              fill="none" stroke="#38bdf8" stroke-width="3.4" stroke-linecap="round"/>
+                        <rect x="${xR + 8}" y="${yT - 6}" width="30" height="30" rx="9"
+                              fill="#0284c7" stroke="#ffffff" stroke-width="1.5"/>
+                        <text x="${xR + 23}" y="${yT + 16}" text-anchor="middle"
+                              fill="#ffffff" font-size="21" font-weight="900">${mol.ionCharge}</text>
+                    `;
+                }
+
+                // 4. Vẽ electron / cặp electron đang được kéo thả bằng chuột hoặc cảm ứng
+                if (appState.drag) {
+                    const dr = appState.drag;
+                    topLayer += `
+                        <line x1="${dr.startX.toFixed(1)}" y1="${dr.startY.toFixed(1)}"
+                              x2="${dr.currX.toFixed(1)}" y2="${dr.currY.toFixed(1)}"
+                              stroke="${dr.color}" stroke-width="2" stroke-dasharray="5 4" opacity="0.75"/>
+                    `;
+                    if (dr.dragKind === 'pair') {
+                        topLayer += `
+                            <rect x="${(dr.currX - 19).toFixed(1)}" y="${(dr.currY - 11.5).toFixed(1)}" width="38" height="23" rx="11.5"
+                                  fill="rgba(245,158,11,0.3)" stroke="#fbbf24" stroke-width="1.7"/>
+                            <circle cx="${(dr.currX - 7.5).toFixed(1)}" cy="${dr.currY.toFixed(1)}" r="6.2" fill="${dr.color}" stroke="#fff" stroke-width="1.5"/>
+                            <circle cx="${(dr.currX + 7.5).toFixed(1)}" cy="${dr.currY.toFixed(1)}" r="6.2" fill="${dr.color}" stroke="#fff" stroke-width="1.5"/>
+                        `;
+                    } else {
+                        topLayer += `
+                            <circle cx="${dr.currX.toFixed(1)}" cy="${dr.currY.toFixed(1)}" r="7.8"
+                                    fill="${dr.color}" stroke="#ffffff" stroke-width="2" filter="url(#dotGlow)"/>
+                        `;
+                    }
+                }
+
+                svg.innerHTML = defs + backLayer + midMarkLayer + bondLayer + atomLayer + dotLayer + topLayer;
+            }
+
+            // Xử lý kéo thả Pointer Events trên sân khấu SVG (chuột & cảm ứng)
+            const lewisSvg = document.getElementById('lewisSvg');
+
+            function toSvgCoords(svgEl, clientX, clientY) {
+                const pt = svgEl.createSVGPoint();
+                pt.x = clientX;
+                pt.y = clientY;
+                const ctm = svgEl.getScreenCTM();
+                return ctm ? pt.matrixTransform(ctm.inverse()) : { x: 0, y: 0 };
+            }
+
+            lewisSvg.addEventListener('pointerdown', (e) => {
+                if (appState.formulaMode !== 'electron' || appState.teacherPreview) return;
+                const handle = e.target.closest('[data-drag-atom]');
+                if (!handle) return;
+
+                const mol = getMol();
+                const atomId = handle.getAttribute('data-drag-atom');
+                const dragKind = handle.getAttribute('data-drag-kind');
+                const clusterIdx = Number(handle.getAttribute('data-drag-cidx'));
+                const atom = getAtomById(mol, atomId);
+                if (!atom) return;
+
+                const pt = toSvgCoords(lewisSvg, e.clientX, e.clientY);
+                appState.drag = {
+                    atomId, dragKind, clusterIdx, color: atom.color,
+                    startX: pt.x, startY: pt.y, currX: pt.x, currY: pt.y,
+                    hoveredBondId: null
+                };
+                try { lewisSvg.setPointerCapture(e.pointerId); } catch (_) { /* bỏ qua nếu trình duyệt hạn chế */ }
+                renderLewisSvg();
+            });
+
+            lewisSvg.addEventListener('pointermove', (e) => {
+                if (!appState.drag) return;
+                const mol = getMol();
+                const pt = toSvgCoords(lewisSvg, e.clientX, e.clientY);
+                appState.drag.currX = pt.x;
+                appState.drag.currY = pt.y;
+
+                // Kiểm tra vùng thả tính theo tâm thực tế (g.cx, g.cy) của vùng dùng chung
+                let bestBondId = null;
+                let bestDist = 74;
+                mol.bonds.forEach(b => {
+                    if (b.a !== appState.drag.atomId && b.b !== appState.drag.atomId) return;
+                    const g = getBondGeometry(mol, b);
+                    const dist = Math.hypot(pt.x - g.cx, pt.y - g.cy);
+                    if (dist < bestDist) {
+                        bestDist = dist;
+                        bestBondId = b.id;
+                    }
+                });
+                appState.drag.hoveredBondId = bestBondId;
+                renderLewisSvg();
+            });
+
+            function finishLewisDrop() {
+                if (!appState.drag) return;
+                const dr = appState.drag;
+                appState.drag = null;
+
+                if (dr.hoveredBondId) {
+                    const mol = getMol();
+                    const bond = mol.bonds.find(b => b.id === dr.hoveredBondId);
+                    const bs = appState.bondState[bond.id];
+                    const atomA = getAtomById(mol, bond.a);
+                    const atomB = getAtomById(mol, bond.b);
+                    const maxAllowed = bond.reqNormal + bond.reqCoord;
+
+                    if (bs.pairs.length >= maxAllowed) {
+                        showHint(`Vùng liên kết giữa ${atomA.label} và ${atomB.label} đã đủ ${maxAllowed} cặp electron dùng chung.`);
+                    } else if (dr.dragKind === 'pair' && bond.reqCoord > 0 && bond.donor === dr.atomId) {
+                        const curCoord = bs.pairs.filter(p => p.type === 'coord').length;
+                        if (curCoord < bond.reqCoord) {
+                            const donor = getAtomById(mol, bond.donor);
+                            bs.pendingAtomId = null;
+                            bs.pairs.push({ type: 'coord', colorA: donor.color, colorB: donor.color, donorId: donor.id });
+                            showHint(`Chính xác! Bạn vừa kéo cả cặp 2e cùng màu từ ${donor.label} tạo liên kết cho – nhận!`);
+                        }
+                    } else {
+                        const curNormal = bs.pairs.filter(p => p.type === 'normal').length;
+                        const curCoord = bs.pairs.filter(p => p.type === 'coord').length;
+                        if (!bs.pendingAtomId) {
+                            if (curNormal < bond.reqNormal || (curCoord < bond.reqCoord && bond.donor === dr.atomId)) {
+                                bs.pendingAtomId = dr.atomId;
+                                const partner = dr.atomId === bond.a ? atomB : atomA;
+                                showHint(`Đã đưa 1e từ ${getAtomById(mol, dr.atomId).label} vào vùng chung. Hãy kéo tiếp 1e từ ${partner.label} để hoàn tất cặp thường!`);
+                            } else {
+                                showHint(`Liên kết này cần cặp cho – nhận xuất phát từ nguyên tử cho (${bond.donorName || ''}).`);
+                            }
+                        } else if (bs.pendingAtomId !== dr.atomId) {
+                            if (curNormal < bond.reqNormal) {
+                                bs.pendingAtomId = null;
+                                bs.pairs.push({ type: 'normal', colorA: atomA.color, colorB: atomB.color, donorId: null });
+                                showHint(`Đã hoàn thành 1 cặp dùng chung thường (2 chấm khác màu) giữa ${atomA.label} và ${atomB.label}!`);
+                            } else {
+                                bs.pendingAtomId = null;
+                                showHint(`Vùng liên kết này đã đủ cặp thường, cần tạo cặp cho – nhận (2e cùng màu từ ${bond.donorName}).`);
+                            }
+                        } else {
+                            if (curCoord < bond.reqCoord && bond.donor === dr.atomId) {
+                                const donor = getAtomById(mol, dr.atomId);
+                                bs.pendingAtomId = null;
+                                bs.pairs.push({ type: 'coord', colorA: donor.color, colorB: donor.color, donorId: donor.id });
+                                showHint(`Chính xác! Cả 2 electron cùng màu từ ${donor.label} đã tạo nên 1 liên kết cho – nhận!`);
+                            } else {
+                                showHint('Hãy kéo 1 electron từ nguyên tử còn lại để ghép thành cặp dùng chung thường!');
+                            }
+                        }
+                    }
+                }
+                renderWorkshopAll();
+            }
+
+            lewisSvg.addEventListener('pointerup', finishLewisDrop);
+            lewisSvg.addEventListener('pointercancel', () => {
+                appState.drag = null;
+                renderLewisSvg();
+            });
+
+            /* =================================================================
+               7. CẬP NHẬT TOÀN BỘ GIAO DIỆN THẺ 1 (ĐẾM OCTET, PHÂN CỰC, 3 CHẾ ĐỘ)
+               ================================================================= */
+            function renderPolarityPanel(mol) {
+                const box = document.getElementById('polarityAnalysisBox');
+                const seenPairs = new Set();
+                let itemsHtml = '';
+
+                mol.bonds.forEach(b => {
+                    const g = getBondGeometry(mol, b);
+                    const key = [g.a.sym, g.b.sym, b.reqNormal, b.reqCoord].sort().join('_');
+                    if (seenPairs.has(key)) return;
+                    seenPairs.add(key);
+
+                    const bondSym = b.reqCoord > 0 && b.reqNormal === 0
+                        ? `${getAtomById(mol, b.donor).sym}→${getAtomById(mol, b.acceptor).sym}`
+                        : (b.reqNormal + b.reqCoord === 3 ? `${g.a.sym}≡${g.b.sym}` : (b.reqNormal === 2 ? `${g.a.sym}=${g.b.sym}` : `${g.a.sym}–${g.b.sym}`));
+
+                    const chiHigh = Math.max(g.chiA, g.chiB);
+                    const chiLow = Math.min(g.chiA, g.chiB);
+
+                    if (g.isPolar) {
+                        itemsHtml += `
+                            <div class="polarity-item">
+                                <div>
+                                    <strong>Liên kết ${bondSym}:</strong>
+                                    <span class="pol-badge polar">Phân cực (Δχ ≥ 0,4)</span>
+                                </div>
+                                <div style="margin-top:3px;color:#cbd5e1;">
+                                    Δχ = |${fmtNum(chiHigh)} − ${fmtNum(chiLow)}| = <strong style="color:#fda4af;">${fmtNum(g.deltaChi)}</strong>
+                                </div>
+                                <div style="color:#e0f2fe;">
+                                    Chiều lệch: Cặp electron chung lệch về phía <strong style="color:#fde047;">${g.higherAtom.sym}</strong> (χ = ${fmtNum(PAULING_CHI[g.higherAtom.sym])}).
+                                </div>
+                            </div>
+                        `;
+                    } else {
+                        itemsHtml += `
+                            <div class="polarity-item">
+                                <div>
+                                    <strong>Liên kết ${bondSym}:</strong>
+                                    <span class="pol-badge nonpolar">Không phân cực (Δχ &lt; 0,4)</span>
+                                </div>
+                                <div style="margin-top:3px;color:#cbd5e1;">
+                                    Δχ = |${fmtNum(chiHigh)} − ${fmtNum(chiLow)}| = <strong style="color:#5eead4;">${fmtNum(g.deltaChi)}</strong>
+                                </div>
+                                <div style="color:#cbd5e1;">
+                                    Vị trí: Cặp electron chung nằm <strong>chính giữa</strong> hai nguyên tử (t = 0,50).
+                                </div>
+                            </div>
+                        `;
+                    }
+                });
+
+                box.innerHTML = `${itemsHtml}<div class="pol-note">${mol.polarityNote}</div>`;
+            }
+
+            function renderWorkshopAll() {
+                const mol = getMol();
+                const complete = isMoleculeComplete(mol);
+                const hasCoord = mol.bonds.some(b => b.reqCoord > 0);
+                const counts = countTotalPairs(mol);
+
+                document.querySelectorAll('.molecule-selector .mol-btn').forEach(btn => {
+                    btn.classList.toggle('active', btn.dataset.mid === mol.id);
+                });
+
+                document.getElementById('stageMolTitle').textContent = `${mol.name} (${mol.formula})`;
+                document.getElementById('stageMolSub').textContent = `Công thức cấu tạo đích: ${mol.structText}`;
+
+                const legendEl = document.getElementById('stageColorLegend');
+                const uniqueLegend = [];
+                mol.atoms.forEach(a => {
+                    if (!uniqueLegend.some(u => u.color === a.color && u.sym === a.sym)) {
+                        uniqueLegend.push({ sym: a.label, color: a.color });
+                    }
+                });
+                legendEl.innerHTML = uniqueLegend.map(u =>
+                    `<span class="legend-chip"><span class="legend-dot" style="background:${u.color};"></span>${u.sym}</span>`
+                ).join('');
+
+                const needNormal = mol.bonds.some(b => appState.bondState[b.id].pairs.filter(p => p.type === 'normal').length < b.reqNormal);
+                const needCoord = mol.bonds.some(b => appState.bondState[b.id].pairs.filter(p => p.type === 'coord').length < b.reqCoord);
+
+                document.getElementById('btnAddNormal').disabled = !needNormal || appState.teacherPreview;
+                const btnCoord = document.getElementById('btnAddCoord');
+                btnCoord.disabled = !hasCoord || !needCoord || appState.teacherPreview;
+                btnCoord.classList.toggle('glow-amber', hasCoord && needCoord && !appState.teacherPreview);
+
+                document.getElementById('stageCard').classList.toggle('completed', complete);
+
+                // Mở khóa 3 dạng công thức (Bảng 12.1)
+                const unlocked = complete || appState.teacherPreview;
+                const btnE = document.getElementById('modeBtnElectron');
+                const btnL = document.getElementById('modeBtnLewis');
+                const btnS = document.getElementById('modeBtnStruct');
+
+                btnL.disabled = !unlocked;
+                btnS.disabled = !unlocked;
+                if (!unlocked && appState.formulaMode !== 'electron') appState.formulaMode = 'electron';
+                btnE.classList.toggle('active', appState.formulaMode === 'electron');
+                btnL.classList.toggle('active', appState.formulaMode === 'lewis');
+                btnS.classList.toggle('active', appState.formulaMode === 'structural');
+
+                document.getElementById('unlockStatusHint').textContent = unlocked
+                    ? '✓ Đã mở khóa chuyển đổi tức thời 3 dạng công thức (Bảng 12.1)'
+                    : 'Hoàn tất lắp ráp đạt chuẩn Octet/Duet để mở khóa Công thức Lewis & Cấu tạo';
+
+                document.getElementById('wrapToggleCircles').style.display = appState.formulaMode === 'electron' ? 'inline-flex' : 'none';
+                document.getElementById('wrapLewisCoordStyle').style.display = (appState.formulaMode === 'lewis' && hasCoord) ? 'inline-flex' : 'none';
+
+                const lewisBanner = document.getElementById('lewisStatsBanner');
+                if (appState.formulaMode === 'lewis') {
+                    lewisBanner.classList.add('visible');
+                    lewisBanner.innerHTML = `Số cặp dùng chung: <strong>${counts.sharedPairs}</strong> | Số cặp electron riêng: <strong style="color:#fde047;font-size:0.98rem;">${counts.lonePairs}</strong> (Không được bỏ sót khi viết công thức Lewis!)`;
+                } else {
+                    lewisBanner.classList.remove('visible');
+                }
+
+                const callout = document.getElementById('scientificCallout');
+                if (complete) {
+                    callout.classList.add('visible');
+                    callout.innerHTML = mol.scientificNote
+                        ? `<strong>Lưu ý khoa học quan trọng:</strong> ${mol.scientificNote}`
+                        : `<strong>Đạt chuẩn bền vững:</strong> ${mol.summary}`;
+                } else {
+                    callout.classList.remove('visible');
+                }
+
+                // Bảng đếm Octet / Duet thời gian thực
+                const counterWrap = document.getElementById('atomCounterList');
+                counterWrap.innerHTML = mol.atoms.map(atom => {
+                    const m = computeAtomMetrics(mol, atom);
+                    const cls = m.isMet ? 'ok' : (m.isOver ? 'over' : 'incomplete');
+                    const ruleTag = atom.target === 2 ? 'Duet 2e' : 'Octet 8e';
+                    const badgeTxt = m.isMet ? `✓ Đạt ${ruleTag}` : (m.isOver ? 'Dư electron' : `Thiếu ${atom.target - m.totalAround}e`);
+                    const lpCount = Math.floor(m.remainingOwn / 2);
+                    return `
+                        <div class="atom-stat-card ${cls}">
+                            <div class="stat-top">
+                                <span class="stat-sym">
+                                    <span class="legend-dot" style="background:${atom.color};"></span>
+                                    ${atom.label}
+                                    <span class="stat-chi-mini">χ = ${fmtNum(PAULING_CHI[atom.sym])}</span>
+                                </span>
+                                <span class="stat-badge ${cls}">${badgeTxt}</span>
+                            </div>
+                            <div class="stat-math">
+                                ${m.remainingOwn}e riêng + ${m.sharedTotal}e chung = <strong>${m.totalAround} / ${atom.target}e</strong>
+                                <span style="color:#94a3b8;font-size:0.79rem;"> (${lpCount} cặp riêng)</span>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+
+                renderPolarityPanel(mol);
+
+                document.getElementById('originInfoBox').innerHTML = `
+                    <p style="margin-bottom:6px;">• <span style="color:#7dd3fc;font-weight:700;">Cặp 2 chấm khác màu:</span> Liên kết cộng hóa trị thông thường (mỗi nguyên tử góp 1e).</p>
+                    <p style="margin-bottom:6px;">• <span style="color:#fcd34d;font-weight:700;">Cặp 2 chấm cùng màu (viền hổ phách):</span> Liên kết cho – nhận (2e cùng xuất phát từ 1 nguyên tử cho →).</p>
+                    <p style="margin-bottom:6px;">• <span style="color:#fda4af;font-weight:700;">Vạch nét đứt xám:</span> Trung điểm hình học giúp so sánh trực tiếp độ lệch của cặp electron chung về phía nguyên tử có χ lớn hơn.</p>
+                    <p style="color:#94a3b8;font-size:0.81rem;">Mẹo: Bật/tắt công tắc <em>"Hiển thị độ âm điện (χ) &amp; độ lệch cặp e chung"</em> để so sánh trước và sau khi xét độ âm điện!</p>
+                `;
+
+                renderLewisSvg();
+            }
+
+            // Gắn sự kiện nút điều khiển Thẻ 1
+            document.getElementById('btnAddNormal').addEventListener('click', () => { stopAutoDemo(); stepAddNormalPair(); });
+            document.getElementById('btnAddCoord').addEventListener('click', () => { stopAutoDemo(); stepAddCoordPair(); });
+            document.getElementById('btnAutoDemo').addEventListener('click', runAutoDemo);
+            document.getElementById('btnResetMol').addEventListener('click', () => {
+                stopAutoDemo();
+                appState.teacherPreview = false;
+                document.getElementById('toggleTeacherPreview').checked = false;
+                appState.formulaMode = 'electron';
+                resetBondStateForMolecule(getMol(), false);
+                showHint('Đã đặt lại sân khấu về trạng thái ban đầu.');
+                renderWorkshopAll();
+            });
+
+            document.getElementById('togglePolarity').addEventListener('change', (e) => {
+                appState.showPolarity = e.target.checked;
+                renderWorkshopAll();
+            });
+
+            document.getElementById('toggleTeacherPreview').addEventListener('change', (e) => {
+                stopAutoDemo();
+                appState.teacherPreview = e.target.checked;
+                resetBondStateForMolecule(getMol(), appState.teacherPreview);
+                if (!appState.teacherPreview) {
+                    appState.formulaMode = 'electron';
+                    showHint('Đã tắt chế độ xem trước: trở về chế độ lắp ráp của học sinh.');
+                } else {
+                    showHint('Chế độ giáo viên đang bật: có thể chuyển đổi tức thời giữa 3 dạng công thức Bảng 12.1.');
+                }
+                renderWorkshopAll();
+            });
+
+            document.getElementById('modeBtnElectron').addEventListener('click', () => { appState.formulaMode = 'electron'; renderWorkshopAll(); });
+            document.getElementById('modeBtnLewis').addEventListener('click', () => {
+                if (isMoleculeComplete(getMol()) || appState.teacherPreview) { appState.formulaMode = 'lewis'; renderWorkshopAll(); }
+            });
+            document.getElementById('modeBtnStruct').addEventListener('click', () => {
+                if (isMoleculeComplete(getMol()) || appState.teacherPreview) { appState.formulaMode = 'structural'; renderWorkshopAll(); }
+            });
+            document.getElementById('toggleOctetCircles').addEventListener('change', (e) => { appState.showOctetCircles = e.target.checked; renderLewisSvg(); });
+            document.getElementById('toggleLewisArrow').addEventListener('change', (e) => { appState.lewisShowArrow = e.target.checked; renderLewisSvg(); });
+
+            /* =================================================================
+               8. PHẦN THẺ 2: KÍNH HIỂN VI SO SÁNH (3 BƯỚC ĐỒNG BỘ + ĐỘ LỆCH)
+               ================================================================= */
+            const scopeState = { step: 1, model: 'nh4', playTimer: null };
+
+            function renderScopeNormal() {
+                const svg = document.getElementById('scopeNormalSvg');
+                const s = scopeState.step;
+                const nx = 140, hx = 330, cy = 140;
+                const midX = (nx + hx) / 2; // 235
+                // Lệch về phía N (χ=3,04 > H 2,20; t=0,61 từ H sang N -> 330 - 0.61*190 = 214)
+                const shiftedX = 214;
+                const eNx = s === 1 ? (nx + 42) : (shiftedX - 10);
+                const eHx = s === 1 ? (hx - 40) : (shiftedX + 10);
+
+                let content = `
+                    <defs>
+                        <filter id="sGlow" x="-50%" y="-50%" width="200%" height="200%">
+                            <feGaussianBlur stdDeviation="2.5" result="b"/>
+                            <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+                        </filter>
+                    </defs>
+                    <text x="230" y="26" text-anchor="middle" fill="#7dd3fc" font-size="13" font-weight="800">
+                        ${s === 1 ? 'Bước 1: N và H đều có 1e độc thân sẵn sàng góp chung' : (s === 2 ? 'Bước 2: Tạo cặp chung 2 màu & lệch về phía N (χ lớn hơn)' : 'Bước 3: Liên kết đơn N–H phân cực (δ⁻ ở N, δ⁺ ở H)')}
+                    </text>
+                    <!-- Mốc trung điểm -->
+                    <line x1="${midX}" y1="102" x2="${midX}" y2="178" stroke="rgba(148,163,184,0.55)" stroke-width="1.2" stroke-dasharray="4 3"/>
+                    <text x="${midX}" y="191" text-anchor="middle" fill="#94a3b8" font-size="9.5" font-weight="700">Trung điểm</text>
+                `;
+
+                if (s < 3) {
+                    const elX = s === 1 ? midX : shiftedX;
+                    content += `
+                        <ellipse cx="${elX}" cy="${cy}" rx="32" ry="24"
+                                 fill="${s === 2 ? 'rgba(56,189,248,0.18)' : 'rgba(30,41,59,0.5)'}"
+                                 stroke="${s === 2 ? '#38bdf8' : '#475569'}" stroke-width="1.7" stroke-dasharray="5 4"/>
+                    `;
+                }
+
+                content += `
+                    <line x1="${nx - 22}" y1="${cy - 18}" x2="${nx - 54}" y2="${cy - 42}" stroke="#64748b" stroke-width="2.8"/>
+                    <line x1="${nx - 22}" y1="${cy + 18}" x2="${nx - 54}" y2="${cy + 42}" stroke="#64748b" stroke-width="2.8"/>
+                    <text x="${nx - 66}" y="${cy - 40}" text-anchor="middle" fill="#94a3b8" font-size="14" font-weight="800">H</text>
+                    <text x="${nx - 66}" y="${cy + 52}" text-anchor="middle" fill="#94a3b8" font-size="14" font-weight="800">H</text>
+
+                    <circle cx="${nx}" cy="${cy}" r="27" fill="#13213c" stroke="#38bdf8" stroke-width="2.3"/>
+                    <text x="${nx}" y="${cy + 7}" text-anchor="middle" fill="#ffffff" font-size="21" font-weight="900">N</text>
+                    <circle cx="${nx - 7}" cy="${cy - 42}" r="4.8" fill="#38bdf8" stroke="#fff" stroke-width="1"/>
+                    <circle cx="${nx + 7}" cy="${cy - 42}" r="4.8" fill="#38bdf8" stroke="#fff" stroke-width="1"/>
+
+                    <circle cx="${hx}" cy="${cy}" r="23" fill="#102b2a" stroke="#2dd4bf" stroke-width="2.3"/>
+                    <text x="${hx}" y="${cy + 7}" text-anchor="middle" fill="#ffffff" font-size="19" font-weight="900">H</text>
+
+                    <!-- Nhãn độ âm điện -->
+                    <rect x="${nx - 30}" y="${cy + 40}" width="60" height="19" rx="9" fill="rgba(15,23,42,0.9)" stroke="#475569"/>
+                    <text x="${nx}" y="${cy + 53}" text-anchor="middle" fill="#bae6fd" font-size="10.5" font-weight="700">χ = 3,04</text>
+                    <rect x="${hx - 30}" y="${cy + 40}" width="60" height="19" rx="9" fill="rgba(15,23,42,0.9)" stroke="#475569"/>
+                    <text x="${hx}" y="${cy + 53}" text-anchor="middle" fill="#bae6fd" font-size="10.5" font-weight="700">χ = 2,20</text>
+                `;
+
+                if (s < 3) {
+                    content += `
+                        <circle cx="${eNx}" cy="${cy}" r="6.8" fill="#38bdf8" stroke="#ffffff" stroke-width="1.4" filter="url(#sGlow)"/>
+                        <circle cx="${eHx}" cy="${cy}" r="6.8" fill="#2dd4bf" stroke="#ffffff" stroke-width="1.4" filter="url(#sGlow)"/>
+                    `;
+                } else {
+                    content += `
+                        <line x1="${nx + 33}" y1="${cy}" x2="${hx - 29}" y2="${cy}" stroke="#e2e8f0" stroke-width="4.8" stroke-linecap="round"/>
+                        <circle cx="${shiftedX}" cy="${cy}" r="4.5" fill="#fb7185" stroke="#fff" stroke-width="1.2"/>
+                        <rect x="${nx - 17}" y="${cy - 80}" width="34" height="20" rx="7" fill="rgba(225,29,72,0.88)" stroke="#fda4af"/>
+                        <text x="${nx}" y="${cy - 66}" text-anchor="middle" fill="#fff" font-size="12.5" font-weight="900">δ⁻</text>
+                        <rect x="${hx - 17}" y="${cy - 54}" width="34" height="20" rx="7" fill="rgba(2,132,199,0.88)" stroke="#7dd3fc"/>
+                        <text x="${hx}" y="${cy - 40}" text-anchor="middle" fill="#fff" font-size="12.5" font-weight="900">δ⁺</text>
+                        <rect x="164" y="218" width="142" height="23" rx="11.5" fill="rgba(16,185,129,0.18)" stroke="#10b981"/>
+                        <text x="235" y="233" text-anchor="middle" fill="#6ee7b7" font-size="11.5" font-weight="800">N–H (Lệch về phía N)</text>
+                    `;
+                }
+
+                content += `
+                    <text x="${nx}" y="266" text-anchor="middle" fill="#bae6fd" font-size="11.5" font-weight="700">Góp 1e (xanh lam)</text>
+                    <text x="${hx}" y="266" text-anchor="middle" fill="#99f6e4" font-size="11.5" font-weight="700">Góp 1e (xanh ngọc)</text>
+                `;
+                svg.innerHTML = content;
+
+                const captions = {
+                    1: '<strong>Bước 1 (Trước liên kết):</strong> N (χ = 3,04) còn 1e độc thân và H (χ = 2,20) có 1e độc thân.',
+                    2: '<strong>Bước 2 (Góp chung &amp; lệch về N):</strong> Mỗi bên góp 1e tạo cặp 2 màu. Vì Δχ = 0,84 ≥ 0,4 nên cặp electron chung dịch lệch khỏi mốc trung điểm về phía N.',
+                    3: '<strong>Bước 3 (Hoàn thiện):</strong> Biểu diễn bằng gạch đơn N–H; đầu N mang điện tích từng phần âm (δ⁻), đầu H mang điện tích từng phần dương (δ⁺).'
+                };
+                document.getElementById('scopeNormalCaption').innerHTML = captions[s];
+            }
+
+            function renderScopeCoord() {
+                const svg = document.getElementById('scopeCoordSvg');
+                const s = scopeState.step;
+                const m = scopeState.model;
+
+                const cfg = {
+                    nh4: {
+                        leftSym: 'N', leftChi: '3,04', leftColor: '#38bdf8', leftRole: 'Nguyên tử cho (NH₃)',
+                        rightSym: 'H⁺', rightSymDone: 'H', rightChi: '2,20', rightColor: '#fde047', rightRole: 'Nguyên tử nhận (0e trống)',
+                        donorSide: 'left', higherSide: 'left', extraBonds: 0,
+                        step1: '<strong>Bước 1:</strong> Nguyên tử N trong NH₃ đã đủ 8e và còn 1 cặp e riêng xanh lam; ion H⁺ có orbital 1s trống (0e).',
+                        step2: '<strong>Bước 2:</strong> Cả 2 chấm cùng màu xanh lam từ N đưa sang vùng chung và lệch về phía N (vì χ(N) = 3,04 > χ(H) = 2,20; Δχ = 0,84).',
+                        step3: '<strong>Bước 3:</strong> Biểu diễn bằng mũi tên <strong>N→H</strong> trong ngoặc vuông [NH₄]⁺; cả 4 liên kết N–H sau khi hình thành là tương đương.'
+                    },
+                    co: {
+                        leftSym: 'C', leftChi: '2,55', leftColor: '#facc15', leftRole: 'Nguyên tử nhận (mới 6e)',
+                        rightSym: 'O', rightSymDone: 'O', rightChi: '3,44', rightColor: '#fb7185', rightRole: 'Nguyên tử cho (cặp e riêng)',
+                        donorSide: 'right', higherSide: 'right', extraBonds: 2,
+                        step1: '<strong>Bước 1:</strong> Sau 2 cặp chung thường, O (χ = 3,44) đã đủ 8e còn cặp e riêng đỏ; C (χ = 2,55) mới có 6e (còn 1 orbital trống).',
+                        step2: '<strong>Bước 2:</strong> Cả 2 chấm cùng màu đỏ từ O đưa sang vùng chung với C; vì χ(O) > χ(C) (Δχ = 0,89) nên các cặp e chung hơi lệch về phía O.',
+                        step3: '<strong>Bước 3:</strong> Hai cặp thường thành 2 gạch nối, cặp cho – nhận thành mũi tên <strong>O→C</strong>; cả C và O cùng đạt 8e bền vững.'
+                    },
+                    so2: {
+                        leftSym: 'S', leftChi: '2,58', leftColor: '#c084fc', leftRole: 'Nguyên tử cho (đủ 8e sau S=O₁)',
+                        rightSym: 'O₂', rightSymDone: 'O₂', rightChi: '3,44', rightColor: '#fb7185', rightRole: 'Nguyên tử nhận (thiếu 2e)',
+                        donorSide: 'left', higherSide: 'right', extraBonds: 0, showLeftDouble: true,
+                        step1: '<strong>Bước 1:</strong> Sau liên kết đôi O₁=S, S (χ = 2,58) đạt 8e và còn cặp e riêng tím; O₂ (χ = 3,44) có orbital trống cần nhận thêm 2e.',
+                        step2: '<strong>Bước 2:</strong> Cả 2 chấm cùng màu tím từ S đưa sang vùng chung với O₂ và lệch về phía O₂ vì χ(O) = 3,44 > χ(S) = 2,58 (Δχ = 0,86).',
+                        step3: '<strong>Bước 3:</strong> Biểu diễn bằng mũi tên <strong>S→O₂</strong> (công thức chuẩn quy tắc bát tử: O=S→O), mỗi nguyên tử đều đạt 8e.'
+                    }
+                }[m];
+
+                const lx = 135, rx = 325, cy = 140;
+                const midX = (lx + rx) / 2; // 230
+                const shiftedX = cfg.higherSide === 'left' ? 209 : 251;
+                const donorIsLeft = cfg.donorSide === 'left';
+                const donorColor = donorIsLeft ? cfg.leftColor : cfg.rightColor;
+                const pairStartX = donorIsLeft ? (lx + 44) : (rx - 44);
+                const pairCurrX = s === 1 ? pairStartX : shiftedX;
+                const pairY = cfg.extraBonds === 2 ? (cy - 22) : cy;
+
+                let content = `
+                    <defs>
+                        <filter id="cGlow" x="-50%" y="-50%" width="200%" height="200%">
+                            <feGaussianBlur stdDeviation="2.8" result="b"/>
+                            <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+                        </filter>
+                        <marker id="scopeArrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                            <path d="M 0 1 L 10 5 L 0 9 z" fill="#fbbf24"/>
+                        </marker>
+                    </defs>
+                    <text x="230" y="26" text-anchor="middle" fill="#fcd34d" font-size="12.8" font-weight="800">
+                        ${s === 1 ? 'Bước 1: Nguyên tử cho còn cặp e riêng – Nguyên tử nhận có orbital trống' : (s === 2 ? `Bước 2: Cặp 2e cùng màu vào vùng chung & lệch về phía ${cfg.higherSide === 'left' ? cfg.leftSym : cfg.rightSymDone}` : 'Bước 3: Biến thành mũi tên (→) hướng từ Nguyên tử cho sang Nhận')}
+                    </text>
+                    <!-- Mốc trung điểm -->
+                    <line x1="${midX}" y1="92" x2="${midX}" y2="180" stroke="rgba(148,163,184,0.55)" stroke-width="1.2" stroke-dasharray="4 3"/>
+                    <text x="${midX}" y="193" text-anchor="middle" fill="#94a3b8" font-size="9.5" font-weight="700">Trung điểm</text>
+                `;
+
+                if (cfg.showLeftDouble) {
+                    content += `
+                        <line x1="${lx - 30}" y1="${cy - 6}" x2="${lx - 72}" y2="${cy - 6}" stroke="#94a3b8" stroke-width="3.2"/>
+                        <line x1="${lx - 30}" y1="${cy + 6}" x2="${lx - 72}" y2="${cy + 6}" stroke="#94a3b8" stroke-width="3.2"/>
+                        <text x="${lx - 86}" y="${cy + 6}" text-anchor="middle" fill="#fb7185" font-size="15.5" font-weight="800">O₁</text>
+                    `;
+                }
+
+                if (cfg.extraBonds === 2) {
+                    content += `
+                        <line x1="${lx + 32}" y1="${cy + 4}" x2="${rx - 32}" y2="${cy + 4}" stroke="#cbd5e1" stroke-width="3.4" stroke-linecap="round"/>
+                        <line x1="${lx + 32}" y1="${cy + 18}" x2="${rx - 32}" y2="${cy + 18}" stroke="#cbd5e1" stroke-width="3.4" stroke-linecap="round"/>
+                    `;
+                }
+
+                if (s < 3) {
+                    const elX = s === 1 ? midX : shiftedX;
+                    content += `
+                        <ellipse cx="${elX}" cy="${pairY}" rx="32" ry="19"
+                                 fill="${s === 2 ? 'rgba(245,158,11,0.2)' : 'rgba(30,41,59,0.45)'}"
+                                 stroke="${s === 2 ? '#fbbf24' : '#475569'}" stroke-width="1.7" stroke-dasharray="5 4"/>
+                    `;
+                }
+
+                if (s === 1) {
+                    const accX = donorIsLeft ? (rx - 44) : (lx + 44);
+                    content += `
+                        <rect x="${accX - 16}" y="${pairY - 12}" width="32" height="24" rx="6"
+                              fill="rgba(253,224,71,0.08)" stroke="#fde047" stroke-width="1.6" stroke-dasharray="4 3"/>
+                        <text x="${accX}" y="${pairY + 4}" text-anchor="middle" fill="#fef08a" font-size="10" font-weight="800">Trống</text>
+                    `;
+                }
+
+                content += `
+                    <circle cx="${lx}" cy="${cy}" r="26" fill="#161f38" stroke="${cfg.leftColor}" stroke-width="2.3"/>
+                    <text x="${lx}" y="${cy + 7}" text-anchor="middle" fill="#ffffff" font-size="20" font-weight="900">${cfg.leftSym}</text>
+
+                    <circle cx="${rx}" cy="${cy}" r="26" fill="#161f38" stroke="${cfg.rightColor}" stroke-width="2.3"/>
+                    <text x="${rx}" y="${cy + 7}" text-anchor="middle" fill="#ffffff" font-size="19" font-weight="900">${s === 3 ? cfg.rightSymDone : cfg.rightSym}</text>
+
+                    <!-- Nhãn độ âm điện -->
+                    <rect x="${lx - 30}" y="${cy + 40}" width="60" height="19" rx="9" fill="rgba(15,23,42,0.9)" stroke="#475569"/>
+                    <text x="${lx}" y="${cy + 53}" text-anchor="middle" fill="#bae6fd" font-size="10.5" font-weight="700">χ = ${cfg.leftChi}</text>
+                    <rect x="${rx - 30}" y="${cy + 40}" width="60" height="19" rx="9" fill="rgba(15,23,42,0.9)" stroke="#475569"/>
+                    <text x="${rx}" y="${cy + 53}" text-anchor="middle" fill="#bae6fd" font-size="10.5" font-weight="700">χ = ${cfg.rightChi}</text>
+                `;
+
+                if (s < 3) {
+                    content += `
+                        <rect x="${pairCurrX - 19}" y="${pairY - 10.5}" width="38" height="21" rx="10.5"
+                              fill="rgba(245,158,11,0.22)" stroke="#fbbf24" stroke-width="1.6" filter="url(#cGlow)"/>
+                        <circle cx="${pairCurrX - 7.5}" cy="${pairY}" r="6" fill="${donorColor}" stroke="#ffffff" stroke-width="1.3"/>
+                        <circle cx="${pairCurrX + 7.5}" cy="${pairY}" r="6" fill="${donorColor}" stroke="#ffffff" stroke-width="1.3"/>
+                    `;
+                } else {
+                    const x1 = donorIsLeft ? (lx + 33) : (rx - 33);
+                    const x2 = donorIsLeft ? (rx - 33) : (lx + 33);
+                    const dirText = donorIsLeft ? `${cfg.leftSym} → ${cfg.rightSymDone}` : `${cfg.rightSymDone} → ${cfg.leftSym}`;
+                    content += `
+                        <line x1="${x1}" y1="${pairY}" x2="${x2}" y2="${pairY}"
+                              stroke="#fbbf24" stroke-width="4.2" stroke-linecap="round"
+                              marker-end="url(#scopeArrow)" filter="url(#cGlow)"/>
+                        <circle cx="${shiftedX}" cy="${pairY}" r="4.2" fill="#fb7185" stroke="#fff" stroke-width="1.2"/>
+                        <rect x="160" y="218" width="140" height="23" rx="11.5" fill="rgba(120,53,15,0.9)" stroke="#fbbf24"/>
+                        <text x="230" y="233" text-anchor="middle" fill="#fef3c7" font-size="11.5" font-weight="800">Mũi tên (${dirText})</text>
+                    `;
+                }
+
+                content += `
+                    <text x="${lx}" y="266" text-anchor="middle" fill="${donorIsLeft ? '#fcd34d' : '#cbd5e1'}" font-size="11" font-weight="700">${cfg.leftRole}</text>
+                    <text x="${rx}" y="266" text-anchor="middle" fill="${!donorIsLeft ? '#fcd34d' : '#cbd5e1'}" font-size="11" font-weight="700">${cfg.rightRole}</text>
+                `;
+                svg.innerHTML = content;
+                document.getElementById('scopeCoordCaption').innerHTML = cfg['step' + s];
+            }
+
+            function renderMicroscopeAll() {
+                document.getElementById('scopeStepSlider').value = String(scopeState.step);
+                document.querySelectorAll('.step-pill-btn').forEach(b => b.classList.toggle('active', Number(b.dataset.step) === scopeState.step));
+                document.querySelectorAll('#coordModelBar .mol-btn').forEach(b => b.classList.toggle('active', b.dataset.cmodel === scopeState.model));
+                renderScopeNormal();
+                renderScopeCoord();
+            }
+
+            document.querySelectorAll('.step-pill-btn').forEach(b => {
+                b.addEventListener('click', () => {
+                    if (scopeState.playTimer) { clearInterval(scopeState.playTimer); scopeState.playTimer = null; }
+                    scopeState.step = Number(b.dataset.step);
+                    renderMicroscopeAll();
+                });
+            });
+            document.getElementById('scopeStepSlider').addEventListener('input', (e) => {
+                if (scopeState.playTimer) { clearInterval(scopeState.playTimer); scopeState.playTimer = null; }
+                scopeState.step = Number(e.target.value);
+                renderMicroscopeAll();
+            });
+            document.querySelectorAll('#coordModelBar .mol-btn').forEach(b => {
+                b.addEventListener('click', () => { scopeState.model = b.dataset.cmodel; renderMicroscopeAll(); });
+            });
+            document.getElementById('btnPlayScope').addEventListener('click', () => {
+                if (scopeState.playTimer) { clearInterval(scopeState.playTimer); scopeState.playTimer = null; }
+                scopeState.step = 1;
+                renderMicroscopeAll();
+                scopeState.playTimer = setInterval(() => {
+                    if (scopeState.step < 3) { scopeState.step += 1; renderMicroscopeAll(); }
+                    else { clearInterval(scopeState.playTimer); scopeState.playTimer = null; }
+                }, 1300);
+            });
+
+            /* =================================================================
+               9. PHẦN THẺ 3: THỬ THÁCH 6 CÂU HỎI TƯƠNG TÁC (LEWIS, CHO–NHẬN & PHÂN CỰC)
+               ================================================================= */
+            const quizState = { q1LonePairs: 0, selected: {}, checked: {} };
+
+            const MCQ_QUESTIONS = [
+                {
+                    id: 2,
+                    question: 'Tổng số cặp electron hóa trị chưa liên kết (cặp electron riêng) trong phân tử CO₂ (O=C=O) và phân tử Cl₂ (Cl–Cl) lần lượt là:',
+                    options: [
+                        'CO₂ có 2 cặp riêng; Cl₂ có 3 cặp riêng.',
+                        'CO₂ có 4 cặp riêng; Cl₂ có 6 cặp riêng.',
+                        'CO₂ có 0 cặp riêng; Cl₂ có 6 cặp riêng.',
+                        'CO₂ có 4 cặp riêng; Cl₂ có 2 cặp riêng.'
+                    ],
+                    correctIndex: 1,
+                    explanation: 'Trong CO₂, C dùng hết 4e (0 cặp riêng), mỗi O còn 2 cặp riêng → tổng 4 cặp riêng. Trong Cl₂, mỗi Cl còn 3 cặp riêng → tổng 6 cặp riêng.'
+                },
+                {
+                    id: 3,
+                    hasSvgH2OLewis: true,
+                    question: 'Quan sát hình biểu diễn phân tử nước (H₂O) dưới đây (gồm 2 gạch nối H–O–H và 2 cặp dấu chấm riêng trên nguyên tử O). Theo Bảng 12.1 SGK Hóa học 10, đây là dạng công thức nào?',
+                    options: ['Công thức electron', 'Công thức Lewis', 'Công thức cấu tạo', 'Công thức phân tử'],
+                    correctIndex: 1,
+                    explanation: 'Công thức Lewis thay mỗi cặp electron dùng chung bằng 1 gạch nối (–) đồng thời giữ nguyên tất cả các cặp electron hóa trị chưa liên kết dưới dạng cặp dấu chấm.'
+                },
+                {
+                    id: 4,
+                    question: 'Khi phân tử NH₃ kết hợp với ion H⁺ tạo thành ion ammonium (NH₄⁺), nguồn gốc của cặp electron dùng chung thứ tư là gì?',
+                    options: [
+                        'Nguyên tử N góp 1 electron và ion H⁺ góp 1 electron.',
+                        'Cả 2 electron đều xuất phát từ ion H⁺ đưa sang nguyên tử N.',
+                        'Cả 2 electron đều xuất phát từ cặp electron riêng của nguyên tử N đưa sang orbital trống (0e) của ion H⁺.',
+                        'Ion H⁺ nhận hẳn 1 electron từ N tạo liên kết ion.'
+                    ],
+                    correctIndex: 2,
+                    explanation: 'Ion H⁺ có 0 electron (còn orbital trống 1s), còn N trong NH₃ đã đủ 8e và còn 1 cặp electron riêng. Cả 2 electron đều xuất phát từ N tạo liên kết cho – nhận (N→H).'
+                },
+                {
+                    id: 5,
+                    question: 'Trong công thức cấu tạo tuân thủ quy tắc bát tử của hai phân tử CO và SO₂, chiều mũi tên biểu diễn liên kết cho – nhận đúng lần lượt là:',
+                    options: [
+                        'C→O trong CO và O→S trong SO₂.',
+                        'O→C trong CO và S→O trong SO₂.',
+                        'O→C trong CO và O→S trong SO₂.',
+                        'C→O trong CO và S→O trong SO₂.'
+                    ],
+                    correctIndex: 1,
+                    explanation: 'Trong CO, sau 2 cặp thường O đã đủ 8e còn C mới 6e nên O cho cặp e sang C (O→C). Trong SO₂, sau liên kết đôi O₁=S, S đã đủ 8e còn O₂ thiếu 2e nên S cho cặp e sang O₂ (O=S→O).'
+                },
+                {
+                    id: 6,
+                    question: 'Biết độ âm điện theo Pauling: χ(H) = 2,20; χ(Cl) = 3,16; χ(O) = 3,44. Trong phân tử HCl và phân tử H₂O, cặp electron dùng chung nằm ở vị trí nào và tạo điện tích từng phần ra sao?',
+                    options: [
+                        'Nằm chính giữa hai nguyên tử vì đều là liên kết cộng hóa trị giữa hai phi kim.',
+                        'Lệch về phía H trong cả HCl và H₂O vì H có kích thước nhỏ hơn; H mang δ⁻, còn Cl và O mang δ⁺.',
+                        'Lệch về phía Cl trong HCl (Δχ = 0,96) và lệch về phía O trong H₂O (Δχ = 1,24) vì Cl, O có độ âm điện lớn hơn H; Cl và O mang δ⁻, còn H mang δ⁺.',
+                        'Chuyển hẳn sang Cl và O tạo thành hợp chất ion hoàn toàn.'
+                    ],
+                    correctIndex: 2,
+                    explanation: 'Cả HCl (Δχ = 0,96 ≥ 0,4) và H₂O (Δχ = 1,24 ≥ 0,4) đều chứa liên kết cộng hóa trị phân cực. Do Cl và O có độ âm điện lớn hơn H nên hút cặp electron dùng chung lệch về phía mình, tạo đầu δ⁻ ở Cl, O và đầu δ⁺ ở H.'
+                }
+            ];
+
+            function buildQ1Svg(lpCount, locked) {
+                const ox = 160, oy = 95, h1x = 70, h1y = 158, h2x = 250, h2y = 158;
+                const angles = [-130, -50, -90, 90];
+                let dots = '';
+                for (let i = 0; i < lpCount; i++) {
+                    const rad = (angles[i] * Math.PI) / 180;
+                    const cx = ox + 42 * Math.cos(rad);
+                    const cy = oy + 42 * Math.sin(rad);
+                    const tx = -Math.sin(rad), ty = Math.cos(rad);
+                    dots += `
+                        <circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="13" fill="rgba(250,204,21,0.16)" stroke="#facc15" stroke-width="1.4"/>
+                        <circle cx="${(cx - tx * 7).toFixed(1)}" cy="${(cy - ty * 7).toFixed(1)}" r="5" fill="#fb7185" stroke="#fff" stroke-width="1.2"/>
+                        <circle cx="${(cx + tx * 7).toFixed(1)}" cy="${(cy + ty * 7).toFixed(1)}" r="5" fill="#fb7185" stroke="#fff" stroke-width="1.2"/>
+                    `;
+                }
+                const totalO = 4 + lpCount * 2;
+                const ringCol = totalO === 8 ? '#10b981' : (totalO > 8 ? '#fb7185' : '#f59e0b');
+                return `
+                    <svg id="q1FixSvg" viewBox="0 0 320 205" width="100%" style="max-width:320px;display:block;margin:0 auto;background:#0c1324;border-radius:10px;border:1px solid #334155;">
+                        <line x1="${ox - 20}" y1="${oy + 14}" x2="${h1x + 20}" y2="${h1y - 14}" stroke="#e2e8f0" stroke-width="4" stroke-linecap="round"/>
+                        <line x1="${ox + 20}" y1="${oy + 14}" x2="${h2x - 20}" y2="${h2y - 14}" stroke="#e2e8f0" stroke-width="4" stroke-linecap="round"/>
+                        <circle cx="${h1x}" cy="${h1y}" r="20" fill="#132238" stroke="#2dd4bf" stroke-width="2"/>
+                        <text x="${h1x}" y="${h1y + 6}" text-anchor="middle" fill="#fff" font-size="18" font-weight="800">H</text>
+                        <circle cx="${h2x}" cy="${h2y}" r="20" fill="#132238" stroke="#2dd4bf" stroke-width="2"/>
+                        <text x="${h2x}" y="${h2y + 6}" text-anchor="middle" fill="#fff" font-size="18" font-weight="800">H</text>
+                        <g id="q1ClickAtomO" style="cursor:${locked ? 'default' : 'pointer'};">
+                            <circle cx="${ox}" cy="${oy}" r="24" fill="#1e1b2e" stroke="${ringCol}" stroke-width="2.6"/>
+                            <text x="${ox}" y="${oy + 7}" text-anchor="middle" fill="#fff" font-size="20" font-weight="900">O</text>
+                        </g>
+                        ${dots}
+                        <text x="160" y="192" text-anchor="middle" fill="#94a3b8" font-size="11.2" font-weight="700">
+                            ${locked ? 'Đã chốt kết quả câu 1' : 'Bấm trực tiếp vào nguyên tử O hoặc dùng nút bên cạnh'}
+                        </text>
+                    </svg>
+                `;
+            }
+
+            function buildQ3SampleSvg() {
+                const ox = 140, oy = 74, h1x = 64, h1y = 128, h2x = 216, h2y = 128;
+                return `
+                    <svg viewBox="0 0 280 160" width="240" height="138" style="display:block;margin:0 auto 12px;background:#0c1324;border-radius:10px;border:1px solid #334155;">
+                        <line x1="122" y1="86" x2="82" y2="115" stroke="#e2e8f0" stroke-width="4" stroke-linecap="round"/>
+                        <line x1="158" y1="86" x2="198" y2="115" stroke="#e2e8f0" stroke-width="4" stroke-linecap="round"/>
+                        <circle cx="${h1x}" cy="${h1y}" r="18" fill="#132238" stroke="#2dd4bf" stroke-width="2"/>
+                        <text x="${h1x}" y="${h1y + 6}" text-anchor="middle" fill="#fff" font-size="17" font-weight="800">H</text>
+                        <circle cx="${h2x}" cy="${h2y}" r="18" fill="#132238" stroke="#2dd4bf" stroke-width="2"/>
+                        <text x="${h2x}" y="${h2y + 6}" text-anchor="middle" fill="#fff" font-size="17" font-weight="800">H</text>
+                        <circle cx="${ox}" cy="${oy}" r="21" fill="#1e1b2e" stroke="#fb7185" stroke-width="2.2"/>
+                        <text x="${ox}" y="${oy + 7}" text-anchor="middle" fill="#fff" font-size="19" font-weight="900">O</text>
+                        <circle cx="110" cy="48" r="4.8" fill="#facc15"/><circle cx="119" cy="40" r="4.8" fill="#facc15"/>
+                        <circle cx="161" cy="40" r="4.8" fill="#facc15"/><circle cx="170" cy="48" r="4.8" fill="#facc15"/>
+                    </svg>
+                `;
+            }
+
+            function renderQuiz() {
+                const listEl = document.getElementById('quizList');
+                listEl.innerHTML = '';
+
+                const q1Checked = quizState.checked[1] !== undefined;
+                const q1Ok = quizState.checked[1] === true;
+                const q1TotalO = 4 + quizState.q1LonePairs * 2;
+
+                const card1 = document.createElement('div');
+                card1.className = `quiz-card ${q1Checked ? (q1Ok ? 'q-correct' : 'q-wrong') : ''}`;
+                card1.innerHTML = `
+                    <div class="quiz-q-head">
+                        <span class="q-badge">Câu 1 – Sửa lỗi trực tiếp</span>
+                        Công thức Lewis của phân tử nước (H₂O) dưới đây đang bị viết thiếu các cặp electron riêng trên nguyên tử Oxygen (O). Hãy bổ sung đúng số cặp electron riêng còn thiếu để O đạt quy tắc bát tử (8e)!
+                    </div>
+                    <div class="q1-interactive-wrap">
+                        <div>${buildQ1Svg(quizState.q1LonePairs, q1Checked)}</div>
+                        <div style="display:flex;flex-direction:column;gap:10px;">
+                            <div style="background:#111827;border:1px solid #334155;border-radius:10px;padding:11px 13px;font-size:0.89rem;">
+                                <div>Số cặp e riêng đang đặt trên O: <strong style="color:#fde047;font-size:1.05rem;">${quizState.q1LonePairs} cặp</strong> (${quizState.q1LonePairs * 2}e riêng)</div>
+                                <div style="margin-top:4px;">Tổng electron quanh O: <strong>${quizState.q1LonePairs * 2}e riêng + 4e chung = ${q1TotalO} / 8e</strong></div>
+                            </div>
+                            <div style="display:flex;flex-wrap:wrap;gap:8px;">
+                                <button id="q1AddLp" class="btn btn-amber" type="button" ${q1Checked || quizState.q1LonePairs >= 4 ? 'disabled' : ''}>+ Thêm 1 cặp e riêng lên O</button>
+                                <button id="q1SubLp" class="btn" type="button" ${q1Checked || quizState.q1LonePairs <= 0 ? 'disabled' : ''}>− Bớt 1 cặp</button>
+                            </div>
+                            <div>
+                                <button id="q1CheckBtn" class="btn btn-emerald" type="button" ${q1Checked ? 'disabled' : ''}>Kiểm tra câu 1</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="q-explain ${q1Checked ? `visible ${q1Ok ? 'ok' : 'err'}` : ''}">
+                        <strong>${q1Ok ? '✓ Chính xác!' : '✕ Chưa chính xác.'}</strong> Nguyên tử O có 6 electron hóa trị; sau khi góp 2e tạo 2 liên kết đơn với 2 nguyên tử H (4e dùng chung), O còn dư 4e = <strong>2 cặp electron riêng</strong> (4e riêng + 4e chung = 8e).
+                    </div>
+                `;
+                listEl.appendChild(card1);
+
+                const q1AtomO = card1.querySelector('#q1ClickAtomO');
+                if (q1AtomO && !q1Checked) {
+                    q1AtomO.addEventListener('click', () => { quizState.q1LonePairs = (quizState.q1LonePairs + 1) % 5; renderQuiz(); });
+                }
+                card1.querySelector('#q1AddLp').addEventListener('click', () => { if (quizState.q1LonePairs < 4) { quizState.q1LonePairs++; renderQuiz(); } });
+                card1.querySelector('#q1SubLp').addEventListener('click', () => { if (quizState.q1LonePairs > 0) { quizState.q1LonePairs--; renderQuiz(); } });
+                card1.querySelector('#q1CheckBtn').addEventListener('click', () => { quizState.checked[1] = (quizState.q1LonePairs === 2); renderQuiz(); });
+
+                const letters = ['A', 'B', 'C', 'D'];
+                MCQ_QUESTIONS.forEach(q => {
+                    const sel = quizState.selected[q.id];
+                    const isChecked = quizState.checked[q.id] !== undefined;
+                    const isOk = quizState.checked[q.id] === true;
+
+                    const card = document.createElement('div');
+                    card.className = `quiz-card ${isChecked ? (isOk ? 'q-correct' : 'q-wrong') : ''}`;
+
+                    const optsMarkup = q.options.map((text, idx) => {
+                        let cls = 'q-opt';
+                        if (isChecked) {
+                            if (idx === q.correctIndex) cls += ' correct';
+                            else if (idx === sel && sel !== q.correctIndex) cls += ' wrong';
+                        } else if (sel === idx) cls += ' selected';
+                        return `
+                            <button type="button" class="${cls}" data-qid="${q.id}" data-oid="${idx}" ${isChecked ? 'disabled' : ''}>
+                                <strong>${letters[idx]}.</strong> ${text}
+                            </button>
+                        `;
+                    }).join('');
+
+                    card.innerHTML = `
+                        <div class="quiz-q-head"><span class="q-badge">Câu ${q.id}</span>${q.question}</div>
+                        ${q.hasSvgH2OLewis ? buildQ3SampleSvg() : ''}
+                        <div class="q-opts-grid">${optsMarkup}</div>
+                        <div>
+                            <button type="button" class="btn btn-emerald q-check-btn" data-qid="${q.id}" ${isChecked || sel === undefined ? 'disabled' : ''}>Kiểm tra câu ${q.id}</button>
+                        </div>
+                        <div class="q-explain ${isChecked ? `visible ${isOk ? 'ok' : 'err'}` : ''}">
+                            <strong>${isOk ? '✓ Chính xác!' : '✕ Chưa chính xác.'}</strong> ${q.explanation}
+                        </div>
+                    `;
+                    listEl.appendChild(card);
+                });
+
+                listEl.querySelectorAll('.q-opt:not(:disabled)').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        quizState.selected[Number(btn.dataset.qid)] = Number(btn.dataset.oid);
+                        renderQuiz();
+                    });
+                });
+                listEl.querySelectorAll('.q-check-btn:not(:disabled)').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const qid = Number(btn.dataset.qid);
+                        const qObj = MCQ_QUESTIONS.find(item => item.id === qid);
+                        quizState.checked[qid] = (quizState.selected[qid] === qObj.correctIndex);
+                        renderQuiz();
+                    });
+                });
+
+                const doneCount = Object.keys(quizState.checked).length;
+                const scoreCount = Object.values(quizState.checked).filter(Boolean).length;
+                document.getElementById('quizDoneText').textContent = `${doneCount} / 6`;
+                document.getElementById('quizScoreText').textContent = `${scoreCount} / 6`;
+                document.getElementById('quizProgressFill').style.width = `${Math.round((doneCount / 6) * 100)}%`;
+
+                const banner = document.getElementById('quizFinalBanner');
+                if (doneCount === 6) {
+                    banner.classList.add('visible');
+                    const titleEl = document.getElementById('quizFinalTitle');
+                    const descEl = document.getElementById('quizFinalDesc');
+                    if (scoreCount === 6) {
+                        titleEl.textContent = `Hoàn thành xuất sắc: ${scoreCount} / 6 điểm tuyệt đối!`;
+                        descEl.textContent = 'Bạn đã nắm vững cách viết công thức Lewis, chiều mũi tên liên kết cho – nhận và bản chất sự lệch cặp electron dùng chung theo độ âm điện.';
+                    } else if (scoreCount >= 4) {
+                        titleEl.textContent = `Kết quả rất tốt: ${scoreCount} / 6 câu đúng!`;
+                        descEl.textContent = 'Hãy xem kỹ giải thích ở những câu còn nhầm lẫn và kiểm chứng lại trên sân khấu SVG ở Thẻ 1 nhé.';
+                    } else {
+                        titleEl.textContent = `Kết quả: ${scoreCount} / 6 câu đúng – Cần ôn tập thêm!`;
+                        descEl.textContent = 'Hãy thực hành thêm với 14 phân tử ở Thẻ 1 và Kính hiển vi so sánh ở Thẻ 2 rồi làm lại thử thách này.';
+                    }
+                } else {
+                    banner.classList.remove('visible');
+                }
+            }
+
+            document.getElementById('btnResetQuiz').addEventListener('click', () => {
+                quizState.q1LonePairs = 0;
+                quizState.selected = {};
+                quizState.checked = {};
+                renderQuiz();
+            });
+
+            /* =================================================================
+               10. KHỞI TẠO TOÀN BỘ ỨNG DỤNG KHI TẢI XONG TRANG
+               ================================================================= */
+            window.onload = function () {
+                initMoleculeButtons();
+                selectMolecule('HCl'); // Khởi đầu với HCl để giáo viên và học sinh thấy ngay sự lệch cặp e chung
+                renderMicroscopeAll();
+                renderQuiz();
+            };
+        })();
+    </script>
+</body>
+</html>

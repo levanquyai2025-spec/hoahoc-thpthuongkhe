@@ -1,0 +1,3522 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Phòng thí nghiệm ảo Nhiệt lượng kế &amp; Giản đồ Năng lượng Enthalpy – Hóa học 10</title>
+    <style>
+        /* =====================================================================
+           1. HỆ THỐNG BIẾN MÀU CHẾ ĐỘ TỐI (MẶC ĐỊNH) & CHẾ ĐỘ SÁNG (LIGHT MODE)
+           Đồng bộ 100% giữa giao diện CSS, buồng nhiệt lượng kế Canvas và SVG
+           ===================================================================== */
+        :root {
+            --bg-body: #090e1c;
+            --bg-header: rgba(11, 17, 33, 0.96);
+            --bg-panel: #111b31;
+            --bg-card: #182542;
+            --bg-card-alt: #0d1527;
+            --bg-hover: #21345c;
+            --border-subtle: #283a61;
+            --border-strong: #415c92;
+
+            --text-primary: #f8fafc;
+            --text-secondary: #cbd5e1;
+            --text-muted: #94a3b8;
+
+            /* Quy ước màu khoa học nhất quán toàn ứng dụng:
+               Đỏ cam = Phản ứng tỏa nhiệt / Nhiệt phóng ra môi trường (ΔrH°₂₉₈ < 0)
+               Xanh băng = Phản ứng thu nhiệt / Nhiệt hút vào hệ (ΔrH°₂₉₈ > 0) */
+            --exo-color: #f97316;
+            --exo-strong: #ef4444;
+            --exo-soft: rgba(249, 115, 22, 0.16);
+
+            --endo-color: #38bdf8;
+            --endo-strong: #0284c7;
+            --endo-soft: rgba(56, 189, 248, 0.16);
+
+            --success: #10b981;
+            --success-soft: rgba(16, 185, 129, 0.16);
+            --warning: #fbbf24;
+            --warning-soft: rgba(251, 191, 36, 0.16);
+            --danger: #f43f5e;
+            --danger-soft: rgba(244, 63, 94, 0.16);
+
+            --stage-bg: #0c1425;
+            --dock-bg: rgba(11, 17, 33, 0.95);
+            --shadow-card: 0 10px 28px rgba(0, 0, 0, 0.44);
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+        }
+
+        [data-theme="light"] {
+            --bg-body: #ebf1f8;
+            --bg-header: rgba(255, 255, 255, 0.97);
+            --bg-panel: #ffffff;
+            --bg-card: #f4f8fd;
+            --bg-card-alt: #e9f0f9;
+            --bg-hover: #dde8f6;
+            --border-subtle: #cbd5e1;
+            --border-strong: #94a3b8;
+
+            --text-primary: #0f172a;
+            --text-secondary: #334155;
+            --text-muted: #64748b;
+
+            --exo-color: #dc2626;
+            --exo-strong: #b91c1c;
+            --exo-soft: rgba(220, 38, 38, 0.11);
+
+            --endo-color: #0284c7;
+            --endo-strong: #0369a1;
+            --endo-soft: rgba(2, 132, 199, 0.12);
+
+            --success: #059669;
+            --success-soft: rgba(5, 150, 105, 0.12);
+            --warning: #b45309;
+            --warning-soft: rgba(180, 83, 9, 0.13);
+            --danger: #e11d48;
+            --danger-soft: rgba(225, 29, 72, 0.12);
+
+            --stage-bg: #f3f7fd;
+            --dock-bg: rgba(255, 255, 255, 0.96);
+            --shadow-card: 0 8px 24px rgba(15, 23, 42, 0.08);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html, body {
+            width: 100%;
+            min-height: 100vh;
+            background: var(--bg-body);
+            color: var(--text-primary);
+            font-family: 'Segoe UI', system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
+            line-height: 1.55;
+            overflow-x: hidden;
+            transition: background-color 0.25s ease, color 0.25s ease;
+        }
+
+        /* =====================================================================
+           2. THANH TIÊU ĐỀ TOÀN CỤC (HEADER) & 5 THẺ CHỨC NĂNG
+           ===================================================================== */
+        .app-header {
+            position: sticky;
+            top: 0;
+            z-index: 80;
+            background: var(--bg-header);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border-subtle);
+            padding: 10px 18px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+        }
+
+        .header-inner {
+            max-width: 1480px;
+            margin: 0 auto;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .brand-logo {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, rgba(249, 115, 22, 0.28), rgba(56, 189, 248, 0.28));
+            border: 1.5px solid var(--exo-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 900;
+            font-size: 0.85rem;
+            color: var(--text-primary);
+            flex-shrink: 0;
+        }
+
+        .brand-title {
+            font-size: clamp(0.95rem, 1.35vw, 1.15rem);
+            font-weight: 800;
+            color: var(--text-primary);
+            line-height: 1.25;
+        }
+
+        .brand-sub {
+            font-size: 0.76rem;
+            color: var(--text-muted);
+        }
+
+        .nav-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .tab-btn {
+            appearance: none;
+            background: var(--bg-card);
+            color: var(--text-secondary);
+            border: 1px solid var(--border-subtle);
+            border-radius: 10px;
+            padding: 8px 12px;
+            font-size: 0.83rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.18s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .tab-btn:hover {
+            border-color: var(--endo-color);
+            color: var(--text-primary);
+            background: var(--bg-hover);
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(135deg, #ea580c, #0284c7);
+            border-color: #38bdf8;
+            color: #ffffff;
+            box-shadow: 0 3px 12px rgba(2, 132, 199, 0.32);
+        }
+
+        .tab-num {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.22);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.74rem;
+            font-weight: 800;
+        }
+
+        .header-tools {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .tool-btn {
+            appearance: none;
+            background: var(--bg-card);
+            color: var(--text-primary);
+            border: 1.5px solid var(--border-strong);
+            border-radius: 999px;
+            padding: 7px 13px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.16s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            white-space: nowrap;
+        }
+
+        .tool-btn:hover {
+            border-color: var(--endo-color);
+            background: var(--bg-hover);
+            transform: translateY(-1px);
+        }
+
+        /* =====================================================================
+           3. KHUNG CHUNG, PHÓNG TO TOÀN MÀN HÌNH 2 LỚP & THANH ĐIỀU KHIỂN NỔI
+           ===================================================================== */
+        .main-shell {
+            max-width: 1480px;
+            margin: 0 auto;
+            padding: 15px 18px 36px;
+        }
+
+        .tab-panel {
+            display: none;
+            animation: fadeUp 0.22s ease;
+        }
+
+        .tab-panel.active {
+            display: block;
+        }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .panel-box {
+            background: var(--bg-panel);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-card);
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .panel-header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 10px 15px;
+            border-bottom: 1px solid var(--border-subtle);
+            background: var(--bg-card);
+            flex-shrink: 0;
+        }
+
+        .panel-heading {
+            font-size: 0.95rem;
+            font-weight: 800;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .fs-btn {
+            appearance: none;
+            background: var(--bg-panel);
+            color: var(--text-primary);
+            border: 1.5px solid var(--border-strong);
+            border-radius: 8px;
+            padding: 6px 11px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.16s ease;
+            white-space: nowrap;
+        }
+
+        .fs-btn:hover {
+            border-color: var(--endo-color);
+            background: var(--endo-soft);
+            color: var(--endo-strong);
+        }
+
+        :root:not([data-theme="light"]) .fs-btn:hover {
+            color: #e0f2fe;
+        }
+
+        /* Cơ chế Phóng to toàn màn hình 2 lớp */
+        .panel-box.pseudo-fullscreen,
+        .panel-box:fullscreen {
+            position: fixed !important;
+            inset: 0 !important;
+            z-index: 9999 !important;
+            width: 100vw !important;
+            height: 100vh !important;
+            max-width: none !important;
+            max-height: none !important;
+            border-radius: 0 !important;
+            border: none !important;
+            margin: 0 !important;
+            background: var(--bg-panel) !important;
+            overflow-y: auto !important;
+        }
+
+        .panel-box.is-fs > .panel-header .fs-btn {
+            background: var(--danger);
+            border-color: var(--danger);
+            color: #ffffff;
+        }
+
+        /* Thanh điều khiển nổi (Floating Dock) khi phóng to toàn màn hình */
+        .floating-dock-wrap {
+            display: none;
+            position: fixed;
+            bottom: 12px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 10030;
+            max-width: calc(100vw - 24px);
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .panel-box.is-fs > .floating-dock-wrap {
+            display: flex;
+        }
+
+        .dock-toggle-pill {
+            appearance: none;
+            background: var(--dock-bg);
+            color: var(--text-primary);
+            border: 1px solid var(--border-strong);
+            border-radius: 999px;
+            padding: 4px 13px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+        }
+
+        .floating-dock {
+            background: var(--dock-bg);
+            backdrop-filter: blur(12px);
+            border: 1.5px solid var(--border-strong);
+            border-radius: 14px;
+            padding: 9px 13px;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .floating-dock.collapsed {
+            display: none;
+        }
+
+        /* Nút bấm, Badge & Input */
+        .btn {
+            appearance: none;
+            background: var(--bg-card);
+            color: var(--text-primary);
+            border: 1.5px solid var(--border-strong);
+            border-radius: 9px;
+            padding: 8px 12px;
+            font-size: 0.83rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.16s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .btn:hover:not(:disabled) {
+            border-color: var(--endo-color);
+            background: var(--bg-hover);
+            transform: translateY(-1px);
+        }
+
+        .btn:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn.active,
+        .btn-primary {
+            background: linear-gradient(135deg, #0284c7, #2563eb);
+            border-color: #38bdf8;
+            color: #ffffff;
+        }
+
+        .btn-exo {
+            border-color: rgba(249, 115, 22, 0.55);
+        }
+        .btn-exo.active,
+        .btn-exo-solid {
+            background: linear-gradient(135deg, #dc2626, #f97316);
+            border-color: #fdba74;
+            color: #ffffff;
+        }
+
+        .btn-endo {
+            border-color: rgba(56, 189, 248, 0.55);
+        }
+        .btn-endo.active,
+        .btn-endo-solid {
+            background: linear-gradient(135deg, #0369a1, #0ea5e9);
+            border-color: #7dd3fc;
+            color: #ffffff;
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #059669, #10b981);
+            border-color: #34d399;
+            color: #ffffff;
+        }
+
+        .btn-danger-soft {
+            background: var(--danger-soft);
+            border-color: var(--danger);
+            color: var(--danger);
+        }
+
+        .val-badge {
+            background: var(--endo-soft);
+            border: 1px solid var(--endo-color);
+            color: var(--endo-color);
+            padding: 3px 10px;
+            border-radius: 999px;
+            font-size: 0.81rem;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+
+        .val-badge.exo {
+            background: var(--exo-soft);
+            border-color: var(--exo-color);
+            color: var(--exo-color);
+        }
+
+        .val-badge.ok {
+            background: var(--success-soft);
+            border-color: var(--success);
+            color: var(--success);
+        }
+
+        .chk-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            font-size: 0.83rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            cursor: pointer;
+            user-select: none;
+            background: var(--bg-card);
+            border: 1.5px solid var(--border-strong);
+            padding: 6px 12px;
+            border-radius: 9px;
+        }
+
+        .chk-label input {
+            accent-color: var(--exo-color);
+            width: 16px;
+            height: 16px;
+            cursor: pointer;
+        }
+
+        .toolbar-strip {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            background: var(--bg-card-alt);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            padding: 9px 13px;
+        }
+
+        .btn-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            align-items: center;
+        }
+
+        .canvas-stage {
+            position: relative;
+            width: 100%;
+            background: var(--stage-bg);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            overflow: hidden;
+        }
+
+        .canvas-stage canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        /* =====================================================================
+           4. THẺ 1: NHIỆT LƯỢNG KẾ 2D + GIẢN ĐỒ ENTHALPY ĐỒNG BỘ
+           ===================================================================== */
+        .t1-body {
+            padding: 12px 14px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            flex: 1;
+        }
+
+        .exp-selector-groups {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px 14px;
+        }
+
+        .group-tag {
+            font-size: 0.75rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            padding: 3px 8px;
+            border-radius: 6px;
+        }
+
+        .group-tag.exo {
+            background: var(--exo-soft);
+            color: var(--exo-color);
+            border: 1px solid var(--exo-color);
+        }
+
+        .group-tag.endo {
+            background: var(--endo-soft);
+            color: var(--endo-color);
+            border: 1px solid var(--endo-color);
+        }
+
+        .t1-split {
+            display: grid;
+            grid-template-columns: 1.04fr 0.96fr;
+            gap: 14px;
+            align-items: stretch;
+            flex: 1;
+        }
+
+        .sub-body {
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            flex: 1;
+        }
+
+        .calorimeter-stage {
+            height: 410px;
+            touch-action: none;
+        }
+
+        .mini-chart-stage {
+            height: 118px;
+        }
+
+        #panel-t1-dual.is-fs .calorimeter-stage {
+            height: calc(100vh - 365px);
+            min-height: 360px;
+        }
+
+        #panel-t1-left.is-fs .calorimeter-stage {
+            height: calc(100vh - 300px);
+            min-height: 420px;
+        }
+
+        .svg-enthalpy-wrap {
+            background: var(--stage-bg);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            padding: 10px;
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #enthalpySvg {
+            width: 100%;
+            height: auto;
+            min-height: 375px;
+            display: block;
+            user-select: none;
+        }
+
+        #panel-t1-right.is-fs #enthalpySvg {
+            max-height: calc(100vh - 235px);
+        }
+
+        .chain-box {
+            border-radius: 11px;
+            padding: 11px 14px;
+            font-size: 0.87rem;
+            line-height: 1.6;
+            font-weight: 700;
+            border-left: 5px solid var(--exo-color);
+            background: var(--exo-soft);
+            color: var(--text-primary);
+        }
+
+        .chain-box.endo {
+            border-left-color: var(--endo-color);
+            background: var(--endo-soft);
+        }
+
+        .eq-pill-box {
+            background: var(--bg-card-alt);
+            border: 1px solid var(--border-subtle);
+            border-radius: 10px;
+            padding: 9px 12px;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        .eq-pill-box strong {
+            color: var(--text-primary);
+        }
+
+        /* =====================================================================
+           5. THẺ 2: PHÁ BẪY NGƯỢC DẤU & ĐỐI SÁNH ĐỐT CHÁY / NUNG VÔI
+           ===================================================================== */
+        .t2-body {
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        .perspective-box {
+            background: var(--bg-card-alt);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            padding: 15px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .two-view-grid {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            gap: 14px;
+            align-items: stretch;
+        }
+
+        .view-card {
+            background: var(--bg-panel);
+            border: 1.5px solid var(--border-subtle);
+            border-radius: 12px;
+            padding: 14px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            font-size: 0.88rem;
+            color: var(--text-secondary);
+        }
+
+        .view-card.env { border-top: 4px solid var(--warning); }
+        .view-card.sys-exo { border-top: 4px solid var(--exo-color); }
+        .view-card.sys-endo { border-top: 4px solid var(--endo-color); }
+
+        .view-card h3 {
+            font-size: 0.96rem;
+            color: var(--text-primary);
+        }
+
+        .vs-circle {
+            align-self: center;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #ea580c, #0284c7);
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 900;
+            font-size: 0.95rem;
+        }
+
+        .life-compare-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        .life-card {
+            background: var(--bg-card-alt);
+            border: 1.5px solid var(--border-subtle);
+            border-radius: 12px;
+            padding: 13px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .life-canvas-stage {
+            height: 270px;
+        }
+
+        #panel-t2.is-fs .life-canvas-stage {
+            height: 340px;
+        }
+
+        /* =====================================================================
+           6. THẺ 3: XƯỞNG TỰ ĐỌC & DỰNG GIẢN ĐỒ ENTHALPY (4 BÀI TẬP)
+           ===================================================================== */
+        .t3-body {
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .t3-workspace {
+            display: grid;
+            grid-template-columns: 1.25fr 1fr;
+            gap: 16px;
+            align-items: stretch;
+        }
+
+        .builder-svg-box {
+            background: var(--stage-bg);
+            border: 1.5px solid var(--border-subtle);
+            border-radius: 12px;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        #builderSvg {
+            width: 100%;
+            height: auto;
+            min-height: 360px;
+            display: block;
+            touch-action: none;
+            user-select: none;
+        }
+
+        .builder-controls {
+            background: var(--bg-card-alt);
+            border: 1px solid var(--border-subtle);
+            border-radius: 12px;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            gap: 13px;
+        }
+
+        .q-group {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+
+        .q-group-label {
+            font-size: 0.87rem;
+            font-weight: 800;
+            color: var(--text-primary);
+        }
+
+        .choice-pair {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .builder-fb {
+            display: none;
+            padding: 11px 14px;
+            border-radius: 10px;
+            font-size: 0.86rem;
+            line-height: 1.58;
+            font-weight: 600;
+        }
+
+        .builder-fb.visible { display: block; }
+        .builder-fb.ok { background: var(--success-soft); border-left: 4px solid var(--success); color: var(--text-primary); }
+        .builder-fb.err { background: var(--danger-soft); border-left: 4px solid var(--danger); color: var(--text-primary); }
+
+        /* =====================================================================
+           7. THẺ 4: KIỂM TRA NHANH 6 CÂU HỎI TƯƠNG TÁC
+           ===================================================================== */
+        .t4-body {
+            padding: 16px 18px 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .quiz-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 13px;
+        }
+
+        .quiz-card {
+            background: var(--bg-card-alt);
+            border: 1.5px solid var(--border-subtle);
+            border-radius: 12px;
+            padding: 15px 16px;
+            transition: border-color 0.2s ease;
+        }
+
+        .quiz-card.ok { border-color: var(--success); }
+        .quiz-card.err { border-color: var(--danger); }
+
+        .quiz-q {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 10px;
+        }
+
+        .q-tag {
+            display: inline-block;
+            background: var(--endo-soft);
+            color: var(--endo-color);
+            border: 1px solid var(--endo-color);
+            border-radius: 6px;
+            padding: 1px 8px;
+            font-size: 0.78rem;
+            font-weight: 800;
+            margin-right: 8px;
+        }
+
+        .quiz-opts {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 9px;
+        }
+
+        .quiz-opt-btn {
+            appearance: none;
+            text-align: left;
+            background: var(--bg-panel);
+            color: var(--text-secondary);
+            border: 1.5px solid var(--border-subtle);
+            border-radius: 9px;
+            padding: 10px 13px;
+            font-size: 0.89rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.16s ease;
+        }
+
+        .quiz-opt-btn:hover:not(:disabled) {
+            border-color: var(--endo-color);
+            color: var(--text-primary);
+            background: var(--bg-hover);
+        }
+
+        .quiz-opt-btn.opt-ok { border-color: var(--success); background: var(--success-soft); color: var(--text-primary); }
+        .quiz-opt-btn.opt-err { border-color: var(--danger); background: var(--danger-soft); color: var(--text-primary); }
+
+        .quiz-explain {
+            display: none;
+            margin-top: 10px;
+            padding: 10px 13px;
+            border-radius: 9px;
+            font-size: 0.86rem;
+            line-height: 1.56;
+        }
+
+        .quiz-explain.visible { display: block; }
+        .quiz-explain.ok { background: var(--success-soft); border-left: 4px solid var(--success); color: var(--text-primary); }
+        .quiz-explain.err { background: var(--danger-soft); border-left: 4px solid var(--danger); color: var(--text-primary); }
+
+        .quiz-summary {
+            display: none;
+            padding: 15px;
+            border-radius: 12px;
+            background: var(--success-soft);
+            border: 1.5px solid var(--success);
+            text-align: center;
+            font-weight: 800;
+        }
+
+        .quiz-summary.visible { display: block; }
+
+        /* =====================================================================
+           8. THẺ 5: HƯỚNG DẪN SỬ DỤNG CHI TIẾT
+           ===================================================================== */
+        .guide-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .guide-toc {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+            background: var(--bg-panel);
+            border: 1px solid var(--border-subtle);
+            border-radius: 12px;
+            padding: 12px 15px;
+        }
+
+        .toc-btn {
+            appearance: none;
+            background: var(--bg-card);
+            color: var(--text-primary);
+            border: 1px solid var(--border-strong);
+            border-radius: 999px;
+            padding: 6px 13px;
+            font-size: 0.83rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.16s ease;
+        }
+
+        .toc-btn:hover {
+            border-color: var(--endo-color);
+            background: var(--endo-soft);
+            color: var(--endo-color);
+        }
+
+        .guide-card {
+            background: var(--bg-panel);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
+            padding: 18px 20px;
+            box-shadow: var(--shadow-card);
+            scroll-margin-top: 84px;
+        }
+
+        .guide-title {
+            font-size: 1.04rem;
+            font-weight: 800;
+            color: var(--endo-color);
+            margin-bottom: 12px;
+        }
+
+        .guide-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.87rem;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .guide-table th, .guide-table td {
+            border: 1px solid var(--border-subtle);
+            padding: 10px 12px;
+            text-align: left;
+            vertical-align: top;
+        }
+
+        .guide-table th { background: var(--bg-card); color: var(--text-primary); font-weight: 800; }
+        .guide-table td { background: var(--bg-card-alt); color: var(--text-secondary); }
+
+        .scenario-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 12px;
+        }
+
+        .scenario-card {
+            background: var(--bg-card-alt);
+            border: 1px solid var(--border-subtle);
+            border-left: 4px solid var(--exo-color);
+            border-radius: 11px;
+            padding: 13px 14px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 10px;
+            font-size: 0.86rem;
+            color: var(--text-secondary);
+        }
+
+        .scenario-card h4 { color: var(--text-primary); font-size: 0.92rem; margin-bottom: 4px; }
+
+        .legend-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .legend-card {
+            background: var(--bg-card-alt);
+            border: 1px solid var(--border-subtle);
+            border-radius: 10px;
+            padding: 10px 12px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.84rem;
+        }
+
+        .swatch {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .kbd {
+            display: inline-block;
+            background: var(--bg-card);
+            border: 1.5px solid var(--border-strong);
+            border-radius: 6px;
+            padding: 2px 8px;
+            font-family: Consolas, monospace;
+            font-size: 0.84rem;
+            font-weight: 800;
+            color: var(--endo-color);
+        }
+
+        /* =====================================================================
+           9. ĐÁP ỨNG ĐA THIẾT BỊ (MOBILE, TABLET, MÁY CHIẾU)
+           ===================================================================== */
+        @media (max-width: 1100px) {
+            .t1-split,
+            .two-view-grid,
+            .life-compare-grid,
+            .t3-workspace {
+                grid-template-columns: 1fr;
+            }
+            .vs-circle { margin: 0 auto; }
+            .calorimeter-stage { height: 380px; }
+        }
+
+        @media (max-width: 680px) {
+            .main-shell { padding: 10px 10px 28px; }
+            .choice-pair { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ===================================================================
+         THANH TIÊU ĐỀ TOÀN CỤC (HEADER)
+         =================================================================== -->
+    <header class="app-header">
+        <div class="header-inner">
+            <div class="brand">
+                <div class="brand-logo" aria-hidden="true">ΔrH°</div>
+                <div>
+                    <h1 class="brand-title">Phòng thí nghiệm ảo Nhiệt lượng kế &amp; Giản đồ Năng lượng Enthalpy</h1>
+                    <p class="brand-sub">Phản ứng Tỏa nhiệt – Thu nhiệt • Hóa học lớp 10 (GDPT 2018 – SGK Kết nối tri thức, Trang 81–84, Hình 17.1, 17.2)</p>
+                </div>
+            </div>
+
+            <nav class="nav-tabs" role="tablist" aria-label="Điều hướng 5 thẻ chức năng">
+                <button class="tab-btn active" type="button" role="tab" aria-selected="true" data-tab="tab1">
+                    <span class="tab-num">1</span> Nhiệt lượng kế &amp; Enthalpy
+                </button>
+                <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="tab2">
+                    <span class="tab-num">2</span> Phá bẫy Ngược dấu
+                </button>
+                <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="tab3">
+                    <span class="tab-num">3</span> Xưởng Dựng Giản đồ
+                </button>
+                <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="tab4">
+                    <span class="tab-num">4</span> Kiểm tra (6 câu)
+                </button>
+                <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="tab5">
+                    <span class="tab-num">5</span> Hướng dẫn sử dụng
+                </button>
+            </nav>
+
+            <div class="header-tools">
+                <button id="btnThemeToggle" class="tool-btn" type="button" title="Chuyển chế độ Sáng / Tối (Phím T)">🌙 Tối</button>
+                <button id="btnAppFullscreen" class="tool-btn" type="button" title="Toàn màn hình toàn ứng dụng">⛶ Toàn màn hình</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="main-shell">
+
+        <!-- ===============================================================
+             THẺ 1: PHÒNG THÍ NGHIỆM NHIỆT LƯỢNG KẾ & GIẢN ĐỒ ENTHALPY ĐỒNG BỘ
+             =============================================================== -->
+        <section id="tab1" class="tab-panel active" role="tabpanel">
+            <div id="panel-t1-dual" class="panel-box">
+                <div class="panel-header">
+                    <div class="panel-heading">Phòng thí nghiệm Nhiệt lượng kế &amp; Giản đồ Bậc thang Enthalpy Đồng bộ (Hình 17.1, 17.2)</div>
+                    <button class="fs-btn" type="button" data-fs-target="panel-t1-dual">⛶ Phóng to cả 2 khung song song</button>
+                </div>
+
+                <div class="t1-body">
+                    <!-- Thanh chọn 5 thí nghiệm phân nhóm Tỏa nhiệt / Thu nhiệt -->
+                    <div class="toolbar-strip">
+                        <div class="exp-selector-groups" role="group" aria-label="Chọn 5 thí nghiệm trong nhiệt lượng kế">
+                            <span class="group-tag exo">🔥 Tỏa nhiệt (ΔrH°₂₉₈ &lt; 0)</span>
+                            <div class="btn-row">
+                                <button class="btn btn-exo active" type="button" data-exp="cao">1. CaO rắn + H₂O (Tôi vôi)</button>
+                                <button class="btn btn-exo" type="button" data-exp="hcl_naoh">2. HCl + NaOH (Trung hòa)</button>
+                            </div>
+                            <span class="group-tag endo">❄️ Thu nhiệt (ΔrH°₂₉₈ &gt; 0)</span>
+                            <div class="btn-row">
+                                <button class="btn btn-endo" type="button" data-exp="vitc">3. Viên sủi Vitamin C + H₂O</button>
+                                <button class="btn btn-endo" type="button" data-exp="nh4no3">4. Tinh thể NH₄NO₃ + H₂O</button>
+                                <button class="btn btn-endo" type="button" data-exp="nh4cl">5. Tinh thể NH₄Cl + H₂O</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Bố cục chia đôi: Khung trái (Nhiệt lượng kế) – Khung phải (Giản đồ Enthalpy) -->
+                    <div class="t1-split">
+                        <!-- KHUNG TRÁI: BUỒNG THÍ NGHIỆM NHIỆT LƯỢNG KẾ 2D -->
+                        <div id="panel-t1-left" class="panel-box">
+                            <div class="panel-header">
+                                <div class="panel-heading">Khung Vĩ mô: Nhiệt lượng kế cách nhiệt &amp; Lớp phủ Dòng truyền nhiệt</div>
+                                <button class="fs-btn" type="button" data-fs-target="panel-t1-left">⛶ Phóng to Nhiệt lượng kế</button>
+                            </div>
+
+                            <div class="sub-body">
+                                <div class="canvas-stage calorimeter-stage" id="caloCanvasBox">
+                                    <canvas id="caloCanvas"></canvas>
+                                </div>
+
+                                <!-- Thanh nút thao tác trực tiếp -->
+                                <div class="btn-row" style="justify-content:space-between;">
+                                    <div class="btn-row">
+                                        <button id="btnDropChem" class="btn btn-exo-solid" type="button" title="Phím tắt: Space">🧪 Cho hóa chất vào cốc (Space)</button>
+                                        <button id="btnStir" class="btn btn-primary" type="button">🌀 Khuấy đều</button>
+                                        <button id="btnResetCalo" class="btn btn-danger-soft" type="button">🔄 Rửa cốc &amp; Làm lại</button>
+                                    </div>
+                                    <label class="chk-label" title="Phím tắt: H">
+                                        <input type="checkbox" id="chkHeatOverlay" checked>
+                                        <span>🔥/❄️ Lớp phủ Dòng truyền nhiệt (H)</span>
+                                    </label>
+                                </div>
+
+                                <!-- Đồ thị mini Nhiệt độ theo thời gian t(°C) – τ(s) -->
+                                <div class="canvas-stage mini-chart-stage" id="tempChartBox">
+                                    <canvas id="tempChartCanvas"></canvas>
+                                </div>
+
+                                <div id="t1ExpNoteBox" class="eq-pill-box"></div>
+                            </div>
+
+                            <!-- Floating Dock riêng khi chỉ phóng to Buồng Nhiệt lượng kế -->
+                            <div class="floating-dock-wrap">
+                                <button class="dock-toggle-pill" type="button" data-toggle-dock="dock-t1-left">▼ Ẩn / Hiện thanh điều khiển nổi</button>
+                                <div id="dock-t1-left" class="floating-dock" data-t1-dock></div>
+                            </div>
+                        </div>
+
+                        <!-- KHUNG PHẢI: GIẢN ĐỒ BẬC THANG ENTHALPY ĐỘNG & KHO DỰ TRỮ HỆ -->
+                        <div id="panel-t1-right" class="panel-box">
+                            <div class="panel-header">
+                                <div class="panel-heading">Giản đồ Bậc thang Enthalpy (Hình 17.1, 17.2) &amp; Kho Năng lượng của Hệ</div>
+                                <button class="fs-btn" type="button" data-fs-target="panel-t1-right">⛶ Phóng to Giản đồ</button>
+                            </div>
+
+                            <div class="sub-body">
+                                <div class="svg-enthalpy-wrap">
+                                    <svg id="enthalpySvg" viewBox="0 0 600 410" role="img" aria-label="Giản đồ bậc thang Enthalpy và Kho dự trữ năng lượng của Hệ"></svg>
+                                </div>
+
+                                <!-- Khung công thức chốt 4 mắt xích -->
+                                <div id="t1ChainBox" class="chain-box"></div>
+                            </div>
+
+                            <!-- Floating Dock riêng khi chỉ phóng to Giản đồ -->
+                            <div class="floating-dock-wrap">
+                                <button class="dock-toggle-pill" type="button" data-toggle-dock="dock-t1-right">▼ Ẩn / Hiện thanh điều khiển nổi</button>
+                                <div id="dock-t1-right" class="floating-dock" data-t1-dock></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Floating Dock khi phóng to cả 2 khung song song -->
+                <div class="floating-dock-wrap">
+                    <button class="dock-toggle-pill" type="button" data-toggle-dock="dock-t1-dual">▼ Ẩn / Hiện thanh điều khiển nổi</button>
+                    <div id="dock-t1-dual" class="floating-dock" data-t1-dock></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===============================================================
+             THẺ 2: PHÁ BẪY NGƯỢC DẤU ΔrH°₂₉₈ & PHẢN ỨNG ĐỜI SỐNG
+             =============================================================== -->
+        <section id="tab2" class="tab-panel" role="tabpanel">
+            <div id="panel-t2" class="panel-box">
+                <div class="panel-header">
+                    <div class="panel-heading">Phá Bẫy Ngược dấu ΔrH°₂₉₈ &amp; Đối sánh Phản ứng Đời sống (Đốt cháy vs. Nung vôi)</div>
+                    <button class="fs-btn" type="button" data-fs-target="panel-t2">⛶ Phóng to toàn màn hình</button>
+                </div>
+
+                <div class="t2-body">
+                    <!-- Phần A: Hai Góc nhìn Trái chiều -->
+                    <div class="perspective-box">
+                        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;">
+                            <h2 style="font-size:1.02rem;font-weight:800;">Phần A: Hai Góc nhìn Trái chiều (Nhiệt kế đo Môi trường vs. ΔrH°₂₉₈ đo Hệ phản ứng)</h2>
+                            <div class="btn-row" role="group" aria-label="Chọn tình huống phá bẫy dấu">
+                                <button class="btn btn-exo active" type="button" data-trap-case="hot">🔥 Cốc nóng lên (25 °C → 50 °C)</button>
+                                <button class="btn btn-endo" type="button" data-trap-case="cold">❄️ Cốc lạnh đi (25 °C → 12 °C)</button>
+                            </div>
+                        </div>
+
+                        <div id="twoViewContainer" class="two-view-grid"></div>
+                    </div>
+
+                    <!-- Phần B: Đối sánh trực quan Đốt cháy Than/Cồn vs. Lò Nung vôi CaCO₃ -->
+                    <div class="perspective-box">
+                        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;">
+                            <div>
+                                <h2 style="font-size:1.02rem;font-weight:800;">Phần B: Đối sánh Phản ứng Đốt cháy (Tỏa nhiệt) và Nung vôi CaCO₃ (Thu nhiệt)</h2>
+                                <p style="font-size:0.83rem;color:var(--text-muted);">Hãy bật lửa mồi rồi thử <strong>TẮT nguồn lửa đun</strong> để thấy sự khác biệt bản chất về nhu cầu cung cấp nhiệt!</p>
+                            </div>
+                            <div class="btn-row">
+                                <button id="btnFuelCarbon" class="btn btn-exo active" type="button" data-fuel="carbon">Than: C + O₂ (−393,5 kJ)</button>
+                                <button id="btnFuelEthanol" class="btn btn-exo" type="button" data-fuel="ethanol">Cồn: C₂H₅OH + 3O₂ (−1367 kJ)</button>
+                                <button id="btnToggleBurner" class="btn btn-exo-solid" type="button">🔥 Bật nguồn lửa đun</button>
+                                <button id="btnResetLife" class="btn btn-danger-soft" type="button">🔄 Đặt lại</button>
+                            </div>
+                        </div>
+
+                        <div class="life-compare-grid">
+                            <div class="life-card">
+                                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                                    <strong id="lifeFuelTitle" style="color:var(--exo-color);">Đốt cháy than: C(s) + O₂(g) → CO₂(g)</strong>
+                                    <span id="lifeFuelBadge" class="val-badge exo">ΔrH°₂₉₈ = −393,5 kJ</span>
+                                </div>
+                                <div class="canvas-stage life-canvas-stage" id="fuelCanvasBox">
+                                    <canvas id="fuelCanvas"></canvas>
+                                </div>
+                                <div id="lifeFuelStatus" style="font-size:0.84rem;color:var(--text-secondary);"></div>
+                            </div>
+
+                            <div class="life-card">
+                                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                                    <strong style="color:var(--endo-color);">Nung vôi: CaCO₃(s) → CaO(s) + CO₂(g)</strong>
+                                    <span class="val-badge">ΔrH°₂₉₈ = +178,3 kJ</span>
+                                </div>
+                                <div class="canvas-stage life-canvas-stage" id="kilnCanvasBox">
+                                    <canvas id="kilnCanvas"></canvas>
+                                </div>
+                                <div id="lifeKilnStatus" style="font-size:0.84rem;color:var(--text-secondary);"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Floating Dock Thẻ 2 -->
+                <div class="floating-dock-wrap">
+                    <button class="dock-toggle-pill" type="button" data-toggle-dock="dock-t2">▼ Ẩn / Hiện thanh điều khiển nổi</button>
+                    <div id="dock-t2" class="floating-dock">
+                        <button class="btn btn-exo" type="button" data-trap-case="hot">🔥 Cốc nóng</button>
+                        <button class="btn btn-endo" type="button" data-trap-case="cold">❄️ Cốc lạnh</button>
+                        <button id="dockBtnBurner" class="btn btn-exo-solid" type="button">🔥 Bật / Tắt lửa đun</button>
+                        <button id="dockBtnResetLife" class="btn btn-danger-soft" type="button">🔄 Đặt lại</button>
+                        <button class="btn" type="button" data-dock-theme>☀️ / 🌙</button>
+                        <button class="btn btn-danger-soft" type="button" data-dock-exit>✕ Thu nhỏ</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===============================================================
+             THẺ 3: XƯỞNG TỰ ĐỌC & DỰNG GIẢN ĐỒ ENTHALPY (4 BÀI TẬP)
+             =============================================================== -->
+        <section id="tab3" class="tab-panel" role="tabpanel">
+            <div id="panel-t3" class="panel-box">
+                <div class="panel-header">
+                    <div class="panel-heading">Xưởng Tự Đọc &amp; Dựng Giản đồ Enthalpy Tương tác (4 Bài tập thực hành)</div>
+                    <button class="fs-btn" type="button" data-fs-target="panel-t3">⛶ Phóng to toàn màn hình</button>
+                </div>
+
+                <div class="t3-body">
+                    <div class="toolbar-strip">
+                        <div class="btn-row" id="builderTaskBtns" role="group" aria-label="Chọn 4 bài tập dựng giản đồ"></div>
+                        <span id="builderScorePill" class="val-badge ok">Hoàn thành đúng: 0 / 4 bài</span>
+                    </div>
+
+                    <div id="builderTaskBanner" style="text-align:center;font-size:1.06rem;font-weight:900;padding:10px 14px;background:var(--bg-card-alt);border:1.5px solid var(--border-strong);border-radius:11px;"></div>
+
+                    <div class="t3-workspace">
+                        <!-- Sân khấu SVG kéo thả trực tiếp Bậc Sản phẩm (∑H_cuối) -->
+                        <div class="builder-svg-box">
+                            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;">
+                                <strong style="font-size:0.86rem;">Bước 1: Kéo trực tiếp thanh Bậc Sản phẩm (∑H_cuối) lên hoặc xuống:</strong>
+                                <div class="btn-row">
+                                    <button id="btnMoveProdUp" class="btn btn-endo" type="button">⬆ Đặt cao hơn ∑H_đầu</button>
+                                    <button id="btnMoveProdDown" class="btn btn-exo" type="button">⬇ Đặt thấp hơn ∑H_đầu</button>
+                                </div>
+                            </div>
+                            <svg id="builderSvg" viewBox="0 0 560 365" role="img" aria-label="Xưởng kéo thả dựng giản đồ bậc thang Enthalpy"></svg>
+                        </div>
+
+                        <!-- Bảng chọn Bước 2, 3 & Kiểm tra bắt lỗi -->
+                        <div class="builder-controls">
+                            <div class="q-group">
+                                <div class="q-group-label">Bước 2: Chọn hướng mũi tên và dấu của ΔrH°₂₉₈</div>
+                                <div class="choice-pair">
+                                    <button class="btn" type="button" data-b-sign="neg">⬇ Mũi tên đi XUỐNG (ΔrH°₂₉₈ &lt; 0)</button>
+                                    <button class="btn" type="button" data-b-sign="pos">⬆ Mũi tên đi LÊN (ΔrH°₂₉₈ &gt; 0)</button>
+                                </div>
+                            </div>
+
+                            <div class="q-group">
+                                <div class="q-group-label">Bước 3: Xác định loại phản ứng</div>
+                                <div class="choice-pair">
+                                    <button class="btn" type="button" data-b-type="exo">🔥 Phản ứng tỏa nhiệt</button>
+                                    <button class="btn" type="button" data-b-type="endo">❄️ Phản ứng thu nhiệt</button>
+                                </div>
+                            </div>
+
+                            <div class="q-group">
+                                <div class="q-group-label">Bước 4: Dự đoán nhiệt độ môi trường xung quanh</div>
+                                <div class="choice-pair">
+                                    <button class="btn" type="button" data-b-env="up">🌡 Tăng lên (Nóng hơn)</button>
+                                    <button class="btn" type="button" data-b-env="down">🌡 Giảm xuống (Lạnh hơn)</button>
+                                </div>
+                            </div>
+
+                            <div class="btn-row" style="margin-top:4px;">
+                                <button id="btnCheckBuilder" class="btn btn-success" type="button" style="flex:1;">✓ Kiểm tra kết quả</button>
+                                <button id="btnResetBuilder" class="btn btn-danger-soft" type="button">🔄 Làm lại bài này</button>
+                            </div>
+
+                            <div id="builderFeedback" class="builder-fb" role="status"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Floating Dock Thẻ 3 -->
+                <div class="floating-dock-wrap">
+                    <button class="dock-toggle-pill" type="button" data-toggle-dock="dock-t3">▼ Ẩn / Hiện thanh điều khiển nổi</button>
+                    <div id="dock-t3" class="floating-dock">
+                        <select id="dockBuilderSelect" class="btn" aria-label="Chọn bài tập"></select>
+                        <button id="dockCheckBuilder" class="btn btn-success" type="button">✓ Kiểm tra</button>
+                        <button id="dockResetBuilder" class="btn btn-danger-soft" type="button">🔄 Làm lại</button>
+                        <button class="btn" type="button" data-dock-theme>☀️ / 🌙</button>
+                        <button class="btn btn-danger-soft" type="button" data-dock-exit>✕ Thu nhỏ</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===============================================================
+             THẺ 4: KIỂM TRA NHANH HIỂU BÀI (6 CÂU HỎI TƯƠNG TÁC)
+             =============================================================== -->
+        <section id="tab4" class="tab-panel" role="tabpanel">
+            <div id="panel-t4" class="panel-box">
+                <div class="panel-header">
+                    <div class="panel-heading">Kiểm tra nhanh Hiểu bài – Phản ứng Tỏa nhiệt, Thu nhiệt &amp; Giản đồ Enthalpy (6 câu)</div>
+                    <button class="fs-btn" type="button" data-fs-target="panel-t4">⛶ Phóng to toàn màn hình</button>
+                </div>
+
+                <div class="t4-body">
+                    <div class="toolbar-strip">
+                        <div><strong>Chọn trực tiếp đáp án đúng nhất cho từng câu</strong> để xem chấm điểm tự động và lời giải thích chi tiết.</div>
+                        <div class="btn-row">
+                            <span id="quizProgBadge" class="val-badge">Đã làm: 0 / 6</span>
+                            <span id="quizScoreBadge" class="val-badge ok">Điểm: 0 / 6</span>
+                            <button id="btnQuizReset" class="btn btn-danger-soft" type="button">Làm lại</button>
+                        </div>
+                    </div>
+
+                    <div id="quizGrid" class="quiz-grid"></div>
+                    <div id="quizSummaryBox" class="quiz-summary"></div>
+                </div>
+
+                <!-- Floating Dock Thẻ 4 -->
+                <div class="floating-dock-wrap">
+                    <button class="dock-toggle-pill" type="button" data-toggle-dock="dock-t4">▼ Ẩn / Hiện thanh điều khiển nổi</button>
+                    <div id="dock-t4" class="floating-dock">
+                        <span id="dockQuizScore" class="val-badge ok">Điểm: 0 / 6</span>
+                        <button id="dockQuizReset" class="btn btn-danger-soft" type="button">Làm lại 6 câu</button>
+                        <button class="btn" type="button" data-dock-theme>☀️ / 🌙</button>
+                        <button class="btn btn-danger-soft" type="button" data-dock-exit>✕ Thu nhỏ</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===============================================================
+             THẺ 5: HƯỚNG DẪN SỬ DỤNG CHI TIẾT (GIÁO VIÊN & HỌC SINH)
+             =============================================================== -->
+        <section id="tab5" class="tab-panel" role="tabpanel">
+            <div class="guide-stack">
+                <div class="guide-toc" aria-label="Mục lục hướng dẫn sử dụng">
+                    <strong style="font-size:0.86rem;">Mục lục nhanh:</strong>
+                    <button class="toc-btn" type="button" data-scroll-to="g1">1. Tổng quan 4 khu vực học tập</button>
+                    <button class="toc-btn" type="button" data-scroll-to="g2">2. Kịch bản giảng dạy 6–8 phút (GV)</button>
+                    <button class="toc-btn" type="button" data-scroll-to="g3">3. Thao tác &amp; Quy ước màu (HS)</button>
+                    <button class="toc-btn" type="button" data-scroll-to="g4">4. Bảng phím tắt &amp; Sáng / Tối</button>
+                </div>
+
+                <!-- Mục 1 -->
+                <section id="g1" class="guide-card">
+                    <h2 class="guide-title">1. Tổng quan 4 khu vực học tập (SGK Hóa học 10 – Trang 81–84, Hình 17.1, 17.2)</h2>
+                    <div style="overflow-x:auto;">
+                        <table class="guide-table">
+                            <thead>
+                                <tr>
+                                    <th style="width:22%;">Thẻ chức năng</th>
+                                    <th style="width:45%;">Mục tiêu sư phạm trọng tâm</th>
+                                    <th style="width:33%;">Liên hệ SGK Kết nối tri thức</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>Thẻ 1: Nhiệt lượng kế &amp; Enthalpy</strong></td>
+                                    <td>Trực quan hóa 5 thí nghiệm tỏa nhiệt – thu nhiệt trong nhiệt lượng kế kèm lớp phủ Dòng truyền nhiệt (Hệ ⇄ Môi trường) đồng bộ 100% với Giản đồ bậc thang Enthalpy và Kho năng lượng của Hệ.</td>
+                                    <td>Mục I, II – Phản ứng tỏa nhiệt, thu nhiệt &amp; Hình 17.1, 17.2 (Trang 81–84).</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Thẻ 2: Phá bẫy Ngược dấu</strong></td>
+                                    <td>Gỡ bỏ ngộ nhận nhìn nhiệt kế tăng gán nhầm ΔrH°₂₉₈ dương; đối sánh tính tự duy trì của đốt cháy than/cồn với lò nung vôi CaCO₃ cần cấp nhiệt liên tục.</td>
+                                    <td>Bản chất dấu ΔrH°₂₉₈ và ứng dụng thực tiễn đời sống – công nghiệp.</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Thẻ 3: Xưởng Dựng Giản đồ</strong></td>
+                                    <td>Cho học sinh tự kéo thả thanh ∑H_cuối, chọn hướng mũi tên ΔrH°₂₉₈ và dự đoán chiều biến đổi nhiệt độ môi trường trên 4 bài tập thực hành có bắt lỗi ngược chiều.</td>
+                                    <td>Kĩ năng đọc, vẽ và diễn giải giản đồ năng lượng phản ứng hóa học.</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Thẻ 4: Kiểm tra nhanh</strong></td>
+                                    <td>Củng cố kiến thức, phân loại phản ứng thực tiễn và đánh giá hiểu bài qua 6 câu trắc nghiệm chấm điểm, giải thích tức thời.</td>
+                                    <td>Câu hỏi luyện tập, vận dụng túi chườm lạnh và gói tự hâm nóng thức ăn.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- Mục 2 -->
+                <section id="g2" class="guide-card">
+                    <h2 class="guide-title">2. Kịch bản giảng dạy gợi ý cho Giáo viên trên lớp (6–8 phút)</h2>
+                    <div class="scenario-grid">
+                        <div class="scenario-card">
+                            <div>
+                                <h4>Bước 1 (2 phút – Tạo tình huống bẫy ở Thẻ 1): CaO + H₂O</h4>
+                                Chọn <strong>CaO rắn + H₂O</strong> với Lớp phủ truyền nhiệt đang <strong>TẮT</strong>, thả CaO để nhiệt kế vọt lên <strong>51,8 °C</strong>. Hỏi học sinh: <em>“Nhiệt độ tăng lên 51,8 °C, vậy ΔrH°₂₉₈ dương hay âm?”</em>. Sau đó nhấn <span class="kbd">H</span> bật lớp phủ thấy mũi tên đỏ phóng từ Hệ ra nước và kho năng lượng Hệ vơi đi ⇒ chốt <strong>ΔrH°₂₉₈ = −65,2 kJ &lt; 0</strong>!
+                            </div>
+                            <button class="btn btn-exo-solid" type="button" data-launch="t1_cao_trap">▶ Mở ngay: CaO + H₂O (Lớp phủ đang TẮT)</button>
+                        </div>
+
+                        <div class="scenario-card" style="border-left-color:var(--endo-color);">
+                            <div>
+                                <h4>Bước 2 (2 phút – Đối chứng Thu nhiệt ở Thẻ 1): NH₄NO₃ + H₂O</h4>
+                                Mở <strong>Tinh thể NH₄NO₃ + H₂O</strong> (bật sẵn lớp phủ nhiệt), thả tinh thể để thấy mũi tên xanh hút nhiệt từ nước vào Hệ, nhiệt kế hạ mạnh xuống <strong>11,2 °C (&lt; 15 °C)</strong> có giọt sương lạnh và bậc ∑H_cuối cao hơn ∑H_đầu (<strong>ΔH°₂₉₈ = +25,7 kJ/mol &gt; 0</strong>).
+                            </div>
+                            <button class="btn btn-endo-solid" type="button" data-launch="t1_nh4no3">▶ Mở ngay: NH₄NO₃ + H₂O (Túi chườm lạnh)</button>
+                        </div>
+
+                        <div class="scenario-card" style="border-left-color:var(--warning);">
+                            <div>
+                                <h4>Bước 3 (2 phút – Thẻ 2 &amp; Thẻ 3): Đốt cháy / Nung vôi &amp; Dựng giản đồ</h4>
+                                Mở Thẻ 2 thử bật rồi <strong>tắt lửa đun</strong> để thấy lò nung vôi CaCO₃ ngừng ngay còn than/cồn vẫn tự cháy; sau đó gọi học sinh lên kéo thanh ∑H_cuối ở Thẻ 3.
+                            </div>
+                            <div class="btn-row">
+                                <button class="btn btn-primary" type="button" data-launch="t2_life" style="flex:1;">▶ Mở Thẻ 2</button>
+                                <button class="btn btn-success" type="button" data-launch="t3_build" style="flex:1;">▶ Mở Thẻ 3</button>
+                            </div>
+                        </div>
+
+                        <div class="scenario-card" style="border-left-color:var(--success);">
+                            <div>
+                                <h4>Bước 4 (1–2 phút – Thẻ 4): Chốt bài với 6 câu trắc nghiệm</h4>
+                                Mở Thẻ 4 và bấm <strong>⛶ Phóng to toàn màn hình</strong> để cả lớp trả lời nhanh 6 câu hỏi kiểm tra và đối chiếu giải thích ngay trên lớp.
+                            </div>
+                            <button class="btn btn-success" type="button" data-launch="t4_quiz">▶ Mở ngay: 6 câu kiểm tra nhanh</button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Mục 3 -->
+                <section id="g3" class="guide-card">
+                    <h2 class="guide-title">3. Hướng dẫn thao tác &amp; Quy ước mã màu cho Học sinh</h2>
+                    <p style="font-size:0.87rem;color:var(--text-secondary);margin-bottom:8px;">
+                        • <strong>Thao tác kéo thả trực tiếp:</strong> Ở Thẻ 1, các em có thể bấm nút <em>Cho hóa chất vào cốc</em> hoặc <strong>kéo trực tiếp muỗng hóa chất / ống đong HCl</strong> thả xuống miệng cốc. Ở Thẻ 3, có thể <strong>kéo trực tiếp thanh Bậc Sản phẩm (∑H_cuối)</strong> lên hoặc xuống trên giản đồ SVG.<br>
+                        • <strong>Câu ghi nhớ vàng:</strong> <em>“Nhiệt kế đo Môi trường, còn ΔrH°₂₉₈ đo Hệ!”</em> — Môi trường nóng lên nghĩa là Hệ đã phóng nhiệt mất bớt năng lượng (<code>ΔrH°₂₉₈ &lt; 0</code>); Môi trường lạnh đi nghĩa là Hệ đã hút thêm năng lượng vào (<code>ΔrH°₂₉₈ &gt; 0</code>).
+                    </p>
+                    <div class="legend-grid">
+                        <div class="legend-card">
+                            <span class="swatch" style="background:var(--exo-color);"></span>
+                            <div><strong>Màu đỏ cam (Tỏa nhiệt)</strong><br><span style="color:var(--text-muted);font-size:0.79rem;">Mũi tên từ Hệ → Môi trường; t tăng; ∑H_cuối &lt; ∑H_đầu; ΔrH°₂₉₈ &lt; 0.</span></div>
+                        </div>
+                        <div class="legend-card">
+                            <span class="swatch" style="background:var(--endo-color);"></span>
+                            <div><strong>Màu xanh băng (Thu nhiệt)</strong><br><span style="color:var(--text-muted);font-size:0.79rem;">Mũi tên từ Môi trường → Hệ; t giảm (&lt; 15 °C); ∑H_cuối &gt; ∑H_đầu; ΔrH°₂₉₈ &gt; 0.</span></div>
+                        </div>
+                        <div class="legend-card">
+                            <span class="swatch" style="background:transparent;border:2.5px dashed #fbbf24;"></span>
+                            <div><strong>Đường biên nét đứt</strong><br><span style="color:var(--text-muted);font-size:0.79rem;">Ranh giới phân định giữa Hệ chất phản ứng và Môi trường nước.</span></div>
+                        </div>
+                        <div class="legend-card">
+                            <span class="swatch" style="background:linear-gradient(135deg,#10b981,#38bdf8);"></span>
+                            <div><strong>Kho dự trữ Hệ (H)</strong><br><span style="color:var(--text-muted);font-size:0.79rem;">Mức năng lượng trong kho tụt khi tỏa nhiệt và dâng lên khi thu nhiệt.</span></div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Mục 4 -->
+                <section id="g4" class="guide-card">
+                    <h2 class="guide-title">4. Bảng phím tắt điều khiển nhanh &amp; Khuyến nghị chọn Chế độ Sáng / Tối</h2>
+                    <div style="overflow-x:auto;">
+                        <table class="guide-table">
+                            <thead>
+                                <tr>
+                                    <th style="width:18%;">Phím tắt</th>
+                                    <th style="width:32%;">Chức năng</th>
+                                    <th style="width:50%;">Khuyến nghị khi giảng dạy trên lớp</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><span class="kbd">T</span></td>
+                                    <td>Đổi tức thời <strong>Chế độ Sáng / Tối</strong></td>
+                                    <td>Chọn <strong>Chế độ Sáng (☀️)</strong> khi bật đèn lớp học hoặc dùng bảng tương tác; chọn <strong>Chế độ Tối (🌙)</strong> khi tắt đèn phòng chiếu máy chiếu để nổi bật mũi tên truyền nhiệt.</td>
+                                </tr>
+                                <tr>
+                                    <td><span class="kbd">F</span></td>
+                                    <td>Phóng to / Thu nhỏ toàn màn hình</td>
+                                    <td>Phóng to khu vực chính của Thẻ đang xem kèm <strong>Thanh điều khiển nổi</strong> ở mép dưới để giáo viên thao tác liền mạch.</td>
+                                </tr>
+                                <tr>
+                                    <td><span class="kbd">Esc</span></td>
+                                    <td>Thoát chế độ toàn màn hình</td>
+                                    <td>Trở về giao diện chuẩn an toàn trên mọi trình duyệt và môi trường nhúng.</td>
+                                </tr>
+                                <tr>
+                                    <td><span class="kbd">Space</span></td>
+                                    <td><strong>Thả hóa chất / Bắt đầu</strong> (hoặc làm lại)</td>
+                                    <td>Dùng trực tiếp tại Thẻ 1 để kích hoạt thí nghiệm ngay khi đứng giảng trước lớp.</td>
+                                </tr>
+                                <tr>
+                                    <td><span class="kbd">H</span></td>
+                                    <td>Bật / Tắt <strong>Lớp phủ Dòng truyền nhiệt</strong></td>
+                                    <td>Rất tiện để tạo câu hỏi tình huống (tắt lớp phủ trước, rồi nhấn H bật lên giải mã cơ chế Hệ ⇄ Môi trường).</td>
+                                </tr>
+                                <tr>
+                                    <td><span class="kbd">1</span> – <span class="kbd">5</span></td>
+                                    <td>Chuyển nhanh 5 Thẻ chức năng</td>
+                                    <td>Di chuyển tức thì giữa Nhiệt lượng kế (1) → Phá bẫy (2) → Dựng giản đồ (3) → Kiểm tra (4) → Hướng dẫn (5).</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        (function () {
+            'use strict';
+
+            /* =================================================================
+               1. CƠ SỞ DỮ LIỆU KHÓA CỨNG (CHUẨN SGK HÓA HỌC 10 – TRANG 81–84)
+               ================================================================= */
+            const T0 = 25.0; // Nhiệt độ ban đầu chuẩn (°C)
+
+            const CALO_EXPERIMENTS = {
+                cao: {
+                    id: 'cao',
+                    shortName: 'CaO rắn + H₂O (Tôi vôi)',
+                    type: 'exo',
+                    reagentType: 'solid_chunks',
+                    reagentLabel: 'Viên CaO rắn',
+                    eq: 'CaO(s) + H₂O(l) → Ca(OH)₂(s/aq)',
+                    reactantsShort: 'CaO(s) + H₂O(l)',
+                    productsShort: 'Ca(OH)₂(s/aq)',
+                    deltaHText: 'ΔrH°₂₉₈ = −65,2 kJ',
+                    tFinal: 51.8,
+                    baseLiquidLabel: '100 mL nước (H₂O)',
+                    obsRunning: 'Viên CaO trắng rơi xuống nước, sủi nhẹ, tỏa hơi ấm mỏng; dung dịch chuyển đục trắng nhẹ (nước vôi) và nhiệt kế tăng vọt lên 51,8 °C (Δt = +26,8 °C).',
+                    systemLabel: 'HỆ: CaO + H₂O',
+                    hasFizz: true,
+                    fizzIntensity: 0.35,
+                    steamEffect: true,
+                    frostEffect: false,
+                    finalTint: 'rgba(226, 232, 240, 0.56)' // Đục trắng nước vôi
+                },
+                hcl_naoh: {
+                    id: 'hcl_naoh',
+                    shortName: 'HCl + NaOH (Trung hòa)',
+                    type: 'exo',
+                    reagentType: 'liquid_pour',
+                    reagentLabel: 'Dung dịch HCl',
+                    eq: 'HCl(aq) + NaOH(aq) → NaCl(aq) + H₂O(l)',
+                    reactantsShort: 'HCl(aq) + NaOH(aq)',
+                    productsShort: 'NaCl(aq) + H₂O(l)',
+                    deltaHText: 'ΔrH°₂₉₈ = −57,3 kJ',
+                    tFinal: 38.5,
+                    baseLiquidLabel: '100 mL dd NaOH',
+                    obsRunning: 'Rót dung dịch HCl vào cốc NaOH: dung dịch vẫn trong suốt, không kết tủa, không sủi bọt khí nhưng nhiệt kế tăng rõ rệt từ 25,0 °C lên 38,5 °C (Δt = +13,5 °C)!',
+                    systemLabel: 'HỆ: H⁺ + OH⁻',
+                    hasFizz: false,
+                    fizzIntensity: 0,
+                    steamEffect: true,
+                    frostEffect: false,
+                    finalTint: 'rgba(186, 230, 253, 0.24)'
+                },
+                vitc: {
+                    id: 'vitc',
+                    shortName: 'Viên sủi Vitamin C + H₂O',
+                    type: 'endo',
+                    reagentType: 'tablet_orange',
+                    reagentLabel: 'Viên sủi Vitamin C',
+                    eq: 'H₃C₆H₅O₇(aq) + 3NaHCO₃(aq) → Na₃C₆H₅O₇(aq) + 3CO₂(g) + 3H₂O(l)',
+                    reactantsShort: 'Acid citric + 3NaHCO₃',
+                    productsShort: 'Muối citrate + 3CO₂ + 3H₂O',
+                    deltaHText: 'ΔrH°₂₉₈ ≈ +70 kJ (> 0)',
+                    tFinal: 13.8,
+                    baseLiquidLabel: '100 mL nước (H₂O)',
+                    obsRunning: 'Viên sủi màu cam rơi xuống đáy, sủi bọt khí CO₂ dày đặc, nước chuyển sắc vàng cam tươi; nhiệt kế hạ sâu xuống 13,8 °C (< 15 °C, Δt = −11,2 °C) và thành cốc lấm tấm sương lạnh.',
+                    systemLabel: 'HỆ: Viên sủi + H₂O',
+                    hasFizz: true,
+                    fizzIntensity: 1.0,
+                    steamEffect: false,
+                    frostEffect: true,
+                    finalTint: 'rgba(251, 146, 60, 0.45)' // Vàng cam tươi
+                },
+                nh4no3: {
+                    id: 'nh4no3',
+                    shortName: 'Tinh thể NH₄NO₃ + H₂O',
+                    type: 'endo',
+                    reagentType: 'crystals_white',
+                    reagentLabel: 'Tinh thể NH₄NO₃',
+                    eq: 'NH₄NO₃(s) → NH₄⁺(aq) + NO₃⁻(aq)',
+                    reactantsShort: 'NH₄NO₃(s) + H₂O',
+                    productsShort: 'NH₄⁺(aq) + NO₃⁻(aq)',
+                    deltaHText: 'ΔH°₂₉₈ = +25,7 kJ/mol',
+                    tFinal: 11.2,
+                    baseLiquidLabel: '100 mL nước (H₂O)',
+                    obsRunning: 'Cơ chế túi chườm lạnh: tinh thể NH₄NO₃ trắng tan nhanh, hút mạnh nhiệt từ nước làm nhiệt kế tụt sâu xuống 11,2 °C (< 15 °C, Δt = −13,8 °C) và đọng lớp hơi sương lạnh ngoài thành cốc.',
+                    systemLabel: 'HỆ: Tinh thể NH₄NO₃',
+                    hasFizz: false,
+                    fizzIntensity: 0,
+                    steamEffect: false,
+                    frostEffect: true,
+                    finalTint: 'rgba(186, 230, 253, 0.30)'
+                },
+                nh4cl: {
+                    id: 'nh4cl',
+                    shortName: 'Tinh thể NH₄Cl + H₂O',
+                    type: 'endo',
+                    reagentType: 'crystals_white',
+                    reagentLabel: 'Tinh thể NH₄Cl',
+                    eq: 'NH₄Cl(s) → NH₄⁺(aq) + Cl⁻(aq)',
+                    reactantsShort: 'NH₄Cl(s) + H₂O',
+                    productsShort: 'NH₄⁺(aq) + Cl⁻(aq)',
+                    deltaHText: 'ΔH°₂₉₈ = +14,8 kJ/mol',
+                    tFinal: 14.4,
+                    baseLiquidLabel: '100 mL nước (H₂O)',
+                    obsRunning: 'Tinh thể NH₄Cl trắng tan trong nước trong suốt, hấp thụ nhiệt từ nước xung quanh làm nhiệt kế giảm xuống 14,4 °C (< 15 °C, Δt = −10,6 °C) kèm giọt sương lạnh ngoài thành cốc.',
+                    systemLabel: 'HỆ: Tinh thể NH₄Cl',
+                    hasFizz: false,
+                    fizzIntensity: 0,
+                    steamEffect: false,
+                    frostEffect: true,
+                    finalTint: 'rgba(186, 230, 253, 0.28)'
+                }
+            };
+
+            const BUILDER_TASKS = [
+                {
+                    id: 0,
+                    short: 'Bài 1: CaO + H₂O',
+                    eq: 'CaO(s) + H₂O(l) → Ca(OH)₂(s/aq)   (ΔrH°₂₉₈ = −65,2 kJ)',
+                    reactants: 'CaO(s) + H₂O(l)',
+                    products: 'Ca(OH)₂(s/aq)',
+                    deltaStr: '−65,2 kJ',
+                    correctPos: 'below', // ∑H_cuối thấp hơn ∑H_đầu
+                    correctSign: 'neg',
+                    correctType: 'exo',
+                    correctEnv: 'up',
+                    explain: 'ΔrH°₂₉₈ = −65,2 kJ < 0 ⇒ Phản ứng tỏa nhiệt: bậc Sản phẩm Ca(OH)₂ nằm THẤP HƠN bậc Chất đầu (∑H_cuối < ∑H_đầu), mũi tên đi XUỐNG, nhiệt phóng ra làm môi trường NÓNG LÊN.'
+                },
+                {
+                    id: 1,
+                    short: 'Bài 2: Nung vôi CaCO₃',
+                    eq: 'CaCO₃(s) → CaO(s) + CO₂(g)   (ΔrH°₂₉₈ = +178,3 kJ)',
+                    reactants: 'CaCO₃(s)',
+                    products: 'CaO(s) + CO₂(g)',
+                    deltaStr: '+178,3 kJ',
+                    correctPos: 'above',
+                    correctSign: 'pos',
+                    correctType: 'endo',
+                    correctEnv: 'down',
+                    explain: 'ΔrH°₂₉₈ = +178,3 kJ > 0 ⇒ Phản ứng thu nhiệt: bậc Sản phẩm nằm CAO HƠN bậc Chất đầu (∑H_cuối > ∑H_đầu), mũi tên đi LÊN, hệ hút nhiệt làm môi trường xung quanh bị giảm nhiệt.'
+                },
+                {
+                    id: 2,
+                    short: 'Bài 3: Đốt cháy CH₄',
+                    eq: 'CH₄(g) + 2O₂(g) → CO₂(g) + 2H₂O(g)   (ΔrH°₂₉₈ = −890,3 kJ)',
+                    reactants: 'CH₄(g) + 2O₂(g)',
+                    products: 'CO₂(g) + 2H₂O(g)',
+                    deltaStr: '−890,3 kJ',
+                    correctPos: 'below',
+                    correctSign: 'neg',
+                    correctType: 'exo',
+                    correctEnv: 'up',
+                    explain: 'Đốt cháy methane tỏa nhiệt rất mạnh (ΔrH°₂₉₈ = −890,3 kJ < 0): bậc Sản phẩm thấp hơn hẳn bậc Chất đầu, mũi tên đi xuống và nhiệt độ môi trường tăng cao.'
+                },
+                {
+                    id: 3,
+                    short: 'Bài 4: Điện phân 2H₂O',
+                    eq: '2H₂O(l) → 2H₂(g) + O₂(g)   (ΔrH°₂₉₈ = +571,6 kJ)',
+                    reactants: '2H₂O(l)',
+                    products: '2H₂(g) + O₂(g)',
+                    deltaStr: '+571,6 kJ',
+                    correctPos: 'above',
+                    correctSign: 'pos',
+                    correctType: 'endo',
+                    correctEnv: 'down',
+                    explain: 'Phân hủy nước thành H₂ và O₂ cần cung cấp năng lượng lớn (ΔrH°₂₉₈ = +571,6 kJ > 0) ⇒ Phản ứng thu nhiệt: ∑H_cuối > ∑H_đầu, mũi tên đi lên và lấy nhiệt từ môi trường.'
+                }
+            ];
+
+            const QUIZ_QUESTIONS = [
+                {
+                    id: 1,
+                    q: 'Khi hòa tan chất X vào cốc nước trong nhiệt lượng kế, số chỉ nhiệt kế tăng từ 25,0 °C lên 42,0 °C. Kết luận nào sau đây là ĐÚNG về dấu của ΔrH°₂₉₈ và chiều truyền nhiệt?',
+                    opts: [
+                        'ΔrH°₂₉₈ > 0; nhiệt truyền từ môi trường nước vào hệ phản ứng.',
+                        'ΔrH°₂₉₈ < 0; nhiệt truyền từ hệ phản ứng ra môi trường nước làm nước nóng lên.',
+                        'ΔrH°₂₉₈ > 0; nhiệt truyền từ hệ phản ứng ra môi trường nước.',
+                        'ΔrH°₂₉₈ = 0 vì nhiệt lượng được bảo toàn bên trong cốc.'
+                    ],
+                    ans: 1,
+                    exp: 'Nhiệt kế đo nhiệt độ của Môi trường nước. Nước nóng lên (25 °C → 42 °C) chứng tỏ Hệ phản ứng đã phóng nhiệt ra ngoài ⇒ Enthalpy của Hệ giảm (∑H_cuối < ∑H_đầu) ⇒ ΔrH°₂₉₈ < 0 (phản ứng tỏa nhiệt).'
+                },
+                {
+                    id: 2,
+                    q: 'Cho 4 quá trình thực tiễn: (1) Tôi vôi (CaO + H₂O); (2) Nung vôi (CaCO₃ → CaO + CO₂); (3) Đốt cháy cồn (C₂H₅OH); (4) Hòa tan NH₄NO₃ vào nước. Phân loại đúng là:',
+                    opts: [
+                        'Tỏa nhiệt: (1), (3); Thu nhiệt: (2), (4).',
+                        'Tỏa nhiệt: (1), (2); Thu nhiệt: (3), (4).',
+                        'Tỏa nhiệt: (2), (4); Thu nhiệt: (1), (3).',
+                        'Cả 4 quá trình đều là phản ứng tỏa nhiệt.'
+                    ],
+                    ans: 0,
+                    exp: 'Tôi vôi (−65,2 kJ) và đốt cháy cồn (−1367 kJ) giải phóng nhiệt mạnh (tỏa nhiệt); nung vôi (+178,3 kJ) và hòa tan NH₄NO₃ (+25,7 kJ/mol) hấp thụ nhiệt (thu nhiệt).'
+                },
+                {
+                    id: 3,
+                    q: 'Trên giản đồ biến thiên enthalpy (Hình 17.1 và 17.2 SGK Hóa học 10), khi bậc năng lượng của sản phẩm nằm CAO HƠN bậc năng lượng của chất đầu (∑H_cuối > ∑H_đầu) thì:',
+                    opts: [
+                        'Đây là phản ứng tỏa nhiệt, ΔrH°₂₉₈ < 0.',
+                        'Đây là phản ứng thu nhiệt, ΔrH°₂₉₈ > 0.',
+                        'Đây là phản ứng tỏa nhiệt, ΔrH°₂₉₈ > 0.',
+                        'Phản ứng không có sự trao đổi nhiệt với môi trường.'
+                    ],
+                    ans: 1,
+                    exp: 'Vì ΔrH°₂₉₈ = ∑H_cuối − ∑H_đầu, nên khi ∑H_cuối > ∑H_đầu ta có ΔrH°₂₉₈ > 0 (mũi tên hướng lên trên) — đây là giản đồ đặc trưng của phản ứng thu nhiệt (Hình 17.2).'
+                },
+                {
+                    id: 4,
+                    q: 'Vì sao khi thả viên sủi Vitamin C hoặc tinh thể Ammonium nitrate (NH₄NO₃) vào cốc nước ở 25,0 °C, nhiệt độ nước lại hạ sâu xuống dưới 15 °C và ngoài thành cốc xuất hiện giọt sương lạnh?',
+                    opts: [
+                        'Vì các chất này phát ra tia lạnh làm đông đá nước.',
+                        'Vì hệ phản ứng/hòa tan là quá trình thu nhiệt (ΔH > 0), đã hấp thụ nhiệt năng trực tiếp từ nước xung quanh làm nước mất nhiệt và nguội đi.',
+                        'Vì khí CO₂ mang hết nước ra ngoài cốc.',
+                        'Vì quá trình tỏa nhiệt làm nhiệt kế bị tụt xuống.'
+                    ],
+                    ans: 1,
+                    exp: 'Cả hai quá trình đều thu nhiệt (ΔH > 0): để xảy ra, Hệ phải hút nhiệt năng từ chính môi trường nước xung quanh, khiến nhiệt độ nước giảm xuống dưới 15 °C.'
+                },
+                {
+                    id: 5,
+                    q: 'Trong thí nghiệm trung hòa dung dịch HCl bằng dung dịch NaOH đặt trong cốc nhiệt lượng kế, cách phân định đúng giữa "Hệ" và "Môi trường xung quanh" là:',
+                    opts: [
+                        'Hệ là cốc thủy tinh và bầu nhiệt kế; Môi trường là HCl và NaOH.',
+                        'Hệ là các chất trực tiếp tham gia phản ứng (HCl, NaOH / H⁺, OH⁻); Môi trường là nước dung môi, thành cốc và bầu nhiệt kế.',
+                        'Cả HCl, NaOH và nước đều là Môi trường, chỉ không khí ngoài phòng là Hệ.',
+                        'Không thể phân biệt Hệ và Môi trường trong phản ứng dung dịch.'
+                    ],
+                    ans: 1,
+                    exp: 'Trong nhiệt hóa học dung dịch, Hệ là các tiểu phân hóa học trực tiếp tham gia phản ứng (phá vỡ/tạo liên kết), còn nước dung môi, thành cốc và nhiệt kế thuộc về Môi trường tiếp nhận hoặc cung cấp nhiệt.'
+                },
+                {
+                    id: 6,
+                    q: 'Trong đời sống, túi chườm lạnh thể thao chứa Ammonium nitrate (NH₄NO₃) và nước, còn gói tự hâm nóng thức ăn dã ngoại chứa Calcium oxide (CaO) và nước. Cơ sở hóa học của hai ứng dụng này lần lượt là:',
+                    opts: [
+                        'Túi chườm lạnh dùng quá trình tỏa nhiệt; gói tự hâm nóng dùng quá trình thu nhiệt.',
+                        'Cả hai đều sử dụng phản ứng tỏa nhiệt.',
+                        'Túi chườm lạnh dùng quá trình hòa tan thu nhiệt của NH₄NO₃ (ΔH = +25,7 kJ/mol); gói tự hâm nóng dùng phản ứng tôi vôi tỏa nhiệt mạnh của CaO (ΔrH°₂₉₈ = −65,2 kJ).',
+                        'Cả hai đều sử dụng phản ứng trung hòa acid – base.'
+                    ],
+                    ans: 2,
+                    exp: 'Hòa tan NH₄NO₃ hút nhiệt mạnh làm lạnh nhanh chỗ chấn thương (túi chườm lạnh); phản ứng tôi vôi CaO + H₂O → Ca(OH)₂ tỏa nhiệt lượng lớn đủ đun nóng thức ăn nhanh.'
+                }
+            ];
+
+            /* =================================================================
+               2. TRẠNG THÁI ỨNG DỤNG & BẢNG MÀU SÁNG / TỐI ĐỒNG BỘ CANVAS & SVG
+               ================================================================= */
+            const state = {
+                activeTab: 'tab1',
+                isLight: false,
+                // Thẻ 1
+                expId: 'cao',
+                stage: 'ready',       // 'ready' | 'dropping' | 'reacting' | 'done'
+                progress: 0,          // 0..1
+                currentTemp: T0,
+                elapsedSec: 0,
+                tempHistory: [{ t: 0, temp: T0 }],
+                showHeatOverlay: true,
+                stirEnergy: 0,
+                dropAnim: 0,          // 0..1 rơi hóa chất vào nước
+                isDraggingReagent: false,
+                dragPos: { x: 0, y: 0 },
+                // Thẻ 2
+                trapCase: 'hot',      // 'hot' | 'cold'
+                fuelType: 'carbon',   // 'carbon' | 'ethanol'
+                burnerOn: false,
+                fuelIgnited: false,   // Than/cồn đã bén lửa thì tự duy trì khi tắt bếp!
+                kilnHeat: 0,          // 0..1 nhiệt độ lò nung vôi (nguội dần và dừng ngay khi tắt bếp)
+                // Thẻ 3
+                builderTaskIdx: 0,
+                builderProdY: 185,    // Tọa độ Y của thanh ∑H_cuối trên viewBox 560x365 (∑H_đầu cố định tại Y=185)
+                builderDragging: false,
+                builderSign: null,    // 'neg' | 'pos'
+                builderType: null,    // 'exo' | 'endo'
+                builderEnv: null,     // 'up' | 'down'
+                builderSolved: {},
+                // Thẻ 4
+                quizAnswers: {}
+            };
+
+            let dispenserHitbox = { x: 0, y: 0, w: 0, h: 0 };
+            let cupMouthBox = { x: 0, y: 0, w: 0, h: 0 };
+            let animTime = 0;
+
+            // Hệ hạt trang trí sinh động trong buồng Nhiệt lượng kế & Thẻ 2
+            const particles = {
+                solids: [],
+                bubbles: [],
+                steams: [],
+                frosts: [],
+                fuelFlames: [],
+                kilnCO2: []
+            };
+
+            function getExp() {
+                return CALO_EXPERIMENTS[state.expId];
+            }
+
+            function fmtVN(n, d = 1) {
+                const s = Number(n).toFixed(d).replace('.', ',');
+                return n < 0 ? '−' + s.slice(1) : s;
+            }
+
+            function drawRoundRect(ctx, x, y, w, h, r) {
+                const rr = Math.min(r, w / 2, h / 2);
+                ctx.beginPath();
+                ctx.moveTo(x + rr, y);
+                ctx.lineTo(x + w - rr, y);
+                ctx.quadraticCurveTo(x + w, y, x + w, y + rr);
+                ctx.lineTo(x + w, y + h - rr);
+                ctx.quadraticCurveTo(x + w, y + h, x + w - rr, y + h);
+                ctx.lineTo(x + rr, y + h);
+                ctx.quadraticCurveTo(x, y + h, x, y + h - rr);
+                ctx.lineTo(x, y + rr);
+                ctx.quadraticCurveTo(x, y, x + rr, y);
+                ctx.closePath();
+            }
+
+            function getThemePalette() {
+                if (state.isLight) {
+                    return {
+                        stageBg: '#f3f7fd',
+                        bench: '#dce6f3',
+                        glassStroke: '#334155',
+                        foamOuter: '#cbd5e1',
+                        foamStroke: '#64748b',
+                        waterBase: 'rgba(125, 211, 252, 0.32)',
+                        textMain: '#0f172a',
+                        textMuted: '#475569',
+                        grid: '#cbd5e1',
+                        axis: '#334155',
+                        badgeBg: 'rgba(255, 255, 255, 0.96)',
+                        lcdBg: '#0f172a',
+                        lcdBorder: '#475569',
+                        exoCol: '#dc2626',
+                        exoGlow: 'rgba(220, 38, 38, 0.25)',
+                        endoCol: '#0284c7',
+                        endoGlow: 'rgba(2, 132, 199, 0.25)',
+                        // Tinh thể trắng trên nền sáng có sắc xám lạnh nhẹ + viền xám xanh đậm không bao giờ chìm!
+                        crystalFill: '#f1f5f9',
+                        crystalStroke: '#475569',
+                        bubbleStroke: '#0369a1',
+                        bubbleFill: 'rgba(255, 255, 255, 0.85)',
+                        frostFill: 'rgba(2, 132, 199, 0.42)',
+                        frostStroke: '#0369a1',
+                        steamColor: 'rgba(100, 116, 139, 0.42)',
+                        boundaryStroke: '#b45309'
+                    };
+                }
+                return {
+                    stageBg: '#0c1425',
+                    bench: '#16223b',
+                    glassStroke: '#cbd5e1',
+                    foamOuter: '#334155',
+                    foamStroke: '#64748b',
+                    waterBase: 'rgba(56, 189, 248, 0.22)',
+                    textMain: '#f8fafc',
+                    textMuted: '#94a3b8',
+                    grid: '#233354',
+                    axis: '#94a3b8',
+                    badgeBg: 'rgba(11, 17, 33, 0.94)',
+                    lcdBg: '#060b16',
+                    lcdBorder: '#38bdf8',
+                    exoCol: '#f97316',
+                    exoGlow: 'rgba(249, 115, 22, 0.35)',
+                    endoCol: '#38bdf8',
+                    endoGlow: 'rgba(56, 189, 248, 0.35)',
+                    crystalFill: '#f8fafc',
+                    crystalStroke: '#94a3b8',
+                    bubbleStroke: '#e0f2fe',
+                    bubbleFill: 'rgba(255, 255, 255, 0.45)',
+                    frostFill: 'rgba(186, 230, 253, 0.55)',
+                    frostStroke: '#7dd3fc',
+                    steamColor: 'rgba(226, 232, 240, 0.38)',
+                    boundaryStroke: '#fbbf24'
+                };
+            }
+
+            /* =================================================================
+               3. HẠ TẦNG SÁNG/TỐI, PHÓNG TO 2 LỚP & ĐỒNG BỘ CANVAS DPR
+               ================================================================= */
+            function applyTheme(isLight, save = true) {
+                state.isLight = isLight;
+                if (isLight) document.documentElement.setAttribute('data-theme', 'light');
+                else document.documentElement.removeAttribute('data-theme');
+
+                const btn = document.getElementById('btnThemeToggle');
+                if (btn) btn.textContent = isLight ? '☀️ Sáng' : '🌙 Tối';
+                if (save) {
+                    try { localStorage.setItem('calorimeter_enthalpy_theme', isLight ? 'light' : 'dark'); } catch (_) {}
+                }
+
+                renderEnthalpySvg();
+                renderBuilderSvg();
+            }
+
+            function syncCanvasDpr(canvas) {
+                if (!canvas || !canvas.parentElement) return;
+                const rect = canvas.parentElement.getBoundingClientRect();
+                const w = Math.max(10, Math.floor(rect.width));
+                const h = Math.max(10, Math.floor(rect.height));
+                const dpr = Math.min(window.devicePixelRatio || 1, 2);
+                if (canvas._w !== w || canvas._h !== h || canvas._dpr !== dpr) {
+                    canvas.width = Math.round(w * dpr);
+                    canvas.height = Math.round(h * dpr);
+                    canvas._w = w;
+                    canvas._h = h;
+                    canvas._dpr = dpr;
+                }
+            }
+
+            function syncAllCanvases() {
+                document.querySelectorAll('.canvas-stage canvas').forEach(syncCanvasDpr);
+            }
+
+            function updateFullscreenUI() {
+                document.querySelectorAll('.panel-box').forEach(panel => {
+                    const isFs = (document.fullscreenElement === panel) || panel.classList.contains('pseudo-fullscreen');
+                    panel.classList.toggle('is-fs', isFs);
+                    const btn = panel.querySelector(':scope > .panel-header .fs-btn');
+                    if (btn) {
+                        if (!btn.dataset.origLabel) btn.dataset.origLabel = btn.textContent;
+                        btn.textContent = isFs ? '✕ Thu nhỏ (Esc)' : btn.dataset.origLabel;
+                    }
+                });
+                setTimeout(syncAllCanvases, 50);
+                setTimeout(syncAllCanvases, 180);
+            }
+
+            async function exitAnyFullscreen() {
+                document.querySelectorAll('.panel-box.pseudo-fullscreen').forEach(p => p.classList.remove('pseudo-fullscreen'));
+                if (document.fullscreenElement) {
+                    try { await document.exitFullscreen(); } catch (_) {}
+                }
+                updateFullscreenUI();
+            }
+
+            async function togglePanelFullscreen(panelEl) {
+                if (!panelEl) return;
+                const active = (document.fullscreenElement === panelEl) || panelEl.classList.contains('pseudo-fullscreen');
+                if (active) {
+                    await exitAnyFullscreen();
+                    return;
+                }
+                document.querySelectorAll('.panel-box.pseudo-fullscreen').forEach(p => p.classList.remove('pseudo-fullscreen'));
+                if (panelEl.requestFullscreen) {
+                    try {
+                        await panelEl.requestFullscreen();
+                        updateFullscreenUI();
+                        return;
+                    } catch (_) {}
+                }
+                panelEl.classList.add('pseudo-fullscreen');
+                updateFullscreenUI();
+            }
+
+            /* =================================================================
+               4. LOGIC THẺ 1: NHIỆT LƯỢNG KẾ 60FPS + ĐỒ THỊ MINI + ENTHALPY SVG
+               ================================================================= */
+            function initTab1Docks() {
+                document.querySelectorAll('[data-t1-dock]').forEach(dock => {
+                    dock.innerHTML = `
+                        <select class="btn dock-exp-sel" aria-label="Chọn thí nghiệm">
+                            <option value="cao">1. CaO + H₂O (Tỏa)</option>
+                            <option value="hcl_naoh">2. HCl + NaOH (Tỏa)</option>
+                            <option value="vitc">3. Viên sủi C + H₂O (Thu)</option>
+                            <option value="nh4no3">4. NH₄NO₃ + H₂O (Thu)</option>
+                            <option value="nh4cl">5. NH₄Cl + H₂O (Thu)</option>
+                        </select>
+                        <button class="btn btn-exo-solid dock-drop-btn" type="button">🧪 Cho hóa chất (Space)</button>
+                        <button class="btn btn-primary dock-stir-btn" type="button">🌀 Khuấy đều</button>
+                        <button class="btn dock-heat-btn" type="button">🔥/❄️ Dòng nhiệt (H)</button>
+                        <button class="btn btn-danger-soft dock-reset-btn" type="button">🔄 Làm lại</button>
+                        <button class="btn" type="button" data-dock-theme>☀️ / 🌙</button>
+                        <button class="btn btn-danger-soft" type="button" data-dock-exit>✕ Thu nhỏ</button>
+                    `;
+                    dock.querySelector('.dock-exp-sel').addEventListener('change', e => selectExperiment(e.target.value));
+                    dock.querySelector('.dock-drop-btn').addEventListener('click', triggerDropOrReset);
+                    dock.querySelector('.dock-stir-btn').addEventListener('click', triggerStir);
+                    dock.querySelector('.dock-heat-btn').addEventListener('click', () => setHeatOverlay(!state.showHeatOverlay));
+                    dock.querySelector('.dock-reset-btn').addEventListener('click', resetExperiment);
+                });
+            }
+
+            function selectExperiment(expId) {
+                state.expId = expId;
+                document.querySelectorAll('[data-exp]').forEach(b => b.classList.toggle('active', b.dataset.exp === expId));
+                document.querySelectorAll('.dock-exp-sel').forEach(s => { s.value = expId; });
+                resetExperiment();
+            }
+
+            function resetExperiment() {
+                state.stage = 'ready';
+                state.progress = 0;
+                state.currentTemp = T0;
+                state.elapsedSec = 0;
+                state.tempHistory = [{ t: 0, temp: T0 }];
+                state.stirEnergy = 0;
+                state.dropAnim = 0;
+                state.isDraggingReagent = false;
+
+                particles.solids = [];
+                particles.bubbles = [];
+                particles.steams = [];
+                particles.frosts = [];
+
+                // Sinh vị trí cố định cho các giọt sương lạnh trên thành cốc ngoài
+                for (let i = 0; i < 24; i++) {
+                    particles.frosts.push({
+                        side: i % 2 === 0 ? -1 : 1,
+                        fy: 0.25 + Math.random() * 0.68,
+                        fx: Math.random() * 14,
+                        r: 2.2 + Math.random() * 2.8
+                    });
+                }
+
+                updateTab1TextUI();
+                renderEnthalpySvg();
+            }
+
+            function startDroppingChemical() {
+                if (state.stage !== 'ready') return;
+                state.stage = 'dropping';
+                state.dropAnim = 0;
+                const exp = getExp();
+
+                // Sinh hạt chất rắn / viên sủi / tinh thể rơi vào cốc
+                particles.solids = [];
+                if (exp.reagentType === 'tablet_orange') {
+                    particles.solids.push({ rx: 0, ry: 0, size: 17, kind: 'tablet' });
+                } else if (exp.reagentType === 'solid_chunks') {
+                    for (let i = 0; i < 6; i++) {
+                        particles.solids.push({
+                            rx: (Math.random() - 0.5) * 46,
+                            ry: (Math.random() - 0.5) * 14,
+                            size: 8 + Math.random() * 4,
+                            kind: 'chunk'
+                        });
+                    }
+                } else if (exp.reagentType === 'crystals_white') {
+                    for (let i = 0; i < 22; i++) {
+                        particles.solids.push({
+                            rx: (Math.random() - 0.5) * 68,
+                            ry: (Math.random() - 0.5) * 22,
+                            size: 3.8 + Math.random() * 2.5,
+                            kind: 'crystal'
+                        });
+                    }
+                }
+                updateTab1TextUI();
+            }
+
+            function triggerDropOrReset() {
+                if (state.stage === 'ready') startDroppingChemical();
+                else if (state.stage === 'done') resetExperiment();
+            }
+
+            function triggerStir() {
+                state.stirEnergy = 1.0;
+            }
+
+            function setHeatOverlay(val) {
+                state.showHeatOverlay = val;
+                document.getElementById('chkHeatOverlay').checked = val;
+            }
+
+            function updateTab1TextUI() {
+                const exp = getExp();
+                const isExo = exp.type === 'exo';
+                const btn = document.getElementById('btnDropChem');
+
+                if (state.stage === 'ready') {
+                    btn.textContent = '🧪 Cho hóa chất vào cốc (Space)';
+                    btn.disabled = false;
+                } else if (state.stage === 'dropping' || state.stage === 'reacting') {
+                    btn.textContent = '⏳ Đang diễn ra phản ứng...';
+                    btn.disabled = true;
+                } else {
+                    btn.textContent = '🔄 Đã xong – Bấm để làm lại (Space)';
+                    btn.disabled = false;
+                }
+                btn.className = `btn ${isExo ? 'btn-exo-solid' : 'btn-endo-solid'}`;
+
+                document.getElementById('t1ExpNoteBox').innerHTML = `
+                    <strong>Phương trình / Quá trình:</strong> <code>${exp.eq}</code> &nbsp;|&nbsp; <strong style="color:${isExo ? 'var(--exo-color)' : 'var(--endo-color)'};">${exp.deltaHText}</strong><br>
+                    <span>${state.stage === 'ready' ? `Đang ở trạng thái ban đầu (25,0 °C). Hãy bấm nút hoặc kéo thả <strong>${exp.reagentLabel}</strong> vào miệng cốc!` : exp.obsRunning}</span>
+                `;
+
+                const chain = document.getElementById('t1ChainBox');
+                chain.className = `chain-box ${isExo ? '' : 'endo'}`;
+                if (isExo) {
+                    chain.innerHTML = `
+                        <div><strong>Chuỗi bản chất (Phản ứng Tỏa nhiệt – Hình 17.1):</strong></div>
+                        <div>Nhiệt kế (Môi trường) <strong>TĂNG ↑</strong> ⇔ Hệ <strong>PHÓNG nhiệt ra ngoài</strong> ⇔ Enthalpy của Hệ <strong>GIẢM ↓</strong> (∑H_cuối &lt; ∑H_đầu) ⇒ <strong style="color:var(--exo-color);">ΔrH°₂₉₈ &lt; 0</strong></div>
+                    `;
+                } else {
+                    chain.innerHTML = `
+                        <div><strong>Chuỗi bản chất (Phản ứng / Quá trình Thu nhiệt – Hình 17.2):</strong></div>
+                        <div>Nhiệt kế (Môi trường) <strong>GIẢM ↓</strong> ⇔ Hệ <strong>HÚT nhiệt từ môi trường</strong> ⇔ Enthalpy của Hệ <strong>TĂNG ↑</strong> (∑H_cuối &gt; ∑H_đầu) ⇒ <strong style="color:var(--endo-color);">ΔrH°₂₉₈ &gt; 0</strong></div>
+                    `;
+                }
+            }
+
+            // VẼ BUỒNG NHIỆT LƯỢNG KẾ 2D (60FPS CANVAS)
+            function drawCalorimeterCanvas(dt) {
+                const canvas = document.getElementById('caloCanvas');
+                if (!canvas || state.activeTab !== 'tab1') return;
+                syncCanvasDpr(canvas);
+                const w = canvas._w, h = canvas._h, dpr = canvas._dpr;
+                if (w < 20 || h < 20) return;
+
+                const ctx = canvas.getContext('2d');
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                const pal = getThemePalette();
+                const exp = getExp();
+                const isExo = exp.type === 'exo';
+
+                // 1) Nền & mặt bàn
+                ctx.fillStyle = pal.stageBg;
+                ctx.fillRect(0, 0, w, h);
+                const benchY = h - 26;
+                ctx.fillStyle = pal.bench;
+                ctx.fillRect(0, benchY, w, 26);
+                ctx.strokeStyle = pal.grid;
+                ctx.lineWidth = 1.4;
+                ctx.beginPath(); ctx.moveTo(0, benchY); ctx.lineTo(w, benchY); ctx.stroke();
+
+                // Tọa độ chính: cốc nhiệt lượng kế bên trái-giữa; nhiệt kế kép (cột thủy ngân + LCD) bên phải
+                const cupCx = Math.min(w * 0.42, w - 195);
+                const cupW = Math.min(188, w * 0.42);
+                const cupH = Math.min(205, h * 0.54);
+                const cupTop = benchY - cupH - 6;
+                const cupBot = benchY - 6;
+                const liqTop = cupTop + cupH * 0.34;
+                const liqH = cupBot - liqTop - 6;
+
+                cupMouthBox = { x: cupCx - cupW / 2 - 20, y: cupTop - 40, w: cupW + 40, h: 120 };
+
+                // 2) Vỏ cách nhiệt nhiệt lượng kế + cốc thủy tinh bên trong
+                ctx.fillStyle = pal.foamOuter;
+                ctx.strokeStyle = pal.foamStroke;
+                ctx.lineWidth = 2;
+                drawRoundRect(ctx, cupCx - cupW / 2 - 12, cupTop + 16, cupW + 24, cupH - 12, 14);
+                ctx.fill();
+                ctx.stroke();
+
+                // Nền trong cốc thủy tinh
+                ctx.fillStyle = state.isLight ? 'rgba(255,255,255,0.82)' : 'rgba(15,23,42,0.72)';
+                drawRoundRect(ctx, cupCx - cupW / 2, cupTop, cupW, cupH - 4, 10);
+                ctx.fill();
+
+                // 3) Dung dịch trong cốc (chuyển màu mượt theo state.progress)
+                ctx.save();
+                drawRoundRect(ctx, cupCx - cupW / 2 + 2, cupTop + 2, cupW - 4, cupH - 8, 9);
+                ctx.clip();
+
+                const waveAmp = 4.5 * state.stirEnergy + (exp.hasFizz && state.stage === 'reacting' ? 2.2 : 0);
+                ctx.beginPath();
+                ctx.moveTo(cupCx - cupW, liqTop);
+                for (let x = cupCx - cupW; x <= cupCx + cupW; x += 10) {
+                    const wy = liqTop + Math.sin(x * 0.08 + animTime * 10) * waveAmp;
+                    ctx.lineTo(x, wy);
+                }
+                ctx.lineTo(cupCx + cupW, cupBot + 10);
+                ctx.lineTo(cupCx - cupW, cupBot + 10);
+                ctx.closePath();
+                ctx.fillStyle = pal.waterBase;
+                ctx.fill();
+
+                if (state.progress > 0.02) {
+                    ctx.save();
+                    ctx.globalAlpha = Math.min(1, state.progress * 1.1);
+                    ctx.fillStyle = exp.finalTint;
+                    ctx.fill();
+                    ctx.restore();
+                }
+
+                // Hạt hóa chất đang tan ở đáy cốc (co nhỏ dần theo progress)
+                if ((state.stage === 'reacting' || state.stage === 'done') && particles.solids.length > 0) {
+                    const remScale = Math.max(0, 1 - state.progress * 0.92);
+                    if (remScale > 0.04) {
+                        const baseSy = cupBot - 18;
+                        particles.solids.forEach((s, i) => {
+                            const sx = cupCx + s.rx + Math.sin(animTime * 9 + i) * 7 * state.stirEnergy;
+                            const sy = baseSy + s.ry * 0.5 - Math.abs(Math.cos(animTime * 8 + i)) * 9 * state.stirEnergy;
+                            if (s.kind === 'tablet') {
+                                ctx.fillStyle = '#f97316';
+                                ctx.strokeStyle = '#9a3412';
+                                ctx.lineWidth = 2;
+                                ctx.beginPath();
+                                ctx.ellipse(sx, sy, s.size * remScale * 1.1, s.size * remScale * 0.55, 0, 0, Math.PI * 2);
+                                ctx.fill();
+                                ctx.stroke();
+                            } else {
+                                ctx.fillStyle = pal.crystalFill;
+                                ctx.strokeStyle = pal.crystalStroke;
+                                ctx.lineWidth = 1.6;
+                                ctx.beginPath();
+                                ctx.arc(sx, sy, Math.max(1.8, s.size * remScale), 0, Math.PI * 2);
+                                ctx.fill();
+                                ctx.stroke();
+                            }
+                        });
+                    }
+                }
+
+                // Bọt khí CO₂ (Viên sủi Vitamin C dày đặc; CaO sủi nhẹ)
+                if (exp.hasFizz && state.stage === 'reacting' && state.progress < 0.96) {
+                    const spawnProb = exp.fizzIntensity > 0.6 ? 0.85 : 0.25;
+                    if (Math.random() < spawnProb && particles.bubbles.length < 55) {
+                        particles.bubbles.push({
+                            x: cupCx + (Math.random() - 0.5) * (cupW * 0.55),
+                            y: cupBot - 16,
+                            vy: 42 + Math.random() * 55,
+                            r: 2.2 + Math.random() * (exp.fizzIntensity > 0.6 ? 3.8 : 2.0)
+                        });
+                    }
+                }
+                for (let i = particles.bubbles.length - 1; i >= 0; i--) {
+                    const b = particles.bubbles[i];
+                    b.y -= b.vy * dt;
+                    b.x += Math.sin(animTime * 8 + i) * 12 * dt;
+                    if (b.y < liqTop + 3) {
+                        particles.bubbles.splice(i, 1);
+                        continue;
+                    }
+                    ctx.beginPath();
+                    ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+                    ctx.fillStyle = pal.bubbleFill;
+                    ctx.fill();
+                    ctx.strokeStyle = pal.bubbleStroke;
+                    ctx.lineWidth = 1.2;
+                    ctx.stroke();
+                }
+
+                // 4) LỚP PHỦ DÒNG TRUYỀN NHIỆT (HỆ ⇄ MÔI TRƯỜNG)
+                if (state.showHeatOverlay && (state.stage === 'reacting' || state.stage === 'done')) {
+                    const sysX = cupCx;
+                    const sysY = liqTop + liqH * 0.58;
+                    const sysRx = cupW * 0.24;
+                    const sysRy = Math.min(34, liqH * 0.28);
+
+                    // Đường biên nét đứt phát sáng phân định HỆ & MÔI TRƯỜNG
+                    ctx.save();
+                    ctx.strokeStyle = pal.boundaryStroke;
+                    ctx.lineWidth = 2.2;
+                    ctx.setLineDash([6, 4]);
+                    ctx.fillStyle = isExo ? pal.exoGlow : pal.endoGlow;
+                    ctx.beginPath();
+                    ctx.ellipse(sysX, sysY, sysRx, sysRy, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+
+                    // Nhãn HỆ CHẤT PHẢN ỨNG
+                    ctx.fillStyle = pal.textMain;
+                    ctx.font = '900 10.2px "Segoe UI", sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText(exp.systemLabel, sysX, sysY - 4);
+                    ctx.font = '700 8.5px "Segoe UI", sans-serif';
+                    ctx.fillText('(Liên kết hóa học)', sysX, sysY + 8);
+
+                    // Nhãn MÔI TRƯỜNG XUNG QUANH
+                    ctx.fillStyle = pal.textMain;
+                    ctx.font = 'bold 9.5px "Segoe UI", sans-serif';
+                    ctx.fillText('MÔI TRƯỜNG (Nước, cốc, nhiệt kế)', cupCx, liqTop + 14);
+
+                    // 8 Mũi tên động: Tỏa nhiệt = ĐỎ phóng từ Hệ ra ngoài; Thu nhiệt = XANH hút từ Nước vào Hệ!
+                    const arrowColor = isExo ? pal.exoCol : pal.endoCol;
+                    const pulse = (animTime * 1.15) % 1;
+                    const arrowCount = 8;
+                    for (let k = 0; k < arrowCount; k++) {
+                        const ang = (k / arrowCount) * Math.PI * 2;
+                        const rInner = 1.05;
+                        const rOuter = 1.72;
+                        // Mũi tên trượt theo hướng phóng ra (isExo) hoặc hút vào (!isExo)
+                        const phase = isExo ? pulse : (1 - pulse);
+                        const rA = rInner + phase * 0.28;
+                        const rB = rA + 0.42;
+
+                        const x1 = sysX + Math.cos(ang) * sysRx * (isExo ? rA : rB);
+                        const y1 = sysY + Math.sin(ang) * sysRy * (isExo ? rA : rB);
+                        const x2 = sysX + Math.cos(ang) * sysRx * (isExo ? rB : rA);
+                        const y2 = sysY + Math.sin(ang) * sysRy * (isExo ? rB : rA);
+
+                        const dx = x2 - x1, dy = y2 - y1;
+                        const len = Math.hypot(dx, dy) || 1;
+                        const ux = dx / len, uy = dy / len;
+
+                        ctx.strokeStyle = arrowColor;
+                        ctx.fillStyle = arrowColor;
+                        ctx.lineWidth = 2.6;
+                        ctx.beginPath();
+                        ctx.moveTo(x1, y1);
+                        ctx.lineTo(x2, y2);
+                        ctx.stroke();
+
+                        // Đầu mũi tên
+                        ctx.beginPath();
+                        ctx.moveTo(x2, y2);
+                        ctx.lineTo(x2 - ux * 8 - uy * 5, y2 - uy * 8 + ux * 5);
+                        ctx.lineTo(x2 - ux * 8 + uy * 5, y2 - uy * 8 - ux * 5);
+                        ctx.closePath();
+                        ctx.fill();
+                    }
+                    ctx.restore();
+                }
+
+                // Que khuấy bên trong cốc
+                const stirX = cupCx - cupW * 0.28 + Math.sin(animTime * 14) * 16 * state.stirEnergy;
+                ctx.strokeStyle = pal.glassStroke;
+                ctx.lineWidth = 3.5;
+                ctx.beginPath();
+                ctx.moveTo(stirX, cupTop - 26);
+                ctx.lineTo(stirX, cupBot - 12);
+                ctx.stroke();
+                ctx.restore(); // Kết thúc clip bên trong cốc
+
+                // Viền cốc thủy tinh + vạch chia 100 mL
+                ctx.strokeStyle = pal.glassStroke;
+                ctx.lineWidth = 2.6;
+                drawRoundRect(ctx, cupCx - cupW / 2, cupTop, cupW, cupH - 4, 10);
+                ctx.stroke();
+
+                ctx.fillStyle = pal.textMuted;
+                ctx.font = 'bold 9.5px "Segoe UI", sans-serif';
+                ctx.textAlign = 'left';
+                ctx.fillText('100 mL', cupCx - cupW / 2 + 8, liqTop + 4);
+
+                // Hơi ấm mỏng bốc lên ở thí nghiệm tỏa nhiệt
+                if (exp.steamEffect && state.progress > 0.2) {
+                    ctx.save();
+                    ctx.strokeStyle = pal.steamColor;
+                    ctx.lineWidth = 2.4;
+                    for (let i = 0; i < 3; i++) {
+                        const sx = cupCx - 28 + i * 28;
+                        const rise = ((animTime * 22 + i * 16) % 42);
+                        ctx.globalAlpha = Math.max(0, (1 - rise / 42) * 0.75 * state.progress);
+                        ctx.beginPath();
+                        ctx.moveTo(sx, cupTop - 4 - rise);
+                        ctx.quadraticCurveTo(sx + 8, cupTop - 18 - rise, sx - 4, cupTop - 32 - rise);
+                        ctx.stroke();
+                    }
+                    ctx.restore();
+                }
+
+                // Giọt sương lạnh ngưng tụ ngoài thành cốc khi t < 18 °C (Thu nhiệt)
+                if (exp.frostEffect && state.currentTemp < 18.5) {
+                    const frostAlpha = Math.min(1, (18.5 - state.currentTemp) / 6);
+                    ctx.save();
+                    ctx.globalAlpha = frostAlpha;
+                    particles.frosts.forEach(fr => {
+                        const fx = cupCx + fr.side * (cupW / 2 + 11) + fr.side * (fr.fx * 0.25);
+                        const fy = cupTop + fr.fy * cupH;
+                        ctx.beginPath();
+                        ctx.arc(fx, fy, fr.r, 0, Math.PI * 2);
+                        ctx.fillStyle = pal.frostFill;
+                        ctx.fill();
+                        ctx.strokeStyle = pal.frostStroke;
+                        ctx.lineWidth = 1.1;
+                        ctx.stroke();
+                    });
+                    ctx.restore();
+                }
+
+                // 5) MUỖNG HÓA CHẤT / ỐNG ĐONG KÉO THẢ ĐƯỢC PHÍA TRÊN MIỆNG CỐC
+                if (state.stage === 'ready' || state.stage === 'dropping') {
+                    const defaultX = cupCx;
+                    const defaultY = Math.max(38, cupTop - 68);
+                    const rx = state.isDraggingReagent ? state.dragPos.x : defaultX;
+                    const ry = state.isDraggingReagent ? state.dragPos.y : defaultY;
+                    dispenserHitbox = { x: rx - 58, y: ry - 26, w: 116, h: 52 };
+
+                    if (state.stage === 'dropping') {
+                        // Hoạt ảnh hóa chất rơi từ miệng cốc xuống nước
+                        const fallY = ry + state.dropAnim * (liqTop + 34 - ry);
+                        if (exp.reagentType === 'liquid_pour') {
+                            ctx.strokeStyle = 'rgba(56, 189, 248, 0.85)';
+                            ctx.lineWidth = 5;
+                            ctx.beginPath(); ctx.moveTo(cupCx, ry + 14); ctx.lineTo(cupCx, fallY); ctx.stroke();
+                        } else if (exp.reagentType === 'tablet_orange') {
+                            ctx.fillStyle = '#f97316';
+                            ctx.strokeStyle = '#9a3412';
+                            ctx.lineWidth = 2;
+                            ctx.beginPath(); ctx.ellipse(cupCx, fallY, 16, 8, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+                        } else {
+                            for (let k = -2; k <= 2; k++) {
+                                ctx.fillStyle = pal.crystalFill;
+                                ctx.strokeStyle = pal.crystalStroke;
+                                ctx.lineWidth = 1.4;
+                                ctx.beginPath(); ctx.arc(cupCx + k * 7, fallY + Math.abs(k) * 4, 4.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+                            }
+                        }
+                    }
+
+                    // Vẽ hộp thẻ muỗng/ống đong kéo được
+                    drawRoundRect(ctx, rx - 62, ry - 20, 124, 38, 10);
+                    ctx.fillStyle = pal.badgeBg;
+                    ctx.fill();
+                    ctx.strokeStyle = isExo ? pal.exoCol : pal.endoCol;
+                    ctx.lineWidth = 2;
+                    ctx.stroke();
+
+                    ctx.fillStyle = pal.textMain;
+                    ctx.font = 'bold 11px "Segoe UI", sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText(exp.reagentLabel, rx, ry - 5);
+                    ctx.fillStyle = pal.textMuted;
+                    ctx.font = '600 9px "Segoe UI", sans-serif';
+                    ctx.fillText('⬇ Kéo thả vào cốc', rx, ry + 9);
+                }
+
+                // 6) NHIỆT KẾ KÉP: CỘT THỦY NGÂN MÀU ĐỎ + MÀN HÌNH ĐIỆN TỬ LCD LỚN
+                const thermX = Math.min(w - 118, cupCx + cupW / 2 + 54);
+                const thermTop = 34;
+                const thermBot = cupBot - 22;
+                const thermH = thermBot - thermTop;
+
+                // Đầu dò nối vào dung dịch trong cốc
+                ctx.strokeStyle = pal.glassStroke;
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.moveTo(cupCx + cupW * 0.25, cupBot - 26);
+                ctx.lineTo(cupCx + cupW * 0.25, cupTop - 16);
+                ctx.lineTo(thermX, cupTop - 16);
+                ctx.lineTo(thermX, thermTop + 26);
+                ctx.stroke();
+
+                // Ống thủy tinh nhiệt kế cột thủy ngân (thang 0 °C → 60 °C)
+                ctx.fillStyle = state.isLight ? '#e2e8f0' : '#1e293b';
+                ctx.strokeStyle = pal.glassStroke;
+                ctx.lineWidth = 2;
+                drawRoundRect(ctx, thermX - 9, thermTop, 18, thermH, 9);
+                ctx.fill();
+                ctx.stroke();
+
+                // Bầu thủy ngân đỏ ở đáy
+                ctx.beginPath();
+                ctx.arc(thermX, thermBot + 6, 14, 0, Math.PI * 2);
+                ctx.fillStyle = '#ef4444';
+                ctx.fill();
+                ctx.strokeStyle = pal.glassStroke;
+                ctx.lineWidth = 2;
+                ctx.stroke();
+
+                // Cột thủy ngân dâng / tụt chính xác theo state.currentTemp (0..60 °C)
+                const tempFrac = Math.max(0.05, Math.min(1, state.currentTemp / 60));
+                const mercH = tempFrac * (thermH - 14);
+                ctx.fillStyle = '#ef4444';
+                drawRoundRect(ctx, thermX - 5, thermBot - mercH, 10, mercH + 6, 4);
+                ctx.fill();
+
+                // Vạch chia nhiệt kế 0, 15, 25, 40, 60 °C
+                ctx.fillStyle = pal.textMuted;
+                ctx.strokeStyle = pal.textMuted;
+                ctx.font = 'bold 9.5px "Segoe UI", sans-serif';
+                ctx.textAlign = 'right';
+                ctx.textBaseline = 'middle';
+                [0, 15, 25, 40, 60].forEach(deg => {
+                    const y = thermBot - (deg / 60) * (thermH - 14);
+                    ctx.lineWidth = deg === 25 ? 1.8 : 1;
+                    ctx.beginPath(); ctx.moveTo(thermX - 10, y); ctx.lineTo(thermX - 18, y); ctx.stroke();
+                    ctx.fillText(`${deg}°`, thermX - 21, y);
+                });
+
+                // Màn hình nhiệt kế điện tử LCD cỡ lớn đặt ngay bên phải cột thủy ngân
+                const lcdW = 104, lcdH = 74;
+                const lcdX = Math.min(w - lcdW - 8, thermX + 20);
+                const lcdY = thermTop + 14;
+                drawRoundRect(ctx, lcdX, lcdY, lcdW, lcdH, 10);
+                ctx.fillStyle = pal.lcdBg;
+                ctx.fill();
+                ctx.strokeStyle = pal.lcdBorder;
+                ctx.lineWidth = 2;
+                ctx.stroke();
+
+                const deltaT = state.currentTemp - T0;
+                const lcdCol = Math.abs(deltaT) < 0.2 ? '#f8fafc' : (deltaT > 0 ? '#fb7185' : '#38bdf8');
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = 'bold 9px "Segoe UI", sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('NHIỆT KẾ ĐIỆN TỬ', lcdX + lcdW / 2, lcdY + 13);
+
+                ctx.fillStyle = lcdCol;
+                ctx.font = '900 22px Consolas, "Segoe UI", monospace';
+                ctx.fillText(`${fmtVN(state.currentTemp, 1)}°C`, lcdX + lcdW / 2, lcdY + 38);
+
+                const dtSign = deltaT > 0.05 ? '+' : '';
+                ctx.fillStyle = Math.abs(deltaT) < 0.05 ? '#cbd5e1' : (deltaT > 0 ? '#fb923c' : '#7dd3fc');
+                ctx.font = 'bold 11.5px "Segoe UI", sans-serif';
+                ctx.fillText(`Δt = ${dtSign}${fmtVN(deltaT, 1)} °C`, lcdX + lcdW / 2, lcdY + 60);
+
+                // Nhãn đáy cốc
+                ctx.fillStyle = pal.textMain;
+                ctx.font = 'bold 11.5px "Segoe UI", sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText(exp.baseLiquidLabel, cupCx, benchY + 14);
+            }
+
+            // VẼ ĐỒ THỊ MINI NHIỆT ĐỘ THEO THỜI GIAN t(°C) – τ(s)
+            function drawTempMiniChart() {
+                const canvas = document.getElementById('tempChartCanvas');
+                if (!canvas || state.activeTab !== 'tab1') return;
+                syncCanvasDpr(canvas);
+                const w = canvas._w, h = canvas._h, dpr = canvas._dpr;
+                if (w < 20 || h < 20) return;
+
+                const ctx = canvas.getContext('2d');
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                const pal = getThemePalette();
+                const exp = getExp();
+
+                ctx.fillStyle = pal.stageBg;
+                ctx.fillRect(0, 0, w, h);
+
+                const padL = 44, padR = 16, padT = 16, padB = 22;
+                const pw = w - padL - padR, ph = h - padT - padB;
+                const minT = 5, maxT = 60;
+                const mapY = (v) => padT + ((maxT - v) / (maxT - minT)) * ph;
+                const maxSec = Math.max(10, state.elapsedSec);
+                const mapX = (s) => padL + (s / maxSec) * pw;
+
+                // Lưới ngang 15 °C, 25 °C (t₀), 50 °C
+                [15, 25, 50].forEach(deg => {
+                    const y = mapY(deg);
+                    ctx.strokeStyle = deg === 25 ? pal.axis : pal.grid;
+                    ctx.lineWidth = deg === 25 ? 1.2 : 0.8;
+                    ctx.setLineDash(deg === 25 ? [4, 3] : []);
+                    ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(w - padR, y); ctx.stroke();
+                    ctx.setLineDash([]);
+                    ctx.fillStyle = pal.textMuted;
+                    ctx.font = 'bold 9.5px "Segoe UI", sans-serif';
+                    ctx.textAlign = 'right';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText(`${deg}°`, padL - 6, y);
+                });
+
+                // Trục
+                ctx.strokeStyle = pal.axis;
+                ctx.lineWidth = 1.4;
+                ctx.beginPath();
+                ctx.moveTo(padL, padT - 4); ctx.lineTo(padL, h - padB); ctx.lineTo(w - padR, h - padB);
+                ctx.stroke();
+
+                // Đường nhiệt độ thời gian thực
+                const lineCol = exp.type === 'exo' ? pal.exoCol : pal.endoCol;
+                if (state.tempHistory.length > 1) {
+                    ctx.strokeStyle = lineCol;
+                    ctx.lineWidth = 2.6;
+                    ctx.beginPath();
+                    state.tempHistory.forEach((pt, idx) => {
+                        const x = mapX(pt.t), y = mapY(pt.temp);
+                        if (idx === 0) ctx.moveTo(x, y);
+                        else ctx.lineTo(x, y);
+                    });
+                    ctx.stroke();
+
+                    const last = state.tempHistory[state.tempHistory.length - 1];
+                    ctx.fillStyle = lineCol;
+                    ctx.beginPath(); ctx.arc(mapX(last.t), mapY(last.temp), 4.2, 0, Math.PI * 2); ctx.fill();
+                }
+
+                ctx.fillStyle = pal.textMuted;
+                ctx.font = 'bold 10px "Segoe UI", sans-serif';
+                ctx.textAlign = 'left';
+                ctx.fillText('Đồ thị Nhiệt độ theo thời gian: t (°C) – τ (s)', padL + 6, 9);
+            }
+
+            // VẼ GIẢN ĐỒ BẬC THANG ENTHALPY ĐỘNG & KHO DỰ TRỮ NĂNG LƯỢNG HỆ (SVG)
+            function renderEnthalpySvg() {
+                const svg = document.getElementById('enthalpySvg');
+                if (!svg) return;
+                const pal = getThemePalette();
+                const exp = getExp();
+                const isExo = exp.type === 'exo';
+                const p = state.progress; // 0..1
+
+                const W = 600, H = 410;
+                const axX = 64, axTop = 36, axBot = 352;
+                const yInit = isExo ? 115 : 265;
+                const yFinal = isExo ? 275 : 105;
+                const yCurr = yInit + (yFinal - yInit) * p;
+
+                const xStartA = 96, xStartB = 224;
+                const xEndA = 294, xEndB = 422;
+                const col = isExo ? pal.exoCol : pal.endoCol;
+
+                // Kho dự trữ năng lượng của Hệ (Pin/Bình đặt bên phải SVG: x = 466..576)
+                const tankX = 472, tankY = 74, tankW = 94, tankH = 248;
+                const initFill = isExo ? 0.78 : 0.34;
+                const endFill = isExo ? 0.34 : 0.80;
+                const curFill = initFill + (endFill - initFill) * p;
+                const fillH = Math.round(tankH * curFill);
+                const fillY = tankY + tankH - fillH;
+
+                const dotX = p <= 0.02 ? (xStartA + xStartB) / 2 : (xStartB + (xEndA - xStartB) * p);
+                const dotY = yCurr;
+
+                svg.innerHTML = `
+                    <defs>
+                        <marker id="entArr" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+                            <path d="M 0 1 L 10 5 L 0 9 z" fill="${col}"/>
+                        </marker>
+                    </defs>
+
+                    <!-- Tiêu đề nhỏ -->
+                    <text x="248" y="20" text-anchor="middle" fill="${pal.textMain}" font-size="13" font-weight="800">
+                        ${isExo ? 'Hình 17.1 – Giản đồ Phản ứng Tỏa nhiệt' : 'Hình 17.2 – Giản đồ Phản ứng Thu nhiệt'}
+                    </text>
+
+                    <!-- Hệ trục Enthalpy (H) – Tiến trình phản ứng -->
+                    <line x1="${axX}" y1="${axTop}" x2="${axX}" y2="${axBot}" stroke="${pal.axis}" stroke-width="2.4"/>
+                    <polygon points="${axX},${axTop - 7} ${axX - 5},${axTop + 4} ${axX + 5},${axTop + 4}" fill="${pal.axis}"/>
+                    <line x1="${axX}" y1="${axBot}" x2="438" y2="${axBot}" stroke="${pal.axis}" stroke-width="2.4"/>
+                    <polygon points="444,${axBot} 433,${axBot - 5} 433,${axBot + 5}" fill="${pal.axis}"/>
+
+                    <text x="22" y="${(axTop + axBot) / 2}" text-anchor="middle" fill="${pal.textMain}" font-size="12.5" font-weight="800"
+                          transform="rotate(-90 22 ${(axTop + axBot) / 2})">Enthalpy (H) – Năng lượng Hệ</text>
+                    <text x="252" y="${axBot + 24}" text-anchor="middle" fill="${pal.textMuted}" font-size="12" font-weight="700">Tiến trình phản ứng</text>
+
+                    <!-- Đường đứt gióng ngang từ bậc Chất đầu sang phải -->
+                    <line x1="${xStartB}" y1="${yInit}" x2="${xEndB}" y2="${yInit}" stroke="${pal.grid}" stroke-width="1.5" stroke-dasharray="6 4"/>
+
+                    <!-- Bậc Chất đầu (∑H_đầu) -->
+                    <line x1="${xStartA}" y1="${yInit}" x2="${xStartB}" y2="${yInit}" stroke="${pal.textMain}" stroke-width="4.5" stroke-linecap="round"/>
+                    <text x="${(xStartA + xStartB) / 2}" y="${yInit - 26}" text-anchor="middle" fill="${pal.textMain}" font-size="12" font-weight="800">∑H_đầu (Chất đầu)</text>
+                    <text x="${(xStartA + xStartB) / 2}" y="${yInit - 10}" text-anchor="middle" fill="${pal.textMuted}" font-size="10.8" font-weight="700">${exp.reactantsShort}</text>
+
+                    <!-- Đường nối chuyển trạng thái từ ∑H_đầu sang ∑H_cuối -->
+                    <path d="M ${xStartB} ${yInit} C ${xStartB + 32} ${yInit}, ${xEndA - 32} ${yCurr.toFixed(1)}, ${xEndA} ${yCurr.toFixed(1)}"
+                          fill="none" stroke="${col}" stroke-width="3" stroke-dasharray="${p < 0.99 ? '5 4' : 'none'}" opacity="${p > 0.01 ? 1 : 0.35}"/>
+
+                    <!-- Bậc Sản phẩm (∑H_cuối) dịch chuyển mượt theo tiến độ p -->
+                    <line x1="${xEndA}" y1="${yCurr.toFixed(1)}" x2="${xEndB}" y2="${yCurr.toFixed(1)}" stroke="${col}" stroke-width="4.5" stroke-linecap="round" opacity="${p > 0.02 ? 1 : 0.32}"/>
+                    <text x="${(xEndA + xEndB) / 2}" y="${(yCurr + (isExo ? 20 : -26)).toFixed(1)}" text-anchor="middle" fill="${col}" font-size="12" font-weight="800">∑H_cuối (Sản phẩm)</text>
+                    <text x="${(xEndA + xEndB) / 2}" y="${(yCurr + (isExo ? 36 : -10)).toFixed(1)}" text-anchor="middle" fill="${pal.textMuted}" font-size="10.8" font-weight="700">${exp.productsShort}</text>
+
+                    <!-- Mũi tên thẳng đứng ΔrH°₂₉₈ kéo dài theo tiến độ -->
+                    ${p > 0.05 ? `
+                        <line x1="358" y1="${yInit}" x2="358" y2="${(yCurr + (isExo ? -7 : 7)).toFixed(1)}" stroke="${col}" stroke-width="3.4" marker-end="url(#entArr)"/>
+                        <rect x="276" y="${((yInit + yCurr) / 2 - 14).toFixed(1)}" width="164" height="28" rx="10"
+                              fill="${pal.badgeBg}" stroke="${col}" stroke-width="1.8"/>
+                        <text x="358" y="${((yInit + yCurr) / 2 + 4).toFixed(1)}" text-anchor="middle" fill="${col}" font-size="12" font-weight="900">${exp.deltaHText}</text>
+                    ` : ''}
+
+                    <!-- Chấm sáng trượt mượt trên giản đồ -->
+                    <circle cx="${dotX.toFixed(1)}" cy="${dotY.toFixed(1)}" r="11" fill="${col}" opacity="0.26"/>
+                    <circle cx="${dotX.toFixed(1)}" cy="${dotY.toFixed(1)}" r="5.8" fill="${col}" stroke="#ffffff" stroke-width="2"/>
+
+                    <!-- ĐỒNG HỒ "KHO DỰ TRỮ NĂNG LƯỢNG CỦA HỆ (H)" -->
+                    <text x="${tankX + tankW / 2}" y="46" text-anchor="middle" fill="${pal.textMain}" font-size="11.2" font-weight="800">Kho dự trữ</text>
+                    <text x="${tankX + tankW / 2}" y="61" text-anchor="middle" fill="${col}" font-size="11.2" font-weight="900">Năng lượng Hệ (H)</text>
+
+                    <!-- Đầu cực pin -->
+                    <rect x="${tankX + 27}" y="${tankY - 9}" width="40" height="9" rx="3" fill="${pal.axis}"/>
+                    <!-- Thân bình pin -->
+                    <rect x="${tankX}" y="${tankY}" width="${tankW}" height="${tankH}" rx="12" fill="${state.isLight ? '#e2e8f0' : '#0f172a'}" stroke="${pal.axis}" stroke-width="2.4"/>
+                    <!-- Mức năng lượng hiện tại trong kho của Hệ -->
+                    <rect x="${tankX + 5}" y="${fillY}" width="${tankW - 10}" height="${Math.max(4, fillH - 4)}" rx="8" fill="${col}" opacity="0.82"/>
+                    <!-- Vạch mốc H_đầu ban đầu để thấy rõ vơi đi hay đầy lên -->
+                    <line x1="${tankX - 6}" y1="${(tankY + tankH * (1 - initFill)).toFixed(1)}" x2="${tankX + tankW + 6}" y2="${(tankY + tankH * (1 - initFill)).toFixed(1)}"
+                          stroke="${pal.boundaryStroke}" stroke-width="2" stroke-dasharray="4 3"/>
+                    <text x="${tankX + tankW / 2}" y="${(tankY + tankH * (1 - initFill) - 6).toFixed(1)}" text-anchor="middle" fill="${pal.boundaryStroke}" font-size="9.5" font-weight="800">Mức H_đầu</text>
+
+                    <text x="${tankX + tankW / 2}" y="${tankY + tankH + 22}" text-anchor="middle" fill="${col}" font-size="11.5" font-weight="900">
+                        ${p < 0.05 ? 'Chưa đổi' : (isExo ? 'Vơi đi (H ↓)' : 'Đầy lên (H ↑)')}
+                    </text>
+                    <text x="${tankX + tankW / 2}" y="${tankY + tankH + 38}" text-anchor="middle" fill="${pal.textMuted}" font-size="10.2" font-weight="700">
+                        ${isExo ? '⇒ ΔrH°₂₉₈ < 0' : '⇒ ΔrH°₂₉₈ > 0'}
+                    </text>
+                `;
+            }
+
+            /* =================================================================
+               5. THẺ 2: PHÁ BẪY NGƯỢC DẤU & ĐỐI SÁNH ĐỐT CHÁY / NUNG VÔI
+               ================================================================= */
+            function renderTrapCase() {
+                const container = document.getElementById('twoViewContainer');
+                const isHot = state.trapCase === 'hot';
+                document.querySelectorAll('[data-trap-case]').forEach(b => b.classList.toggle('active', b.dataset.trapCase === state.trapCase));
+
+                if (isHot) {
+                    container.innerHTML = `
+                        <div class="view-card env">
+                            <h3>🌡 Góc nhìn MÔI TRƯỜNG (Tay sờ / Nhiệt kế)</h3>
+                            <p>• Nhiệt độ nước đo được <strong>TĂNG từ 25 °C → 50 °C</strong> (<code>Δt &gt; 0</code>).</p>
+                            <p>• <strong>Bẫy hay mắc:</strong> Học sinh thấy số đo tăng lên nên dễ gán nhầm dấu dương (<code>+</code>) cho ΔrH°₂₉₈!</p>
+                            <p>• <strong>Bản chất đúng:</strong> Nước và bầu nhiệt kế thuộc <em>Môi trường</em>, chúng nóng lên là vì vừa <strong>NHẬN nhiệt</strong> từ Hệ truyền sang.</p>
+                        </div>
+                        <div class="vs-circle">⇄</div>
+                        <div class="view-card sys-exo">
+                            <h3 style="color:var(--exo-color);">⚛️ Góc nhìn HỆ PHẢN ỨNG (Dấu ΔrH°₂₉₈)</h3>
+                            <p>• Vì Hệ đã <strong>PHÓNG bớt nhiệt</strong> ra cho nước nên năng lượng dự trữ của Hệ <strong>GIẢM xuống</strong>: <code>∑H_cuối &lt; ∑H_đầu</code>.</p>
+                            <p>• Tính biến thiên enthalpy theo Hệ: <code>ΔrH°₂₉₈ = ∑H_cuối − ∑H_đầu</code>.</p>
+                            <p style="font-size:0.95rem;color:var(--exo-color);font-weight:900;">⇒ Bắt buộc mang DẤU ÂM: ΔrH°₂₉₈ &lt; 0 (Phản ứng tỏa nhiệt)!</p>
+                        </div>
+                    `;
+                } else {
+                    container.innerHTML = `
+                        <div class="view-card env">
+                            <h3>🌡 Góc nhìn MÔI TRƯỜNG (Tay sờ / Nhiệt kế)</h3>
+                            <p>• Nhiệt độ nước đo được <strong>GIẢM từ 25 °C → 12 °C</strong> (<code>Δt &lt; 0</code>).</p>
+                            <p>• <strong>Bẫy hay mắc:</strong> Học sinh thấy cốc lạnh đi, nhiệt độ giảm nên hay gán nhầm dấu âm (<code>−</code>) cho ΔrH°₂₉₈!</p>
+                            <p>• <strong>Bản chất đúng:</strong> Nước thuộc <em>Môi trường</em> bị mất nhiệt nên mới lạnh đi; lượng nhiệt đó đã chảy vào bên trong Hệ.</p>
+                        </div>
+                        <div class="vs-circle">⇄</div>
+                        <div class="view-card sys-endo">
+                            <h3 style="color:var(--endo-color);">⚛️ Góc nhìn HỆ PHẢN ỨNG (Dấu ΔrH°₂₉₈)</h3>
+                            <p>• Vì Hệ vừa <strong>HÚT thêm nhiệt</strong> từ nước vào nên năng lượng dự trữ của Hệ <strong>TĂNG lên</strong>: <code>∑H_cuối &gt; ∑H_đầu</code>.</p>
+                            <p>• Tính biến thiên enthalpy theo Hệ: <code>ΔrH°₂₉₈ = ∑H_cuối − ∑H_đầu</code>.</p>
+                            <p style="font-size:0.95rem;color:var(--endo-color);font-weight:900;">⇒ Bắt buộc mang DẤU DƯƠNG: ΔrH°₂₉₈ &gt; 0 (Phản ứng thu nhiệt)!</p>
+                        </div>
+                    `;
+                }
+            }
+
+            function updateLifeControlsUI() {
+                const isC = state.fuelType === 'carbon';
+                document.getElementById('btnFuelCarbon').classList.toggle('active', isC);
+                document.getElementById('btnFuelEthanol').classList.toggle('active', !isC);
+
+                document.getElementById('lifeFuelTitle').textContent = isC
+                    ? 'Đốt cháy than: C(s) + O₂(g) → CO₂(g)'
+                    : 'Đốt cháy cồn: C₂H₅OH(l) + 3O₂(g) → 2CO₂(g) + 3H₂O(l)';
+                document.getElementById('lifeFuelBadge').textContent = isC
+                    ? 'ΔrH°₂₉₈ = −393,5 kJ'
+                    : 'ΔrH°₂₉₈ = −1367 kJ';
+
+                const bTxt = state.burnerOn ? '🛑 Tắt nguồn lửa đun' : '🔥 Bật nguồn lửa đun';
+                document.getElementById('btnToggleBurner').textContent = bTxt;
+                document.getElementById('dockBtnBurner').textContent = bTxt;
+
+                const fuelSt = document.getElementById('lifeFuelStatus');
+                const kilnSt = document.getElementById('lifeKilnStatus');
+                if (!state.burnerOn && !state.fuelIgnited) {
+                    fuelSt.innerHTML = 'Chưa mồi lửa. Bấm <strong>"🔥 Bật nguồn lửa đun"</strong> để khơi mào phản ứng đốt cháy.';
+                } else if (state.burnerOn) {
+                    fuelSt.innerHTML = '<strong style="color:var(--exo-color);">Đang cháy tỏa nhiệt mạnh!</strong> Hãy thử bấm <strong>Tắt nguồn lửa đun</strong> để xem phản ứng có dừng lại không.';
+                } else {
+                    fuelSt.innerHTML = '<strong style="color:var(--success);">✓ Đã tắt lửa mồi nhưng vẫn TỰ DUY TRÌ CHÁY mạnh mẽ!</strong> Vì nhiệt lượng tỏa ra rất lớn đủ tự duy trì phản ứng (Phản ứng tỏa nhiệt).';
+                }
+
+                if (state.burnerOn) {
+                    kilnSt.innerHTML = '<strong style="color:var(--endo-color);">Đang cấp nhiệt liên tục (≈ 900 °C):</strong> Đá vôi CaCO₃ liên tục hấp thụ nhiệt phân hủy thành vôi sống CaO và khí CO₂↑.';
+                } else if (state.kilnHeat > 0.1) {
+                    kilnSt.innerHTML = '<strong style="color:var(--danger);">⚠ Nguồn lửa vừa tắt → Lò nguội nhanh, phản ứng phân hủy lập tức DỪNG LẠI!</strong>';
+                } else {
+                    kilnSt.innerHTML = '<strong>Không phản ứng (Đang nguội):</strong> Nung vôi là phản ứng thu nhiệt mạnh (+178,3 kJ), cần cấp nhiệt liên tục; tắt lửa là dừng ngay lập tức!';
+                }
+            }
+
+            function drawLifeCompareCanvases(dt) {
+                if (state.activeTab !== 'tab2') return;
+                const pal = getThemePalette();
+
+                // Cập nhật trạng thái nhiệt lò nung & tự cháy của than/cồn
+                if (state.burnerOn) {
+                    state.fuelIgnited = true;
+                    state.kilnHeat = Math.min(1, state.kilnHeat + dt * 0.9);
+                } else {
+                    state.kilnHeat = Math.max(0, state.kilnHeat - dt * 1.4);
+                }
+
+                // 1) Canvas Trái: Đốt cháy Than / Cồn
+                const cF = document.getElementById('fuelCanvas');
+                if (cF) {
+                    syncCanvasDpr(cF);
+                    const w = cF._w, h = cF._h, dpr = cF._dpr;
+                    const ctx = cF.getContext('2d');
+                    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                    ctx.fillStyle = pal.stageBg;
+                    ctx.fillRect(0, 0, w, h);
+
+                    const cx = w / 2, baseY = h - 38;
+                    // Giá đỡ & đĩa đốt
+                    ctx.fillStyle = pal.bench;
+                    ctx.fillRect(0, h - 24, w, 24);
+                    ctx.fillStyle = '#475569';
+                    drawRoundRect(ctx, cx - 64, baseY - 8, 128, 14, 6);
+                    ctx.fill();
+
+                    // Nguồn lửa mồi bên dưới nếu đang bật
+                    if (state.burnerOn) {
+                        const flH = 26 + Math.sin(animTime * 18) * 5;
+                        ctx.fillStyle = '#38bdf8';
+                        ctx.beginPath();
+                        ctx.moveTo(cx - 16, h - 24);
+                        ctx.quadraticCurveTo(cx, h - 24 - flH * 1.3, cx + 16, h - 24);
+                        ctx.closePath();
+                        ctx.fill();
+                    }
+
+                    // Vẽ than đen hoặc bát cồn xanh
+                    if (state.fuelType === 'carbon') {
+                        [[-28, -14], [0, -18], [26, -13], [-12, -26], [14, -24]].forEach(([ox, oy]) => {
+                            ctx.fillStyle = state.fuelIgnited ? '#7c2d12' : '#1e293b';
+                            ctx.strokeStyle = state.fuelIgnited ? '#fb923c' : '#64748b';
+                            ctx.lineWidth = 2;
+                            ctx.beginPath(); ctx.arc(cx + ox, baseY + oy, 14, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+                        });
+                    } else {
+                        ctx.fillStyle = 'rgba(56, 189, 248, 0.45)';
+                        ctx.strokeStyle = pal.glassStroke;
+                        ctx.lineWidth = 2;
+                        drawRoundRect(ctx, cx - 44, baseY - 28, 88, 20, 6);
+                        ctx.fill(); ctx.stroke();
+                    }
+
+                    // Ngọn lửa tự cháy rực rỡ khi đã mồi lửa (kể cả khi TẮT lửa đun!)
+                    if (state.fuelIgnited) {
+                        for (let i = 0; i < 4; i++) {
+                            const fx = cx - 30 + i * 20;
+                            const fh = 68 + Math.sin(animTime * 13 + i * 2.1) * 16;
+                            const grad = ctx.createLinearGradient(fx, baseY - 18, fx, baseY - 18 - fh);
+                            grad.addColorStop(0, '#ef4444');
+                            grad.addColorStop(0.55, '#f97316');
+                            grad.addColorStop(1, 'rgba(253, 224, 71, 0.2)');
+                            ctx.fillStyle = grad;
+                            ctx.beginPath();
+                            ctx.moveTo(fx - 18, baseY - 18);
+                            ctx.quadraticCurveTo(fx + Math.sin(animTime * 9 + i) * 10, baseY - 18 - fh * 1.25, fx + 18, baseY - 18);
+                            ctx.closePath();
+                            ctx.fill();
+                        }
+                        // Mũi tên tỏa nhiệt ra môi trường
+                        ctx.fillStyle = pal.exoCol;
+                        ctx.font = 'bold 11.5px "Segoe UI", sans-serif';
+                        ctx.textAlign = 'center';
+                        ctx.fillText(state.burnerOn ? '🔥 Đang cháy (Mồi lửa BẬT)' : '🔥 TỰ CHÁY TIẾP dù đã tắt lửa mồi!', cx, 24);
+                    } else {
+                        ctx.fillStyle = pal.textMuted;
+                        ctx.font = 'bold 11.5px "Segoe UI", sans-serif';
+                        ctx.textAlign = 'center';
+                        ctx.fillText('Chưa mồi lửa – Nhiên liệu ở trạng thái nghỉ', cx, 24);
+                    }
+                }
+
+                // 2) Canvas Phải: Lò nung vôi CaCO₃ (Thu nhiệt)
+                const cK = document.getElementById('kilnCanvas');
+                if (cK) {
+                    syncCanvasDpr(cK);
+                    const w = cK._w, h = cK._h, dpr = cK._dpr;
+                    const ctx = cK.getContext('2d');
+                    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                    ctx.fillStyle = pal.stageBg;
+                    ctx.fillRect(0, 0, w, h);
+
+                    const cx = w / 2, baseY = h - 42;
+                    ctx.fillStyle = pal.bench;
+                    ctx.fillRect(0, h - 24, w, 24);
+
+                    // Đèn khí nung bên dưới lò
+                    if (state.burnerOn) {
+                        for (let i = -1; i <= 1; i++) {
+                            const fx = cx + i * 26;
+                            const fh = 32 + Math.sin(animTime * 19 + i) * 6;
+                            ctx.fillStyle = '#f97316';
+                            ctx.beginPath();
+                            ctx.moveTo(fx - 11, h - 24);
+                            ctx.quadraticCurveTo(fx, h - 24 - fh * 1.35, fx + 11, h - 24);
+                            ctx.closePath();
+                            ctx.fill();
+                        }
+                    }
+
+                    // Khay nung chịu nhiệt & đá vôi CaCO₃ trắng
+                    ctx.fillStyle = '#475569';
+                    drawRoundRect(ctx, cx - 68, baseY - 12, 136, 16, 6);
+                    ctx.fill();
+
+                    [[-28, -22], [0, -24], [28, -22], [-14, -36], [14, -36]].forEach(([ox, oy]) => {
+                        ctx.fillStyle = state.kilnHeat > 0.4 ? '#fde68a' : pal.crystalFill;
+                        ctx.strokeStyle = pal.crystalStroke;
+                        ctx.lineWidth = 1.8;
+                        ctx.beginPath(); ctx.arc(cx + ox, baseY + oy, 13, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+                    });
+
+                    // Khí CO₂ thoát lên CHỈ KHI đang đun nóng (kilnHeat > 0.45)
+                    if (state.kilnHeat > 0.45 && Math.random() < 0.35 && particles.kilnCO2.length < 22) {
+                        particles.kilnCO2.push({
+                            x: cx + (Math.random() - 0.5) * 66,
+                            y: baseY - 46,
+                            vy: 36 + Math.random() * 24,
+                            alpha: 1
+                        });
+                    }
+                    for (let i = particles.kilnCO2.length - 1; i >= 0; i--) {
+                        const g = particles.kilnCO2[i];
+                        g.y -= g.vy * dt;
+                        g.alpha -= dt * 0.45;
+                        if (g.alpha <= 0 || g.y < 36) { particles.kilnCO2.splice(i, 1); continue; }
+                        ctx.save();
+                        ctx.globalAlpha = g.alpha;
+                        ctx.fillStyle = pal.endoCol;
+                        ctx.beginPath(); ctx.arc(g.x, g.y, 11, 0, Math.PI * 2); ctx.fill();
+                        ctx.fillStyle = '#ffffff';
+                        ctx.font = 'bold 8.5px "Segoe UI", sans-serif';
+                        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+                        ctx.fillText('CO₂', g.x, g.y + 0.5);
+                        ctx.restore();
+                    }
+
+                    ctx.fillStyle = state.kilnHeat > 0.45 ? pal.endoCol : pal.textMuted;
+                    ctx.font = 'bold 11.5px "Segoe UI", sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(
+                        state.burnerOn ? '⬆️ Đang thu nhiệt liên tục → Phân hủy tạo CO₂↑'
+                        : '🛑 Nguồn lửa TẮT → Phản ứng nung vôi DỪNG NGAY!',
+                        cx, 24
+                    );
+                }
+            }
+
+            /* =================================================================
+               6. THẺ 3: XƯỞNG TỰ ĐỌC & DỰNG GIẢN ĐỒ ENTHALPY (KÉO THẢ SVG)
+               ================================================================= */
+            const BUILDER_INIT_Y = 185; // Mức ∑H_đầu cố định
+
+            function initBuilderControls() {
+                const wrap = document.getElementById('builderTaskBtns');
+                const dockSel = document.getElementById('dockBuilderSelect');
+                wrap.innerHTML = '';
+                dockSel.innerHTML = '';
+                BUILDER_TASKS.forEach((t, idx) => {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = `btn ${idx === 0 ? 'active' : ''}`;
+                    btn.dataset.bTask = String(idx);
+                    btn.textContent = t.short;
+                    btn.addEventListener('click', () => selectBuilderTask(idx));
+                    wrap.appendChild(btn);
+
+                    const opt = document.createElement('option');
+                    opt.value = String(idx);
+                    opt.textContent = t.short;
+                    dockSel.appendChild(opt);
+                });
+                dockSel.addEventListener('change', e => selectBuilderTask(Number(e.target.value)));
+            }
+
+            function selectBuilderTask(idx) {
+                state.builderTaskIdx = idx;
+                state.builderProdY = BUILDER_INIT_Y;
+                state.builderSign = null;
+                state.builderType = null;
+                state.builderEnv = null;
+
+                document.querySelectorAll('[data-b-task]').forEach(b => b.classList.toggle('active', Number(b.dataset.bTask) === idx));
+                document.getElementById('dockBuilderSelect').value = String(idx);
+                document.querySelectorAll('[data-b-sign], [data-b-type], [data-b-env]').forEach(b => b.classList.remove('active'));
+
+                const fb = document.getElementById('builderFeedback');
+                fb.className = 'builder-fb';
+                fb.innerHTML = '';
+
+                const task = BUILDER_TASKS[idx];
+                document.getElementById('builderTaskBanner').textContent = `Bài tập ${idx + 1}: ${task.eq}`;
+                renderBuilderSvg();
+            }
+
+            function renderBuilderSvg() {
+                const svg = document.getElementById('builderSvg');
+                if (!svg) return;
+                const pal = getThemePalette();
+                const task = BUILDER_TASKS[state.builderTaskIdx];
+                const y0 = BUILDER_INIT_Y;
+                const y1 = state.builderProdY;
+                const diff = y1 - y0; // > 0 nghĩa là thấp hơn (tỏa nhiệt); < 0 nghĩa là cao hơn (thu nhiệt)
+
+                const prodCol = Math.abs(diff) < 18 ? pal.boundaryStroke : (diff > 0 ? pal.exoCol : pal.endoCol);
+                const posLabel = Math.abs(diff) < 18
+                    ? 'Đang ngang bằng ∑H_đầu (Hãy kéo lên hoặc xuống!)'
+                    : (diff > 0 ? '∑H_cuối THẤP HƠN ∑H_đầu' : '∑H_cuối CAO HƠN ∑H_đầu');
+
+                svg.innerHTML = `
+                    <defs>
+                        <marker id="bArr" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+                            <path d="M 0 1 L 10 5 L 0 9 z" fill="${prodCol}"/>
+                        </marker>
+                    </defs>
+
+                    <!-- Trục tọa độ -->
+                    <line x1="68" y1="28" x2="68" y2="322" stroke="${pal.axis}" stroke-width="2.4"/>
+                    <polygon points="68,20 63,31 73,31" fill="${pal.axis}"/>
+                    <line x1="68" y1="322" x2="528" y2="322" stroke="${pal.axis}" stroke-width="2.4"/>
+                    <text x="24" y="175" text-anchor="middle" fill="${pal.textMain}" font-size="12.5" font-weight="800" transform="rotate(-90 24 175)">Enthalpy (H)</text>
+                    <text x="298" y="348" text-anchor="middle" fill="${pal.textMuted}" font-size="12" font-weight="700">Tiến trình phản ứng</text>
+
+                    <!-- Đường gióng ngang mức ∑H_đầu -->
+                    <line x1="230" y1="${y0}" x2="500" y2="${y0}" stroke="${pal.grid}" stroke-width="1.5" stroke-dasharray="6 4"/>
+
+                    <!-- Bậc Chất đầu cố định -->
+                    <line x1="100" y1="${y0}" x2="230" y2="${y0}" stroke="${pal.textMain}" stroke-width="5" stroke-linecap="round"/>
+                    <text x="165" y="${y0 - 24}" text-anchor="middle" fill="${pal.textMain}" font-size="12" font-weight="800">∑H_đầu (Chất đầu)</text>
+                    <text x="165" y="${y0 - 9}" text-anchor="middle" fill="${pal.textMuted}" font-size="10.8" font-weight="700">${task.reactants}</text>
+
+                    <!-- Đường nối & mũi tên ΔrH°₂₉₈ theo vị trí thanh người dùng kéo -->
+                    <path d="M 230 ${y0} C 275 ${y0}, 285 ${y1.toFixed(1)}, 335 ${y1.toFixed(1)}" fill="none" stroke="${prodCol}" stroke-width="2.8" stroke-dasharray="5 4"/>
+                    ${Math.abs(diff) >= 18 ? `
+                        <line x1="418" y1="${y0}" x2="418" y2="${(y1 + (diff > 0 ? -8 : 8)).toFixed(1)}" stroke="${prodCol}" stroke-width="3.2" marker-end="url(#bArr)"/>
+                        <text x="430" y="${((y0 + y1) / 2 + 4).toFixed(1)}" fill="${prodCol}" font-size="12" font-weight="900">ΔrH°₂₉₈</text>
+                    ` : ''}
+
+                    <!-- Thanh Bậc Sản phẩm KÉO THẢ ĐƯỢC -->
+                    <g id="builderDragHandle" style="cursor:ns-resize;">
+                        <rect x="325" y="${(y1 - 24).toFixed(1)}" width="186" height="48" rx="12" fill="transparent"/>
+                        <line x1="335" y1="${y1.toFixed(1)}" x2="495" y2="${y1.toFixed(1)}" stroke="${prodCol}" stroke-width="6" stroke-linecap="round"/>
+                        <circle cx="415" cy="${y1.toFixed(1)}" r="10" fill="${prodCol}" stroke="#ffffff" stroke-width="2.4"/>
+                        <text x="415" y="${(y1 + 4).toFixed(1)}" text-anchor="middle" fill="#ffffff" font-size="10" font-weight="900">↕</text>
+                        <text x="415" y="${(y1 + (diff >= 0 ? 25 : -28)).toFixed(1)}" text-anchor="middle" fill="${prodCol}" font-size="12" font-weight="900">∑H_cuối (${task.products})</text>
+                    </g>
+
+                    <!-- Thẻ nhắc trạng thái hiện tại -->
+                    <rect x="130" y="16" width="336" height="26" rx="13" fill="${pal.badgeBg}" stroke="${prodCol}" stroke-width="1.4"/>
+                    <text x="298" y="33" text-anchor="middle" fill="${prodCol}" font-size="11.5" font-weight="800">${posLabel}</text>
+                `;
+            }
+
+            function checkBuilderAnswer() {
+                const task = BUILDER_TASKS[state.builderTaskIdx];
+                const fb = document.getElementById('builderFeedback');
+                const diff = state.builderProdY - BUILDER_INIT_Y;
+                const userPos = Math.abs(diff) < 18 ? 'equal' : (diff > 0 ? 'below' : 'above');
+
+                const errors = [];
+                if (userPos === 'equal') {
+                    errors.push('Bạn chưa kéo thanh <strong>Bậc Sản phẩm (∑H_cuối)</strong> lên cao hơn hoặc xuống thấp hơn ∑H_đầu.');
+                } else if (userPos !== task.correctPos) {
+                    errors.push(`Vị trí <strong>∑H_cuối</strong> bị ngược! Với ΔrH°₂₉₈ = ${task.deltaStr}, bậc Sản phẩm phải nằm <strong>${task.correctPos === 'below' ? 'THẤP HƠN' : 'CAO HƠN'}</strong> bậc Chất đầu.`);
+                }
+
+                if (!state.builderSign || state.builderSign !== task.correctSign) {
+                    errors.push(`Hướng mũi tên &amp; dấu <strong>ΔrH°₂₉₈</strong> chưa đúng (phải đi <strong>${task.correctSign === 'neg' ? 'XUỐNG, ΔrH°₂₉₈ < 0' : 'LÊN, ΔrH°₂₉₈ > 0'}</strong>).`);
+                }
+                if (!state.builderType || state.builderType !== task.correctType) {
+                    errors.push(`Phân loại phản ứng chưa chính xác (đây là <strong>${task.correctType === 'exo' ? 'phản ứng tỏa nhiệt' : 'phản ứng thu nhiệt'}</strong>).`);
+                }
+                if (!state.builderEnv || state.builderEnv !== task.correctEnv) {
+                    errors.push(`<strong>Bẫy ngược chiều nhiệt độ môi trường:</strong> Nhiệt độ môi trường phải <strong>${task.correctEnv === 'up' ? 'TĂNG LÊN (nóng hơn)' : 'GIẢM XUỐNG (lạnh hơn)'}</strong>!`);
+                }
+
+                if (errors.length === 0) {
+                    state.builderSolved[task.id] = true;
+                    const solvedCount = Object.keys(state.builderSolved).length;
+                    document.getElementById('builderScorePill').textContent = `Hoàn thành đúng: ${solvedCount} / ${BUILDER_TASKS.length} bài`;
+                    fb.className = 'builder-fb visible ok';
+                    fb.innerHTML = `🎉 <strong>Chính xác hoàn toàn!</strong> ${task.explain}`;
+                } else {
+                    fb.className = 'builder-fb visible err';
+                    fb.innerHTML = `✕ <strong>Cần điều chỉnh lại:</strong><br>• ${errors.join('<br>• ')}`;
+                }
+            }
+
+            /* =================================================================
+               7. THẺ 4: KIỂM TRA NHANH 6 CÂU HỎI TƯƠNG TÁC
+               ================================================================= */
+            function renderQuiz() {
+                const grid = document.getElementById('quizGrid');
+                grid.innerHTML = '';
+                const letters = ['A', 'B', 'C', 'D'];
+                let done = 0, score = 0;
+
+                QUIZ_QUESTIONS.forEach((q, idx) => {
+                    const sel = state.quizAnswers[q.id];
+                    const isAns = sel !== undefined;
+                    const isOk = isAns && sel === q.ans;
+                    if (isAns) done++;
+                    if (isOk) score++;
+
+                    const card = document.createElement('div');
+                    card.className = `quiz-card ${isAns ? (isOk ? 'ok' : 'err') : ''}`;
+                    const optsHtml = q.opts.map((txt, oIdx) => {
+                        let cls = 'quiz-opt-btn';
+                        if (isAns) {
+                            if (oIdx === q.ans) cls += ' opt-ok';
+                            else if (oIdx === sel && sel !== q.ans) cls += ' opt-err';
+                        }
+                        return `
+                            <button type="button" class="${cls}" data-qid="${q.id}" data-oid="${oIdx}" ${isAns ? 'disabled' : ''}>
+                                <strong>${letters[oIdx]}.</strong> ${txt}
+                            </button>
+                        `;
+                    }).join('');
+
+                    card.innerHTML = `
+                        <div class="quiz-q"><span class="q-tag">Câu ${idx + 1}</span>${q.q}</div>
+                        <div class="quiz-opts">${optsHtml}</div>
+                        <div class="quiz-explain ${isAns ? `visible ${isOk ? 'ok' : 'err'}` : ''}">
+                            <strong>${isOk ? '✓ Chính xác!' : '✕ Chưa chính xác.'}</strong> ${q.exp}
+                        </div>
+                    `;
+                    grid.appendChild(card);
+                });
+
+                grid.querySelectorAll('.quiz-opt-btn:not(:disabled)').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        state.quizAnswers[Number(btn.dataset.qid)] = Number(btn.dataset.oid);
+                        renderQuiz();
+                    });
+                });
+
+                document.getElementById('quizProgBadge').textContent = `Đã làm: ${done} / ${QUIZ_QUESTIONS.length}`;
+                document.getElementById('quizScoreBadge').textContent = `Điểm: ${score} / ${QUIZ_QUESTIONS.length}`;
+                document.getElementById('dockQuizScore').textContent = `Điểm: ${score} / ${QUIZ_QUESTIONS.length}`;
+
+                const sumBox = document.getElementById('quizSummaryBox');
+                if (done === QUIZ_QUESTIONS.length) {
+                    sumBox.classList.add('visible');
+                    sumBox.textContent = score === 6
+                        ? '🎉 Xuất sắc! Bạn đạt trọn vẹn 6 / 6 điểm – Đã làm chủ hoàn toàn bản chất phản ứng tỏa nhiệt, thu nhiệt và giản đồ Enthalpy!'
+                        : `Hoàn thành: ${score} / 6 câu đúng. Hãy đọc kĩ phần giải thích ở các câu chưa đúng để nắm vững kiến thức nhé!`;
+                } else {
+                    sumBox.classList.remove('visible');
+                }
+            }
+
+            /* =================================================================
+               8. CHUYỂN THẺ, PHÍM TẮT (T, F, ESC, SPACE, H, 1–5) & SỰ KIỆN UI
+               ================================================================= */
+            function switchTab(tabId) {
+                state.activeTab = tabId;
+                document.querySelectorAll('.tab-btn').forEach(b => {
+                    const on = b.dataset.tab === tabId;
+                    b.classList.toggle('active', on);
+                    b.setAttribute('aria-selected', String(on));
+                });
+                document.querySelectorAll('.tab-panel').forEach(p => {
+                    p.classList.toggle('active', p.id === tabId);
+                });
+                setTimeout(() => {
+                    syncAllCanvases();
+                    if (tabId === 'tab1') renderEnthalpySvg();
+                    if (tabId === 'tab3') renderBuilderSvg();
+                }, 40);
+            }
+
+            function getPrimaryPanelForTab() {
+                const map = { tab1: 'panel-t1-dual', tab2: 'panel-t2', tab3: 'panel-t3', tab4: 'panel-t4' };
+                return map[state.activeTab] || null;
+            }
+
+            function bindAllEvents() {
+                // Chuyển 5 thẻ
+                document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+
+                // Sáng / Tối
+                document.getElementById('btnThemeToggle').addEventListener('click', () => applyTheme(!state.isLight));
+                document.querySelectorAll('[data-dock-theme]').forEach(b => b.addEventListener('click', () => applyTheme(!state.isLight)));
+
+                // Toàn màn hình ứng dụng & từng khung
+                document.getElementById('btnAppFullscreen').addEventListener('click', async () => {
+                    if (!document.fullscreenElement) {
+                        try { await document.documentElement.requestFullscreen(); } catch (_) {}
+                    } else {
+                        try { await document.exitFullscreen(); } catch (_) {}
+                    }
+                });
+                document.querySelectorAll('[data-fs-target]').forEach(b => {
+                    b.addEventListener('click', () => togglePanelFullscreen(document.getElementById(b.dataset.fsTarget)));
+                });
+                document.querySelectorAll('[data-dock-exit]').forEach(b => b.addEventListener('click', exitAnyFullscreen));
+                document.querySelectorAll('[data-toggle-dock]').forEach(b => {
+                    b.addEventListener('click', () => {
+                        const d = document.getElementById(b.dataset.toggleDock);
+                        if (d) d.classList.toggle('collapsed');
+                    });
+                });
+                document.addEventListener('fullscreenchange', updateFullscreenUI);
+
+                // --- THẺ 1 ---
+                document.querySelectorAll('[data-exp]').forEach(b => b.addEventListener('click', () => selectExperiment(b.dataset.exp)));
+                document.getElementById('btnDropChem').addEventListener('click', triggerDropOrReset);
+                document.getElementById('btnStir').addEventListener('click', triggerStir);
+                document.getElementById('btnResetCalo').addEventListener('click', resetExperiment);
+                document.getElementById('chkHeatOverlay').addEventListener('change', e => setHeatOverlay(e.target.checked));
+
+                // Kéo thả trực tiếp muỗng hóa chất / ống đong trên Calo Canvas (Pointer Events)
+                const caloCanvas = document.getElementById('caloCanvas');
+                caloCanvas.addEventListener('pointerdown', e => {
+                    if (state.stage !== 'ready') return;
+                    const rect = caloCanvas.getBoundingClientRect();
+                    const mx = e.clientX - rect.left, my = e.clientY - rect.top;
+                    if (mx >= dispenserHitbox.x && mx <= dispenserHitbox.x + dispenserHitbox.w &&
+                        my >= dispenserHitbox.y && my <= dispenserHitbox.y + dispenserHitbox.h) {
+                        state.isDraggingReagent = true;
+                        state.dragPos = { x: mx, y: my };
+                        caloCanvas.style.cursor = 'grabbing';
+                        try { caloCanvas.setPointerCapture(e.pointerId); } catch (_) {}
+                    }
+                });
+                caloCanvas.addEventListener('pointermove', e => {
+                    const rect = caloCanvas.getBoundingClientRect();
+                    const mx = e.clientX - rect.left, my = e.clientY - rect.top;
+                    if (state.isDraggingReagent) {
+                        state.dragPos = { x: mx, y: my };
+                    } else if (state.stage === 'ready') {
+                        const over = mx >= dispenserHitbox.x && mx <= dispenserHitbox.x + dispenserHitbox.w &&
+                                     my >= dispenserHitbox.y && my <= dispenserHitbox.y + dispenserHitbox.h;
+                        caloCanvas.style.cursor = over ? 'grab' : 'default';
+                    }
+                });
+                const endReagentDrag = () => {
+                    if (!state.isDraggingReagent) return;
+                    const dp = state.dragPos;
+                    state.isDraggingReagent = false;
+                    caloCanvas.style.cursor = 'default';
+                    if (dp.x >= cupMouthBox.x && dp.x <= cupMouthBox.x + cupMouthBox.w &&
+                        dp.y >= cupMouthBox.y && dp.y <= cupMouthBox.y + cupMouthBox.h) {
+                        startDroppingChemical();
+                    }
+                };
+                caloCanvas.addEventListener('pointerup', endReagentDrag);
+                caloCanvas.addEventListener('pointercancel', endReagentDrag);
+
+                // --- THẺ 2 ---
+                document.querySelectorAll('[data-trap-case]').forEach(b => {
+                    b.addEventListener('click', () => { state.trapCase = b.dataset.trapCase; renderTrapCase(); });
+                });
+                document.querySelectorAll('[data-fuel]').forEach(b => {
+                    b.addEventListener('click', () => { state.fuelType = b.dataset.fuel; updateLifeControlsUI(); });
+                });
+                const toggleBurner = () => { state.burnerOn = !state.burnerOn; updateLifeControlsUI(); };
+                const resetLife = () => {
+                    state.burnerOn = false;
+                    state.fuelIgnited = false;
+                    state.kilnHeat = 0;
+                    particles.kilnCO2 = [];
+                    updateLifeControlsUI();
+                };
+                document.getElementById('btnToggleBurner').addEventListener('click', toggleBurner);
+                document.getElementById('dockBtnBurner').addEventListener('click', toggleBurner);
+                document.getElementById('btnResetLife').addEventListener('click', resetLife);
+                document.getElementById('dockBtnResetLife').addEventListener('click', resetLife);
+
+                // --- THẺ 3 (KÉO THẢ SVG BẬC SẢN PHẨM ∑H_cuối + CÁC NÚT CHỌN) ---
+                const builderSvg = document.getElementById('builderSvg');
+                function updateBuilderYFromPointer(e) {
+                    const rect = builderSvg.getBoundingClientRect();
+                    const svgY = ((e.clientY - rect.top) / rect.height) * 365;
+                    state.builderProdY = Math.max(78, Math.min(292, svgY));
+                    renderBuilderSvg();
+                }
+                builderSvg.addEventListener('pointerdown', e => {
+                    if (e.target.closest('#builderDragHandle')) {
+                        state.builderDragging = true;
+                        try { builderSvg.setPointerCapture(e.pointerId); } catch (_) {}
+                        updateBuilderYFromPointer(e);
+                    }
+                });
+                builderSvg.addEventListener('pointermove', e => {
+                    if (state.builderDragging) updateBuilderYFromPointer(e);
+                });
+                const stopBuilderDrag = () => { state.builderDragging = false; };
+                builderSvg.addEventListener('pointerup', stopBuilderDrag);
+                builderSvg.addEventListener('pointercancel', stopBuilderDrag);
+
+                document.getElementById('btnMoveProdUp').addEventListener('click', () => { state.builderProdY = 98; renderBuilderSvg(); });
+                document.getElementById('btnMoveProdDown').addEventListener('click', () => { state.builderProdY = 272; renderBuilderSvg(); });
+
+                document.querySelectorAll('[data-b-sign]').forEach(b => b.addEventListener('click', () => {
+                    state.builderSign = b.dataset.bSign;
+                    document.querySelectorAll('[data-b-sign]').forEach(x => x.classList.toggle('active', x.dataset.bSign === state.builderSign));
+                }));
+                document.querySelectorAll('[data-b-type]').forEach(b => b.addEventListener('click', () => {
+                    state.builderType = b.dataset.bType;
+                    document.querySelectorAll('[data-b-type]').forEach(x => x.classList.toggle('active', x.dataset.bType === state.builderType));
+                }));
+                document.querySelectorAll('[data-b-env]').forEach(b => b.addEventListener('click', () => {
+                    state.builderEnv = b.dataset.bEnv;
+                    document.querySelectorAll('[data-b-env]').forEach(x => x.classList.toggle('active', x.dataset.bEnv === state.builderEnv));
+                }));
+
+                document.getElementById('btnCheckBuilder').addEventListener('click', checkBuilderAnswer);
+                document.getElementById('dockCheckBuilder').addEventListener('click', checkBuilderAnswer);
+                document.getElementById('btnResetBuilder').addEventListener('click', () => selectBuilderTask(state.builderTaskIdx));
+                document.getElementById('dockResetBuilder').addEventListener('click', () => selectBuilderTask(state.builderTaskIdx));
+
+                // --- THẺ 4 ---
+                const resetQuiz = () => { state.quizAnswers = {}; renderQuiz(); };
+                document.getElementById('btnQuizReset').addEventListener('click', resetQuiz);
+                document.getElementById('dockQuizReset').addEventListener('click', resetQuiz);
+
+                // --- THẺ 5 (MỤC LỤC & NÚT MỞ NHANH KỊCH BẢN) ---
+                document.querySelectorAll('[data-scroll-to]').forEach(b => {
+                    b.addEventListener('click', () => {
+                        const el = document.getElementById(b.dataset.scrollTo);
+                        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    });
+                });
+                document.querySelectorAll('[data-launch]').forEach(b => {
+                    b.addEventListener('click', () => {
+                        const act = b.dataset.launch;
+                        if (act === 't1_cao_trap') {
+                            switchTab('tab1');
+                            selectExperiment('cao');
+                            setHeatOverlay(false); // Tắt lớp phủ để tạo tình huống bẫy câu hỏi cho lớp!
+                            startDroppingChemical();
+                        } else if (act === 't1_nh4no3') {
+                            switchTab('tab1');
+                            selectExperiment('nh4no3');
+                            setHeatOverlay(true);
+                            startDroppingChemical();
+                        } else if (act === 't2_life') {
+                            switchTab('tab2');
+                        } else if (act === 't3_build') {
+                            switchTab('tab3');
+                        } else if (act === 't4_quiz') {
+                            switchTab('tab4');
+                        }
+                    });
+                });
+
+                // --- PHÍM TẮT TOÀN CỤC (T, F, ESC, SPACE, H, 1–5) ---
+                window.addEventListener('keydown', e => {
+                    const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+                    if (tag === 'input' || tag === 'textarea' || tag === 'select') {
+                        if (e.key !== 'Escape') return;
+                    }
+                    const k = e.key.toLowerCase();
+                    if (k === 't') {
+                        applyTheme(!state.isLight);
+                    } else if (k === 'f') {
+                        const pid = getPrimaryPanelForTab();
+                        if (pid) togglePanelFullscreen(document.getElementById(pid));
+                    } else if (e.key === 'Escape') {
+                        exitAnyFullscreen();
+                    } else if (['1', '2', '3', '4', '5'].includes(e.key)) {
+                        switchTab('tab' + e.key);
+                    } else if (state.activeTab === 'tab1') {
+                        if (e.code === 'Space') {
+                            e.preventDefault();
+                            triggerDropOrReset();
+                        } else if (k === 'h') {
+                            setHeatOverlay(!state.showHeatOverlay);
+                        }
+                    }
+                });
+
+                if (typeof ResizeObserver !== 'undefined') {
+                    const ro = new ResizeObserver(syncAllCanvases);
+                    document.querySelectorAll('.canvas-stage').forEach(el => ro.observe(el));
+                }
+                window.addEventListener('resize', syncAllCanvases);
+            }
+
+            /* =================================================================
+               9. KHỞI TẠO & VÒNG LẶP ANIMATION 60FPS
+               ================================================================= */
+            window.onload = function () {
+                let savedLight = false;
+                try { savedLight = localStorage.getItem('calorimeter_enthalpy_theme') === 'light'; } catch (_) {}
+
+                initTab1Docks();
+                initBuilderControls();
+                bindAllEvents();
+
+                selectExperiment('cao');
+                renderTrapCase();
+                updateLifeControlsUI();
+                selectBuilderTask(0);
+                renderQuiz();
+                applyTheme(savedLight, false);
+                syncAllCanvases();
+
+                let lastTs = performance.now();
+                let chartSampleAcc = 0;
+
+                function loop(now) {
+                    requestAnimationFrame(loop);
+                    const dt = Math.min(0.05, (now - lastTs) / 1000);
+                    lastTs = now;
+                    animTime += dt;
+
+                    if (state.activeTab === 'tab1') {
+                        const exp = getExp();
+
+                        if (state.stirEnergy > 0) {
+                            state.stirEnergy = Math.max(0, state.stirEnergy - dt * 0.75);
+                        }
+
+                        if (state.stage === 'dropping') {
+                            state.dropAnim += dt * 1.9;
+                            if (state.dropAnim >= 1) {
+                                state.dropAnim = 1;
+                                state.stage = 'reacting';
+                                state.stirEnergy = Math.max(state.stirEnergy, 0.4);
+                                updateTab1TextUI();
+                            }
+                        } else if (state.stage === 'reacting') {
+                            const rate = (0.14 + state.stirEnergy * 0.22); // Khuấy giúp hòa tan & phản ứng nhanh hơn!
+                            state.progress = Math.min(1, state.progress + dt * rate);
+                            state.elapsedSec += dt;
+
+                            // Đường cong nhiệt độ dạng hàm mũ mềm tự nhiên tiến tới tFinal
+                            const eased = 1 - Math.pow(1 - state.progress, 2.1);
+                            state.currentTemp = T0 + (exp.tFinal - T0) * eased;
+
+                            chartSampleAcc += dt;
+                            if (chartSampleAcc >= 0.14) {
+                                chartSampleAcc = 0;
+                                state.tempHistory.push({ t: state.elapsedSec, temp: state.currentTemp });
+                            }
+
+                            renderEnthalpySvg();
+
+                            if (state.progress >= 1) {
+                                state.stage = 'done';
+                                state.currentTemp = exp.tFinal;
+                                state.tempHistory.push({ t: state.elapsedSec, temp: exp.tFinal });
+                                updateTab1TextUI();
+                            }
+                        } else if (state.stage === 'done') {
+                            state.elapsedSec += dt * 0.5;
+                            chartSampleAcc += dt;
+                            if (chartSampleAcc >= 0.35 && state.tempHistory.length < 95) {
+                                chartSampleAcc = 0;
+                                state.tempHistory.push({ t: state.elapsedSec, temp: state.currentTemp });
+                            }
+                        }
+
+                        drawCalorimeterCanvas(dt);
+                        drawTempMiniChart();
+                    } else if (state.activeTab === 'tab2') {
+                        drawLifeCompareCanvases(dt);
+                    }
+                }
+                requestAnimationFrame(loop);
+            };
+        })();
+    </script>
+</body>
+</html>

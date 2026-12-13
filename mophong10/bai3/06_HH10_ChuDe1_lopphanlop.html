@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Khám phá lớp và phân lớp electron</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0d1423;color:#eef4ff;font:19px/1.5 'Segoe UI',Arial,sans-serif;padding:16px}
+main{max-width:1000px;margin:auto}
+h1{text-align:center;color:#5ad1ff;margin:4px 0 14px;font-size:clamp(24px,4vw,36px)}
+section{background:#16213a;border:1px solid #2b3c63;border-radius:14px;padding:14px 18px;margin-bottom:14px}
+h2{font-size:21px;margin:0 0 10px;color:#ffd166}
+button,select{font:inherit;font-weight:600;background:#22335a;color:#eef4ff;border:1px solid #5ad1ff;border-radius:9px;padding:7px 16px;cursor:pointer}
+button.on{background:#5ad1ff;color:#08101f}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.sub{border:1px dashed #5ad1ff;border-radius:10px;padding:10px;margin-top:10px}
+.ao{width:46px;height:52px;padding:0;font-size:22px;border-radius:5px}
+.msg{min-height:28px;font-weight:600;margin-top:8px}
+.ok{color:#6ee7a0}.no{color:#ff9b9b}
+table{width:100%;border-collapse:collapse;text-align:center}
+td,th{border:1px solid #2b3c63;padding:6px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<h1>Khám phá lớp và phân lớp electron</h1>
+
+<section>
+  <h2>1. Chọn lớp electron</h2>
+  <div class="row" id="layers"></div>
+</section>
+
+<section id="s2" hidden>
+  <h2>2. Dự đoán: lớp <span class="name"></span> có mấy phân lớp?</h2>
+  <div class="row" id="guess"></div>
+  <div class="msg" id="m2"></div>
+</section>
+
+<section id="s3" hidden>
+  <h2>3. Mở từng phân lớp, đếm số AO</h2>
+  <p>Bấm tên phân lớp để mở. Bấm vào ô AO để điền electron.</p>
+  <div id="subs"></div>
+</section>
+
+<section id="s4" hidden>
+  <h2>4. Tính cho cả lớp <span class="name"></span></h2>
+  <div class="row">
+    <label>Tổng số AO <select id="qa"></select></label>
+    <label>Số electron tối đa <select id="qe"></select></label>
+    <button id="check">Kiểm tra</button>
+  </div>
+  <div class="msg" id="m4"></div>
+</section>
+
+<section>
+  <h2>Bảng kết quả</h2>
+  <table>
+    <thead><tr><th>Lớp</th><th>n</th><th>Phân lớp</th><th>Số AO</th><th>Electron tối đa</th></tr></thead>
+    <tbody id="tb"></tbody>
+  </table>
+</section>
+
+<section id="s5" hidden>
+  <h2>5. Rút ra quy luật (n ≤ 4)</h2>
+  <div class="row">
+    <label>Số AO trong lớp n là <select id="fa"></select></label>
+    <label>Số electron tối đa là <select id="fe"></select></label>
+    <button id="rule">Kiểm tra</button>
+  </div>
+  <div class="msg" id="m5"></div>
+</section>
+
+<div class="row" style="justify-content:center"><button onclick="location.reload()">Làm lại từ đầu</button></div>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const NAMES = ['K','L','M','N'], SUBS = ['s','p','d','f'], AO = [1,3,5,7];
+const done = [false,false,false,false];
+let n = 0, opened = new Set();
+
+function say(id, ok, text){ const m = $(id); m.className = 'msg ' + (ok ? 'ok' : 'no'); m.textContent = text; }
+function button(parent, text, click){
+  const b = document.createElement('button');
+  b.textContent = text; b.onclick = () => click(b); parent.appendChild(b); return b;
+}
+function fill(select, values){
+  select.innerHTML = '<option value="">?</option>' + values.map(v => `<option>${v}</option>`).join('');
+}
+
+NAMES.forEach((name, i) => button($('layers'), `Lớp ${name} (n = ${i+1})`, b => {
+  n = i + 1; opened = new Set();
+  [...$('layers').children].forEach(x => x.classList.toggle('on', x === b));
+  document.querySelectorAll('.name').forEach(x => x.textContent = name);
+  $('s2').hidden = false; $('s3').hidden = $('s4').hidden = true;
+  $('m2').textContent = $('m4').textContent = '';
+  [...$('guess').children].forEach(x => x.classList.remove('on'));
+  fill($('qa'), [1,3,4,8,9,16]); fill($('qe'), [2,6,8,18,32]);
+}));
+
+[1,2,3,4].forEach(k => button($('guess'), k, b => {
+  [...$('guess').children].forEach(x => x.classList.toggle('on', x === b));
+  if (k !== n) { say('m2', false, 'Chưa đúng. Gợi ý: so số phân lớp với số thứ tự lớp n.'); $('s3').hidden = $('s4').hidden = true; return; }
+  say('m2', true, `Đúng. Lớp ${NAMES[n-1]} có ${n} phân lớp.`);
+  showSubs();
+}));
+
+function showSubs(){
+  opened = new Set(); $('subs').innerHTML = ''; $('s3').hidden = false; $('s4').hidden = true;
+  for (let i = 0; i < n; i++) {
+    const box = document.createElement('div'); box.className = 'sub';
+    const boxes = document.createElement('div'); boxes.className = 'row'; boxes.hidden = true;
+    const name = n + SUBS[i];
+    const ask = document.createElement('div'); ask.hidden = true;
+    ask.innerHTML = `<label>Số electron tối đa của phân lớp ${name}: <select></select></label><div class="msg"></div>`;
+    const pick = ask.querySelector('select'), note = ask.querySelector('.msg');
+    fill(pick, [2,6,10,14]);
+    button(box, `Phân lớp ${name}`, b => {
+      b.classList.add('on'); boxes.hidden = ask.hidden = false;
+    });
+    for (let j = 0; j < AO[i]; j++) {
+      const o = button(boxes, '', () => { o.textContent = {'':'↑', '↑':'↑↓', '↑↓':''}[o.textContent]; });
+      o.className = 'ao'; o.setAttribute('aria-label', 'ô AO');
+    }
+    pick.onchange = () => {
+      const ok = +pick.value === 2 * AO[i];
+      note.className = 'msg ' + (ok ? 'ok' : 'no');
+      note.textContent = ok
+        ? `Đúng: ${AO[i]} AO, tối đa ${2*AO[i]} electron. Phân lớp bão hòa: ${name}${String(2*AO[i]).replace(/\d/g, d => '⁰¹²³⁴⁵⁶⁷⁸⁹'[d])}.`
+        : 'Chưa đúng. Đếm số ô AO, mỗi ô chứa tối đa 2 electron.';
+      if (ok) { [...boxes.children].forEach(o => o.textContent = '↑↓'); opened.add(i); }
+      else opened.delete(i);
+      $('s4').hidden = opened.size < n;
+    };
+    box.append(boxes, ask); $('subs').appendChild(box);
+  }
+}
+
+$('check').onclick = () => {
+  const okA = +$('qa').value === n*n, okE = +$('qe').value === 2*n*n;
+  if (!okA) return say('m4', false, 'Số AO chưa đúng. Hãy đếm tất cả ô vuông của các phân lớp.');
+  if (!okE) return say('m4', false, 'Số electron chưa đúng. Mỗi AO chứa tối đa 2 electron.');
+  say('m4', true, `Đúng: ${n*n} AO, tối đa ${2*n*n} electron.`);
+  done[n-1] = true; table();
+};
+
+function table(){
+  $('tb').innerHTML = NAMES.map((name, i) => {
+    const k = i + 1;
+    const sub = SUBS.slice(0, k).map(s => k + s).join(', ');
+    return `<tr><td>${name}</td><td>${k}</td>` + (done[i]
+      ? `<td>${sub}</td><td>${k*k}</td><td>${2*k*k}</td></tr>`
+      : '<td>…</td><td>…</td><td>…</td></tr>');
+  }).join('');
+  if (done.filter(Boolean).length >= 3) $('s5').hidden = false;
+}
+
+fill($('fa'), ['n','2n','n²','2n²']); fill($('fe'), ['n','2n','n²','2n²']);
+$('rule').onclick = () => {
+  const ok = $('fa').value === 'n²' && $('fe').value === '2n²';
+  say('m5', ok, ok ? 'Chính xác: lớp n (n ≤ 4) có n² AO, chứa tối đa 2n² electron.'
+                   : 'Chưa đúng. So các số trong bảng với n và n × n.');
+};
+table();
+</script>
+</body>
+</html>

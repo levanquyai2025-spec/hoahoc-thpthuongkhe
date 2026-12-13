@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mini-Game: Chinh Phục Cấu Hình Electron V6</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.0/Sortable.min.js"></script>
+    <style>
+        * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background-color: #f0f8ff; margin: 0; padding: 20px; display: flex; justify-content: center; }
+        .container { background: #fff; width: 100%; max-width: 1050px; padding: 30px; border-radius: 12px; box-shadow: 0 5px 20px rgba(0,0,0,0.15); }
+        h1 { text-align: center; color: #0056b3; text-transform: uppercase; margin-top: 0; }
+        .header-box { text-align: center; margin-bottom: 20px; padding: 15px; background: #e9ecef; border-radius: 8px; }
+        .btn { padding: 10px 20px; font-size: 16px; font-weight: bold; border: none; border-radius: 6px; cursor: pointer; color: #fff; margin: 5px; transition: 0.2s; }
+        .btn:hover { opacity: 0.8; }
+        .btn-blue { background: #007bff; } .btn-green { background: #28a745; } .btn-orange { background: #fd7e14; } .btn-purple { background: #6f42c1; }
+        .section { background: #fdfdfd; border: 2px solid #dee2e6; padding: 20px; border-radius: 8px; margin-bottom: 20px; transition: 0.3s; }
+        .hidden { display: none; }
+        .flex-board { display: flex; gap: 20px; }
+        .col { flex: 1; }
+        .list-zone { min-height: 120px; padding: 15px; border: 2px dashed #007bff; border-radius: 8px; background: #f4f9ff; display: flex; flex-wrap: wrap; gap: 10px; align-content: flex-start; }
+        .card { background: #17a2b8; color: white; padding: 10px; border-radius: 6px; cursor: grab; font-weight: bold; font-size: 18px; text-align: center; display: flex; flex-direction: column; gap: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.2); user-select: none; }
+        .card input { width: 50px; text-align: center; font-size: 16px; border: 1px solid #ccc; border-radius: 4px; padding: 4px; color: #d90429; font-weight: bold; }
+        input[type="number"], select { font-size: 16px; padding: 6px; border-radius: 4px; border: 1px solid #ccc; }
+        .feedback { font-size: 18px; font-weight: bold; text-align: center; margin-top: 15px; }
+        .success { color: #28a745; } .error { color: #dc3545; }
+        
+        .orbital-container { display: flex; flex-wrap: wrap; justify-content: center; gap: 20px; margin: 20px 0; padding: 20px; background: #fff3cd; border-radius: 8px; border: 1px solid #ffeeba; }
+        .orbital-group { display: flex; flex-direction: column; align-items: center; }
+        .boxes { display: flex; }
+        .box { width: 40px; height: 40px; border: 2px solid #0056b3; margin-right: -2px; display: flex; justify-content: center; align-items: center; font-size: 24px; font-weight: bold; background: #fff; cursor: pointer; user-select: none; transition: 0.2s; }
+        .box:hover { background: #e2e6ea; }
+        .up { color: #d90429; margin-right: -2px; }
+        .down { color: #007bff; margin-left: -2px; }
+        .orb-label { margin-top: 8px; font-weight: bold; color: #333; font-size: 18px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Mini-Game: Chinh Phục Cấu Hình Electron V6</h1>
+    <div class="header-box">
+        <div>
+            <input type="number" id="input-z" min="1" max="39" placeholder="Nhập Z (VD: 24, 29)" style="width: 150px;">
+            <button id="btn-custom" class="btn btn-blue">Tạo Đề Từ Z Này</button>
+            <button id="btn-generate" class="btn btn-orange">🎲 Bốc Đề Ngẫu Nhiên</button>
+        </div>
+        <h2 style="margin-top:15px; margin-bottom:5px;">Nguyên tố bí ẩn: Z = <span id="z-value" style="color:#d90429; font-size: 36px;">?</span></h2>
+    </div>
+
+    <!-- Bước 1 -->
+    <div id="step-1" class="section hidden">
+        <h3 style="color:#fd7e14; margin-top:0;">BƯỚC 1: Xếp Mức Năng Lượng & Phân Loại</h3>
+        <p><i>Kéo thả các phân lớp sang Khung làm bài theo đúng <b>Trật tự mức năng lượng tăng dần</b>. Sau đó điền số electron tương ứng.</i></p>
+        <div class="flex-board">
+            <div class="col">
+                <h4 style="text-align:center; margin: 10px 0;">Kho Mảnh Ghép</h4>
+                <div id="source-list" class="list-zone"></div>
+            </div>
+            <div class="col">
+                <h4 style="text-align:center; margin: 10px 0;">Khung Làm Bài</h4>
+                <div id="target-list" class="list-zone"></div>
+            </div>
+        </div>
+        <div style="margin-top: 15px; text-align: center;">
+            <label><b>Nguyên tố này thuộc loại nào?</b></label>
+            <select id="element-type">
+                <option value="">-- Chọn --</option>
+                <option value="s">Nguyên tố s</option>
+                <option value="p">Nguyên tố p</option>
+                <option value="d">Nguyên tố d</option>
+            </select>
+        </div>
+        <div style="text-align: center; margin-top: 15px;">
+            <button id="btn-check-1" class="btn btn-orange">Kiểm Tra Mức Năng Lượng</button>
+            <div id="feedback-1" class="feedback"></div>
+        </div>
+    </div>
+
+    <!-- Bước 2 -->
+    <div id="step-2" class="section hidden" style="border-color: #28a745;">
+        <h3 style="color:#28a745; margin-top:0;">BƯỚC 2: Viết Cấu Hình Electron Chuẩn & Dự Đoán</h3>
+        <p><i>Kéo thả để đảo lại các lớp electron cho đúng thứ tự lớp chính. Nhớ chú ý hiện tượng <b>Bão hòa/Bán bão hòa gấp</b> để sửa lại số lượng electron nếu cần!</i></p>
+        <div id="config-list" class="list-zone" style="background:#e8f5e9; border-color:#28a745;"></div>
+        
+        <div style="display:flex; justify-content:space-around; margin-top:20px;">
+            <div>
+                <label><b>Số e lớp ngoài cùng:</b></label>
+                <input type="number" id="outer-e" style="width:70px;">
+            </div>
+            <div>
+                <label><b>Dự đoán tính chất:</b></label>
+                <select id="element-nature">
+                    <option value="">-- Chọn --</option>
+                    <option value="metal">Kim loại</option>
+                    <option value="nonmetal">Phi kim</option>
+                    <option value="noble">Khí hiếm</option>
+                </select>
+            </div>
+        </div>
+        <div style="text-align: center; margin-top: 20px;">
+            <button id="btn-check-2" class="btn btn-green">Kiểm Tra Cấu Hình</button>
+            <div id="feedback-2" class="feedback"></div>
+        </div>
+    </div>
+
+    <!-- Bước 3 -->
+    <div id="step-3" class="section hidden" style="border-color: #6f42c1;">
+        <h3 style="color:#6f42c1; margin-top:0;">BƯỚC 3: Khám Phá Orbital, E Độc Thân & E Hóa Trị</h3>
+        <p style="text-align:center; font-size:16px;"><i>Nhấp chuột vào ô vuông để điền electron theo quy tắc Hund và nguyên lý Pauli.<br><b>(Nhấp 1 lần: ↑ | Nhấp 2 lần: ↑↓ | Nhấp 3 lần: Trống)</b></i></p>
+        
+        <div id="orbital-board" class="orbital-container"></div>
+        
+        <div style="display:flex; justify-content:center; gap: 40px; margin-top: 15px; flex-wrap: wrap;">
+            <div>
+                <label style="font-size: 18px;"><b>Số electron độc thân: </b></label>
+                <input type="number" id="unpaired-e" min="0" max="10" style="width:70px; font-size: 18px; font-weight: bold; color: #6f42c1;">
+            </div>
+            <div>
+                <label style="font-size: 18px;"><b>Số electron hóa trị: </b></label>
+                <input type="number" id="valence-e" min="0" max="15" style="width:70px; font-size: 18px; font-weight: bold; color: #fd7e14;">
+            </div>
+        </div>
+        <div style="text-align: center; margin-top: 20px;">
+            <button id="btn-check-3" class="btn btn-purple">Hoàn Thành Bài Tập</button>
+            <div id="feedback-3" class="feedback"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    new Sortable(document.getElementById('source-list'), { group: 'shared', animation: 150 });
+    new Sortable(document.getElementById('target-list'), { group: 'shared', animation: 150 });
+    let configSortable = null;
+
+    const initialSubshells = [
+        { id: '1s', max: 2, n: 1, l: 0 }, { id: '2s', max: 2, n: 2, l: 0 }, { id: '2p', max: 6, n: 2, l: 1 },
+        { id: '3s', max: 2, n: 3, l: 0 }, { id: '3p', max: 6, n: 3, l: 1 }, { id: '3d', max: 10, n: 3, l: 2 }, 
+        { id: '4s', max: 2, n: 4, l: 0 }, { id: '4p', max: 6, n: 4, l: 1 }, { id: '4d', max: 10, n: 4, l: 2 },
+        { id: '5s', max: 2, n: 5, l: 0 }
+    ];
+
+    const aufbauOrder = ['1s','2s','2p','3s','3p','4s','3d','4p','5s','4d'];
+
+    let currentZ = 0;
+    let expectedLogic = {};
+
+    document.getElementById('btn-custom').addEventListener('click', function() {
+        let val = parseInt(document.getElementById('input-z').value);
+        if(val >= 1 && val <= 39) {
+            startGame(val);
+        } else {
+            alert("Vui lòng nhập Z từ 1 đến 39!");
+        }
+    });
+
+    document.getElementById('btn-generate').addEventListener('click', function() {
+        startGame(Math.floor(Math.random() * 39) + 1);
+    });
+
+    function startGame(z) {
+        currentZ = z;
+        document.getElementById('z-value').innerText = currentZ;
+        expectedLogic = calculateChemistry(currentZ);
+        
+        document.getElementById('step-1').classList.remove('hidden');
+        document.getElementById('step-2').classList.add('hidden');
+        document.getElementById('step-3').classList.add('hidden');
+        
+        document.getElementById('feedback-1').innerText = '';
+        document.getElementById('feedback-2').innerText = '';
+        document.getElementById('feedback-3').innerText = '';
+        
+        document.getElementById('element-type').value = '';
+        document.getElementById('outer-e').value = '';
+        document.getElementById('element-nature').value = '';
+        document.getElementById('unpaired-e').value = '';
+        document.getElementById('valence-e').value = '';
+        
+        document.getElementById('btn-check-1').disabled = false;
+        document.getElementById('btn-check-2').disabled = false;
+        document.getElementById('btn-check-3').disabled = false;
+        
+        const source = document.getElementById('source-list');
+        const target = document.getElementById('target-list');
+        source.innerHTML = ''; target.innerHTML = '';
+        
+        initialSubshells.forEach(s => {
+            source.innerHTML += `<div class="card" data-id="${s.id}">
+                ${s.id} <input type="number" min="1" max="${s.max}" placeholder="e" id="input-${s.id}">
+            </div>`;
+        });
+    }
+
+    function calculateChemistry(z) {
+        let remaining = z;
+        let energyOrder = [];
+        let energyCount = {}; 
+        let configCount = {}; 
+        let lastSubshell = '';
+        
+        for (let i = 0; i < aufbauOrder.length; i++) {
+            let sid = aufbauOrder[i];
+            if (remaining <= 0) break;
+            
+            let sMaxObj = null;
+            for(let j=0; j<initialSubshells.length; j++){
+                if(initialSubshells[j].id === sid) sMaxObj = initialSubshells[j];
+            }
+            
+            let take = Math.min(sMaxObj.max, remaining);
+            energyCount[sid] = take;
+            configCount[sid] = take; 
+            energyOrder.push(sid);
+            lastSubshell = sid;
+            remaining -= take;
+        }
+
+        if (z === 24) { configCount['4s'] = 1; configCount['3d'] = 5; }
+        if (z === 29) { configCount['4s'] = 1; configCount['3d'] = 10; }
+
+        let type = lastSubshell.includes('s') ? 's' : (lastSubshell.includes('p') ? 'p' : 'd');
+        
+        let configOrder = [];
+        for(let i=0; i<energyOrder.length; i++) configOrder.push(energyOrder[i]);
+        
+        configOrder.sort((a, b) => {
+            let nA = parseInt(a[0]), nB = parseInt(b[0]);
+            if(nA === nB) {
+                let lMap = {s:0, p:1, d:2, f:3};
+                return lMap[a[1]] - lMap[b[1]];
+            }
+            return nA - nB;
+        });
+
+        let maxN = 0;
+        for(let i=0; i<configOrder.length; i++){
+            let n = parseInt(configOrder[i][0]);
+            if(n > maxN) maxN = n;
+        }
+        
+        let outerE = 0;
+        for(let i=0; i<configOrder.length; i++){
+            if(parseInt(configOrder[i][0]) === maxN){
+                outerE += configCount[configOrder[i]];
+            }
+        }
+        
+        let nature = '';
+        if (outerE === 8 || (z === 2 && outerE === 2)) nature = 'noble';
+        else if (outerE <= 3 && z !== 1 && z !== 2 && z !== 5) nature = 'metal'; 
+        else if (outerE >= 5 || z === 1 || z === 5) nature = 'nonmetal';
+        else nature = 'nonmetal'; 
+
+        let unpairedE = 0;
+        for (let i=0; i<configOrder.length; i++) {
+            let sub = configOrder[i];
+            let e = configCount[sub];
+            let max = 0;
+            for(let j=0; j<initialSubshells.length; j++){
+                if(initialSubshells[j].id === sub) max = initialSubshells[j].max;
+            }
+            unpairedE += Math.min(e, max - e);
+        }
+
+        // TÍNH SỐ ELECTRON HÓA TRỊ AN TOÀN TUYỆT ĐỐI
+        let valenceE = outerE;
+        if (type === 'd') {
+            let eD = 0;
+            for(let i=0; i<configOrder.length; i++){
+                if(configOrder[i].includes('d')) {
+                    eD = configCount[configOrder[i]];
+                }
+            }
+            // Nếu phân lớp d chưa bão hòa (<10), hóa trị = e lớp ngoài + e phân lớp d
+            if (eD > 0 && eD < 10) {
+                valenceE = outerE + eD;
+            }
+        }
+
+        return { energyOrder, energyCount, type, configOrder, configCount, outerE, nature, unpairedE, valenceE };
+    }
+
+    document.getElementById('btn-check-1').addEventListener('click', function() {
+        const targetList = document.getElementById('target-list');
+        const cards = targetList.children;
+        let userOrder = [];
+        for(let i=0; i<cards.length; i++){
+            userOrder.push(cards[i].getAttribute('data-id'));
+        }
+        
+        const userType = document.getElementById('element-type').value;
+        const fb = document.getElementById('feedback-1');
+
+        let userJoined = userOrder.join(',');
+        let expectedJoined = expectedLogic.energyOrder.join(',');
+        let configJoined = expectedLogic.configOrder.join(',');
+
+        if (userJoined !== expectedJoined) {
+            if (userJoined === configJoined && expectedJoined !== configJoined) {
+                fb.innerHTML = '<span class="error">❌ BẠN ĐANG XẾP THEO CẤU HÌNH (Ví dụ xếp 3d trước 4s). Bước 1 phải xếp đúng MỨC NĂNG LƯỢNG (4s trước 3d) nhé!</span>';
+            } else {
+                fb.innerHTML = '<span class="error">❌ Sai thứ tự mức năng lượng hoặc thừa/thiếu phân lớp.</span>';
+            }
+            return;
+        }
+
+        let eCorrect = true;
+        for(let i=0; i<cards.length; i++){
+            let id = cards[i].getAttribute('data-id');
+            let val = parseInt(document.getElementById('input-'+id).value);
+            if (isNaN(val) || val !== expectedLogic.energyCount[id]) {
+                eCorrect = false;
+            }
+        }
+
+        if (!eCorrect) {
+            fb.innerHTML = '<span class="error">❌ Điền sai số electron (Chưa cần bão hòa gấp ở bước này, cứ điền đúng theo thứ tự năng lượng).</span>';
+            return;
+        }
+
+        if (userType !== expectedLogic.type) {
+            fb.innerHTML = `<span class="error">❌ Sai loại nguyên tố! Electron cuối cùng điền vào phân lớp nào thì là loại đó.</span>`;
+            return;
+        }
+
+        fb.innerHTML = '<span class="success">🎉 Xuất sắc! Phân bố mức năng lượng chính xác. Hãy sang Bước 2!</span>';
+        document.getElementById('step-2').classList.remove('hidden');
+        
+        const configList = document.getElementById('config-list');
+        configList.innerHTML = '';
+        for(let i=0; i<cards.length; i++){
+            let id = cards[i].getAttribute('data-id');
+            let val = document.getElementById('input-'+id).value;
+            configList.innerHTML += `<div class="card" data-id="${id}">
+                ${id} <input type="number" id="config-input-${id}" min="1" max="10" value="${val}">
+            </div>`;
+        }
+        
+        if(configSortable) configSortable.destroy();
+        configSortable = new Sortable(configList, { animation: 150 });
+        document.getElementById('btn-check-1').disabled = true;
+    });
+
+    document.getElementById('btn-check-2').addEventListener('click', function() {
+        const configList = document.getElementById('config-list');
+        const cards = configList.children;
+        let userConfig = [];
+        for(let i=0; i<cards.length; i++){
+            userConfig.push(cards[i].getAttribute('data-id'));
+        }
+        
+        const userOuterE = parseInt(document.getElementById('outer-e').value);
+        const userNature = document.getElementById('element-nature').value;
+        const fb = document.getElementById('feedback-2');
+
+        if (userConfig.join(',') !== expectedLogic.configOrder.join(',')) {
+            fb.innerHTML = '<span class="error">❌ Cấu hình chưa chuẩn (Đảo 3d về trước 4s, 4d về trước 5s).</span>';
+            return;
+        }
+
+        let eCorrect = true;
+        for(let i=0; i<cards.length; i++){
+            let id = cards[i].getAttribute('data-id');
+            let val = parseInt(document.getElementById('config-input-'+id).value);
+            if (isNaN(val) || val !== expectedLogic.configCount[id]) eCorrect = false;
+        }
+
+        if (!eCorrect) {
+            fb.innerHTML = '<span class="error">❌ Sai số electron ở các phân lớp! (Lưu ý hiện tượng Bão hòa/Bán bão hòa gấp đối với Z=24, Z=29).</span>';
+            return;
+        }
+
+        if (userOuterE !== expectedLogic.outerE) {
+            let maxLayer = 0;
+            for(let i=0; i<expectedLogic.configOrder.length; i++){
+                let n = parseInt(expectedLogic.configOrder[i][0]);
+                if(n > maxLayer) maxLayer = n;
+            }
+            fb.innerHTML = `<span class="error">❌ Sai số e ngoài cùng! (Lớp ngoài cùng là lớp thứ ${maxLayer}).</span>`;
+            return;
+        }
+
+        if (userNature !== expectedLogic.nature && !(expectedLogic.outerE===4 && userNature==='metal')) {
+            if(expectedLogic.type === 'd') {
+                fb.innerHTML = '<span class="error">❌ Các nguyên tố nhóm d đều là Kim loại chuyển tiếp!</span>';
+            } else {
+                fb.innerHTML = '<span class="error">❌ Suy luận tính chất sai (1,2,3e: Kim loại | 5,6,7e: Phi kim).</span>';
+            }
+            return;
+        }
+
+        fb.innerHTML = '<span class="success">🎉 Cấu hình chuẩn xác! Hãy chuyển sang bước biểu diễn Orbital.</span>';
+        document.getElementById('btn-check-2').disabled = true;
+        
+        document.getElementById('step-3').classList.remove('hidden');
+        renderInteractiveOrbitals();
+    });
+
+    function renderInteractiveOrbitals() {
+        const board = document.getElementById('orbital-board');
+        board.innerHTML = '';
+        
+        expectedLogic.configOrder.forEach(subID => {
+            let maxE = 0;
+            for(let j=0; j<initialSubshells.length; j++){
+                if(initialSubshells[j].id === subID) maxE = initialSubshells[j].max;
+            }
+            let numBoxes = maxE / 2;
+            
+            let htmlGroup = document.createElement('div');
+            htmlGroup.className = 'orbital-group';
+            
+            let boxesDiv = document.createElement('div');
+            boxesDiv.className = 'boxes';
+            
+            for(let i = 0; i < numBoxes; i++) {
+                let box = document.createElement('div');
+                box.className = 'box';
+                box.dataset.state = '0'; 
+                box.addEventListener('click', function() {
+                    let state = parseInt(this.dataset.state);
+                    state = (state + 1) % 3;
+                    this.dataset.state = state;
+                    
+                    if (state === 0) this.innerHTML = '';
+                    else if (state === 1) this.innerHTML = '<span class="up">↑</span>';
+                    else if (state === 2) this.innerHTML = '<span class="up">↑</span><span class="down">↓</span>';
+                });
+                boxesDiv.appendChild(box);
+            }
+            
+            let label = document.createElement('div');
+            label.className = 'orb-label';
+            label.innerHTML = `${subID}<sup>${expectedLogic.configCount[subID]}</sup>`;
+            
+            htmlGroup.appendChild(boxesDiv);
+            htmlGroup.appendChild(label);
+            board.appendChild(htmlGroup);
+        });
+    }
+
+    document.getElementById('btn-check-3').addEventListener('click', function() {
+        const groups = document.querySelectorAll('.orbital-group');
+        let isOrbitalCorrect = true;
+
+        groups.forEach((group, index) => {
+            let subID = expectedLogic.configOrder[index];
+            let expectedE = expectedLogic.configCount[subID];
+            let maxE = 0;
+            for(let j=0; j<initialSubshells.length; j++){
+                if(initialSubshells[j].id === subID) maxE = initialSubshells[j].max;
+            }
+            
+            let numBoxes = maxE / 2;
+            let expectedBoxes = [];
+            for(let i=0; i<numBoxes; i++) expectedBoxes.push(0);
+            
+            let tempE = expectedE;
+            for(let i=0; i<numBoxes && tempE>0; i++) { expectedBoxes[i]++; tempE--; }
+            for(let i=0; i<numBoxes && tempE>0; i++) { expectedBoxes[i]++; tempE--; }
+            
+            let boxes = group.querySelectorAll('.box');
+            let studentBoxes = [];
+            for(let i=0; i<boxes.length; i++){
+                studentBoxes.push(parseInt(boxes[i].dataset.state));
+            }
+            
+            if (expectedBoxes.join(',') !== studentBoxes.join(',')) {
+                isOrbitalCorrect = false;
+            }
+        });
+
+        const fb = document.getElementById('feedback-3');
+        if (!isOrbitalCorrect) {
+            fb.innerHTML = '<span class="error">❌ Phân bố Orbital sai! (Gợi ý: Theo quy tắc Hund, hãy điền mũi tên lên đều cho các ô trước khi ghép đôi).</span>';
+            return;
+        }
+
+        const userUnpaired = parseInt(document.getElementById('unpaired-e').value);
+        const userValence = parseInt(document.getElementById('valence-e').value);
+        
+        if (isNaN(userUnpaired) || isNaN(userValence)) {
+            fb.innerHTML = '<span class="error">❌ Vui lòng nhập đầy đủ Số e độc thân và Số e hóa trị.</span>';
+            return;
+        }
+
+        if (userUnpaired !== expectedLogic.unpairedE) {
+            fb.innerHTML = `<span class="error">❌ Sai số e độc thân. Hãy đếm các ô chỉ có 1 mũi tên đỏ (↑).</span>`;
+            return;
+        }
+
+        let isValenceCorrect = false;
+        if (expectedLogic.nature === 'noble' && (userValence === 0 || userValence === expectedLogic.valenceE)) {
+            isValenceCorrect = true;
+        } else if (userValence === expectedLogic.valenceE) {
+            isValenceCorrect = true;
+        }
+
+        if (!isValenceCorrect) {
+            fb.innerHTML = `<span class="error">❌ Sai số e hóa trị! (Nhóm s,p: Bằng e lớp ngoài cùng. Nhóm d: Bằng e lớp ngoài cùng + e phân lớp d sát ngoài nếu chưa bão hòa).</span>`;
+            return;
+        }
+
+        let nobleNote = (expectedLogic.nature === 'noble') ? "<br><small style='color:#6c757d;'>(Chú ý: Khí hiếm thường đã bão hòa nên có thể coi số e hóa trị = 0).</small>" : "";
+        fb.innerHTML = `<span class="success">🏆 HOÀN HẢO! Nguyên tử Z=${currentZ} có ${expectedLogic.unpairedE} e độc thân và ${expectedLogic.valenceE} e hóa trị. Bạn đã chinh phục hoàn toàn chuyên đề Cấu trúc Nguyên tử!</span>${nobleNote}`;
+    });
+</script>
+
+</body>
+</html>

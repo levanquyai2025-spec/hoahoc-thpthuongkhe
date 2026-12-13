@@ -1,0 +1,3243 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nhận biết &amp; Thử thách Tính khử của Ion Halide (AgNO₃ và H₂SO₄ đặc) – Hóa học 10</title>
+    <style>
+        /* =====================================================================
+           1. HỆ THỐNG BIẾN MÀU CHẾ ĐỘ TỐI (MẶC ĐỊNH) & CHẾ ĐỘ SÁNG (LIGHT MODE)
+           Đồng bộ hoàn toàn giữa giao diện CSS, khung vẽ Canvas 2D và đồ thị SVG
+           ===================================================================== */
+        :root {
+            --bg-body: #090e1c;
+            --bg-header: rgba(11, 17, 33, 0.96);
+            --bg-panel: #111b31;
+            --bg-card: #182542;
+            --bg-card-alt: #0d1527;
+            --bg-hover: #21345c;
+            --border-subtle: #283a61;
+            --border-strong: #415c92;
+
+            --text-primary: #f8fafc;
+            --text-secondary: #cbd5e1;
+            --text-muted: #94a3b8;
+
+            --accent: #38bdf8;
+            --accent-strong: #0284c7;
+            --accent-soft: rgba(56, 189, 248, 0.16);
+
+            --amber: #f59e0b;
+            --amber-bright: #fbbf24;
+            --amber-soft: rgba(245, 158, 11, 0.17);
+
+            --purple: #c084fc;
+            --purple-soft: rgba(192, 132, 252, 0.17);
+
+            --success: #10b981;
+            --success-soft: rgba(16, 185, 129, 0.16);
+
+            --danger: #f43f5e;
+            --danger-soft: rgba(244, 63, 94, 0.16);
+
+            --stage-bg: #0c1425;
+            --hood-bg: #0e172a;
+            --dock-bg: rgba(11, 17, 33, 0.95);
+            --shadow-card: 0 10px 28px rgba(0, 0, 0, 0.44);
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+        }
+
+        [data-theme="light"] {
+            --bg-body: #ebf1f8;
+            --bg-header: rgba(255, 255, 255, 0.97);
+            --bg-panel: #ffffff;
+            --bg-card: #f4f8fd;
+            --bg-card-alt: #e9f0f9;
+            --bg-hover: #dce7f6;
+            --border-subtle: #cbd5e1;
+            --border-strong: #94a3b8;
+
+            --text-primary: #0f172a;
+            --text-secondary: #334155;
+            --text-muted: #64748b;
+
+            --accent: #0284c7;
+            --accent-strong: #0369a1;
+            --accent-soft: rgba(2, 132, 199, 0.12);
+
+            --amber: #c2410c;
+            --amber-bright: #ea580c;
+            --amber-soft: rgba(194, 65, 12, 0.12);
+
+            --purple: #7e22ce;
+            --purple-soft: rgba(126, 34, 206, 0.12);
+
+            --success: #059669;
+            --success-soft: rgba(5, 150, 105, 0.12);
+
+            --danger: #e11d48;
+            --danger-soft: rgba(225, 29, 72, 0.12);
+
+            --stage-bg: #f1f6fc;
+            --hood-bg: #dde6f2;
+            --dock-bg: rgba(255, 255, 255, 0.96);
+            --shadow-card: 0 8px 24px rgba(15, 23, 42, 0.08);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html, body {
+            width: 100%;
+            min-height: 100vh;
+            background: var(--bg-body);
+            color: var(--text-primary);
+            font-family: 'Segoe UI', system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
+            line-height: 1.55;
+            overflow-x: hidden;
+            transition: background-color 0.25s ease, color 0.25s ease;
+        }
+
+        /* =====================================================================
+           2. THANH TIÊU ĐỀ TOÀN CỤC (HEADER) & ĐIỀU HƯỚNG 5 THẺ
+           ===================================================================== */
+        .app-header {
+            position: sticky;
+            top: 0;
+            z-index: 80;
+            background: var(--bg-header);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border-subtle);
+            padding: 10px 18px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+        }
+
+        .header-inner {
+            max-width: 1480px;
+            margin: 0 auto;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .brand-logo {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, rgba(250, 204, 21, 0.28), rgba(192, 132, 252, 0.28));
+            border: 1.5px solid var(--amber);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 900;
+            font-size: 0.9rem;
+            color: var(--text-primary);
+            flex-shrink: 0;
+        }
+
+        .brand-title {
+            font-size: clamp(0.95rem, 1.35vw, 1.15rem);
+            font-weight: 800;
+            color: var(--text-primary);
+            line-height: 1.25;
+        }
+
+        .brand-sub {
+            font-size: 0.76rem;
+            color: var(--text-muted);
+        }
+
+        .nav-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .tab-btn {
+            appearance: none;
+            background: var(--bg-card);
+            color: var(--text-secondary);
+            border: 1px solid var(--border-subtle);
+            border-radius: 10px;
+            padding: 8px 12px;
+            font-size: 0.83rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.18s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .tab-btn:hover {
+            border-color: var(--accent);
+            color: var(--text-primary);
+            background: var(--bg-hover);
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(135deg, #0284c7, #7e22ce);
+            border-color: #c084fc;
+            color: #ffffff;
+            box-shadow: 0 3px 12px rgba(126, 34, 206, 0.34);
+        }
+
+        .tab-num {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.22);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.74rem;
+            font-weight: 800;
+        }
+
+        .header-tools {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .tool-btn {
+            appearance: none;
+            background: var(--bg-card);
+            color: var(--text-primary);
+            border: 1.5px solid var(--border-strong);
+            border-radius: 999px;
+            padding: 7px 13px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.16s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            white-space: nowrap;
+        }
+
+        .tool-btn:hover {
+            border-color: var(--accent);
+            background: var(--bg-hover);
+            transform: translateY(-1px);
+        }
+
+        /* =====================================================================
+           3. KHUNG CHUNG, PHÓNG TO TOÀN MÀN HÌNH 2 LỚP & FLOATING DOCK
+           ===================================================================== */
+        .main-shell {
+            max-width: 1480px;
+            margin: 0 auto;
+            padding: 15px 18px 36px;
+        }
+
+        .tab-panel {
+            display: none;
+            animation: fadeUp 0.22s ease;
+        }
+
+        .tab-panel.active {
+            display: block;
+        }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .section-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .panel-box {
+            background: var(--bg-panel);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-card);
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .panel-header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 10px 15px;
+            border-bottom: 1px solid var(--border-subtle);
+            background: var(--bg-card);
+            flex-shrink: 0;
+        }
+
+        .panel-heading {
+            font-size: 0.95rem;
+            font-weight: 800;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .fs-btn {
+            appearance: none;
+            background: var(--bg-panel);
+            color: var(--text-primary);
+            border: 1.5px solid var(--border-strong);
+            border-radius: 8px;
+            padding: 6px 11px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.16s ease;
+            white-space: nowrap;
+        }
+
+        .fs-btn:hover {
+            border-color: var(--accent);
+            background: var(--accent-soft);
+            color: var(--accent-strong);
+        }
+
+        :root:not([data-theme="light"]) .fs-btn:hover {
+            color: #e0f2fe;
+        }
+
+        /* Phóng to 2 lớp (Native Fullscreen + CSS Fallback cho iframe) */
+        .panel-box.pseudo-fullscreen,
+        .panel-box:fullscreen {
+            position: fixed !important;
+            inset: 0 !important;
+            z-index: 9999 !important;
+            width: 100vw !important;
+            height: 100vh !important;
+            max-width: none !important;
+            max-height: none !important;
+            border-radius: 0 !important;
+            border: none !important;
+            margin: 0 !important;
+            background: var(--bg-panel) !important;
+            overflow: auto !important;
+        }
+
+        .panel-box.is-fs > .panel-header .fs-btn {
+            background: var(--danger);
+            border-color: var(--danger);
+            color: #ffffff;
+        }
+
+        /* Thanh điều khiển nổi (Floating Dock) */
+        .floating-dock-wrap {
+            display: none;
+            position: fixed;
+            bottom: 12px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 10030;
+            max-width: calc(100vw - 24px);
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .panel-box.is-fs > .floating-dock-wrap {
+            display: flex;
+        }
+
+        .dock-toggle-pill {
+            appearance: none;
+            background: var(--dock-bg);
+            color: var(--text-primary);
+            border: 1px solid var(--border-strong);
+            border-radius: 999px;
+            padding: 4px 13px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+        }
+
+        .floating-dock {
+            background: var(--dock-bg);
+            backdrop-filter: blur(12px);
+            border: 1.5px solid var(--border-strong);
+            border-radius: 14px;
+            padding: 9px 13px;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .floating-dock.collapsed {
+            display: none;
+        }
+
+        /* Nút bấm, Badge & Input */
+        .btn {
+            appearance: none;
+            background: var(--bg-card);
+            color: var(--text-primary);
+            border: 1.5px solid var(--border-strong);
+            border-radius: 9px;
+            padding: 8px 12px;
+            font-size: 0.83rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.16s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .btn:hover:not(:disabled) {
+            border-color: var(--accent);
+            background: var(--bg-hover);
+            transform: translateY(-1px);
+        }
+
+        .btn:disabled {
+            opacity: 0.44;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn.active,
+        .btn-primary {
+            background: linear-gradient(135deg, #0284c7, #2563eb);
+            border-color: #38bdf8;
+            color: #ffffff;
+        }
+
+        .btn-amber {
+            background: linear-gradient(135deg, #d97706, #f59e0b);
+            border-color: #fcd34d;
+            color: #0b1120;
+            font-weight: 800;
+        }
+
+        .btn-amber:hover:not(:disabled) {
+            color: #ffffff;
+        }
+
+        .btn-amber.sun-on {
+            background: linear-gradient(135deg, #ea580c, #fbbf24);
+            color: #0b1120;
+            box-shadow: 0 0 16px rgba(251, 191, 36, 0.5);
+        }
+
+        .btn-purple {
+            background: linear-gradient(135deg, #7e22ce, #a855f7);
+            border-color: #d8b4fe;
+            color: #ffffff;
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #059669, #10b981);
+            border-color: #34d399;
+            color: #ffffff;
+        }
+
+        .btn-danger-soft {
+            background: var(--danger-soft);
+            border-color: var(--danger);
+            color: var(--danger);
+        }
+
+        .val-badge {
+            background: var(--accent-soft);
+            border: 1px solid var(--accent);
+            color: var(--accent);
+            padding: 3px 10px;
+            border-radius: 999px;
+            font-size: 0.8rem;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+
+        .val-badge.ok {
+            background: var(--success-soft);
+            border-color: var(--success);
+            color: var(--success);
+        }
+
+        .val-badge.amber {
+            background: var(--amber-soft);
+            border-color: var(--amber);
+            color: var(--amber-bright);
+        }
+
+        .chk-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            cursor: pointer;
+            user-select: none;
+            background: var(--bg-card);
+            border: 1px solid var(--border-strong);
+            padding: 6px 11px;
+            border-radius: 8px;
+        }
+
+        .chk-label input {
+            accent-color: var(--accent);
+            width: 15px;
+            height: 15px;
+            cursor: pointer;
+        }
+
+        .toolbar-strip {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            background: var(--bg-card-alt);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            padding: 9px 13px;
+        }
+
+        .btn-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            align-items: center;
+        }
+
+        .canvas-stage {
+            position: relative;
+            width: 100%;
+            background: var(--stage-bg);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            overflow: hidden;
+        }
+
+        .canvas-stage canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        /* =====================================================================
+           4. THẺ 1: NHẬN BIẾT BẰNG AgNO₃ (1A) & 4 LỌ MẤT NHÃN (1B)
+           ===================================================================== */
+        .sub-mode-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 14px;
+            background: var(--bg-panel);
+            border: 1px solid var(--border-subtle);
+            border-radius: 12px;
+            padding: 10px 14px;
+        }
+
+        .sub-panel {
+            display: none;
+        }
+
+        .sub-panel.active {
+            display: flex;
+        }
+
+        .t1-body {
+            padding: 13px 15px 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            flex: 1;
+        }
+
+        .rack-stage {
+            height: 390px;
+            cursor: pointer;
+        }
+
+        #panel-1a.is-fs .rack-stage,
+        #panel-1b.is-fs .rack-stage {
+            height: calc(100vh - 320px);
+            min-height: 380px;
+        }
+
+        /* Kính phóng đại So sánh 3 Sắc độ cạnh nhau không khe hở */
+        .shade-loupe-card {
+            display: none;
+            background: #182235;
+            border: 2px solid #475569;
+            border-radius: 12px;
+            padding: 11px 14px;
+            color: #f8fafc;
+            flex-direction: column;
+            gap: 8px;
+            animation: fadeUp 0.2s ease;
+        }
+
+        .shade-loupe-card.visible {
+            display: flex;
+        }
+
+        .shade-strip-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            border-radius: 9px;
+            overflow: hidden;
+            border: 2px solid #cbd5e1;
+            height: 62px;
+        }
+
+        .shade-block {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: #0f172a;
+            font-weight: 900;
+            font-size: 0.88rem;
+            line-height: 1.25;
+        }
+
+        .detail-rxn-card {
+            background: var(--bg-card-alt);
+            border: 1.5px solid var(--border-subtle);
+            border-left: 5px solid var(--accent);
+            border-radius: 11px;
+            padding: 12px 15px;
+            font-size: 0.88rem;
+            line-height: 1.6;
+        }
+
+        .detail-rxn-card strong {
+            color: var(--text-primary);
+        }
+
+        .photo-note-banner {
+            display: none;
+            background: var(--amber-soft);
+            border: 1.5px solid var(--amber);
+            border-radius: 10px;
+            padding: 10px 13px;
+            font-size: 0.85rem;
+            line-height: 1.55;
+            color: var(--text-primary);
+        }
+
+        .photo-note-banner.visible {
+            display: block;
+        }
+
+        /* Chế độ 1B: 4 ô chọn gán nhãn cho Lọ A, B, C, D */
+        .mystery-select-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+        }
+
+        .mystery-box {
+            background: var(--bg-card-alt);
+            border: 1.5px solid var(--border-subtle);
+            border-radius: 11px;
+            padding: 10px 11px;
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+            text-align: center;
+        }
+
+        .mystery-box.ok { border-color: var(--success); background: var(--success-soft); }
+        .mystery-box.err { border-color: var(--danger); background: var(--danger-soft); }
+
+        .mystery-select {
+            width: 100%;
+            background: var(--bg-panel);
+            color: var(--text-primary);
+            border: 1.5px solid var(--border-strong);
+            border-radius: 8px;
+            padding: 7px 8px;
+            font-size: 0.88rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .mystery-feedback {
+            display: none;
+            border-radius: 11px;
+            padding: 12px 15px;
+            font-size: 0.87rem;
+            line-height: 1.6;
+        }
+
+        .mystery-feedback.visible { display: block; }
+        .mystery-feedback.ok { background: var(--success-soft); border: 1.5px solid var(--success); }
+        .mystery-feedback.err { background: var(--danger-soft); border: 1.5px solid var(--danger); }
+
+        /* =====================================================================
+           5. THẺ 2: TÍNH KHỬ VỚI H₂SO₄ ĐẶC (68% TỦ HÚT + 32% THANG SULFUR)
+           ===================================================================== */
+        .t2-body {
+            padding: 13px 15px 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            flex: 1;
+        }
+
+        .t2-split {
+            display: grid;
+            grid-template-columns: 1.95fr 1fr;
+            gap: 15px;
+            align-items: stretch;
+        }
+
+        .hood-col {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .hood-stage {
+            height: 440px;
+            background: var(--hood-bg);
+            border: 2px solid var(--border-strong);
+            cursor: pointer;
+        }
+
+        #panel-t2.is-fs .hood-stage {
+            height: calc(100vh - 280px);
+            min-height: 410px;
+        }
+
+        .gas-test-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 9px;
+        }
+
+        .gas-test-card {
+            background: var(--bg-card-alt);
+            border: 1.5px solid var(--border-subtle);
+            border-radius: 10px;
+            padding: 9px 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            text-align: center;
+        }
+
+        .gas-test-card.focused {
+            border-color: var(--accent);
+            box-shadow: 0 0 12px var(--accent-soft);
+        }
+
+        /* Cột phải: Thang đo Mức Oxi hóa Sulfur SVG */
+        .sulfur-col {
+            background: var(--bg-card-alt);
+            border: 1px solid var(--border-subtle);
+            border-radius: 12px;
+            padding: 12px 13px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .sulfur-svg-wrap {
+            background: var(--stage-bg);
+            border: 1px solid var(--border-subtle);
+            border-radius: 10px;
+            padding: 6px;
+        }
+
+        #sulfurScaleSvg {
+            width: 100%;
+            height: auto;
+            min-height: 255px;
+            display: block;
+        }
+
+        .sulfur-eq-box {
+            background: var(--bg-panel);
+            border: 1px solid var(--border-subtle);
+            border-radius: 10px;
+            padding: 10px 12px;
+            font-size: 0.82rem;
+            line-height: 1.58;
+            color: var(--text-secondary);
+        }
+
+        .sulfur-eq-box strong { color: var(--text-primary); }
+
+        .reducing-trend-pill {
+            background: linear-gradient(135deg, rgba(2, 132, 199, 0.2), rgba(168, 85, 247, 0.25));
+            border: 1.5px solid var(--purple);
+            border-radius: 10px;
+            padding: 9px 12px;
+            text-align: center;
+            font-size: 0.92rem;
+            font-weight: 900;
+            color: var(--text-primary);
+        }
+
+        /* =====================================================================
+           6. THẺ 3: BẢNG TỔNG KẾT SO SÁNH & VẤN ĐÁP ẨN Ô (BẢNG 22.2)
+           ===================================================================== */
+        .t3-body {
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .summary-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.88rem;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .summary-table th, .summary-table td {
+            border: 1px solid var(--border-subtle);
+            padding: 10px 11px;
+            text-align: center;
+            vertical-align: middle;
+        }
+
+        .summary-table th {
+            background: var(--bg-card);
+            color: var(--text-primary);
+            font-weight: 800;
+        }
+
+        .summary-table td:first-child {
+            text-align: left;
+            font-weight: 800;
+            background: var(--bg-card);
+            color: var(--text-primary);
+        }
+
+        .summary-table td {
+            background: var(--bg-card-alt);
+            color: var(--text-primary);
+        }
+
+        .maskable-cell {
+            cursor: pointer;
+            transition: background-color 0.16s ease;
+        }
+
+        .maskable-cell.masked {
+            background: var(--bg-panel);
+        }
+
+        .maskable-cell.masked:hover {
+            background: var(--bg-hover);
+        }
+
+        .mask-chip {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 999px;
+            background: var(--accent-soft);
+            border: 1px dashed var(--accent);
+            color: var(--accent);
+            font-size: 0.78rem;
+            font-weight: 800;
+        }
+
+        .qa-grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+        }
+
+        .qa-card {
+            background: var(--bg-card-alt);
+            border: 1px solid var(--border-subtle);
+            border-left: 4px solid var(--purple);
+            border-radius: 11px;
+            padding: 13px 15px;
+            font-size: 0.87rem;
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        .qa-card h3 {
+            font-size: 0.94rem;
+            color: var(--text-primary);
+            margin-bottom: 6px;
+        }
+
+        /* =====================================================================
+           7. THẺ 4: KIỂM TRA NHANH 6 CÂU HỎI TƯƠNG TÁC
+           ===================================================================== */
+        .t4-body {
+            padding: 16px 18px 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .quiz-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 13px;
+        }
+
+        .quiz-card {
+            background: var(--bg-card-alt);
+            border: 1.5px solid var(--border-subtle);
+            border-radius: 12px;
+            padding: 15px 16px;
+            transition: border-color 0.2s ease;
+        }
+
+        .quiz-card.ok { border-color: var(--success); }
+        .quiz-card.err { border-color: var(--danger); }
+
+        .quiz-q {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 10px;
+        }
+
+        .q-tag {
+            display: inline-block;
+            background: var(--accent-soft);
+            color: var(--accent);
+            border: 1px solid var(--accent);
+            border-radius: 6px;
+            padding: 1px 8px;
+            font-size: 0.78rem;
+            font-weight: 800;
+            margin-right: 8px;
+        }
+
+        .quiz-opts {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 9px;
+        }
+
+        .quiz-opt-btn {
+            appearance: none;
+            text-align: left;
+            background: var(--bg-panel);
+            color: var(--text-secondary);
+            border: 1.5px solid var(--border-subtle);
+            border-radius: 9px;
+            padding: 10px 13px;
+            font-size: 0.89rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.16s ease;
+        }
+
+        .quiz-opt-btn:hover:not(:disabled) {
+            border-color: var(--accent);
+            color: var(--text-primary);
+            background: var(--bg-hover);
+        }
+
+        .quiz-opt-btn.opt-ok { border-color: var(--success); background: var(--success-soft); color: var(--text-primary); }
+        .quiz-opt-btn.opt-err { border-color: var(--danger); background: var(--danger-soft); color: var(--text-primary); }
+
+        .quiz-explain {
+            display: none;
+            margin-top: 10px;
+            padding: 10px 13px;
+            border-radius: 9px;
+            font-size: 0.86rem;
+            line-height: 1.56;
+        }
+
+        .quiz-explain.visible { display: block; }
+        .quiz-explain.ok { background: var(--success-soft); border-left: 4px solid var(--success); color: var(--text-primary); }
+        .quiz-explain.err { background: var(--danger-soft); border-left: 4px solid var(--danger); color: var(--text-primary); }
+
+        .quiz-summary {
+            display: none;
+            padding: 15px;
+            border-radius: 12px;
+            background: var(--success-soft);
+            border: 1.5px solid var(--success);
+            text-align: center;
+            font-weight: 800;
+        }
+
+        .quiz-summary.visible { display: block; }
+
+        /* =====================================================================
+           8. THẺ 5: HƯỚNG DẪN SỬ DỤNG CHI TIẾT
+           ===================================================================== */
+        .guide-toc {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+            background: var(--bg-panel);
+            border: 1px solid var(--border-subtle);
+            border-radius: 12px;
+            padding: 12px 15px;
+        }
+
+        .toc-btn {
+            appearance: none;
+            background: var(--bg-card);
+            color: var(--text-primary);
+            border: 1px solid var(--border-strong);
+            border-radius: 999px;
+            padding: 6px 13px;
+            font-size: 0.83rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.16s ease;
+        }
+
+        .toc-btn:hover {
+            border-color: var(--accent);
+            background: var(--accent-soft);
+            color: var(--accent);
+        }
+
+        .guide-card {
+            background: var(--bg-panel);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
+            padding: 18px 20px;
+            box-shadow: var(--shadow-card);
+            scroll-margin-top: 84px;
+        }
+
+        .guide-title {
+            font-size: 1.04rem;
+            font-weight: 800;
+            color: var(--accent);
+            margin-bottom: 12px;
+        }
+
+        .guide-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.87rem;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .guide-table th, .guide-table td {
+            border: 1px solid var(--border-subtle);
+            padding: 10px 12px;
+            text-align: left;
+            vertical-align: top;
+        }
+
+        .guide-table th { background: var(--bg-card); color: var(--text-primary); font-weight: 800; }
+        .guide-table td { background: var(--bg-card-alt); color: var(--text-secondary); }
+
+        .scenario-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 12px;
+        }
+
+        .scenario-card {
+            background: var(--bg-card-alt);
+            border: 1px solid var(--border-subtle);
+            border-left: 4px solid var(--amber);
+            border-radius: 11px;
+            padding: 13px 14px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 10px;
+            font-size: 0.86rem;
+            color: var(--text-secondary);
+        }
+
+        .scenario-card h4 { color: var(--text-primary); font-size: 0.92rem; margin-bottom: 4px; }
+
+        .legend-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .legend-card {
+            background: var(--bg-card-alt);
+            border: 1px solid var(--border-subtle);
+            border-radius: 10px;
+            padding: 10px 12px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.84rem;
+        }
+
+        .swatch {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            flex-shrink: 0;
+            border: 1.5px solid #64748b;
+        }
+
+        .kbd {
+            display: inline-block;
+            background: var(--bg-card);
+            border: 1.5px solid var(--border-strong);
+            border-radius: 6px;
+            padding: 2px 8px;
+            font-family: Consolas, monospace;
+            font-size: 0.84rem;
+            font-weight: 800;
+            color: var(--accent);
+        }
+
+        /* =====================================================================
+           9. ĐÁP ỨNG ĐA THIẾT BỊ (MOBILE, TABLET, MÁY CHIẾU)
+           ===================================================================== */
+        @media (max-width: 1100px) {
+            .t2-split,
+            .qa-grid-2 {
+                grid-template-columns: 1fr;
+            }
+            .mystery-select-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 680px) {
+            .main-shell { padding: 10px 10px 28px; }
+            .gas-test-row,
+            .mystery-select-grid { grid-template-columns: 1fr; }
+            .rack-stage { height: 340px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ===================================================================
+         THANH TIÊU ĐỀ TOÀN CỤC (HEADER)
+         =================================================================== -->
+    <header class="app-header">
+        <div class="header-inner">
+            <div class="brand">
+                <div class="brand-logo" aria-hidden="true">AgX</div>
+                <div>
+                    <h1 class="brand-title">Nhận biết &amp; Thử thách Tính khử của Ion Halide (AgNO₃ và H₂SO₄ đặc)</h1>
+                    <p class="brand-sub">Hóa học lớp 10 (Chương trình GDPT 2018) – SGK Kết nối tri thức với cuộc sống (Trang 114–116, Hình 22.2, Bảng 22.2)</p>
+                </div>
+            </div>
+
+            <nav class="nav-tabs" role="tablist" aria-label="Điều hướng 5 thẻ chức năng">
+                <button class="tab-btn active" type="button" role="tab" aria-selected="true" data-tab="tab1">
+                    <span class="tab-num">1</span> Nhận biết AgNO₃ &amp; 4 Lọ
+                </button>
+                <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="tab2">
+                    <span class="tab-num">2</span> Tính khử &amp; H₂SO₄ đặc
+                </button>
+                <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="tab3">
+                    <span class="tab-num">3</span> Bảng Tổng kết (22.2)
+                </button>
+                <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="tab4">
+                    <span class="tab-num">4</span> Kiểm tra (6 câu)
+                </button>
+                <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="tab5">
+                    <span class="tab-num">5</span> Hướng dẫn sử dụng
+                </button>
+            </nav>
+
+            <div class="header-tools">
+                <button id="btnThemeToggle" class="tool-btn" type="button" title="Đổi Chế độ Sáng / Tối (Phím T)">🌙 Tối</button>
+                <button id="btnAppFullscreen" class="tool-btn" type="button" title="Toàn màn hình ứng dụng">⛶ Toàn màn hình</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="main-shell">
+
+        <!-- ===============================================================
+             THẺ 1: NHẬN BIẾT ION HALIDE BẰNG AgNO₃ (1A) & 4 LỌ MẤT NHÃN (1B)
+             =============================================================== -->
+        <section id="tab1" class="tab-panel active" role="tabpanel">
+            <div class="sub-mode-bar" role="group" aria-label="Chọn chế độ Trạm 1">
+                <button class="btn active" type="button" data-t1-sub="1a">Chế độ 1A: Thí nghiệm Chuẩn 4 Ống nghiệm (Hình 22.2)</button>
+                <button class="btn" type="button" data-t1-sub="1b">Chế độ 1B: Thử thách Phân biệt 4 Lọ Mất Nhãn Ngẫu nhiên</button>
+            </div>
+
+            <!-- CHẾ ĐỘ 1A: 4 ỐNG NGHIỆM CHUẨN (NaF, NaCl, NaBr, NaI) -->
+            <div id="panel-1a" class="panel-box sub-panel active">
+                <div class="panel-header">
+                    <div class="panel-heading">Trạm 1A – Nhận biết 4 Ion Halide (F⁻, Cl⁻, Br⁻, I⁻) bằng Dung dịch Silver nitrate (AgNO₃)</div>
+                    <button class="fs-btn" type="button" data-fs-target="panel-1a">⛶ Phóng to toàn màn hình</button>
+                </div>
+
+                <div class="t1-body">
+                    <div class="toolbar-strip">
+                        <div class="btn-row">
+                            <button id="btn1aDropAll" class="btn btn-primary" type="button" title="Phím tắt: Space">💧 Nhỏ đồng thời AgNO₃ vào cả 4 ống (Space)</button>
+                            <button id="btn1aSunlight" class="btn btn-amber" type="button" disabled>☀️ Chiếu Ánh sáng Mặt trời (Quang hóa)</button>
+                            <button id="btn1aReset" class="btn btn-danger-soft" type="button" title="Phím tắt: R">🔄 Rửa 4 ống nghiệm &amp; Làm lại (R)</button>
+                        </div>
+                        <div class="btn-row">
+                            <label class="chk-label">
+                                <input type="checkbox" id="chk1aLoupe">
+                                <span>🎨 Kính phóng đại So sánh 3 Sắc độ</span>
+                            </label>
+                            <label class="chk-label">
+                                <input type="checkbox" id="chk1aBoard" checked>
+                                <span>Phông tương phản chuẩn (#182235)</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Sân khấu Canvas 60fps: Giá 4 ống nghiệm + Ống nhỏ giọt + Tia sáng mặt trời -->
+                    <div class="canvas-stage rack-stage" id="box1aCanvas">
+                        <canvas id="canvas1a"></canvas>
+                    </div>
+
+                    <!-- Kính phóng đại So sánh 3 Sắc độ áp sát không khe hở -->
+                    <div id="loupe1aCard" class="shade-loupe-card">
+                        <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.83rem;font-weight:800;">
+                            <span>🎨 Kính phóng đại So sánh trực diện 3 sắc độ kết tủa AgX (Áp sát không khe hở trên nền xanh than):</span>
+                            <span style="color:#94a3b8;">Nhận diện ranh giới sắc độ rõ nét</span>
+                        </div>
+                        <div class="shade-strip-3">
+                            <div class="shade-block" style="background:#f8fafc;">
+                                <span>AgCl↓</span>
+                                <span style="font-size:0.75rem;font-weight:700;">Trắng sữa (#f8fafc)</span>
+                            </div>
+                            <div class="shade-block" style="background:#f7e8a4;">
+                                <span>AgBr↓</span>
+                                <span style="font-size:0.75rem;font-weight:700;">Vàng kem nhạt (#f7e8a4)</span>
+                            </div>
+                            <div class="shade-block" style="background:#eab308;">
+                                <span>AgI↓</span>
+                                <span style="font-size:0.75rem;font-weight:700;">Vàng tươi đậm (#eab308)</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Khung thông báo phản ứng quang hóa dưới ánh sáng mặt trời -->
+                    <div id="photoNote1a" class="photo-note-banner">
+                        <strong>☀️ Hiện tượng Quang hóa dưới Ánh sáng Mặt trời:</strong>
+                        <code>2AgCl(s) —(ánh sáng)→ 2Ag(s) + Cl₂(g)↑</code> &nbsp;|&nbsp;
+                        <code>2AgBr(s) —(ánh sáng)→ 2Ag(s) + Br₂(l/g)</code><br>
+                        Kết tủa <strong>AgCl</strong> và <strong>AgBr</strong> chuyển dần sang <strong>màu xám rồi xám đen</strong> do xuất hiện tinh thể kim loại bạc (<strong>Ag</strong>) rất mịn (ứng dụng trước đây trong kĩ thuật tráng phim ảnh đen trắng); <strong>AgI</strong> bền hơn nhiều với ánh sáng nên đổi màu rất ít, còn ống <strong>NaF</strong> vẫn trong suốt.
+                    </div>
+
+                    <!-- Khung phương trình chi tiết của ống nghiệm đang chọn -->
+                    <div id="detailCard1a" class="detail-rxn-card"></div>
+                </div>
+
+                <!-- Floating Dock Chế độ 1A -->
+                <div class="floating-dock-wrap">
+                    <button class="dock-toggle-pill" type="button" data-toggle-dock="dock-1a">▼ Ẩn / Hiện thanh điều khiển nổi</button>
+                    <div id="dock-1a" class="floating-dock">
+                        <button id="dock1aDropAll" class="btn btn-primary" type="button">💧 Nhỏ AgNO₃ cả 4 ống (Space)</button>
+                        <button id="dock1aSun" class="btn btn-amber" type="button" disabled>☀️ Ánh sáng mặt trời</button>
+                        <button id="dock1aLoupeBtn" class="btn" type="button">🎨 So 3 sắc độ</button>
+                        <button id="dock1aReset" class="btn btn-danger-soft" type="button">🔄 Rửa ống (R)</button>
+                        <button class="btn" type="button" data-dock-theme>☀️ / 🌙</button>
+                        <button class="btn btn-danger-soft" type="button" data-dock-exit>✕ Thu nhỏ</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CHẾ ĐỘ 1B: THỬ THÁCH PHÂN BIỆT 4 LỌ MẤT NHÃN NGẪU NHIÊN -->
+            <div id="panel-1b" class="panel-box sub-panel">
+                <div class="panel-header">
+                    <div class="panel-heading">Trạm 1B – Thực hành Thử thách: Phân biệt 4 Lọ Mất Nhãn Ngẫu nhiên (Lọ A, B, C, D)</div>
+                    <button class="fs-btn" type="button" data-fs-target="panel-1b">⛶ Phóng to toàn màn hình</button>
+                </div>
+
+                <div class="t1-body">
+                    <div class="toolbar-strip">
+                        <div class="btn-row">
+                            <button id="btn1bDropAll" class="btn btn-primary" type="button">💧 Nhỏ AgNO₃ vào cả 4 lọ</button>
+                            <button id="btn1bSun" class="btn btn-amber" type="button" disabled>☀️ Chiếu ánh sáng kiểm chứng</button>
+                            <button id="btn1bNewRound" class="btn btn-purple" type="button">🎲 Tạo đề mới (Trộn ngẫu nhiên 4 lọ)</button>
+                        </div>
+                        <div class="btn-row">
+                            <label class="chk-label">
+                                <input type="checkbox" id="chk1bRefStrip">
+                                <span>🎨 Hiện dải so màu tham khảo</span>
+                            </label>
+                            <span id="streakBadge1b" class="val-badge ok">Chuỗi đúng liên tiếp: 0 đề</span>
+                        </div>
+                    </div>
+
+                    <div class="canvas-stage rack-stage" id="box1bCanvas">
+                        <canvas id="canvas1b"></canvas>
+                    </div>
+
+                    <div id="loupe1bCard" class="shade-loupe-card">
+                        <div style="font-size:0.81rem;font-weight:800;">🎨 Dải so màu tham khảo nhanh (Trắng sữa – Vàng kem nhạt – Vàng tươi đậm):</div>
+                        <div class="shade-strip-3" style="height:48px;">
+                            <div class="shade-block" style="background:#f8fafc;">AgCl (Trắng sữa)</div>
+                            <div class="shade-block" style="background:#f7e8a4;">AgBr (Vàng kem nhạt)</div>
+                            <div class="shade-block" style="background:#eab308;">AgI (Vàng tươi đậm)</div>
+                        </div>
+                    </div>
+
+                    <!-- 4 ô thả xuống chọn nhãn cho Lọ A, B, C, D -->
+                    <div class="mystery-select-grid" id="mysterySelectGrid"></div>
+
+                    <div class="btn-row" style="justify-content:center;">
+                        <button id="btn1bCheck" class="btn btn-success" type="button" style="min-width:240px;padding:10px 18px;">✅ Kiểm tra &amp; Chấm điểm 4 Lọ</button>
+                    </div>
+
+                    <div id="mysteryFeedback" class="mystery-feedback" role="status"></div>
+                </div>
+
+                <!-- Floating Dock Chế độ 1B -->
+                <div class="floating-dock-wrap">
+                    <button class="dock-toggle-pill" type="button" data-toggle-dock="dock-1b">▼ Ẩn / Hiện thanh điều khiển nổi</button>
+                    <div id="dock-1b" class="floating-dock">
+                        <button id="dock1bDropAll" class="btn btn-primary" type="button">💧 Nhỏ AgNO₃ cả 4 lọ</button>
+                        <button id="dock1bSun" class="btn btn-amber" type="button" disabled>☀️ Ánh sáng</button>
+                        <button id="dock1bCheck" class="btn btn-success" type="button">✅ Chấm điểm</button>
+                        <button id="dock1bNew" class="btn btn-purple" type="button">🎲 Đề mới</button>
+                        <button class="btn" type="button" data-dock-theme>☀️ / 🌙</button>
+                        <button class="btn btn-danger-soft" type="button" data-dock-exit>✕ Thu nhỏ</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===============================================================
+             THẺ 2: TÍNH KHỬ VỚI H₂SO₄ ĐẶC (BẢNG 22.2) & THANG OXI HÓA SULFUR
+             =============================================================== -->
+        <section id="tab2" class="tab-panel" role="tabpanel">
+            <div id="panel-t2" class="panel-box">
+                <div class="panel-header">
+                    <div class="panel-heading">Trạm 2 – Thử thách Tính khử của Ion Halide với H₂SO₄ đặc đun nóng (Bảng 22.2) &amp; Thang Oxi hóa Sulfur</div>
+                    <button class="fs-btn" type="button" data-fs-target="panel-t2">⛶ Phóng to toàn màn hình</button>
+                </div>
+
+                <div class="t2-body">
+                    <div class="toolbar-strip">
+                        <div class="btn-row">
+                            <button id="btn2TestAll" class="btn btn-primary" type="button" title="Phím tắt: Space">🧪 Thử đồng thời H₂SO₄ đặc cả 3 ống (Space)</button>
+                            <button id="btn2Reset" class="btn btn-danger-soft" type="button" title="Phím tắt: R">🔄 Rửa 3 ống nghiệm (R)</button>
+                        </div>
+                        <div class="btn-row">
+                            <span style="font-size:0.81rem;font-weight:700;color:var(--text-muted);">Chọn nhanh ống phân tích Thang Sulfur:</span>
+                            <button class="btn active" type="button" data-t2-focus="0">Ống 1: NaCl</button>
+                            <button class="btn" type="button" data-t2-focus="1">Ống 2: NaBr</button>
+                            <button class="btn" type="button" data-t2-focus="2">Ống 3: NaI</button>
+                        </div>
+                    </div>
+
+                    <div class="t2-split">
+                        <!-- KHUNG TRÁI (68%): TỦ HÚT 3 ỐNG NGHIỆM + 3 PHÉP THỬ KHÍ -->
+                        <div class="hood-col">
+                            <div class="canvas-stage hood-stage" id="box2Canvas">
+                                <canvas id="canvas2"></canvas>
+                            </div>
+
+                            <!-- 3 thẻ điều khiển riêng & Thuốc thử kiểm chứng khí cho từng ống -->
+                            <div class="gas-test-row">
+                                <div id="gasCard0" class="gas-test-card focused">
+                                    <strong style="font-size:0.84rem;color:var(--accent);">Ống 1: NaCl (rắn) + H₂SO₄ đặc</strong>
+                                    <button class="btn btn-primary" type="button" data-t2-start="0">🔥 Nhỏ H₂SO₄ &amp; Đun</button>
+                                    <button id="btnGasTest0" class="btn" type="button" data-gas-test="0" disabled>🪄 Đưa đũa tẩm NH₃ lại gần</button>
+                                    <div id="gasNote0" style="font-size:0.75rem;color:var(--text-muted);">Nhận diện khí HCl (tạo khói trắng NH₄Cl)</div>
+                                </div>
+
+                                <div id="gasCard1" class="gas-test-card">
+                                    <strong style="font-size:0.84rem;color:var(--amber-bright);">Ống 2: NaBr (rắn) + H₂SO₄ đặc</strong>
+                                    <button class="btn btn-amber" type="button" data-t2-start="1">🔥 Nhỏ H₂SO₄ &amp; Đun</button>
+                                    <button id="btnGasTest1" class="btn" type="button" data-gas-test="1" disabled>🌹 Đưa cánh hoa hồng ẩm vào</button>
+                                    <div id="gasNote1" style="font-size:0.75rem;color:var(--text-muted);">Hơi Br₂ nâu đỏ + SO₂ tẩy màu hoa hồng</div>
+                                </div>
+
+                                <div id="gasCard2" class="gas-test-card">
+                                    <strong style="font-size:0.84rem;color:var(--purple);">Ống 3: NaI (rắn) + H₂SO₄ đặc</strong>
+                                    <button class="btn btn-purple" type="button" data-t2-start="2">🔥 Nhỏ H₂SO₄ &amp; Đun</button>
+                                    <button id="btnGasTest2" class="btn" type="button" data-gas-test="2" disabled>📄 Đưa giấy tẩm Pb(NO₃)₂ vào</button>
+                                    <div id="gasNote2" style="font-size:0.75rem;color:var(--text-muted);">Hơi I₂ tím + H₂S hóa đen giấy PbS↓</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- KHUNG PHẢI (32%): THANG ĐO MỨC OXI HÓA ĐỘNG CỦA SULFUR (SVG) -->
+                        <aside class="sulfur-col">
+                            <div style="font-size:0.9rem;font-weight:800;text-align:center;">Thang đo Mức Oxi hóa Động của Sulfur (S)</div>
+                            <div class="sulfur-svg-wrap">
+                                <svg id="sulfurScaleSvg" viewBox="0 0 340 275" role="img" aria-label="Thang đo mức oxi hóa của Sulfur từ +6 xuống -2"></svg>
+                            </div>
+                            <div id="sulfurEqBox" class="sulfur-eq-box"></div>
+                            <div class="reducing-trend-pill">Quy luật Tính khử tăng dần: &nbsp;Cl⁻ &nbsp;&lt;&nbsp; Br⁻ &nbsp;&lt;&nbsp; I⁻</div>
+                        </aside>
+                    </div>
+                </div>
+
+                <!-- Floating Dock Thẻ 2 -->
+                <div class="floating-dock-wrap">
+                    <button class="dock-toggle-pill" type="button" data-toggle-dock="dock-t2">▼ Ẩn / Hiện thanh điều khiển nổi</button>
+                    <div id="dock-t2" class="floating-dock">
+                        <button id="dock2TestAll" class="btn btn-primary" type="button">🧪 Thử cả 3 ống (Space)</button>
+                        <button class="btn" type="button" data-gas-test="0">🪄 Đũa NH₃</button>
+                        <button class="btn" type="button" data-gas-test="1">🌹 Hoa hồng</button>
+                        <button class="btn" type="button" data-gas-test="2">📄 Giấy Pb(NO₃)₂</button>
+                        <button id="dock2Reset" class="btn btn-danger-soft" type="button">🔄 Rửa (R)</button>
+                        <button class="btn" type="button" data-dock-theme>☀️ / 🌙</button>
+                        <button class="btn btn-danger-soft" type="button" data-dock-exit>✕ Thu nhỏ</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===============================================================
+             THẺ 3: BẢNG TỔNG KẾT SO SÁNH & SƠ ĐỒ GỠ BẪY (BẢNG 22.2)
+             =============================================================== -->
+        <section id="tab3" class="tab-panel" role="tabpanel">
+            <div id="panel-t3" class="panel-box">
+                <div class="panel-header">
+                    <div class="panel-heading">Bảng Tổng kết So sánh 4 Ion Halide (F⁻, Cl⁻, Br⁻, I⁻) &amp; Câu hỏi Mở rộng Gỡ bẫy (Bảng 22.2)</div>
+                    <button class="fs-btn" type="button" data-fs-target="panel-t3">⛶ Phóng to toàn màn hình</button>
+                </div>
+
+                <div class="t3-body">
+                    <div class="toolbar-strip">
+                        <label class="chk-label" style="border-color:var(--accent);">
+                            <input type="checkbox" id="chkMaskSummary">
+                            <span>👁 Chế độ Ẩn ô để Giáo viên Vấn đáp trên lớp (Nhấn từng ô để mở đáp án)</span>
+                        </label>
+                        <div class="btn-row">
+                            <button id="btnRevealAllT3" class="btn btn-success" type="button">👁 Mở tất cả</button>
+                            <button id="btnHideAllT3" class="btn btn-amber" type="button">🙈 Ẩn tất cả</button>
+                        </div>
+                    </div>
+
+                    <div style="overflow-x:auto;">
+                        <table class="summary-table">
+                            <thead>
+                                <tr>
+                                    <th style="width:20%;">Tiêu chí đối chiếu</th>
+                                    <th style="width:20%;">Ion Fluoride (F⁻)</th>
+                                    <th style="width:20%;">Ion Chloride (Cl⁻)</th>
+                                    <th style="width:20%;">Ion Bromide (Br⁻)</th>
+                                    <th style="width:20%;">Ion Iodide (I⁻)</th>
+                                </tr>
+                            </thead>
+                            <tbody id="summaryTableBody"></tbody>
+                        </table>
+                    </div>
+
+                    <!-- 2 Câu hỏi Mở rộng kinh điển -->
+                    <div class="qa-grid-2">
+                        <article class="qa-card">
+                            <h3>1. Vì sao không dùng H₂SO₄ đặc để điều chế HBr và HI như cách điều chế HCl từ NaCl rắn?</h3>
+                            <p>Trong phòng thí nghiệm, <code>NaCl(s) + H₂SO₄(đặc) —(t°)→ NaHSO₄ + HCl↑</code> thu được khí <strong>HCl tinh khiết</strong> vì <strong>Cl⁻</strong> có tính khử yếu, không khử được H₂SO₄ đặc. Ngược lại, nếu dùng H₂SO₄ đặc với NaBr hoặc NaI thì <strong>HBr</strong> và <strong>HI</strong> vừa sinh ra sẽ lập tức bị H₂SO₄ đặc oxi hóa tiếp thành <strong>Br₂</strong> (kèm SO₂) và <strong>I₂</strong> (kèm H₂S). Do đó muốn điều chế HBr, HI phải dùng acid không có tính oxi hóa mạnh như <code>H₃PO₄</code> đặc hoặc thủy phân <code>PBr₃ / PI₃</code>.</p>
+                        </article>
+
+                        <article class="qa-card" style="border-left-color:var(--accent);">
+                            <h3>2. Vì sao tính khử của các ion halide tăng dần từ Cl⁻ &lt; Br⁻ &lt; I⁻?</h3>
+                            <p>Đi từ <strong>F⁻ → Cl⁻ → Br⁻ → I⁻</strong>, số lớp electron tăng dần làm <strong>bán kính ion tăng nhanh</strong> (<code>133 → 181 → 196 → 220 pm</code>). Khi bán kính càng lớn, lực hút tĩnh điện của hạt nhân đối với các electron lớp ngoài cùng càng yếu đi ⇒ các ion càng <strong>dễ nhường electron</strong> ⇒ tính khử tăng dần (<strong>Cl⁻ &lt; Br⁻ &lt; I⁻</strong>), trái ngược với quy luật tính oxi hóa giảm dần của đơn chất <strong>F₂ &gt; Cl₂ &gt; Br₂ &gt; I₂</strong>.</p>
+                        </article>
+                    </div>
+                </div>
+
+                <!-- Floating Dock Thẻ 3 -->
+                <div class="floating-dock-wrap">
+                    <button class="dock-toggle-pill" type="button" data-toggle-dock="dock-t3">▼ Ẩn / Hiện thanh điều khiển nổi</button>
+                    <div id="dock-t3" class="floating-dock">
+                        <button id="dockRevealT3" class="btn btn-success" type="button">👁 Mở tất cả</button>
+                        <button id="dockHideT3" class="btn btn-amber" type="button">🙈 Ẩn tất cả</button>
+                        <button class="btn" type="button" data-dock-theme>☀️ / 🌙</button>
+                        <button class="btn btn-danger-soft" type="button" data-dock-exit>✕ Thu nhỏ</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===============================================================
+             THẺ 4: KIỂM TRA NHANH HIỂU BÀI (6 CÂU TRẮC NGHIỆM)
+             =============================================================== -->
+        <section id="tab4" class="tab-panel" role="tabpanel">
+            <div id="panel-t4" class="panel-box">
+                <div class="panel-header">
+                    <div class="panel-heading">Kiểm tra nhanh Hiểu bài – Nhận biết &amp; Tính khử Ion Halide (6 câu hỏi)</div>
+                    <button class="fs-btn" type="button" data-fs-target="panel-t4">⛶ Phóng to toàn màn hình</button>
+                </div>
+
+                <div class="t4-body">
+                    <div class="toolbar-strip">
+                        <div><strong>Chọn trực tiếp đáp án đúng nhất cho từng câu hỏi</strong> để xem chấm điểm tự động và lời giải thích chi tiết.</div>
+                        <div class="btn-row">
+                            <span id="quizProgBadge" class="val-badge">Đã làm: 0 / 6</span>
+                            <span id="quizScoreBadge" class="val-badge ok">Điểm: 0 / 6</span>
+                            <button id="btnQuizReset" class="btn btn-danger-soft" type="button">Làm lại</button>
+                        </div>
+                    </div>
+
+                    <div id="quizGrid" class="quiz-grid"></div>
+                    <div id="quizSummaryBox" class="quiz-summary"></div>
+                </div>
+
+                <div class="floating-dock-wrap">
+                    <button class="dock-toggle-pill" type="button" data-toggle-dock="dock-t4">▼ Ẩn / Hiện thanh điều khiển nổi</button>
+                    <div id="dock-t4" class="floating-dock">
+                        <span id="dockQuizScore" class="val-badge ok">Điểm: 0 / 6</span>
+                        <button id="dockQuizReset" class="btn btn-danger-soft" type="button">Làm lại 6 câu</button>
+                        <button class="btn" type="button" data-dock-theme>☀️ / 🌙</button>
+                        <button class="btn btn-danger-soft" type="button" data-dock-exit>✕ Thu nhỏ</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===============================================================
+             THẺ 5: HƯỚNG DẪN SỬ DỤNG CHI TIẾT (GIÁO VIÊN & HỌC SINH)
+             =============================================================== -->
+        <section id="tab5" class="tab-panel" role="tabpanel">
+            <div class="section-stack">
+                <div class="guide-toc" aria-label="Mục lục hướng dẫn sử dụng">
+                    <strong style="font-size:0.86rem;">Mục lục nhanh:</strong>
+                    <button class="toc-btn" type="button" data-scroll-to="g1">1. Tổng quan 4 khu vực học tập</button>
+                    <button class="toc-btn" type="button" data-scroll-to="g2">2. Kịch bản giảng dạy 6–8 phút (GV)</button>
+                    <button class="toc-btn" type="button" data-scroll-to="g3">3. Bảng sắc độ &amp; An toàn (HS)</button>
+                    <button class="toc-btn" type="button" data-scroll-to="g4">4. Bảng phím tắt &amp; Sáng / Tối</button>
+                </div>
+
+                <!-- Mục 1 -->
+                <section id="g1" class="guide-card">
+                    <h2 class="guide-title">1. Tổng quan 4 khu vực học tập (SGK Hóa học 10 – Trang 114–116, Hình 22.2, Bảng 22.2)</h2>
+                    <div style="overflow-x:auto;">
+                        <table class="guide-table">
+                            <thead>
+                                <tr>
+                                    <th style="width:22%;">Thẻ chức năng</th>
+                                    <th style="width:45%;">Mục tiêu sư phạm trọng tâm</th>
+                                    <th style="width:33%;">Liên hệ SGK Kết nối tri thức</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>Thẻ 1: Nhận biết AgNO₃ &amp; 4 Lọ</strong></td>
+                                    <td>Phân biệt rõ sắc độ 4 ống nghiệm (trong suốt – trắng sữa – vàng kem nhạt – vàng tươi đậm), kiểm chứng phản ứng quang hóa của AgCl/AgBr và thực hành 4 lọ mất nhãn ngẫu nhiên.</td>
+                                    <td>Mục III – Nhận biết ion halide trong dung dịch (Hình 22.2, Trang 115–116).</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Thẻ 2: Tính khử &amp; H₂SO₄ đặc</strong></td>
+                                    <td>Trực quan hóa sản phẩm khí (HCl, Br₂/SO₂, I₂/H₂S) qua 3 phép thử nhận diện (đũa NH₃, hoa hồng, giấy Pb(NO₃)₂) đồng bộ Thang mức oxi hóa Sulfur (+6 → +4 → −2).</td>
+                                    <td>Mục II – Tính khử của các ion halide (Bảng 22.2, Trang 114–115).</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Thẻ 3: Bảng Tổng kết (22.2)</strong></td>
+                                    <td>Hệ thống hóa 6 tiêu chí của 4 ion halide với chế độ ẩn ô phục vụ vấn đáp trên lớp và giải thích lý do không dùng H₂SO₄ đặc điều chế HBr/HI.</td>
+                                    <td>Tổng kết Bảng 22.2 &amp; Mở rộng liên hệ phương pháp điều chế HX.</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Thẻ 4: Kiểm tra nhanh</strong></td>
+                                    <td>Củng cố và đánh giá mức độ nắm vững kiến thức qua 6 câu hỏi trắc nghiệm chấm điểm, giải thích tức thời.</td>
+                                    <td>Câu hỏi củng cố, luyện tập cuối bài Hydrogen halide và một số phản ứng của ion halide.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- Mục 2 -->
+                <section id="g2" class="guide-card">
+                    <h2 class="guide-title">2. Kịch bản giảng dạy gợi ý cho Giáo viên trên lớp (6–8 phút)</h2>
+                    <div class="scenario-grid">
+                        <div class="scenario-card">
+                            <div>
+                                <h4>Bước 1 (2 phút – Thẻ 1A): Nhận biết bằng AgNO₃ &amp; Ánh sáng</h4>
+                                Mở Thẻ 1A, nhấn <span class="kbd">F</span> phóng to toàn màn hình, bấm <span class="kbd">Space</span> nhỏ AgNO₃ vào cả 4 ống, bật <strong>🎨 Kính phóng đại So sánh 3 Sắc độ</strong> rồi bấm <strong>☀️ Chiếu ánh sáng mặt trời</strong> chốt phản ứng phân hủy quang hóa.
+                            </div>
+                            <button class="btn btn-primary" type="button" data-launch="t1a">▶ Mở ngay: Trạm 1A (4 Ống chuẩn)</button>
+                        </div>
+
+                        <div class="scenario-card" style="border-left-color:var(--purple);">
+                            <div>
+                                <h4>Bước 2 (1,5 phút – Thẻ 1B): Thực hành 4 Lọ Mất Nhãn</h4>
+                                Chuyển sang Chế độ 1B, mời 1–2 học sinh lên bảng nhỏ AgNO₃, quan sát sắc độ trên phông xanh than và tự gán nhãn NaF, NaCl, NaBr, NaI.
+                            </div>
+                            <button class="btn btn-purple" type="button" data-launch="t1b">▶ Mở ngay: Thử thách 4 Lọ Mất Nhãn</button>
+                        </div>
+
+                        <div class="scenario-card" style="border-left-color:var(--accent);">
+                            <div>
+                                <h4>Bước 3 (2,5 phút – Thẻ 2): H₂SO₄ đặc &amp; Thang Sulfur (+6 → −2)</h4>
+                                Mở Thẻ 2, phóng to toàn màn hình, thử lần lượt NaCl → NaBr → NaI kết hợp bấm 3 thuốc thử (đũa NH₃, cánh hoa hồng, giấy Pb(NO₃)₂) và chỉ kim Thang Sulfur tụt dần `+6 → +4 → −2` chốt `Cl⁻ < Br⁻ < I⁻`.
+                            </div>
+                            <button class="btn btn-amber" type="button" data-launch="t2">▶ Mở ngay: Trạm 2 (H₂SO₄ đặc)</button>
+                        </div>
+
+                        <div class="scenario-card" style="border-left-color:var(--success);">
+                            <div>
+                                <h4>Bước 4 (1,5 phút – Thẻ 3 &amp; Thẻ 4): Vấn đáp &amp; Chốt tiết</h4>
+                                Mở Thẻ 3 bật chế độ <strong>Ẩn ô</strong> để cả lớp cùng hoàn thiện bảng tổng kết, rồi phóng to 6 câu trắc nghiệm ở Thẻ 4 chốt kiến thức.
+                            </div>
+                            <div class="btn-row">
+                                <button class="btn btn-success" type="button" data-launch="t3" style="flex:1;">▶ Thẻ 3</button>
+                                <button class="btn btn-primary" type="button" data-launch="t4" style="flex:1;">▶ Thẻ 4</button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Mục 3 -->
+                <section id="g3" class="guide-card">
+                    <h2 class="guide-title">3. Bảng Quy ước Sắc độ chuẩn &amp; Lưu ý An toàn Phòng thí nghiệm cho Học sinh</h2>
+                    <p style="font-size:0.87rem;color:var(--text-secondary);margin-bottom:8px;">
+                        • <strong>Lưu ý an toàn hóa chất thực tế:</strong> Dung dịch <strong>H₂SO₄ đặc nóng</strong> gây bỏng da cực nặng; các khí <strong>SO₂</strong> (mùi hắc) và <strong>H₂S</strong> (mùi trứng thối) cùng hơi <strong>Br₂</strong> đều rất độc — khi thực hành thật bắt buộc thao tác trong <strong>tủ hút khí độc</strong>, đeo kính bảo hộ và găng tay; dung dịch <strong>AgNO₃</strong> dây ra da sẽ tạo vết đen lâu phai (do tạo Ag kim loại dưới ánh sáng).
+                    </p>
+                    <div class="legend-grid">
+                        <div class="legend-card">
+                            <span class="swatch" style="background:#f8fafc;"></span>
+                            <div><strong>AgCl↓ – Trắng sữa</strong><br><span style="color:var(--text-muted);font-size:0.78rem;">Hóa xám đen ngoài ánh sáng.</span></div>
+                        </div>
+                        <div class="legend-card">
+                            <span class="swatch" style="background:#f7e8a4;"></span>
+                            <div><strong>AgBr↓ – Vàng kem nhạt</strong><br><span style="color:var(--text-muted);font-size:0.78rem;">Hóa xám đen ngoài ánh sáng.</span></div>
+                        </div>
+                        <div class="legend-card">
+                            <span class="swatch" style="background:#eab308;"></span>
+                            <div><strong>AgI↓ – Vàng tươi đậm</strong><br><span style="color:var(--text-muted);font-size:0.78rem;">Bền hơn với ánh sáng.</span></div>
+                        </div>
+                        <div class="legend-card">
+                            <span class="swatch" style="background:#e2e8f0;border:2px dashed #64748b;"></span>
+                            <div><strong>Khói trắng NH₄Cl</strong><br><span style="color:var(--text-muted);font-size:0.78rem;">Nhận diện khí HCl bay lên.</span></div>
+                        </div>
+                        <div class="legend-card">
+                            <span class="swatch" style="background:#b45309;"></span>
+                            <div><strong>Hơi Br₂ nâu đỏ + SO₂</strong><br><span style="color:var(--text-muted);font-size:0.78rem;">SO₂ làm mất màu cánh hoa hồng.</span></div>
+                        </div>
+                        <div class="legend-card">
+                            <span class="swatch" style="background:#7e22ce;"></span>
+                            <div><strong>Hơi I₂ tím + H₂S → PbS đen</strong><br><span style="color:var(--text-muted);font-size:0.78rem;">Giấy tẩm Pb(NO₃)₂ hóa đen nhánh.</span></div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Mục 4 -->
+                <section id="g4" class="guide-card">
+                    <h2 class="guide-title">4. Bảng Phím tắt Điều khiển nhanh &amp; Khuyến nghị Chế độ Sáng / Tối</h2>
+                    <div style="overflow-x:auto;">
+                        <table class="guide-table">
+                            <thead>
+                                <tr>
+                                    <th style="width:18%;">Phím tắt</th>
+                                    <th style="width:32%;">Chức năng</th>
+                                    <th style="width:50%;">Khuyến nghị khi giảng dạy trên lớp</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><span class="kbd">T</span></td>
+                                    <td>Đổi tức thời <strong>Chế độ Sáng / Tối</strong></td>
+                                    <td>Dùng <strong>Chế độ Sáng (☀️)</strong> khi bật đèn lớp học hoặc dùng bảng tương tác; dùng <strong>Chế độ Tối (🌙)</strong> khi tắt đèn máy chiếu. Tấm phông xanh than phía sau 4 ống nghiệm luôn giúp tách bạch 3 sắc độ AgCl – AgBr – AgI ở cả hai chế độ.</td>
+                                </tr>
+                                <tr>
+                                    <td><span class="kbd">F</span></td>
+                                    <td>Phóng to / Thu nhỏ toàn màn hình</td>
+                                    <td>Phóng to khu vực đang xem kèm <strong>Thanh điều khiển nổi</strong> ở mép dưới để giáo viên thao tác liền mạch.</td>
+                                </tr>
+                                <tr>
+                                    <td><span class="kbd">Esc</span></td>
+                                    <td>Thoát chế độ toàn màn hình</td>
+                                    <td>Trở về giao diện chuẩn an toàn trên mọi trình duyệt và môi trường nhúng.</td>
+                                </tr>
+                                <tr>
+                                    <td><span class="kbd">Space</span></td>
+                                    <td>Nhỏ đồng thời thuốc thử</td>
+                                    <td>Nhỏ AgNO₃ vào cả 4 ống ở Thẻ 1A hoặc thử đồng thời H₂SO₄ đặc cả 3 ống ở Thẻ 2.</td>
+                                </tr>
+                                <tr>
+                                    <td><span class="kbd">R</span></td>
+                                    <td>Rửa sạch các ống nghiệm</td>
+                                    <td>Đặt lại trạng thái ban đầu của các ống nghiệm đang mở ở Thẻ 1A hoặc Thẻ 2.</td>
+                                </tr>
+                                <tr>
+                                    <td><span class="kbd">1</span> – <span class="kbd">5</span></td>
+                                    <td>Chuyển nhanh 5 Thẻ chức năng</td>
+                                    <td>Di chuyển tức thì giữa Nhận biết AgNO₃ (1) → Tính khử H₂SO₄ đặc (2) → Tổng kết (3) → Kiểm tra (4) → Hướng dẫn (5).</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        (function () {
+            'use strict';
+
+            /* =================================================================
+               1. CƠ SỞ DỮ LIỆU HÓA HỌC KHÓA CỨNG (SGK HÓA HỌC 10 – TRANG 114–116)
+               ================================================================= */
+            const HALIDES_1A = {
+                NaF: {
+                    salt: 'NaF', ion: 'F⁻', name: 'Sodium fluoride',
+                    hasPrecip: false, precipName: 'Không kết tủa (AgF tan)',
+                    colorHex: null, colorName: 'Trong suốt không màu',
+                    darkens: false, darkenRate: 0,
+                    molEq: 'NaF(aq) + AgNO₃(aq) → Không tạo kết tủa (AgF tan tốt trong nước)',
+                    ionEq: 'Không có phương trình ion rút gọn tạo kết tủa',
+                    explain: 'Muối Silver fluoride (AgF) tan tốt trong nước nên khi nhỏ dung dịch AgNO₃ vào dung dịch NaF không xuất hiện kết tủa, dung dịch giữ nguyên trong suốt.'
+                },
+                NaCl: {
+                    salt: 'NaCl', ion: 'Cl⁻', name: 'Sodium chloride',
+                    hasPrecip: true, precipName: 'AgCl↓ (Trắng sữa)',
+                    colorHex: '#f8fafc', colorRGB: [248, 250, 252], colorName: 'Kết tủa trắng sữa',
+                    darkens: true, darkenRate: 1.0,
+                    molEq: 'NaCl(aq) + AgNO₃(aq) → AgCl(s)↓ + NaNO₃(aq)',
+                    ionEq: 'Ag⁺(aq) + Cl⁻(aq) → AgCl(s)↓ (trắng sữa)',
+                    explain: 'Tạo kết tủa Silver chloride (AgCl) màu trắng sữa không tan trong nước và acid mạnh. Dưới ánh sáng mặt trời, AgCl bị phân hủy dần thành bột Ag màu xám đen (2AgCl → 2Ag + Cl₂↑).'
+                },
+                NaBr: {
+                    salt: 'NaBr', ion: 'Br⁻', name: 'Sodium bromide',
+                    hasPrecip: true, precipName: 'AgBr↓ (Vàng kem nhạt)',
+                    colorHex: '#f7e8a4', colorRGB: [247, 232, 164], colorName: 'Kết tủa vàng kem nhạt',
+                    darkens: true, darkenRate: 0.92,
+                    molEq: 'NaBr(aq) + AgNO₃(aq) → AgBr(s)↓ + NaNO₃(aq)',
+                    ionEq: 'Ag⁺(aq) + Br⁻(aq) → AgBr(s)↓ (vàng kem nhạt)',
+                    explain: 'Tạo kết tủa Silver bromide (AgBr) màu vàng kem nhạt. AgBr rất nhạy sáng, phân hủy thành bột Ag xám đen (2AgBr → 2Ag + Br₂) — từng được ứng dụng làm lớp nhạy sáng tráng phim ảnh đen trắng.'
+                },
+                NaI: {
+                    salt: 'NaI', ion: 'I⁻', name: 'Sodium iodide',
+                    hasPrecip: true, precipName: 'AgI↓ (Vàng tươi đậm)',
+                    colorHex: '#eab308', colorRGB: [234, 179, 8], colorName: 'Kết tủa vàng tươi đậm',
+                    darkens: false, darkenRate: 0.14,
+                    molEq: 'NaI(aq) + AgNO₃(aq) → AgI(s)↓ + NaNO₃(aq)',
+                    ionEq: 'Ag⁺(aq) + I⁻(aq) → AgI(s)↓ (vàng tươi đậm)',
+                    explain: 'Tạo kết tủa Silver iodide (AgI) màu vàng tươi đậm sắc nét nhất trong ba muối bạc halide. AgI bền với ánh sáng hơn nhiều so với AgCl và AgBr.'
+                }
+            };
+
+            const ORDER_1A = ['NaF', 'NaCl', 'NaBr', 'NaI'];
+
+            const SULFUR_EXPS = [
+                {
+                    idx: 0, salt: 'NaCl', ion: 'Cl⁻', targetOx: 6, productS: 'H₂SO₄ (Không bị khử)',
+                    eGain: 0, accentKey: 'accent',
+                    labelShort: 'Cl⁻ không khử được S⁺⁶ (chỉ xảy ra phản ứng trao đổi sinh HCl)',
+                    step1: 'NaCl(s) + H₂SO₄(đặc) —(t°)→ NaHSO₄(s) + HCl(g)↑',
+                    step2: '2NaCl(s) + H₂SO₄(đặc) —(t° cao)→ Na₂SO₄(s) + 2HCl(g)↑',
+                    gasTestEq: 'HCl(g) + NH₃(g) → NH₄Cl(s) (khói trắng dày đặc)',
+                    eNote: 'Số electron trao đổi: 0e (Phản ứng trao đổi acid – muối, không phải oxi hóa – khử).'
+                },
+                {
+                    idx: 1, salt: 'NaBr', ion: 'Br⁻', targetOx: 4, productS: 'SO₂ (S⁺⁴)',
+                    eGain: 2, accentKey: 'amber',
+                    labelShort: 'Br⁻ khử S⁺⁶ xuống S⁺⁴ (nhận 2e) tạo SO₂ và hơi Br₂ nâu đỏ',
+                    step1: 'NaBr(s) + H₂SO₄(đặc) → NaHSO₄(s) + HBr(g)<br>2HBr(g) + H₂SO₄(đặc) —(t°)→ Br₂(g)↑ + SO₂(g)↑ + 2H₂O(l)',
+                    step2: 'Tổng: 2NaBr(s) + 2H₂SO₄(đặc) —(t°)→ Na₂SO₄(s) + Br₂(g)↑ + SO₂(g)↑ + 2H₂O(l)',
+                    gasTestEq: 'Khí SO₂ làm phai mất màu cánh hoa hồng đỏ ẩm; kèm hơi Br₂ màu nâu đỏ.',
+                    eNote: 'Số electron trao đổi: S⁺⁶ + 2e → S⁺⁴ (nhận 2e); 2Br⁻ → Br₂ + 2e (nhường 2e).'
+                },
+                {
+                    idx: 2, salt: 'NaI', ion: 'I⁻', targetOx: -2, productS: 'H₂S (S⁻²)',
+                    eGain: 8, accentKey: 'purple',
+                    labelShort: 'I⁻ có tính khử mạnh nhất, khử S⁺⁶ xuống tận S⁻² (nhận 8e)',
+                    step1: 'NaI(s) + H₂SO₄(đặc) → NaHSO₄(s) + HI(g)<br>8HI(g) + H₂SO₄(đặc) —(t°)→ 4I₂(s/g) + H₂S(g)↑ + 4H₂O(l)',
+                    step2: 'Tổng: 8NaI(s) + 5H₂SO₄(đặc) —(t°)→ 4Na₂SO₄(s) + 4I₂(s/g) + H₂S(g)↑ + 4H₂O(l)',
+                    gasTestEq: 'H₂S(g) + Pb(NO₃)₂(aq) → PbS(s)↓ (đen nhánh) + 2HNO₃(aq); kèm hơi I₂ tím đậm.',
+                    eNote: 'Số electron trao đổi: S⁺⁶ + 8e → S⁻² (nhận 8e); 8I⁻ → 4I₂ + 8e (nhường 8e).'
+                }
+            ];
+
+            const SUMMARY_TABLE_ROWS = [
+                {
+                    crit: '1. Bán kính ion (pm)',
+                    cells: ['133 pm (Nhỏ nhất)', '181 pm', '196 pm', '220 pm (Lớn nhất)'],
+                    maskable: false
+                },
+                {
+                    crit: '2. Phản ứng với dd AgNO₃ (Hình 22.2)',
+                    cells: [
+                        'Không kết tủa<br><small>(AgF tan tốt)</small>',
+                        '<strong>AgCl↓ trắng sữa</strong>',
+                        '<strong>AgBr↓ vàng kem nhạt</strong>',
+                        '<strong>AgI↓ vàng tươi đậm</strong>'
+                    ],
+                    maskable: true
+                },
+                {
+                    crit: '3. Độ nhạy sáng của muối bạc AgX',
+                    cells: [
+                        'Không tạo kết tủa',
+                        'Phân hủy nhạy sáng → hóa xám đen (2Ag + Cl₂)',
+                        'Phân hủy nhạy sáng → hóa xám đen (2Ag + Br₂)',
+                        'Bền với ánh sáng hơn AgCl, AgBr'
+                    ],
+                    maskable: true
+                },
+                {
+                    crit: '4. Tác dụng với H₂SO₄ đặc đun nóng (Bảng 22.2)',
+                    cells: [
+                        'Chỉ trao đổi tạo HF↑<br><small>(F⁻ không khử S⁺⁶)</small>',
+                        'Chỉ trao đổi tạo <strong>HCl↑</strong><br><small>(Cl⁻ không khử S⁺⁶)</small>',
+                        'Khử H₂SO₄ đặc → <strong>Br₂↑ (nâu đỏ) + SO₂↑</strong>',
+                        'Khử mạnh H₂SO₄ đặc → <strong>I₂↑ (tím) + H₂S↑</strong>'
+                    ],
+                    maskable: true
+                },
+                {
+                    crit: '5. Mức oxi hóa thấp nhất của Sulfur tạo thành',
+                    cells: ['Giữ nguyên <strong>S⁺⁶</strong>', 'Giữ nguyên <strong>S⁺⁶</strong>', 'Giảm xuống <strong>S⁺⁴ (SO₂)</strong>', 'Giảm sâu tới <strong>S⁻² (H₂S)</strong>'],
+                    maskable: true
+                },
+                {
+                    crit: '6. Thuốc thử & Dấu hiệu nhận diện khí sinh ra',
+                    cells: ['HF ăn mòn thủy tinh', 'Đũa tẩm NH₃ → <strong>khói trắng NH₄Cl</strong>', 'Hơi nâu đỏ Br₂ + SO₂ <strong>tẩy màu hoa hồng</strong>', 'Hơi tím I₂ + giấy Pb(NO₃)₂ <strong>hóa đen PbS↓</strong>'],
+                    maskable: true
+                }
+            ];
+
+            const QUIZ_QUESTIONS = [
+                {
+                    id: 1,
+                    q: 'Khi nhỏ dung dịch Silver nitrate (AgNO₃) lần lượt vào 4 ống nghiệm đựng dung dịch NaF, NaCl, NaBr, NaI (Hình 22.2), bộ hiện tượng màu sắc xuất hiện theo đúng thứ tự là:',
+                    opts: [
+                        'Trắng sữa – Vàng nhạt – Vàng đậm – Không hiện tượng.',
+                        'Không hiện tượng (trong suốt) – Trắng sữa – Vàng kem nhạt – Vàng tươi đậm.',
+                        'Không hiện tượng – Vàng đậm – Vàng nhạt – Trắng sữa.',
+                        'Cả 4 ống nghiệm đều xuất hiện kết tủa màu trắng.'
+                    ],
+                    ans: 1,
+                    exp: 'AgF tan tốt trong nước nên ống NaF không có kết tủa; 3 ống còn lại tạo kết tủa có màu đậm dần: AgCl (trắng sữa), AgBr (vàng kem nhạt), AgI (vàng tươi đậm).'
+                },
+                {
+                    id: 2,
+                    q: 'Để phân biệt cả 4 dung dịch mất nhãn riêng biệt: NaF, NaCl, NaBr và NaI chỉ bằng MỘT thuốc thử duy nhất, nên chọn dung dịch nào sau đây?',
+                    opts: ['Dung dịch HCl loãng.', 'Dung dịch NaOH.', 'Dung dịch AgNO₃.', 'Dung dịch nước vôi trong Ca(OH)₂.'],
+                    ans: 2,
+                    exp: 'Chỉ cần dùng dung dịch AgNO₃ sẽ cho 4 hiện tượng hoàn toàn khác nhau với 4 ion F⁻, Cl⁻, Br⁻, I⁻: không kết tủa (NaF), trắng sữa (NaCl), vàng kem nhạt (NaBr) và vàng tươi đậm (NaI).'
+                },
+                {
+                    id: 3,
+                    q: 'Vì sao khi để ống nghiệm chứa kết tủa trắng sữa AgCl (hoặc vàng nhạt AgBr) ngoài ánh sáng mặt trời một thời gian, kết tủa lại chuyển dần sang màu xám đen?',
+                    opts: [
+                        'Vì AgCl hấp thụ khí CO₂ trong không khí tạo kết tủa đen.',
+                        'Vì dưới tác dụng của ánh sáng, AgCl bị phân hủy quang hóa tạo ra tinh thể kim loại bạc (Ag) màu xám đen mịn (2AgCl → 2Ag + Cl₂↑).',
+                        'Vì AgCl chuyển hóa thành AgI có màu đậm hơn.',
+                        'Vì nước trong ống nghiệm bay hơi hết làm kết tủa bị cháy.'
+                    ],
+                    ans: 1,
+                    exp: 'Muối AgCl và AgBr nhạy cảm với ánh sáng: 2AgCl —(ánh sáng)→ 2Ag + Cl₂↑ và 2AgBr —(ánh sáng)→ 2Ag + Br₂. Bột kim loại Ag rất mịn tạo ra sắc xám đen đặc trưng.'
+                },
+                {
+                    id: 4,
+                    q: 'Khi đun nóng lần lượt các muối rắn NaCl, NaBr và NaI với dung dịch H₂SO₄ đặc (Bảng 22.2), sản phẩm khử đặc trưng của H₂SO₄ đặc (ứng với mức oxi hóa thấp nhất của Sulfur) lần lượt là:',
+                    opts: [
+                        'NaCl: không khử (sinh HCl); NaBr: SO₂ (S⁺⁴); NaI: H₂S (S⁻²).',
+                        'NaCl: SO₂; NaBr: H₂S; NaI: không phản ứng.',
+                        'Cả 3 muối đều chỉ xảy ra phản ứng trao đổi sinh HCl, HBr, HI.',
+                        'NaCl: H₂S; NaBr: SO₂; NaI: S⁺⁶.'
+                    ],
+                    ans: 0,
+                    exp: 'Tính khử tăng dần Cl⁻ < Br⁻ < I⁻: Cl⁻ không khử được S⁺⁶; Br⁻ khử S⁺⁶ xuống S⁺⁴ (SO₂); I⁻ khử mạnh nhất đưa S⁺⁶ xuống tận S⁻² (H₂S).'
+                },
+                {
+                    id: 5,
+                    q: 'Cặp thuốc thử và dấu hiệu nhận diện ĐÚNG lần lượt cho 3 khí sinh ra (HCl, SO₂, H₂S) trong thí nghiệm với H₂SO₄ đặc là:',
+                    opts: [
+                        'HCl: giấy Pb(NO₃)₂ hóa đen; SO₂: đũa NH₃ tạo khói trắng; H₂S: cánh hoa hồng mất màu.',
+                        'HCl: đũa tẩm NH₃ tạo khói trắng NH₄Cl; SO₂: cánh hoa hồng đỏ ẩm phai mất màu; H₂S: giấy tẩm Pb(NO₃)₂ hóa đen nhánh PbS↓.',
+                        'Cả 3 khí đều làm giấy tẩm Pb(NO₃)₂ hóa đen.',
+                        'HCl: hơi màu tím; SO₂: hơi màu nâu đỏ; H₂S: khói trắng.'
+                    ],
+                    ans: 1,
+                    exp: 'HCl + NH₃ → NH₄Cl (khói trắng); SO₂ có tính tẩy màu làm mất màu cánh hoa hồng ẩm; H₂S + Pb(NO₃)₂ → PbS↓ (màu đen nhánh) + 2HNO₃.'
+                },
+                {
+                    id: 6,
+                    q: 'Trong phòng thí nghiệm có thể điều chế khí HCl bằng cách cho NaCl rắn tác dụng với H₂SO₄ đặc đun nóng, nhưng KHÔNG dùng phương pháp tương tự để điều chế HBr và HI tinh khiết. Nguyên nhân chính là:',
+                    opts: [
+                        'Vì NaBr và NaI không phản ứng với H₂SO₄ đặc.',
+                        'Vì HBr và HI có tính khử mạnh nên ngay khi sinh ra đã bị H₂SO₄ đặc oxi hóa tiếp thành đơn chất Br₂ (kèm SO₂) và I₂ (kèm H₂S).',
+                        'Vì HBr và HI là chất rắn không bay hơi ra khỏi bình phản ứng.',
+                        'Vì H₂SO₄ đặc chỉ phản ứng với muối chloride.'
+                    ],
+                    ans: 1,
+                    exp: 'Do tính khử của Br⁻ và I⁻ mạnh hơn hẳn Cl⁻, H₂SO₄ đặc đóng vai trò chất oxi hóa sẽ oxi hóa HBr thành Br₂ và HI thành I₂, nên không thu được HBr, HI tinh khiết bằng phương pháp này.'
+                }
+            ];
+
+            /* =================================================================
+               2. TRẠNG THÁI ỨNG DỤNG & BẢNG MÀU SÁNG / TỐI
+               ================================================================= */
+            const state = {
+                activeTab: 'tab1',
+                isLight: false,
+                // Thẻ 1A
+                t1Sub: '1a', // '1a' | '1b'
+                showContrastBoard: true,
+                showLoupe1a: false,
+                sunlight1a: false,
+                selectedTube1a: 1, // mặc định focus ống NaCl
+                tubes1a: ORDER_1A.map(salt => ({
+                    salt, reacted: false, precipProg: 0, sunProg: 0, drops: [], sparks: []
+                })),
+                dropper1a: { xNorm: 0.38, targetXNorm: 0.38, squeezing: 0 },
+                // Thẻ 1B (4 Lọ mất nhãn)
+                mysteryOrder: ['NaBr', 'NaF', 'NaI', 'NaCl'],
+                tubes1b: [],
+                sunlight1b: false,
+                showRefStrip1b: false,
+                mysteryChecked: false,
+                mysteryStreak: 0,
+                dropper1b: { xNorm: 0.2, targetXNorm: 0.2, squeezing: 0 },
+                // Thẻ 2 (H₂SO₄ đặc)
+                focusTube2: 0, // 0: NaCl, 1: NaBr, 2: NaI
+                tubes2: [
+                    { salt: 'NaCl', started: false, prog: 0, gasTested: false, testProg: 0, particles: [] },
+                    { salt: 'NaBr', started: false, prog: 0, gasTested: false, testProg: 0, particles: [] },
+                    { salt: 'NaI', started: false, prog: 0, gasTested: false, testProg: 0, particles: [] }
+                ],
+                // Thẻ 3
+                maskSummary: false,
+                revealedT3: {},
+                // Thẻ 4
+                quizAnswers: {}
+            };
+
+            let animTime = 0;
+
+            function drawRoundRect(ctx, x, y, w, h, r) {
+                const rr = Math.min(r, w / 2, h / 2);
+                ctx.beginPath();
+                ctx.moveTo(x + rr, y);
+                ctx.lineTo(x + w - rr, y);
+                ctx.quadraticCurveTo(x + w, y, x + w, y + rr);
+                ctx.lineTo(x + w, y + h - rr);
+                ctx.quadraticCurveTo(x + w, y + h, x + w - rr, y + h);
+                ctx.lineTo(x + rr, y + h);
+                ctx.quadraticCurveTo(x, y + h, x, y + h - rr);
+                ctx.lineTo(x, y + rr);
+                ctx.quadraticCurveTo(x, y, x + rr, y);
+                ctx.closePath();
+            }
+
+            function shuffleArr(arr) {
+                const c = arr.slice();
+                for (let i = c.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [c[i], c[j]] = [c[j], c[i]];
+                }
+                return c;
+            }
+
+            function getThemePalette() {
+                if (state.isLight) {
+                    return {
+                        stageBg: '#f1f6fc',
+                        hoodBg: '#dde6f2',
+                        benchBg: '#d4e0ee',
+                        rackWood: '#9a6b42',
+                        rackStroke: '#5c3c21',
+                        glassStroke: '#475569',
+                        glassStrokeOnDark: '#cbd5e1',
+                        textMain: '#0f172a',
+                        textMuted: '#475569',
+                        badgeBg: 'rgba(255, 255, 255, 0.96)',
+                        accent: '#0284c7',
+                        amber: '#c2410c',
+                        purple: '#7e22ce',
+                        smokeFill: 'rgba(255, 255, 255, 0.88)',
+                        smokeStroke: 'rgba(100, 116, 139, 0.45)',
+                        grid: '#cbd5e1'
+                    };
+                }
+                return {
+                    stageBg: '#0c1425',
+                    hoodBg: '#0e172a',
+                    benchBg: '#16223b',
+                    rackWood: '#855834',
+                    rackStroke: '#472c17',
+                    glassStroke: '#cbd5e1',
+                    glassStrokeOnDark: '#e2e8f0',
+                    textMain: '#f8fafc',
+                    textMuted: '#94a3b8',
+                    badgeBg: 'rgba(11, 17, 33, 0.94)',
+                    accent: '#38bdf8',
+                    amber: '#fbbf24',
+                    purple: '#c084fc',
+                    smokeFill: 'rgba(241, 245, 249, 0.78)',
+                    smokeStroke: 'rgba(203, 213, 225, 0.35)',
+                    grid: '#233354'
+                };
+            }
+
+            /* =================================================================
+               3. HẠ TẦNG SÁNG/TỐI, PHÓNG TO 2 LỚP & ĐỒNG BỘ CANVAS DPR
+               ================================================================= */
+            function applyTheme(isLight, save = true) {
+                state.isLight = isLight;
+                if (isLight) document.documentElement.setAttribute('data-theme', 'light');
+                else document.documentElement.removeAttribute('data-theme');
+
+                const btn = document.getElementById('btnThemeToggle');
+                if (btn) btn.textContent = isLight ? '☀️ Sáng' : '🌙 Tối';
+                if (save) {
+                    try { localStorage.setItem('halide_lab_theme', isLight ? 'light' : 'dark'); } catch (_) {}
+                }
+                renderSulfurScaleSvg();
+            }
+
+            function syncCanvasDpr(canvas) {
+                if (!canvas || !canvas.parentElement) return;
+                const rect = canvas.parentElement.getBoundingClientRect();
+                const w = Math.max(10, Math.floor(rect.width));
+                const h = Math.max(10, Math.floor(rect.height));
+                const dpr = Math.min(window.devicePixelRatio || 1, 2);
+                if (canvas._w !== w || canvas._h !== h || canvas._dpr !== dpr) {
+                    canvas.width = Math.round(w * dpr);
+                    canvas.height = Math.round(h * dpr);
+                    canvas._w = w;
+                    canvas._h = h;
+                    canvas._dpr = dpr;
+                }
+            }
+
+            function syncAllCanvases() {
+                document.querySelectorAll('.canvas-stage canvas').forEach(syncCanvasDpr);
+            }
+
+            function updateFullscreenUI() {
+                document.querySelectorAll('.panel-box').forEach(panel => {
+                    const isFs = (document.fullscreenElement === panel) || panel.classList.contains('pseudo-fullscreen');
+                    panel.classList.toggle('is-fs', isFs);
+                    const btn = panel.querySelector(':scope > .panel-header .fs-btn');
+                    if (btn) {
+                        if (!btn.dataset.origLabel) btn.dataset.origLabel = btn.textContent;
+                        btn.textContent = isFs ? '✕ Thu nhỏ (Esc)' : btn.dataset.origLabel;
+                    }
+                });
+                setTimeout(syncAllCanvases, 50);
+                setTimeout(syncAllCanvases, 180);
+            }
+
+            async function exitAnyFullscreen() {
+                document.querySelectorAll('.panel-box.pseudo-fullscreen').forEach(p => p.classList.remove('pseudo-fullscreen'));
+                if (document.fullscreenElement) {
+                    try { await document.exitFullscreen(); } catch (_) {}
+                }
+                updateFullscreenUI();
+            }
+
+            async function togglePanelFullscreen(panelEl) {
+                if (!panelEl) return;
+                const active = (document.fullscreenElement === panelEl) || panelEl.classList.contains('pseudo-fullscreen');
+                if (active) {
+                    await exitAnyFullscreen();
+                    return;
+                }
+                document.querySelectorAll('.panel-box.pseudo-fullscreen').forEach(p => p.classList.remove('pseudo-fullscreen'));
+                if (panelEl.requestFullscreen) {
+                    try {
+                        await panelEl.requestFullscreen();
+                        updateFullscreenUI();
+                        return;
+                    } catch (_) {}
+                }
+                panelEl.classList.add('pseudo-fullscreen');
+                updateFullscreenUI();
+            }
+
+            /* =================================================================
+               4. THẺ 1A & 1B: HỆ THỐNG GIÁ 4 ỐNG NGHIỆM AgNO₃ (60FPS CANVAS)
+               ================================================================= */
+            function lerpRGB(rgb1, rgb2, t) {
+                const r = Math.round(rgb1[0] + (rgb2[0] - rgb1[0]) * t);
+                const g = Math.round(rgb1[1] + (rgb2[1] - rgb1[1]) * t);
+                const b = Math.round(rgb1[2] + (rgb2[2] - rgb1[2]) * t);
+                return `rgb(${r}, ${g}, ${b})`;
+            }
+
+            function dropAgNO3IntoTube(tubesArr, dropperObj, idx) {
+                const tube = tubesArr[idx];
+                if (!tube) return;
+                const slotNorm = 0.17 + idx * 0.22;
+                dropperObj.targetXNorm = slotNorm;
+                dropperObj.squeezing = 1.0;
+
+                // Thả 3 giọt dung dịch AgNO₃ nối tiếp nhau
+                for (let k = 0; k < 3; k++) {
+                    tube.drops.push({ prog: -k * 0.25 });
+                }
+                tube.reacted = true;
+            }
+
+            function trigger1ADrop(idx) {
+                state.selectedTube1a = idx;
+                dropAgNO3IntoTube(state.tubes1a, state.dropper1a, idx);
+                update1AUI();
+            }
+
+            function trigger1ADropAll() {
+                state.tubes1a.forEach((_, i) => dropAgNO3IntoTube(state.tubes1a, state.dropper1a, i));
+                update1AUI();
+            }
+
+            function reset1A() {
+                state.sunlight1a = false;
+                state.tubes1a.forEach(t => {
+                    t.reacted = false; t.precipProg = 0; t.sunProg = 0; t.drops = []; t.sparks = [];
+                });
+                update1AUI();
+            }
+
+            function update1AUI() {
+                const anyPrecip = state.tubes1a.some(t => t.reacted && HALIDES_1A[t.salt].hasPrecip);
+                const btnSun = document.getElementById('btn1aSunlight');
+                const dockSun = document.getElementById('dock1aSun');
+                btnSun.disabled = !anyPrecip;
+                dockSun.disabled = !anyPrecip;
+                btnSun.classList.toggle('sun-on', state.sunlight1a);
+                btnSun.textContent = state.sunlight1a ? '☀️ Đang chiếu Ánh sáng Mặt trời (Tắt)' : '☀️ Chiếu Ánh sáng Mặt trời (Quang hóa)';
+                dockSun.textContent = state.sunlight1a ? '☀️ Tắt ánh sáng' : '☀️ Ánh sáng mặt trời';
+
+                document.getElementById('photoNote1a').classList.toggle('visible', state.sunlight1a && anyPrecip);
+                document.getElementById('loupe1aCard').classList.toggle('visible', state.showLoupe1a);
+
+                const selTube = state.tubes1a[state.selectedTube1a];
+                const d = HALIDES_1A[selTube.salt];
+                const card = document.getElementById('detailCard1a');
+                card.style.borderLeftColor = d.hasPrecip ? (d.salt === 'NaCl' ? '#94a3b8' : d.colorHex) : 'var(--accent)';
+                card.innerHTML = `
+                    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px;">
+                        <strong>Đang xem Ống ${state.selectedTube1a + 1}: Dung dịch ${d.salt} (${d.name} – chứa ion ${d.ion})</strong>
+                        <span class="val-badge ${d.hasPrecip ? 'amber' : ''}">${selTube.reacted ? d.precipName : 'Chưa nhỏ AgNO₃ (Bấm lên ống để nhỏ)'}</span>
+                    </div>
+                    <div>• <strong>Phương trình phân tử:</strong> <code>${d.molEq}</code></div>
+                    <div>• <strong>Phương trình ion rút gọn:</strong> <code>${d.ionEq}</code></div>
+                    <div style="color:var(--text-secondary);margin-top:3px;">• <strong>Bản chất:</strong> ${d.explain}</div>
+                `;
+            }
+
+            // Hàm vẽ chung giá 4 ống nghiệm AgNO₃ cho cả 1A và 1B (bảo đảm đồng nhất tuyệt đối)
+            function drawAgNO3RackCanvas(canvasId, tubesArr, dropperObj, isSunlight, showBoard, isMystery, selectedIdx, dt) {
+                const canvas = document.getElementById(canvasId);
+                if (!canvas) return;
+                syncCanvasDpr(canvas);
+                const w = canvas._w, h = canvas._h, dpr = canvas._dpr;
+                if (w < 20 || h < 20) return;
+
+                const ctx = canvas.getContext('2d');
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                const pal = getThemePalette();
+
+                ctx.fillStyle = pal.stageBg;
+                ctx.fillRect(0, 0, w, h);
+
+                const benchY = h - 30;
+                ctx.fillStyle = pal.benchBg;
+                ctx.fillRect(0, benchY, w, 30);
+
+                // TẤM PHÔNG TƯƠNG PHẢN CHUẨN MÀU XANH THAN TỐI (#182235) ĐẶT PHÍA SAU 4 ỐNG NGHIỆM!
+                const boardX = w * 0.06, boardY = 58, boardW = w * 0.88, boardH = benchY - boardY - 12;
+                if (showBoard) {
+                    drawRoundRect(ctx, boardX, boardY, boardW, boardH, 12);
+                    ctx.fillStyle = '#182235';
+                    ctx.fill();
+                    ctx.strokeStyle = '#64748b';
+                    ctx.lineWidth = 3;
+                    ctx.stroke();
+
+                    ctx.fillStyle = 'rgba(203, 213, 225, 0.72)';
+                    ctx.font = 'bold 10px "Segoe UI", sans-serif';
+                    ctx.textAlign = 'left';
+                    ctx.fillText('Tấm nền tương phản chuẩn (tách rõ sắc độ Trắng sữa – Vàng kem – Vàng đậm)', boardX + 12, boardY + 16);
+                }
+
+                // Chùm tia sáng mặt trời nghiêng rực rỡ khi bật chế độ quang hóa
+                if (isSunlight) {
+                    ctx.save();
+                    const sunGrad = ctx.createLinearGradient(w * 0.88, 0, w * 0.20, h);
+                    sunGrad.addColorStop(0, 'rgba(253, 224, 71, 0.42)');
+                    sunGrad.addColorStop(0.6, 'rgba(251, 191, 36, 0.14)');
+                    sunGrad.addColorStop(1, 'rgba(251, 191, 36, 0)');
+                    ctx.fillStyle = sunGrad;
+                    ctx.beginPath();
+                    ctx.moveTo(w * 0.72, 0);
+                    ctx.lineTo(w, 0);
+                    ctx.lineTo(w * 0.75, benchY);
+                    ctx.lineTo(w * 0.12, benchY);
+                    ctx.closePath();
+                    ctx.fill();
+
+                    // Biểu tượng Mặt trời góc trên phải
+                    ctx.fillStyle = '#fbbf24';
+                    ctx.beginPath(); ctx.arc(w - 34, 28, 13, 0, Math.PI * 2); ctx.fill();
+                    ctx.strokeStyle = '#fde047'; ctx.lineWidth = 2.2;
+                    for (let r = 0; r < 8; r++) {
+                        const a = (r * Math.PI) / 4 + animTime * 0.4;
+                        ctx.beginPath();
+                        ctx.moveTo(w - 34 + Math.cos(a) * 16, 28 + Math.sin(a) * 16);
+                        ctx.lineTo(w - 34 + Math.cos(a) * 23, 28 + Math.sin(a) * 23);
+                        ctx.stroke();
+                    }
+                    ctx.restore();
+                }
+
+                // Thanh gỗ sau của giá ống nghiệm
+                const tubeW = Math.min(54, Math.max(36, w * 0.068));
+                const tubeH = Math.min(188, (benchY - boardY) * 0.68);
+                const tubeTop = benchY - tubeH - 28;
+                const tubeBot = tubeTop + tubeH;
+                const liqTop = tubeTop + tubeH * 0.42;
+
+                ctx.fillStyle = pal.rackWood;
+                ctx.strokeStyle = pal.rackStroke;
+                ctx.lineWidth = 2;
+                drawRoundRect(ctx, w * 0.09, tubeTop + 44, w * 0.82, 13, 4);
+                ctx.fill(); ctx.stroke();
+
+                // Nội suy vị trí ống nhỏ giọt AgNO₃ di động phía trên
+                dropperObj.xNorm += (dropperObj.targetXNorm - dropperObj.xNorm) * Math.min(1, dt * 10);
+                if (dropperObj.squeezing > 0) dropperObj.squeezing = Math.max(0, dropperObj.squeezing - dt * 2.5);
+                const dropX = dropperObj.xNorm * w;
+
+                // Vẽ ống nhỏ giọt AgNO₃
+                ctx.save();
+                ctx.translate(dropX, tubeTop - 16);
+                // Bầu cao su bóp ở đầu ống nhỏ giọt
+                const squeezeW = 9 - dropperObj.squeezing * 2.5;
+                ctx.fillStyle = '#dc2626';
+                drawRoundRect(ctx, -squeezeW, -44, squeezeW * 2, 20, 7);
+                ctx.fill();
+                // Thân thủy tinh pipette
+                ctx.fillStyle = 'rgba(226, 232, 240, 0.42)';
+                ctx.strokeStyle = pal.glassStroke;
+                ctx.lineWidth = 1.6;
+                ctx.beginPath();
+                ctx.moveTo(-5, -24); ctx.lineTo(5, -24);
+                ctx.lineTo(2.2, 6); ctx.lineTo(-2.2, 6);
+                ctx.closePath();
+                ctx.fill(); ctx.stroke();
+                ctx.fillStyle = pal.textMain;
+                ctx.font = 'bold 10.5px "Segoe UI", sans-serif';
+                ctx.textAlign = 'left';
+                ctx.fillText('AgNO₃', 12, -26);
+                ctx.restore();
+
+                // Vẽ 4 ống nghiệm
+                const mysteryLabels = ['Lọ A', 'Lọ B', 'Lọ C', 'Lọ D'];
+                const glassStroke = showBoard ? pal.glassStrokeOnDark : pal.glassStroke;
+
+                tubesArr.forEach((tube, idx) => {
+                    const cx = (0.17 + idx * 0.22) * w;
+                    const d = HALIDES_1A[tube.salt];
+
+                    // Cập nhật tiến trình kết tủa & phân hủy ánh sáng
+                    if (tube.reacted) {
+                        tube.precipProg = Math.min(1, tube.precipProg + dt * 0.85);
+                        if (isSunlight && d.hasPrecip) {
+                            tube.sunProg = Math.min(1, tube.sunProg + dt * 0.24 * d.darkenRate);
+                        }
+                    }
+
+                    // Giọt AgNO₃ rơi vào ống
+                    for (let i = tube.drops.length - 1; i >= 0; i--) {
+                        const dr = tube.drops[i];
+                        dr.prog += dt * 2.8;
+                        if (dr.prog >= 1) { tube.drops.splice(i, 1); continue; }
+                        if (dr.prog < 0) continue;
+                        const dy = (tubeTop - 10) + dr.prog * dr.prog * (liqTop - (tubeTop - 10));
+                        ctx.fillStyle = '#bae6fd';
+                        ctx.beginPath();
+                        ctx.ellipse(cx, dy, 3.4, 5, 0, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+
+                    // Khung highlight nhẹ nếu đang chọn ống này ở chế độ 1A
+                    if (!isMystery && idx === selectedIdx) {
+                        ctx.save();
+                        ctx.strokeStyle = '#38bdf8';
+                        ctx.lineWidth = 2;
+                        ctx.setLineDash([5, 4]);
+                        drawRoundRect(ctx, cx - tubeW / 2 - 12, tubeTop - 8, tubeW + 24, tubeH + 34, 12);
+                        ctx.stroke();
+                        ctx.restore();
+                    }
+
+                    // Clip bên trong ống nghiệm
+                    ctx.save();
+                    ctx.beginPath();
+                    ctx.moveTo(cx - tubeW / 2 + 2, tubeTop);
+                    ctx.lineTo(cx - tubeW / 2 + 2, tubeBot - tubeW / 2);
+                    ctx.arc(cx, tubeBot - tubeW / 2, tubeW / 2 - 2, Math.PI, 0, true);
+                    ctx.lineTo(cx + tubeW / 2 - 2, tubeTop);
+                    ctx.closePath();
+                    ctx.clip();
+
+                    // Dung dịch nền trong suốt ban đầu
+                    ctx.fillStyle = 'rgba(186, 230, 253, 0.22)';
+                    ctx.fillRect(cx - tubeW / 2, liqTop, tubeW, tubeBot - liqTop);
+
+                    // Hiệu ứng kết tủa loang rồi lắng bông xuống đáy
+                    if (tube.reacted && d.hasPrecip && tube.precipProg > 0.02) {
+                        const p = tube.precipProg;
+                        // Tính màu hiện tại (chuyển dần sang xám đen [58, 62, 68] dưới ánh sáng mặt trời)
+                        const curColor = lerpRGB(d.colorRGB, [56, 62, 70], tube.sunProg);
+
+                        // Đám mây kết tủa lơ lửng trong nửa trên (mờ dần khi lắng xong)
+                        const cloudAlpha = Math.max(0.28, (1 - p * 0.55) * 0.85);
+                        ctx.fillStyle = curColor;
+                        ctx.globalAlpha = cloudAlpha;
+                        ctx.fillRect(cx - tubeW / 2, liqTop + 2, tubeW, (tubeBot - liqTop) * 0.65);
+
+                        // Lớp kết tủa lắng bông đặc dày dưới đáy ống
+                        const settleH = (tubeBot - liqTop) * (0.20 + p * 0.38);
+                        ctx.globalAlpha = 0.96;
+                        ctx.fillStyle = curColor;
+                        ctx.fillRect(cx - tubeW / 2, tubeBot - settleH, tubeW, settleH + 4);
+
+                        // Hạt bông kết tủa mịn rơi xuống đáy
+                        ctx.globalAlpha = 0.85;
+                        for (let k = 0; k < 10; k++) {
+                            const fx = cx + Math.sin(k * 2.4 + idx) * (tubeW * 0.34);
+                            const fy = liqTop + 10 + ((k * 17 + p * 85) % Math.max(12, tubeBot - liqTop - 20));
+                            ctx.beginPath(); ctx.arc(fx, fy, 2.3, 0, Math.PI * 2); ctx.fill();
+                        }
+                        ctx.globalAlpha = 1;
+
+                        // Bọt khí/hơi nhẹ thoát lên khi AgCl / AgBr bị phân hủy quang hóa
+                        if (isSunlight && d.darkens && tube.sunProg > 0.08 && tube.sunProg < 0.96) {
+                            ctx.fillStyle = d.salt === 'NaCl' ? 'rgba(190, 242, 100, 0.7)' : 'rgba(234, 88, 12, 0.65)';
+                            for (let b = 0; b < 3; b++) {
+                                const by = tubeBot - settleH - ((animTime * 38 + b * 24) % Math.max(20, tubeBot - settleH - liqTop));
+                                const bx = cx + Math.sin(animTime * 4 + b * 2) * 9;
+                                ctx.beginPath(); ctx.arc(bx, by, 2.2, 0, Math.PI * 2); ctx.fill();
+                            }
+                        }
+                    }
+
+                    // Mặt thoáng dung dịch
+                    ctx.strokeStyle = 'rgba(226, 232, 240, 0.65)';
+                    ctx.lineWidth = 1.6;
+                    ctx.beginPath(); ctx.moveTo(cx - tubeW / 2, liqTop); ctx.lineTo(cx + tubeW / 2, liqTop); ctx.stroke();
+                    ctx.restore();
+
+                    // Viền ống nghiệm thủy tinh
+                    ctx.strokeStyle = glassStroke;
+                    ctx.lineWidth = 2.4;
+                    ctx.beginPath();
+                    ctx.moveTo(cx - tubeW / 2 - 4, tubeTop);
+                    ctx.lineTo(cx - tubeW / 2, tubeTop + 4);
+                    ctx.lineTo(cx - tubeW / 2, tubeBot - tubeW / 2);
+                    ctx.arc(cx, tubeBot - tubeW / 2, tubeW / 2, Math.PI, 0, true);
+                    ctx.lineTo(cx + tubeW / 2, tubeTop + 4);
+                    ctx.lineTo(cx + tubeW / 2 + 4, tubeTop);
+                    ctx.stroke();
+
+                    // Vệt sáng bóng thủy tinh
+                    ctx.strokeStyle = 'rgba(255, 255, 255, 0.38)';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.moveTo(cx - tubeW / 2 + 6, tubeTop + 14);
+                    ctx.lineTo(cx - tubeW / 2 + 6, tubeBot - tubeW / 2);
+                    ctx.stroke();
+
+                    // Nhãn tên ống nghiệm & trạng thái
+                    ctx.fillStyle = showBoard ? '#f8fafc' : pal.textMain;
+                    ctx.font = '900 13px "Segoe UI", sans-serif';
+                    ctx.textAlign = 'center';
+                    const topLabel = isMystery ? mysteryLabels[idx] : `${d.salt} (${d.ion})`;
+                    ctx.fillText(topLabel, cx, tubeBot + 20);
+
+                    if (tube.reacted) {
+                        const subTxt = isMystery
+                            ? (d.hasPrecip ? (tube.sunProg > 0.35 ? 'Đang hóa xám đen!' : 'Đã tạo kết tủa') : 'Vẫn trong suốt')
+                            : (tube.sunProg > 0.35 ? `${d.precipName.split(' ')[0]} → Xám đen (Ag)` : d.precipName);
+                        ctx.fillStyle = d.hasPrecip ? (d.salt === 'NaCl' ? '#e2e8f0' : d.colorHex) : '#7dd3fc';
+                        if (!showBoard && state.isLight && d.salt === 'NaCl') ctx.fillStyle = '#334155';
+                        ctx.font = 'bold 10.5px "Segoe UI", sans-serif';
+                        ctx.fillText(subTxt, cx, tubeTop - 14);
+                    }
+                });
+
+                // Thanh gỗ đáy giá ống nghiệm
+                ctx.fillStyle = pal.rackWood;
+                ctx.strokeStyle = pal.rackStroke;
+                ctx.lineWidth = 2;
+                drawRoundRect(ctx, w * 0.08, benchY - 14, w * 0.84, 14, 5);
+                ctx.fill(); ctx.stroke();
+
+                ctx.fillStyle = pal.textMuted;
+                ctx.font = '600 10.5px "Segoe UI", sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('Bấm trực tiếp lên từng ống nghiệm để nhỏ AgNO₃ (hoặc bấm nút phía trên để nhỏ đồng thời)', w / 2, h - 10);
+            }
+
+            // --- CHẾ ĐỘ 1B: 4 LỌ MẤT NHÃN NGẪU NHIÊN ---
+            function initMysteryRound() {
+                state.mysteryOrder = shuffleArr(ORDER_1A);
+                state.tubes1b = state.mysteryOrder.map(salt => ({
+                    salt, reacted: false, precipProg: 0, sunProg: 0, drops: [], sparks: []
+                }));
+                state.sunlight1b = false;
+                state.mysteryChecked = false;
+                document.getElementById('btn1bSun').disabled = true;
+                document.getElementById('dock1bSun').disabled = true;
+                document.getElementById('btn1bSun').classList.remove('sun-on');
+                document.getElementById('btn1bSun').textContent = '☀️ Chiếu ánh sáng kiểm chứng';
+
+                const fb = document.getElementById('mysteryFeedback');
+                fb.className = 'mystery-feedback';
+                fb.innerHTML = '';
+
+                const labels = ['Lọ A', 'Lọ B', 'Lọ C', 'Lọ D'];
+                const grid = document.getElementById('mysterySelectGrid');
+                grid.innerHTML = labels.map((lbl, i) => `
+                    <div id="mBox_${i}" class="mystery-box">
+                        <strong style="font-size:0.95rem;">${lbl}</strong>
+                        <button class="btn" type="button" data-1b-drop="${i}" style="padding:5px 8px;font-size:0.78rem;">💧 Nhỏ AgNO₃</button>
+                        <select id="mSel_${i}" class="mystery-select" aria-label="Chọn hóa chất cho ${lbl}">
+                            <option value="">— Chọn đáp án —</option>
+                            <option value="NaF">NaF (F⁻)</option>
+                            <option value="NaCl">NaCl (Cl⁻)</option>
+                            <option value="NaBr">NaBr (Br⁻)</option>
+                            <option value="NaI">NaI (I⁻)</option>
+                        </select>
+                    </div>
+                `).join('');
+
+                grid.querySelectorAll('[data-1b-drop]').forEach(b => {
+                    b.addEventListener('click', () => trigger1BDrop(Number(b.dataset['1bDrop'])));
+                });
+            }
+
+            function trigger1BDrop(idx) {
+                dropAgNO3IntoTube(state.tubes1b, state.dropper1b, idx);
+                const anyP = state.tubes1b.some(t => t.reacted && HALIDES_1A[t.salt].hasPrecip);
+                document.getElementById('btn1bSun').disabled = !anyP;
+                document.getElementById('dock1bSun').disabled = !anyP;
+            }
+
+            function checkMysteryAnswers() {
+                const labels = ['Lọ A', 'Lọ B', 'Lọ C', 'Lọ D'];
+                const chosen = [0, 1, 2, 3].map(i => document.getElementById(`mSel_${i}`).value);
+                const fb = document.getElementById('mysteryFeedback');
+
+                if (chosen.some(v => !v)) {
+                    fb.className = 'mystery-feedback visible err';
+                    fb.innerHTML = '⚠ Bạn chưa chọn đủ nhãn cho cả 4 lọ (A, B, C, D)! Hãy nhỏ AgNO₃ quan sát màu rồi chọn đủ 4 đáp án.';
+                    return;
+                }
+
+                let correctCount = 0;
+                const lines = [];
+                for (let i = 0; i < 4; i++) {
+                    const actual = state.mysteryOrder[i];
+                    const isOk = chosen[i] === actual;
+                    if (isOk) correctCount++;
+                    document.getElementById(`mBox_${i}`).className = `mystery-box ${isOk ? 'ok' : 'err'}`;
+                    const d = HALIDES_1A[actual];
+                    lines.push(`${isOk ? '✓' : '✕'} <strong>${labels[i]}</strong>: Bạn chọn <strong>${chosen[i]}</strong> — Đáp án đúng: <strong>${actual}</strong> (${d.colorName}).`);
+                }
+
+                if (correctCount === 4) {
+                    if (!state.mysteryChecked) state.mysteryStreak++;
+                    fb.className = 'mystery-feedback visible ok';
+                    fb.innerHTML = `🎉 <strong>Xuất sắc (4 / 4 lọ chính xác)!</strong><br>${lines.join('<br>')}`;
+                } else {
+                    state.mysteryStreak = 0;
+                    fb.className = 'mystery-feedback visible err';
+                    fb.innerHTML = `<strong>Kết quả: ${correctCount} / 4 lọ đúng.</strong> Hãy đối chiếu sắc độ Trắng sữa (AgCl) – Vàng kem nhạt (AgBr) – Vàng đậm (AgI):<br>${lines.join('<br>')}`;
+                }
+                state.mysteryChecked = true;
+                document.getElementById('streakBadge1b').textContent = `Chuỗi đúng liên tiếp: ${state.mysteryStreak} đề`;
+            }
+
+            /* =================================================================
+               5. THẺ 2: TÍNH KHỬ VỚI H₂SO₄ ĐẶC (60FPS CANVAS) & THANG SULFUR SVG
+               ================================================================= */
+            function focusTube2(idx) {
+                state.focusTube2 = idx;
+                document.querySelectorAll('[data-t2-focus]').forEach(b => b.classList.toggle('active', Number(b.dataset.t2Focus) === idx));
+                [0, 1, 2].forEach(i => document.getElementById(`gasCard${i}`).classList.toggle('focused', i === idx));
+                renderSulfurScaleSvg();
+            }
+
+            function startTube2(idx) {
+                focusTube2(idx);
+                const t = state.tubes2[idx];
+                t.started = true;
+                document.getElementById(`btnGasTest${idx}`).disabled = false;
+                renderSulfurScaleSvg();
+            }
+
+            function startAllTubes2() {
+                [0, 1, 2].forEach(i => {
+                    state.tubes2[i].started = true;
+                    document.getElementById(`btnGasTest${i}`).disabled = false;
+                });
+                renderSulfurScaleSvg();
+            }
+
+            function toggleGasTest2(idx) {
+                focusTube2(idx);
+                const t = state.tubes2[idx];
+                if (!t.started) startTube2(idx);
+                t.gasTested = !t.gasTested;
+                if (!t.gasTested) t.testProg = 0;
+
+                const btn = document.getElementById(`btnGasTest${idx}`);
+                btn.classList.toggle('active', t.gasTested);
+                const notes = [
+                    '✓ Khói trắng dày đặc NH₄Cl xuất hiện quanh đầu đũa → Chứng minh có khí HCl!',
+                    '✓ Cánh hoa hồng đỏ ẩm phai dần sang trắng hồng → Chứng minh có khí SO₂!',
+                    '✓ Giấy lọc tẩm Pb(NO₃)₂ chuyển đen nhánh (PbS↓) → Chứng minh có khí H₂S!'
+                ];
+                const defaultNotes = [
+                    'Nhận diện khí HCl (tạo khói trắng NH₄Cl)',
+                    'Hơi Br₂ nâu đỏ + SO₂ tẩy màu hoa hồng',
+                    'Hơi I₂ tím + H₂S hóa đen giấy PbS↓'
+                ];
+                document.getElementById(`gasNote${idx}`).innerHTML = t.gasTested
+                    ? `<strong style="color:var(--success);">${notes[idx]}</strong>`
+                    : defaultNotes[idx];
+            }
+
+            function resetTab2() {
+                state.tubes2.forEach((t, i) => {
+                    t.started = false; t.prog = 0; t.gasTested = false; t.testProg = 0; t.particles = [];
+                    const btn = document.getElementById(`btnGasTest${i}`);
+                    btn.disabled = true;
+                    btn.classList.remove('active');
+                });
+                document.getElementById('gasNote0').textContent = 'Nhận diện khí HCl (tạo khói trắng NH₄Cl)';
+                document.getElementById('gasNote1').textContent = 'Hơi Br₂ nâu đỏ + SO₂ tẩy màu hoa hồng';
+                document.getElementById('gasNote2').textContent = 'Hơi I₂ tím + H₂S hóa đen giấy PbS↓';
+                renderSulfurScaleSvg();
+            }
+
+            function drawTab2Canvas(dt) {
+                const canvas = document.getElementById('canvas2');
+                if (!canvas || state.activeTab !== 'tab2') return;
+                syncCanvasDpr(canvas);
+                const w = canvas._w, h = canvas._h, dpr = canvas._dpr;
+                if (w < 20 || h < 20) return;
+
+                const ctx = canvas.getContext('2d');
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                const pal = getThemePalette();
+
+                // Nền tủ hút chống chìm khói trắng NH₄Cl ở Chế độ Sáng (#dde6f2 / #0e172a)
+                ctx.fillStyle = pal.hoodBg;
+                ctx.fillRect(0, 0, w, h);
+
+                const benchY = h - 28;
+                ctx.fillStyle = pal.benchBg;
+                ctx.fillRect(0, benchY, w, 28);
+
+                // Nhãn tủ hút phía trên
+                ctx.fillStyle = pal.textMuted;
+                ctx.font = 'bold 11px "Segoe UI", sans-serif';
+                ctx.textAlign = 'left';
+                ctx.fillText('🛡️ Tủ hút Hóa học an toàn • Bấm vào từng ống nghiệm để thử H₂SO₄ đặc & xem Thang Sulfur', 14, 20);
+
+                const tubeW = Math.min(58, Math.max(40, w * 0.085));
+                const tubeH = Math.min(182, h * 0.44);
+                const tubeTop = benchY - tubeH - 84;
+                const tubeBot = tubeTop + tubeH;
+
+                state.tubes2.forEach((t, idx) => {
+                    const cx = (0.20 + idx * 0.30) * w;
+                    const isFocused = idx === state.focusTube2;
+
+                    if (t.started) {
+                        t.prog = Math.min(1, t.prog + dt * 0.45);
+                        if (t.gasTested) t.testProg = Math.min(1, t.testProg + dt * 0.42);
+                    }
+
+                    // Khung nhấn ống nghiệm đang focus với Thang Sulfur
+                    if (isFocused) {
+                        ctx.save();
+                        ctx.strokeStyle = pal[SULFUR_EXPS[idx].accentKey];
+                        ctx.lineWidth = 2;
+                        ctx.setLineDash([6, 4]);
+                        drawRoundRect(ctx, cx - tubeW - 18, 34, tubeW * 2 + 36, benchY - 40, 12);
+                        ctx.stroke();
+                        ctx.restore();
+                    }
+
+                    // Đèn cồn đun nóng bên dưới mỗi ống
+                    const lampY = benchY - 12;
+                    ctx.fillStyle = state.isLight ? '#cbd5e1' : '#334155';
+                    ctx.strokeStyle = pal.glassStroke;
+                    ctx.lineWidth = 1.6;
+                    drawRoundRect(ctx, cx - 22, lampY - 30, 44, 30, 7);
+                    ctx.fill(); ctx.stroke();
+                    ctx.fillStyle = '#94a3b8';
+                    ctx.fillRect(cx - 5, lampY - 37, 10, 7);
+
+                    // Ngọn lửa đèn cồn bập bùng khi đang đun
+                    if (t.started) {
+                        const flH = 26 + Math.sin(animTime * 18 + idx * 2) * 5;
+                        const fg = ctx.createLinearGradient(cx, lampY - 37, cx, lampY - 37 - flH);
+                        fg.addColorStop(0, '#38bdf8');
+                        fg.addColorStop(0.45, '#f97316');
+                        fg.addColorStop(1, 'rgba(253, 224, 71, 0.25)');
+                        ctx.fillStyle = fg;
+                        ctx.beginPath();
+                        ctx.moveTo(cx - 10, lampY - 37);
+                        ctx.quadraticCurveTo(cx + Math.sin(animTime * 11 + idx) * 4, lampY - 37 - flH * 1.35, cx + 10, lampY - 37);
+                        ctx.closePath();
+                        ctx.fill();
+                    }
+
+                    // 1) PHÍA TRONG ỐNG NGHIỆM (tinh thể rắn + H₂SO₄ đặc + hơi/khí)
+                    ctx.save();
+                    ctx.beginPath();
+                    ctx.moveTo(cx - tubeW / 2 + 2, tubeTop);
+                    ctx.lineTo(cx - tubeW / 2 + 2, tubeBot - tubeW / 2);
+                    ctx.arc(cx, tubeBot - tubeW / 2, tubeW / 2 - 2, Math.PI, 0, true);
+                    ctx.lineTo(cx + tubeW / 2 - 2, tubeTop);
+                    ctx.closePath();
+                    ctx.clip();
+
+                    // Dung dịch H₂SO₄ đặc khi đã nhỏ vào
+                    if (t.started) {
+                        const acidH = 66 * Math.min(1, t.prog * 2.5);
+                        ctx.fillStyle = idx === 1
+                            ? `rgba(180, 83, 9, ${(0.25 + t.prog * 0.45).toFixed(2)})`
+                            : (idx === 2 ? `rgba(107, 33, 168, ${(0.28 + t.prog * 0.48).toFixed(2)})` : 'rgba(226, 232, 240, 0.34)');
+                        ctx.fillRect(cx - tubeW / 2, tubeBot - acidH, tubeW, acidH);
+
+                        // Làn hơi màu bên trong thân ống: Br₂ nâu đỏ (Ống 2), I₂ tím đậm (Ống 3)
+                        if (idx === 1 && t.prog > 0.2) {
+                            const gBr = ctx.createLinearGradient(0, tubeBot - acidH, 0, tubeTop);
+                            gBr.addColorStop(0, `rgba(180, 62, 12, ${(t.prog * 0.68).toFixed(2)})`);
+                            gBr.addColorStop(1, `rgba(194, 65, 12, ${(t.prog * 0.25).toFixed(2)})`);
+                            ctx.fillStyle = gBr;
+                            ctx.fillRect(cx - tubeW / 2, tubeTop, tubeW, tubeBot - acidH - tubeTop);
+                        } else if (idx === 2 && t.prog > 0.2) {
+                            const gI = ctx.createLinearGradient(0, tubeBot - acidH, 0, tubeTop);
+                            gI.addColorStop(0, `rgba(126, 34, 206, ${(t.prog * 0.72).toFixed(2)})`);
+                            gI.addColorStop(1, `rgba(168, 85, 247, ${(t.prog * 0.32).toFixed(2)})`);
+                            ctx.fillStyle = gI;
+                            ctx.fillRect(cx - tubeW / 2, tubeTop, tubeW, tubeBot - acidH - tubeTop);
+
+                            // Tinh thể I₂ đen tím ngưng tụ bám thành trên ống nghiệm
+                            ctx.fillStyle = '#3b0764';
+                            for (let c = 0; c < 10; c++) {
+                                const sx = cx + (c % 2 === 0 ? -tubeW / 2 + 5 : tubeW / 2 - 5);
+                                const sy = tubeTop + 16 + c * 6;
+                                ctx.beginPath(); ctx.arc(sx, sy, 2.5 * t.prog, 0, Math.PI * 2); ctx.fill();
+                            }
+                        }
+                    }
+
+                    // Lớp tinh thể muối rắn trắng ở đáy (NaCl, NaBr, NaI)
+                    ctx.fillStyle = '#f8fafc';
+                    ctx.strokeStyle = '#94a3b8';
+                    ctx.lineWidth = 1;
+                    for (let k = -3; k <= 3; k++) {
+                        ctx.beginPath();
+                        ctx.arc(cx + k * 5.8, tubeBot - 11 - (Math.abs(k) % 2) * 5, 4.2, 0, Math.PI * 2);
+                        ctx.fill(); ctx.stroke();
+                    }
+
+                    // Bọt khí sủi từ đáy khi đang phản ứng
+                    if (t.started && t.prog > 0.1) {
+                        ctx.fillStyle = 'rgba(255, 255, 255, 0.72)';
+                        for (let b = 0; b < 5; b++) {
+                            const by = tubeBot - 14 - ((animTime * 46 + b * 14) % 52);
+                            const bx = cx + Math.sin(animTime * 7 + b * 2) * 12;
+                            ctx.beginPath(); ctx.arc(bx, by, 2.2, 0, Math.PI * 2); ctx.fill();
+                        }
+                    }
+                    ctx.restore();
+
+                    // Viền ống nghiệm
+                    ctx.strokeStyle = pal.glassStroke;
+                    ctx.lineWidth = 2.4;
+                    ctx.beginPath();
+                    ctx.moveTo(cx - tubeW / 2 - 4, tubeTop);
+                    ctx.lineTo(cx - tubeW / 2, tubeTop + 4);
+                    ctx.lineTo(cx - tubeW / 2, tubeBot - tubeW / 2);
+                    ctx.arc(cx, tubeBot - tubeW / 2, tubeW / 2, Math.PI, 0, true);
+                    ctx.lineTo(cx + tubeW / 2, tubeTop + 4);
+                    ctx.lineTo(cx + tubeW / 2 + 4, tubeTop);
+                    ctx.stroke();
+
+                    // 2) LUỒNG KHÍ / HƠI BAY RA KHỎI MIỆNG ỐNG NGHIỆM
+                    if (t.started && t.prog > 0.18) {
+                        if (Math.random() < 0.42 && t.particles.length < 36) {
+                            t.particles.push({
+                                x: cx + (Math.random() - 0.5) * 18,
+                                y: tubeTop - 4,
+                                vx: (Math.random() - 0.5) * 16,
+                                vy: 28 + Math.random() * 24,
+                                r: 6 + Math.random() * 8,
+                                life: 1.0,
+                                isSmoke: idx === 0 && t.gasTested
+                            });
+                        }
+                    }
+
+                    for (let i = t.particles.length - 1; i >= 0; i--) {
+                        const p = t.particles[i];
+                        p.x += p.vx * dt;
+                        p.y -= p.vy * dt;
+                        p.r += dt * (p.isSmoke ? 12 : 6);
+                        p.life -= dt * 0.65;
+                        if (p.life <= 0 || p.y < 28) { t.particles.splice(i, 1); continue; }
+
+                        ctx.save();
+                        ctx.globalAlpha = Math.max(0, p.life);
+                        if (idx === 0) {
+                            // Ống 1: Khói mờ HCl hoặc KHÓI TRẮNG DÀY ĐẶC NH₄Cl (có viền xám nhẹ chống chìm ở Chế độ Sáng!)
+                            ctx.fillStyle = p.isSmoke ? pal.smokeFill : 'rgba(203, 213, 225, 0.25)';
+                            ctx.beginPath(); ctx.arc(p.x, p.y, p.isSmoke ? p.r * 1.25 : p.r * 0.7, 0, Math.PI * 2); ctx.fill();
+                            if (p.isSmoke) {
+                                ctx.strokeStyle = pal.smokeStroke;
+                                ctx.lineWidth = 1.2;
+                                ctx.stroke();
+                            }
+                        } else if (idx === 1) {
+                            // Ống 2: Hơi Br₂ màu nâu đỏ
+                            ctx.fillStyle = 'rgba(194, 65, 12, 0.55)';
+                            ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+                        } else {
+                            // Ống 3: Hơi I₂ màu tím đậm
+                            ctx.fillStyle = 'rgba(147, 51, 234, 0.62)';
+                            ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+                        }
+                        ctx.restore();
+                    }
+
+                    // 3) VẼ DỤNG CỤ THỬ KHÍ NGAY TRÊN MIỆNG ỐNG KHI BẬT
+                    if (t.gasTested) {
+                        const my = tubeTop - 26;
+                        if (idx === 0) {
+                            // Đũa thủy tinh tẩm NH₃ đưa chéo vào miệng ống -> khói trắng dày đặc
+                            ctx.strokeStyle = '#e2e8f0';
+                            ctx.lineWidth = 4.5;
+                            ctx.lineCap = 'round';
+                            ctx.beginPath(); ctx.moveTo(cx + 58, my - 34); ctx.lineTo(cx + 2, my + 6); ctx.stroke();
+                            ctx.fillStyle = '#38bdf8';
+                            ctx.beginPath(); ctx.arc(cx + 2, my + 6, 4.5, 0, Math.PI * 2); ctx.fill();
+
+                            ctx.fillStyle = pal.textMain;
+                            ctx.font = 'bold 10px "Segoe UI", sans-serif';
+                            ctx.textAlign = 'center';
+                            ctx.fillText('Khói trắng NH₄Cl!', cx, my - 42);
+                        } else if (idx === 1) {
+                            // Cánh hoa hồng đỏ tươi phai dần sang trắng hồng nhạt do SO₂
+                            const petalCol = lerpRGB([225, 29, 72], [251, 226, 232], t.testProg);
+                            ctx.save();
+                            ctx.translate(cx, my - 6);
+                            ctx.fillStyle = petalCol;
+                            ctx.strokeStyle = '#9f1239';
+                            ctx.lineWidth = 1.4;
+                            for (let p = 0; p < 5; p++) {
+                                const a = (p * Math.PI * 2) / 5;
+                                ctx.beginPath();
+                                ctx.ellipse(Math.cos(a) * 10, Math.sin(a) * 10, 10, 7, a, 0, Math.PI * 2);
+                                ctx.fill(); ctx.stroke();
+                            }
+                            ctx.beginPath(); ctx.arc(0, 0, 6, 0, Math.PI * 2); ctx.fillStyle = '#be123c'; ctx.fill();
+                            ctx.restore();
+
+                            ctx.fillStyle = pal.amber;
+                            ctx.font = 'bold 10px "Segoe UI", sans-serif';
+                            ctx.textAlign = 'center';
+                            ctx.fillText(t.testProg > 0.6 ? 'Hoa hồng mất màu (SO₂)!' : 'Đang phai màu...', cx, my - 36);
+                        } else {
+                            // Mẩu giấy lọc tẩm Pb(NO₃)₂ chuyển nhanh sang màu đen nhánh PbS↓
+                            const paperCol = lerpRGB([248, 250, 252], [20, 22, 28], t.testProg);
+                            drawRoundRect(ctx, cx - 12, my - 26, 24, 38, 3);
+                            ctx.fillStyle = paperCol;
+                            ctx.fill();
+                            ctx.strokeStyle = '#64748b';
+                            ctx.lineWidth = 1.6;
+                            ctx.stroke();
+
+                            ctx.fillStyle = pal.purple;
+                            ctx.font = 'bold 10px "Segoe UI", sans-serif';
+                            ctx.textAlign = 'center';
+                            ctx.fillText(t.testProg > 0.6 ? 'Giấy hóa đen PbS↓ (H₂S)!' : 'Đang hóa đen...', cx, my - 36);
+                        }
+                    }
+
+                    // Nhãn muối bên dưới đèn cồn
+                    ctx.fillStyle = pal.textMain;
+                    ctx.font = '900 12.5px "Segoe UI", sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(`Ống ${idx + 1}: ${t.salt}(s)`, cx, h - 9);
+                });
+            }
+
+            // VẼ THANG ĐO MỨC OXI HÓA ĐỘNG CỦA SULFUR (+6 → +4 → 0 → −2) BẰNG SVG
+            function renderSulfurScaleSvg() {
+                const svg = document.getElementById('sulfurScaleSvg');
+                if (!svg) return;
+                const pal = getThemePalette();
+                const info = SULFUR_EXPS[state.focusTube2];
+                const tubeStarted = state.tubes2[state.focusTube2].started;
+                const activeCol = pal[info.accentKey];
+
+                const levels = [
+                    { ox: 6, label: '+6', formula: 'H₂SO₄ đặc', y: 42 },
+                    { ox: 4, label: '+4', formula: 'SO₂ (khí mùi hắc)', y: 108 },
+                    { ox: 0, label: '0', formula: 'S (rắn vàng)', y: 174 },
+                    { ox: -2, label: '−2', formula: 'H₂S (mùi trứng thối)', y: 240 }
+                ];
+
+                const yTop = 42;
+                const targetObj = levels.find(l => l.ox === info.targetOx) || levels[0];
+                const yTarget = tubeStarted ? targetObj.y : yTop;
+
+                let rungsHtml = '';
+                levels.forEach(lv => {
+                    const isHit = tubeStarted && lv.ox === info.targetOx;
+                    const isStart = lv.ox === 6;
+                    const c = isHit ? activeCol : (isStart ? pal.textMain : pal.textMuted);
+                    rungsHtml += `
+                        <line x1="84" y1="${lv.y}" x2="108" y2="${lv.y}" stroke="${c}" stroke-width="${isHit ? 3.5 : 2}"/>
+                        <circle cx="96" cy="${lv.y}" r="${isHit ? 8.5 : 5.5}" fill="${isHit ? activeCol : (isStart ? pal.accent : pal.grid)}" stroke="#ffffff" stroke-width="1.8"/>
+                        <text x="74" y="${lv.y + 5}" text-anchor="end" fill="${c}" font-size="${isHit ? 16 : 13.5}" font-weight="900">${lv.label}</text>
+                        <rect x="118" y="${lv.y - 14}" width="206" height="28" rx="8"
+                              fill="${isHit ? pal.badgeBg : 'transparent'}"
+                              stroke="${isHit ? activeCol : pal.grid}" stroke-width="${isHit ? 2 : 1}"/>
+                        <text x="128" y="${lv.y + 4}" fill="${isHit ? activeCol : pal.textMuted}" font-size="11.5" font-weight="${isHit ? 900 : 700}">${lv.formula}</text>
+                    `;
+                });
+
+                // Mũi tên đổ xuống khi có phản ứng khử (+6 -> +4 hoặc +6 -> -2)
+                let arrowHtml = '';
+                if (tubeStarted && info.targetOx < 6) {
+                    arrowHtml = `
+                        <defs>
+                            <marker id="sDownArr" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+                                <path d="M 0 1 L 10 5 L 0 9 z" fill="${activeCol}"/>
+                            </marker>
+                        </defs>
+                        <line x1="34" y1="${yTop}" x2="34" y2="${yTarget - 10}" stroke="${activeCol}" stroke-width="4" marker-end="url(#sDownArr)"/>
+                        <text x="20" y="${((yTop + yTarget) / 2 + 4).toFixed(1)}" text-anchor="middle" fill="${activeCol}" font-size="11" font-weight="900"
+                              transform="rotate(-90 20 ${((yTop + yTarget) / 2 + 4).toFixed(1)})">+${info.eGain}e</text>
+                    `;
+                }
+
+                svg.innerHTML = `
+                    <line x1="96" y1="26" x2="96" y2="256" stroke="${pal.grid}" stroke-width="3"/>
+                    ${arrowHtml}
+                    ${rungsHtml}
+                `;
+
+                const eqBox = document.getElementById('sulfurEqBox');
+                eqBox.innerHTML = `
+                    <div style="color:${activeCol};font-weight:800;margin-bottom:5px;">
+                        ${tubeStarted ? `★ ${info.labelShort}` : `Đang chọn ${info.salt} (${info.ion}) — Bấm "🔥 Nhỏ H₂SO₄ & Đun" để quan sát mức khử!`}
+                    </div>
+                    <div style="margin-bottom:4px;"><strong>Phương trình:</strong><br><code>${info.step1}</code></div>
+                    <div style="margin-bottom:4px;"><code>${info.step2}</code></div>
+                    <div style="margin-bottom:4px;"><strong>Kiểm chứng khí:</strong> ${info.gasTestEq}</div>
+                    <div style="font-size:0.78rem;color:var(--text-muted);">${info.eNote}</div>
+                `;
+            }
+
+            /* =================================================================
+               6. THẺ 3: BẢNG TỔNG KẾT SO SÁNH (CHẾ ĐỘ ẨN Ô VẤN ĐÁP)
+               ================================================================= */
+            function renderSummaryTable() {
+                const tbody = document.getElementById('summaryTableBody');
+                tbody.innerHTML = '';
+
+                SUMMARY_TABLE_ROWS.forEach((row, rIdx) => {
+                    const tr = document.createElement('tr');
+                    const cellsHtml = row.cells.map((txt, cIdx) => {
+                        const cid = `${rIdx}_${cIdx}`;
+                        const isHidden = state.maskSummary && row.maskable && !state.revealedT3[cid];
+                        if (isHidden) {
+                            return `<td class="maskable-cell masked" data-cid="${cid}"><span class="mask-chip">👁 Nhấn mở đáp án</span></td>`;
+                        }
+                        return `<td class="${row.maskable && state.maskSummary ? 'maskable-cell' : ''}" data-cid="${cid}">${txt}</td>`;
+                    }).join('');
+                    tr.innerHTML = `<td>${row.crit}</td>${cellsHtml}`;
+                    tbody.appendChild(tr);
+                });
+
+                tbody.querySelectorAll('.maskable-cell').forEach(td => {
+                    td.addEventListener('click', () => {
+                        if (!state.maskSummary) return;
+                        const cid = td.dataset.cid;
+                        state.revealedT3[cid] = !state.revealedT3[cid];
+                        renderSummaryTable();
+                    });
+                });
+            }
+
+            /* =================================================================
+               7. THẺ 4: KIỂM TRA NHANH 6 CÂU HỎI TƯƠNG TÁC
+               ================================================================= */
+            function renderQuiz() {
+                const grid = document.getElementById('quizGrid');
+                grid.innerHTML = '';
+                const letters = ['A', 'B', 'C', 'D'];
+                let done = 0, score = 0;
+
+                QUIZ_QUESTIONS.forEach((q, idx) => {
+                    const sel = state.quizAnswers[q.id];
+                    const isAns = sel !== undefined;
+                    const isOk = isAns && sel === q.ans;
+                    if (isAns) done++;
+                    if (isOk) score++;
+
+                    const card = document.createElement('div');
+                    card.className = `quiz-card ${isAns ? (isOk ? 'ok' : 'err') : ''}`;
+                    const optsHtml = q.opts.map((txt, oIdx) => {
+                        let cls = 'quiz-opt-btn';
+                        if (isAns) {
+                            if (oIdx === q.ans) cls += ' opt-ok';
+                            else if (oIdx === sel && sel !== q.ans) cls += ' opt-err';
+                        }
+                        return `
+                            <button type="button" class="${cls}" data-qid="${q.id}" data-oid="${oIdx}" ${isAns ? 'disabled' : ''}>
+                                <strong>${letters[oIdx]}.</strong> ${txt}
+                            </button>
+                        `;
+                    }).join('');
+
+                    card.innerHTML = `
+                        <div class="quiz-q"><span class="q-tag">Câu ${idx + 1}</span>${q.q}</div>
+                        <div class="quiz-opts">${optsHtml}</div>
+                        <div class="quiz-explain ${isAns ? `visible ${isOk ? 'ok' : 'err'}` : ''}">
+                            <strong>${isOk ? '✓ Chính xác!' : '✕ Chưa chính xác.'}</strong> ${q.exp}
+                        </div>
+                    `;
+                    grid.appendChild(card);
+                });
+
+                grid.querySelectorAll('.quiz-opt-btn:not(:disabled)').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        state.quizAnswers[Number(btn.dataset.qid)] = Number(btn.dataset.oid);
+                        renderQuiz();
+                    });
+                });
+
+                document.getElementById('quizProgBadge').textContent = `Đã làm: ${done} / ${QUIZ_QUESTIONS.length}`;
+                document.getElementById('quizScoreBadge').textContent = `Điểm: ${score} / ${QUIZ_QUESTIONS.length}`;
+                document.getElementById('dockQuizScore').textContent = `Điểm: ${score} / ${QUIZ_QUESTIONS.length}`;
+
+                const sumBox = document.getElementById('quizSummaryBox');
+                if (done === QUIZ_QUESTIONS.length) {
+                    sumBox.classList.add('visible');
+                    sumBox.textContent = score === 6
+                        ? '🎉 Xuất sắc! Bạn đạt trọn vẹn 6 / 6 điểm – Làm chủ hoàn toàn bài Nhận biết và Tính khử của Ion Halide!'
+                        : `Hoàn thành: ${score} / 6 câu đúng. Hãy đọc kĩ phần giải thích ở các câu chưa đúng để nắm vững kiến thức nhé!`;
+                } else {
+                    sumBox.classList.remove('visible');
+                }
+            }
+
+            /* =================================================================
+               8. CHUYỂN THẺ, PHÍM TẮT (T, F, ESC, SPACE, R, 1–5) & SỰ KIỆN UI
+               ================================================================= */
+            function switchTab(tabId) {
+                state.activeTab = tabId;
+                document.querySelectorAll('.tab-btn').forEach(b => {
+                    const on = b.dataset.tab === tabId;
+                    b.classList.toggle('active', on);
+                    b.setAttribute('aria-selected', String(on));
+                });
+                document.querySelectorAll('.tab-panel').forEach(p => {
+                    p.classList.toggle('active', p.id === tabId);
+                });
+                setTimeout(() => {
+                    syncAllCanvases();
+                    if (tabId === 'tab2') renderSulfurScaleSvg();
+                }, 40);
+            }
+
+            function switchT1Sub(subId) {
+                state.t1Sub = subId;
+                document.querySelectorAll('[data-t1-sub]').forEach(b => b.classList.toggle('active', b.dataset.t1Sub === subId));
+                document.querySelectorAll('.sub-panel').forEach(p => p.classList.toggle('active', p.id === `panel-${subId}`));
+                setTimeout(syncAllCanvases, 40);
+            }
+
+            function getPrimaryPanelForTab() {
+                if (state.activeTab === 'tab1') return `panel-${state.t1Sub}`;
+                if (state.activeTab === 'tab2') return 'panel-t2';
+                if (state.activeTab === 'tab3') return 'panel-t3';
+                if (state.activeTab === 'tab4') return 'panel-t4';
+                return null;
+            }
+
+            function bindAllEvents() {
+                // Chuyển 5 thẻ
+                document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+
+                // Sáng / Tối
+                document.getElementById('btnThemeToggle').addEventListener('click', () => applyTheme(!state.isLight));
+                document.querySelectorAll('[data-dock-theme]').forEach(b => b.addEventListener('click', () => applyTheme(!state.isLight)));
+
+                // Toàn màn hình ứng dụng & từng khung
+                document.getElementById('btnAppFullscreen').addEventListener('click', async () => {
+                    if (!document.fullscreenElement) {
+                        try { await document.documentElement.requestFullscreen(); } catch (_) {}
+                    } else {
+                        try { await document.exitFullscreen(); } catch (_) {}
+                    }
+                });
+                document.querySelectorAll('[data-fs-target]').forEach(b => {
+                    b.addEventListener('click', () => togglePanelFullscreen(document.getElementById(b.dataset.fsTarget)));
+                });
+                document.querySelectorAll('[data-dock-exit]').forEach(b => b.addEventListener('click', exitAnyFullscreen));
+                document.querySelectorAll('[data-toggle-dock]').forEach(b => {
+                    b.addEventListener('click', () => {
+                        const d = document.getElementById(b.dataset.toggleDock);
+                        if (d) d.classList.toggle('collapsed');
+                    });
+                });
+                document.addEventListener('fullscreenchange', updateFullscreenUI);
+
+                // --- THẺ 1A & 1B ---
+                document.querySelectorAll('[data-t1-sub]').forEach(b => b.addEventListener('click', () => switchT1Sub(b.dataset.t1Sub)));
+
+                document.getElementById('btn1aDropAll').addEventListener('click', trigger1ADropAll);
+                document.getElementById('dock1aDropAll').addEventListener('click', trigger1ADropAll);
+                document.getElementById('btn1aReset').addEventListener('click', reset1A);
+                document.getElementById('dock1aReset').addEventListener('click', reset1A);
+
+                const toggleSun1A = () => {
+                    state.sunlight1a = !state.sunlight1a;
+                    update1AUI();
+                };
+                document.getElementById('btn1aSunlight').addEventListener('click', toggleSun1A);
+                document.getElementById('dock1aSun').addEventListener('click', toggleSun1A);
+
+                const toggleLoupe1A = (val) => {
+                    state.showLoupe1a = val;
+                    document.getElementById('chk1aLoupe').checked = val;
+                    update1AUI();
+                };
+                document.getElementById('chk1aLoupe').addEventListener('change', e => toggleLoupe1A(e.target.checked));
+                document.getElementById('dock1aLoupeBtn').addEventListener('click', () => toggleLoupe1A(!state.showLoupe1a));
+                document.getElementById('chk1aBoard').addEventListener('change', e => { state.showContrastBoard = e.target.checked; });
+
+                // Bấm trực tiếp lên từng ống nghiệm trên Canvas 1A
+                const c1a = document.getElementById('canvas1a');
+                c1a.addEventListener('click', e => {
+                    const rect = c1a.getBoundingClientRect();
+                    const nx = (e.clientX - rect.left) / rect.width;
+                    let bestIdx = 0, bestD = Infinity;
+                    for (let i = 0; i < 4; i++) {
+                        const d = Math.abs(nx - (0.17 + i * 0.22));
+                        if (d < bestD) { bestD = d; bestIdx = i; }
+                    }
+                    if (bestD < 0.12) trigger1ADrop(bestIdx);
+                });
+
+                // 1B
+                const dropAll1B = () => [0, 1, 2, 3].forEach(i => trigger1BDrop(i));
+                document.getElementById('btn1bDropAll').addEventListener('click', dropAll1B);
+                document.getElementById('dock1bDropAll').addEventListener('click', dropAll1B);
+                const toggleSun1B = () => {
+                    state.sunlight1b = !state.sunlight1b;
+                    const b = document.getElementById('btn1bSun');
+                    b.classList.toggle('sun-on', state.sunlight1b);
+                    b.textContent = state.sunlight1b ? '☀️ Đang chiếu ánh sáng (Tắt)' : '☀️ Chiếu ánh sáng kiểm chứng';
+                };
+                document.getElementById('btn1bSun').addEventListener('click', toggleSun1B);
+                document.getElementById('dock1bSun').addEventListener('click', toggleSun1B);
+                document.getElementById('btn1bNewRound').addEventListener('click', initMysteryRound);
+                document.getElementById('dock1bNew').addEventListener('click', initMysteryRound);
+                document.getElementById('btn1bCheck').addEventListener('click', checkMysteryAnswers);
+                document.getElementById('dock1bCheck').addEventListener('click', checkMysteryAnswers);
+                document.getElementById('chk1bRefStrip').addEventListener('change', e => {
+                    state.showRefStrip1b = e.target.checked;
+                    document.getElementById('loupe1bCard').classList.toggle('visible', state.showRefStrip1b);
+                });
+
+                const c1b = document.getElementById('canvas1b');
+                c1b.addEventListener('click', e => {
+                    const rect = c1b.getBoundingClientRect();
+                    const nx = (e.clientX - rect.left) / rect.width;
+                    let bestIdx = 0, bestD = Infinity;
+                    for (let i = 0; i < 4; i++) {
+                        const d = Math.abs(nx - (0.17 + i * 0.22));
+                        if (d < bestD) { bestD = d; bestIdx = i; }
+                    }
+                    if (bestD < 0.12) trigger1BDrop(bestIdx);
+                });
+
+                // --- THẺ 2 ---
+                document.getElementById('btn2TestAll').addEventListener('click', startAllTubes2);
+                document.getElementById('dock2TestAll').addEventListener('click', startAllTubes2);
+                document.getElementById('btn2Reset').addEventListener('click', resetTab2);
+                document.getElementById('dock2Reset').addEventListener('click', resetTab2);
+
+                document.querySelectorAll('[data-t2-focus]').forEach(b => b.addEventListener('click', () => focusTube2(Number(b.dataset.t2Focus))));
+                document.querySelectorAll('[data-t2-start]').forEach(b => b.addEventListener('click', () => startTube2(Number(b.dataset.t2Start))));
+                document.querySelectorAll('[data-gas-test]').forEach(b => b.addEventListener('click', () => toggleGasTest2(Number(b.dataset.gasTest))));
+
+                const c2 = document.getElementById('canvas2');
+                c2.addEventListener('click', e => {
+                    const rect = c2.getBoundingClientRect();
+                    const nx = (e.clientX - rect.left) / rect.width;
+                    let bestIdx = 0, bestD = Infinity;
+                    for (let i = 0; i < 3; i++) {
+                        const d = Math.abs(nx - (0.20 + i * 0.30));
+                        if (d < bestD) { bestD = d; bestIdx = i; }
+                    }
+                    if (bestD < 0.16) startTube2(bestIdx);
+                });
+
+                // --- THẺ 3 ---
+                const setMaskT3 = (v) => {
+                    state.maskSummary = v;
+                    state.revealedT3 = {};
+                    document.getElementById('chkMaskSummary').checked = v;
+                    renderSummaryTable();
+                };
+                document.getElementById('chkMaskSummary').addEventListener('change', e => setMaskT3(e.target.checked));
+                document.getElementById('btnRevealAllT3').addEventListener('click', () => setMaskT3(false));
+                document.getElementById('dockRevealT3').addEventListener('click', () => setMaskT3(false));
+                document.getElementById('btnHideAllT3').addEventListener('click', () => setMaskT3(true));
+                document.getElementById('dockHideT3').addEventListener('click', () => setMaskT3(true));
+
+                // --- THẺ 4 ---
+                const resetQuiz = () => { state.quizAnswers = {}; renderQuiz(); };
+                document.getElementById('btnQuizReset').addEventListener('click', resetQuiz);
+                document.getElementById('dockQuizReset').addEventListener('click', resetQuiz);
+
+                // --- THẺ 5 (MỤC LỤC & NÚT MỞ NHANH KỊCH BẢN) ---
+                document.querySelectorAll('[data-scroll-to]').forEach(b => {
+                    b.addEventListener('click', () => {
+                        const el = document.getElementById(b.dataset.scrollTo);
+                        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    });
+                });
+                document.querySelectorAll('[data-launch]').forEach(b => {
+                    b.addEventListener('click', () => {
+                        const act = b.dataset.launch;
+                        if (act === 't1a') {
+                            switchTab('tab1');
+                            switchT1Sub('1a');
+                            trigger1ADropAll();
+                            toggleLoupe1A(true);
+                        } else if (act === 't1b') {
+                            switchTab('tab1');
+                            switchT1Sub('1b');
+                            initMysteryRound();
+                        } else if (act === 't2') {
+                            switchTab('tab2');
+                            startAllTubes2();
+                            focusTube2(2);
+                        } else if (act === 't3') {
+                            switchTab('tab3');
+                            setMaskT3(true);
+                        } else if (act === 't4') {
+                            switchTab('tab4');
+                        }
+                    });
+                });
+
+                // --- PHÍM TẮT TOÀN CỤC (T, F, ESC, SPACE, R, 1–5) ---
+                window.addEventListener('keydown', e => {
+                    const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+                    if (tag === 'input' || tag === 'textarea' || tag === 'select') {
+                        if (e.key !== 'Escape') return;
+                    }
+                    const k = e.key.toLowerCase();
+                    if (k === 't') {
+                        applyTheme(!state.isLight);
+                    } else if (k === 'f') {
+                        const pid = getPrimaryPanelForTab();
+                        if (pid) togglePanelFullscreen(document.getElementById(pid));
+                    } else if (e.key === 'Escape') {
+                        exitAnyFullscreen();
+                    } else if (['1', '2', '3', '4', '5'].includes(e.key)) {
+                        switchTab('tab' + e.key);
+                    } else if (e.code === 'Space') {
+                        if (state.activeTab === 'tab1' && state.t1Sub === '1a') {
+                            e.preventDefault();
+                            trigger1ADropAll();
+                        } else if (state.activeTab === 'tab2') {
+                            e.preventDefault();
+                            startAllTubes2();
+                        }
+                    } else if (k === 'r') {
+                        if (state.activeTab === 'tab1' && state.t1Sub === '1a') reset1A();
+                        else if (state.activeTab === 'tab2') resetTab2();
+                    }
+                });
+
+                if (typeof ResizeObserver !== 'undefined') {
+                    const ro = new ResizeObserver(syncAllCanvases);
+                    document.querySelectorAll('.canvas-stage').forEach(el => ro.observe(el));
+                }
+                window.addEventListener('resize', syncAllCanvases);
+            }
+
+            /* =================================================================
+               9. KHỞI TẠO & VÒNG LẶP ANIMATION 60FPS
+               ================================================================= */
+            window.onload = function () {
+                let savedLight = false;
+                try { savedLight = localStorage.getItem('halide_lab_theme') === 'light'; } catch (_) {}
+
+                bindAllEvents();
+                initMysteryRound();
+                update1AUI();
+                renderSulfurScaleSvg();
+                renderSummaryTable();
+                renderQuiz();
+                applyTheme(savedLight, false);
+                syncAllCanvases();
+
+                let lastTs = performance.now();
+                function loop(now) {
+                    requestAnimationFrame(loop);
+                    const dt = Math.min(0.05, (now - lastTs) / 1000);
+                    lastTs = now;
+                    animTime += dt;
+
+                    if (state.activeTab === 'tab1') {
+                        if (state.t1Sub === '1a') {
+                            drawAgNO3RackCanvas('canvas1a', state.tubes1a, state.dropper1a, state.sunlight1a, state.showContrastBoard, false, state.selectedTube1a, dt);
+                        } else {
+                            drawAgNO3RackCanvas('canvas1b', state.tubes1b, state.dropper1b, state.sunlight1b, true, true, -1, dt);
+                        }
+                    } else if (state.activeTab === 'tab2') {
+                        drawTab2Canvas(dt);
+                    }
+                }
+                requestAnimationFrame(loop);
+            };
+        })();
+    </script>
+</body>
+</html>

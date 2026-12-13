@@ -1,0 +1,3518 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Giải mã Dãy Hydrogen Halide &amp; Hydrohalic Acid (HF – HCl – HBr – HI) – Hóa học 10</title>
+    <style>
+        /* =====================================================================
+           1. HỆ THỐNG BIẾN MÀU CHẾ ĐỘ TỐI (MẶC ĐỊNH) & CHẾ ĐỘ SÁNG (LIGHT MODE)
+           Đồng bộ hoàn toàn giữa giao diện CSS, khung vẽ Canvas 2D và đồ thị SVG
+           ===================================================================== */
+        :root {
+            --bg-body: #090e1c;
+            --bg-header: rgba(11, 17, 33, 0.96);
+            --bg-panel: #111b31;
+            --bg-card: #182542;
+            --bg-card-alt: #0d1527;
+            --bg-hover: #21345c;
+            --border-subtle: #283a61;
+            --border-strong: #415c92;
+
+            --text-primary: #f8fafc;
+            --text-secondary: #cbd5e1;
+            --text-muted: #94a3b8;
+
+            --accent: #38bdf8;
+            --accent-strong: #0284c7;
+            --accent-soft: rgba(56, 189, 248, 0.16);
+
+            --ts-color: #f97316;
+            --ts-soft: rgba(249, 115, 22, 0.16);
+
+            --eb-color: #10b981;
+            --eb-soft: rgba(16, 185, 129, 0.16);
+
+            --len-color: #c084fc;
+            --len-soft: rgba(192, 132, 252, 0.16);
+
+            --gold: #fbbf24;
+            --gold-soft: rgba(251, 191, 36, 0.16);
+
+            --danger: #f43f5e;
+            --danger-soft: rgba(244, 63, 94, 0.16);
+
+            --stage-bg: #0c1425;
+            --water-bg: #0c1930;
+            --dock-bg: rgba(11, 17, 33, 0.95);
+            --shadow-card: 0 10px 28px rgba(0, 0, 0, 0.44);
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+        }
+
+        [data-theme="light"] {
+            --bg-body: #ebf1f8;
+            --bg-header: rgba(255, 255, 255, 0.97);
+            --bg-panel: #ffffff;
+            --bg-card: #f4f8fd;
+            --bg-card-alt: #e9f0f9;
+            --bg-hover: #dce7f6;
+            --border-subtle: #cbd5e1;
+            --border-strong: #94a3b8;
+
+            --text-primary: #0f172a;
+            --text-secondary: #334155;
+            --text-muted: #64748b;
+
+            --accent: #0284c7;
+            --accent-strong: #0369a1;
+            --accent-soft: rgba(2, 132, 199, 0.12);
+
+            --ts-color: #dc2626;
+            --ts-soft: rgba(220, 38, 38, 0.11);
+
+            --eb-color: #059669;
+            --eb-soft: rgba(5, 150, 105, 0.12);
+
+            --len-color: #7e22ce;
+            --len-soft: rgba(126, 34, 206, 0.11);
+
+            --gold: #b45309;
+            --gold-soft: rgba(180, 83, 9, 0.13);
+
+            --danger: #e11d48;
+            --danger-soft: rgba(225, 29, 72, 0.12);
+
+            --stage-bg: #f4f8fd;
+            --water-bg: #eef6ff;
+            --dock-bg: rgba(255, 255, 255, 0.96);
+            --shadow-card: 0 8px 24px rgba(15, 23, 42, 0.08);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html, body {
+            width: 100%;
+            min-height: 100vh;
+            background: var(--bg-body);
+            color: var(--text-primary);
+            font-family: 'Segoe UI', system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
+            line-height: 1.55;
+            overflow-x: hidden;
+            transition: background-color 0.25s ease, color 0.25s ease;
+        }
+
+        /* =====================================================================
+           2. THANH TIÊU ĐỀ TOÀN CỤC (HEADER) & ĐIỀU HƯỚNG 5 THẺ
+           ===================================================================== */
+        .app-header {
+            position: sticky;
+            top: 0;
+            z-index: 80;
+            background: var(--bg-header);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border-subtle);
+            padding: 10px 18px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+        }
+
+        .header-inner {
+            max-width: 1480px;
+            margin: 0 auto;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .brand-logo {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, rgba(249, 115, 22, 0.28), rgba(16, 185, 129, 0.28));
+            border: 1.5px solid var(--accent);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 900;
+            font-size: 0.95rem;
+            color: var(--text-primary);
+            flex-shrink: 0;
+        }
+
+        .brand-title {
+            font-size: clamp(0.95rem, 1.35vw, 1.15rem);
+            font-weight: 800;
+            color: var(--text-primary);
+            line-height: 1.25;
+        }
+
+        .brand-sub {
+            font-size: 0.76rem;
+            color: var(--text-muted);
+        }
+
+        .nav-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .tab-btn {
+            appearance: none;
+            background: var(--bg-card);
+            color: var(--text-secondary);
+            border: 1px solid var(--border-subtle);
+            border-radius: 10px;
+            padding: 8px 12px;
+            font-size: 0.83rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.18s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .tab-btn:hover {
+            border-color: var(--accent);
+            color: var(--text-primary);
+            background: var(--bg-hover);
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(135deg, #0284c7, #059669);
+            border-color: #34d399;
+            color: #ffffff;
+            box-shadow: 0 3px 12px rgba(2, 132, 199, 0.34);
+        }
+
+        .tab-num {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.22);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.74rem;
+            font-weight: 800;
+        }
+
+        .header-tools {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .tool-btn {
+            appearance: none;
+            background: var(--bg-card);
+            color: var(--text-primary);
+            border: 1.5px solid var(--border-strong);
+            border-radius: 999px;
+            padding: 7px 13px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.16s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            white-space: nowrap;
+        }
+
+        .tool-btn:hover {
+            border-color: var(--accent);
+            background: var(--bg-hover);
+            transform: translateY(-1px);
+        }
+
+        /* =====================================================================
+           3. KHUNG CHUNG, PHÓNG TO TOÀN MÀN HÌNH 2 LỚP & FLOATING DOCK
+           ===================================================================== */
+        .main-shell {
+            max-width: 1480px;
+            margin: 0 auto;
+            padding: 15px 18px 36px;
+        }
+
+        .tab-panel {
+            display: none;
+            animation: fadeUp 0.22s ease;
+        }
+
+        .tab-panel.active {
+            display: block;
+        }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .section-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .panel-box {
+            background: var(--bg-panel);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-card);
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .panel-header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 10px 15px;
+            border-bottom: 1px solid var(--border-subtle);
+            background: var(--bg-card);
+            flex-shrink: 0;
+        }
+
+        .panel-heading {
+            font-size: 0.95rem;
+            font-weight: 800;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .fs-btn {
+            appearance: none;
+            background: var(--bg-panel);
+            color: var(--text-primary);
+            border: 1.5px solid var(--border-strong);
+            border-radius: 8px;
+            padding: 6px 11px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.16s ease;
+            white-space: nowrap;
+        }
+
+        .fs-btn:hover {
+            border-color: var(--accent);
+            background: var(--accent-soft);
+            color: var(--accent-strong);
+        }
+
+        :root:not([data-theme="light"]) .fs-btn:hover {
+            color: #e0f2fe;
+        }
+
+        /* Phóng to 2 lớp (Native Fullscreen + CSS Fallback cho iframe) */
+        .panel-box.pseudo-fullscreen,
+        .panel-box:fullscreen {
+            position: fixed !important;
+            inset: 0 !important;
+            z-index: 9999 !important;
+            width: 100vw !important;
+            height: 100vh !important;
+            max-width: none !important;
+            max-height: none !important;
+            border-radius: 0 !important;
+            border: none !important;
+            margin: 0 !important;
+            background: var(--bg-panel) !important;
+            overflow: auto !important;
+        }
+
+        .panel-box.is-fs > .panel-header .fs-btn {
+            background: var(--danger);
+            border-color: var(--danger);
+            color: #ffffff;
+        }
+
+        /* Thanh điều khiển nổi (Floating Dock) */
+        .floating-dock-wrap {
+            display: none;
+            position: fixed;
+            bottom: 12px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 10030;
+            max-width: calc(100vw - 24px);
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .panel-box.is-fs > .floating-dock-wrap {
+            display: flex;
+        }
+
+        .dock-toggle-pill {
+            appearance: none;
+            background: var(--dock-bg);
+            color: var(--text-primary);
+            border: 1px solid var(--border-strong);
+            border-radius: 999px;
+            padding: 4px 13px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+        }
+
+        .floating-dock {
+            background: var(--dock-bg);
+            backdrop-filter: blur(12px);
+            border: 1.5px solid var(--border-strong);
+            border-radius: 14px;
+            padding: 9px 13px;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .floating-dock.collapsed {
+            display: none;
+        }
+
+        /* Nút bấm, Badge & Input */
+        .btn {
+            appearance: none;
+            background: var(--bg-card);
+            color: var(--text-primary);
+            border: 1.5px solid var(--border-strong);
+            border-radius: 9px;
+            padding: 8px 12px;
+            font-size: 0.83rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.16s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .btn:hover:not(:disabled) {
+            border-color: var(--accent);
+            background: var(--bg-hover);
+            transform: translateY(-1px);
+        }
+
+        .btn:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn.active,
+        .btn-primary {
+            background: linear-gradient(135deg, #0284c7, #2563eb);
+            border-color: #38bdf8;
+            color: #ffffff;
+        }
+
+        .btn-amber {
+            background: linear-gradient(135deg, #d97706, #f59e0b);
+            border-color: #fcd34d;
+            color: #0b1120;
+            font-weight: 800;
+        }
+
+        .btn-amber:hover:not(:disabled) {
+            color: #ffffff;
+        }
+
+        .btn-amber.frozen {
+            background: linear-gradient(135deg, #059669, #10b981);
+            border-color: #6ee7b7;
+            color: #ffffff;
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #059669, #10b981);
+            border-color: #34d399;
+            color: #ffffff;
+        }
+
+        .btn-danger-soft {
+            background: var(--danger-soft);
+            border-color: var(--danger);
+            color: var(--danger);
+        }
+
+        .val-badge {
+            background: var(--accent-soft);
+            border: 1px solid var(--accent);
+            color: var(--accent);
+            padding: 3px 10px;
+            border-radius: 999px;
+            font-size: 0.8rem;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+
+        .val-badge.ok {
+            background: var(--eb-soft);
+            border-color: var(--eb-color);
+            color: var(--eb-color);
+        }
+
+        .val-badge.warn {
+            background: var(--ts-soft);
+            border-color: var(--ts-color);
+            color: var(--ts-color);
+        }
+
+        .chk-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            cursor: pointer;
+            user-select: none;
+            background: var(--bg-card);
+            border: 1px solid var(--border-strong);
+            padding: 5px 11px;
+            border-radius: 8px;
+        }
+
+        .chk-label input {
+            accent-color: var(--accent);
+            width: 15px;
+            height: 15px;
+            cursor: pointer;
+        }
+
+        .toolbar-strip {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            background: var(--bg-card-alt);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            padding: 9px 13px;
+        }
+
+        .btn-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            align-items: center;
+        }
+
+        .canvas-stage {
+            position: relative;
+            width: 100%;
+            background: var(--stage-bg);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            overflow: hidden;
+        }
+
+        .canvas-stage canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        /* =====================================================================
+           4. THẺ 1: CẬN CẢNH H–X & BUỒNG PHÂN LI TRONG NƯỚC + BÓNG ĐÈN DẪN ĐIỆN
+           ===================================================================== */
+        .t1-body {
+            padding: 12px 14px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            flex: 1;
+        }
+
+        .t1-split {
+            display: grid;
+            grid-template-columns: 0.94fr 1.16fr;
+            gap: 14px;
+            align-items: stretch;
+        }
+
+        .sub-body {
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            flex: 1;
+        }
+
+        .hx-svg-wrap {
+            background: var(--stage-bg);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            padding: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #hxCloseSvg {
+            width: 100%;
+            height: auto;
+            min-height: 215px;
+            display: block;
+        }
+
+        .metric-bars-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            background: var(--bg-card-alt);
+            border: 1px solid var(--border-subtle);
+            border-radius: 10px;
+            padding: 10px 12px;
+        }
+
+        .mbar-row {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .mbar-head {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.81rem;
+            font-weight: 700;
+        }
+
+        .mbar-track {
+            width: 100%;
+            height: 9px;
+            background: var(--bg-panel);
+            border: 1px solid var(--border-subtle);
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        .mbar-fill {
+            height: 100%;
+            border-radius: 999px;
+            transition: width 0.35s ease;
+        }
+
+        .paradox-box {
+            border-radius: 10px;
+            padding: 11px 13px;
+            font-size: 0.85rem;
+            line-height: 1.56;
+            border-left: 4px solid var(--gold);
+            background: var(--gold-soft);
+            color: var(--text-primary);
+        }
+
+        .paradox-box.strong-acid {
+            border-left-color: var(--eb-color);
+            background: var(--eb-soft);
+        }
+
+        .water-stage {
+            height: 315px;
+            background: var(--water-bg);
+        }
+
+        #panel-t1-dual.is-fs .water-stage {
+            height: 340px;
+        }
+
+        #panel-t1-right.is-fs .water-stage {
+            height: calc(100vh - 340px);
+            min-height: 360px;
+        }
+
+        .dissoc-stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .stat-pill-card {
+            background: var(--bg-card-alt);
+            border: 1px solid var(--border-subtle);
+            border-radius: 9px;
+            padding: 8px 11px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.82rem;
+            font-weight: 700;
+        }
+
+        .bulb-strip {
+            display: grid;
+            grid-template-columns: 112px 1fr;
+            gap: 12px;
+            align-items: center;
+            background: var(--bg-card-alt);
+            border: 1.5px solid var(--border-subtle);
+            border-radius: 11px;
+            padding: 9px 13px;
+        }
+
+        /* =====================================================================
+           5. THẺ 2: ĐỒ THỊ ĐA LỚP (HÌNH 22.1) & 2 QUY LUẬT NGƯỢC CHIỀU
+           ===================================================================== */
+        .t2a-body {
+            padding: 14px 16px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            flex: 1;
+        }
+
+        .t2a-split {
+            display: grid;
+            grid-template-columns: 1.75fr 1fr;
+            gap: 15px;
+            align-items: stretch;
+        }
+
+        .chart-svg-card {
+            background: var(--stage-bg);
+            border: 1px solid var(--border-subtle);
+            border-radius: 12px;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        #multiLayerSvg {
+            width: 100%;
+            height: auto;
+            min-height: 360px;
+            display: block;
+            user-select: none;
+        }
+
+        #panel-t2a.is-fs #multiLayerSvg {
+            max-height: calc(100vh - 240px);
+        }
+
+        .t2-micro-col {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .t2-micro-stage {
+            height: 255px;
+        }
+
+        #panel-t2a.is-fs .t2-micro-stage {
+            height: 310px;
+        }
+
+        .micro-detail-box {
+            background: var(--bg-card-alt);
+            border: 1px solid var(--border-subtle);
+            border-left: 4px solid var(--ts-color);
+            border-radius: 10px;
+            padding: 11px 13px;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            line-height: 1.56;
+            flex: 1;
+        }
+
+        .micro-detail-box strong { color: var(--text-primary); }
+
+        /* Khu vực 2B: Hai quy luật ngược chiều nhóm VIIA */
+        .t2b-body {
+            padding: 15px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .trend-band {
+            border-radius: 12px;
+            padding: 14px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .trend-band.ox-band {
+            background: var(--ts-soft);
+            border: 1.5px solid var(--ts-color);
+        }
+
+        .trend-band.acid-band {
+            background: var(--eb-soft);
+            border: 1.5px solid var(--eb-color);
+        }
+
+        .trend-chain {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .trend-formula-big {
+            font-size: clamp(1.1rem, 1.8vw, 1.48rem);
+            font-weight: 900;
+            letter-spacing: 1px;
+        }
+
+        /* =====================================================================
+           6. THẺ 3: XƯỞNG KHẮC CHỮ LÊN KÍNH THỦY TINH BẰNG HF & BẢO QUẢN
+           ===================================================================== */
+        .t3-body {
+            padding: 13px 15px 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            flex: 1;
+        }
+
+        .t3-split {
+            display: grid;
+            grid-template-columns: 1.55fr 1fr;
+            gap: 15px;
+            align-items: start;
+        }
+
+        /* Tấm đệm nền xanh đá sẫm (#1e293b) LUÔN giữ nguyên ở cả Sáng & Tối! */
+        .etch-stage {
+            height: 395px;
+            background: #1e293b !important;
+            border: 2px solid #475569;
+            border-radius: 13px;
+            touch-action: none;
+            cursor: crosshair;
+        }
+
+        #panel-t3.is-fs .etch-stage {
+            height: calc(100vh - 285px);
+            min-height: 410px;
+        }
+
+        .etch-eq-banner {
+            background: var(--bg-card-alt);
+            border: 1.5px solid var(--border-strong);
+            border-radius: 10px;
+            padding: 9px 14px;
+            text-align: center;
+            font-size: 0.96rem;
+            font-weight: 800;
+            transition: all 0.25s ease;
+        }
+
+        .etch-eq-banner.reacting {
+            border-color: var(--accent);
+            background: var(--accent-soft);
+            box-shadow: 0 0 16px rgba(56, 189, 248, 0.28);
+        }
+
+        .t3-side-col {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .utility-card {
+            background: var(--bg-card-alt);
+            border: 1px solid var(--border-subtle);
+            border-radius: 12px;
+            padding: 12px 13px;
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+        }
+
+        .sio2-micro-stage {
+            height: 175px;
+        }
+
+        .storage-test-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .bottle-card {
+            background: var(--bg-panel);
+            border: 1.5px solid var(--border-subtle);
+            border-radius: 10px;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 7px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .bottle-card:hover {
+            border-color: var(--accent);
+        }
+
+        .bottle-card.danger-active {
+            border-color: var(--danger);
+            background: var(--danger-soft);
+        }
+
+        .bottle-card.safe-active {
+            border-color: var(--eb-color);
+            background: var(--eb-soft);
+        }
+
+        /* =====================================================================
+           7. THẺ 4: KIỂM TRA NHANH 6 CÂU HỎI TƯƠNG TÁC
+           ===================================================================== */
+        .t4-body {
+            padding: 16px 18px 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .quiz-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 13px;
+        }
+
+        .quiz-card {
+            background: var(--bg-card-alt);
+            border: 1.5px solid var(--border-subtle);
+            border-radius: 12px;
+            padding: 15px 16px;
+            transition: border-color 0.2s ease;
+        }
+
+        .quiz-card.ok { border-color: var(--eb-color); }
+        .quiz-card.err { border-color: var(--danger); }
+
+        .quiz-q {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 10px;
+        }
+
+        .q-tag {
+            display: inline-block;
+            background: var(--accent-soft);
+            color: var(--accent);
+            border: 1px solid var(--accent);
+            border-radius: 6px;
+            padding: 1px 8px;
+            font-size: 0.78rem;
+            font-weight: 800;
+            margin-right: 8px;
+        }
+
+        .quiz-opts {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 9px;
+        }
+
+        .quiz-opt-btn {
+            appearance: none;
+            text-align: left;
+            background: var(--bg-panel);
+            color: var(--text-secondary);
+            border: 1.5px solid var(--border-subtle);
+            border-radius: 9px;
+            padding: 10px 13px;
+            font-size: 0.89rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.16s ease;
+        }
+
+        .quiz-opt-btn:hover:not(:disabled) {
+            border-color: var(--accent);
+            color: var(--text-primary);
+            background: var(--bg-hover);
+        }
+
+        .quiz-opt-btn.opt-ok { border-color: var(--eb-color); background: var(--eb-soft); color: var(--text-primary); }
+        .quiz-opt-btn.opt-err { border-color: var(--danger); background: var(--danger-soft); color: var(--text-primary); }
+
+        .quiz-explain {
+            display: none;
+            margin-top: 10px;
+            padding: 10px 13px;
+            border-radius: 9px;
+            font-size: 0.86rem;
+            line-height: 1.56;
+        }
+
+        .quiz-explain.visible { display: block; }
+        .quiz-explain.ok { background: var(--eb-soft); border-left: 4px solid var(--eb-color); color: var(--text-primary); }
+        .quiz-explain.err { background: var(--danger-soft); border-left: 4px solid var(--danger); color: var(--text-primary); }
+
+        .quiz-summary {
+            display: none;
+            padding: 15px;
+            border-radius: 12px;
+            background: var(--eb-soft);
+            border: 1.5px solid var(--eb-color);
+            text-align: center;
+            font-weight: 800;
+        }
+
+        .quiz-summary.visible { display: block; }
+
+        /* =====================================================================
+           8. THẺ 5: HƯỚNG DẪN SỬ DỤNG CHI TIẾT
+           ===================================================================== */
+        .guide-toc {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+            background: var(--bg-panel);
+            border: 1px solid var(--border-subtle);
+            border-radius: 12px;
+            padding: 12px 15px;
+        }
+
+        .toc-btn {
+            appearance: none;
+            background: var(--bg-card);
+            color: var(--text-primary);
+            border: 1px solid var(--border-strong);
+            border-radius: 999px;
+            padding: 6px 13px;
+            font-size: 0.83rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.16s ease;
+        }
+
+        .toc-btn:hover {
+            border-color: var(--accent);
+            background: var(--accent-soft);
+            color: var(--accent);
+        }
+
+        .guide-card {
+            background: var(--bg-panel);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
+            padding: 18px 20px;
+            box-shadow: var(--shadow-card);
+            scroll-margin-top: 84px;
+        }
+
+        .guide-title {
+            font-size: 1.04rem;
+            font-weight: 800;
+            color: var(--accent);
+            margin-bottom: 12px;
+        }
+
+        .guide-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.87rem;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .guide-table th, .guide-table td {
+            border: 1px solid var(--border-subtle);
+            padding: 10px 12px;
+            text-align: left;
+            vertical-align: top;
+        }
+
+        .guide-table th { background: var(--bg-card); color: var(--text-primary); font-weight: 800; }
+        .guide-table td { background: var(--bg-card-alt); color: var(--text-secondary); }
+
+        .scenario-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 12px;
+        }
+
+        .scenario-card {
+            background: var(--bg-card-alt);
+            border: 1px solid var(--border-subtle);
+            border-left: 4px solid var(--accent);
+            border-radius: 11px;
+            padding: 13px 14px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 10px;
+            font-size: 0.86rem;
+            color: var(--text-secondary);
+        }
+
+        .scenario-card h4 { color: var(--text-primary); font-size: 0.92rem; margin-bottom: 4px; }
+
+        .legend-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .legend-card {
+            background: var(--bg-card-alt);
+            border: 1px solid var(--border-subtle);
+            border-radius: 10px;
+            padding: 10px 12px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.84rem;
+        }
+
+        .swatch {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .kbd {
+            display: inline-block;
+            background: var(--bg-card);
+            border: 1.5px solid var(--border-strong);
+            border-radius: 6px;
+            padding: 2px 8px;
+            font-family: Consolas, monospace;
+            font-size: 0.84rem;
+            font-weight: 800;
+            color: var(--accent);
+        }
+
+        /* =====================================================================
+           9. ĐÁP ỨNG ĐA THIẾT BỊ
+           ===================================================================== */
+        @media (max-width: 1100px) {
+            .t1-split,
+            .t2a-split,
+            .t3-split {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 680px) {
+            .main-shell { padding: 10px 10px 28px; }
+            .dissoc-stats-grid,
+            .storage-test-grid { grid-template-columns: 1fr; }
+            .bulb-strip { grid-template-columns: 1fr; justify-items: center; text-align: center; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ===================================================================
+         THANH TIÊU ĐỀ TOÀN CỤC (HEADER)
+         =================================================================== -->
+    <header class="app-header">
+        <div class="header-inner">
+            <div class="brand">
+                <div class="brand-logo" aria-hidden="true">H–X</div>
+                <div>
+                    <h1 class="brand-title">Giải mã Dãy Hydrogen Halide &amp; Hydrohalic Acid (HF – HCl – HBr – HI)</h1>
+                    <p class="brand-sub">Hóa học lớp 10 (Chương trình GDPT 2018) – SGK Kết nối tri thức với cuộc sống (Trang 112–114, Bảng 22.1, Hình 22.1)</p>
+                </div>
+            </div>
+
+            <nav class="nav-tabs" role="tablist" aria-label="Điều hướng 5 thẻ chức năng">
+                <button class="tab-btn active" type="button" role="tab" aria-selected="true" data-tab="tab1">
+                    <span class="tab-num">1</span> Phân li &amp; Tính Acid
+                </button>
+                <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="tab2">
+                    <span class="tab-num">2</span> Đồ thị Đa lớp (H.22.1)
+                </button>
+                <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="tab3">
+                    <span class="tab-num">3</span> Xưởng Khắc Kính HF
+                </button>
+                <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="tab4">
+                    <span class="tab-num">4</span> Kiểm tra (6 câu)
+                </button>
+                <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="tab5">
+                    <span class="tab-num">5</span> Hướng dẫn sử dụng
+                </button>
+            </nav>
+
+            <div class="header-tools">
+                <button id="btnThemeToggle" class="tool-btn" type="button" title="Chuyển chế độ Sáng / Tối (Phím T)">🌙 Tối</button>
+                <button id="btnAppFullscreen" class="tool-btn" type="button" title="Toàn màn hình ứng dụng">⛶ Toàn màn hình</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="main-shell">
+
+        <!-- ===============================================================
+             THẺ 1: KHUNG VI MÔ PHÂN LI TRONG NƯỚC & GIẢI MÃ NGHỊCH LÍ ACID
+             =============================================================== -->
+        <section id="tab1" class="tab-panel active" role="tabpanel">
+            <div id="panel-t1-dual" class="panel-box">
+                <div class="panel-header">
+                    <div class="panel-heading">Cấu tạo phân tử H–X &amp; Khung Vi mô Phân li trong Nước (Giải mã nghịch lí HF &lt; HCl &lt; HBr &lt; HI)</div>
+                    <button class="fs-btn" type="button" data-fs-target="panel-t1-dual">⛶ Phóng to cả 2 khung song song</button>
+                </div>
+
+                <div class="t1-body">
+                    <!-- Thanh chọn nhanh 4 chất -->
+                    <div class="toolbar-strip">
+                        <div class="btn-row" role="group" aria-label="Chọn 4 dung dịch hydrohalic acid">
+                            <strong style="font-size:0.84rem;">Chọn dung dịch HX (0,1 M):</strong>
+                            <button class="btn active" type="button" data-hx="HF">1. HF (Acid yếu)</button>
+                            <button class="btn" type="button" data-hx="HCl">2. HCl (Acid mạnh)</button>
+                            <button class="btn" type="button" data-hx="HBr">3. HBr (Acid mạnh)</button>
+                            <button class="btn" type="button" data-hx="HI">4. HI (Acid mạnh nhất)</button>
+                        </div>
+                        <span id="t1FormulaBadge" class="val-badge warn">HF ⇌ H⁺ + F⁻ (Acid yếu)</span>
+                    </div>
+
+                    <div class="t1-split">
+                        <!-- KHUNG TRÁI: CẬN CẢNH CẤU TẠO H–X & TRẠM ĐO LỰC LIÊN KẾT -->
+                        <div id="panel-t1-left" class="panel-box">
+                            <div class="panel-header">
+                                <div class="panel-heading">Cận cảnh Cấu tạo Tỉ lệ thật H–X &amp; Độ bền Liên kết</div>
+                                <button class="fs-btn" type="button" data-fs-target="panel-t1-left">⛶ Phóng to Cấu tạo H–X</button>
+                            </div>
+
+                            <div class="sub-body">
+                                <div class="hx-svg-wrap">
+                                    <svg id="hxCloseSvg" viewBox="0 0 480 220" role="img" aria-label="Cận cảnh cấu tạo phân tử H-X theo đúng tỉ lệ bán kính"></svg>
+                                </div>
+
+                                <!-- 3 Thanh đo so sánh tức thời -->
+                                <div class="metric-bars-stack">
+                                    <div class="mbar-row">
+                                        <div class="mbar-head">
+                                            <span>1. Hiệu độ âm điện Δχ (Độ phân cực liên kết)</span>
+                                            <span id="mValChi" style="color:var(--ts-color);">1,78 (Rất phân cực)</span>
+                                        </div>
+                                        <div class="mbar-track"><div id="mFillChi" class="mbar-fill" style="width:95%;background:var(--ts-color);"></div></div>
+                                    </div>
+
+                                    <div class="mbar-row">
+                                        <div class="mbar-head">
+                                            <span>2. Độ dài liên kết d(H–X) &amp; Bán kính R(X)</span>
+                                            <span id="mValLen" style="color:var(--len-color);">92 pm (0,92 Å) • R(F) = 64 pm</span>
+                                        </div>
+                                        <div class="mbar-track"><div id="mFillLen" class="mbar-fill" style="width:52%;background:var(--len-color);"></div></div>
+                                    </div>
+
+                                    <div class="mbar-row">
+                                        <div class="mbar-head">
+                                            <span>3. Năng lượng liên kết Eb (Độ bền liên kết H–X)</span>
+                                            <span id="mValEb" style="color:var(--eb-color);">565 kJ/mol (Rất bền)</span>
+                                        </div>
+                                        <div class="mbar-track"><div id="mFillEb" class="mbar-fill" style="width:96%;background:var(--eb-color);"></div></div>
+                                    </div>
+                                </div>
+
+                                <!-- Hộp Giải mã Nghịch lí nổi bật -->
+                                <div id="paradoxBox" class="paradox-box"></div>
+                            </div>
+
+                            <div class="floating-dock-wrap">
+                                <button class="dock-toggle-pill" type="button" data-toggle-dock="dock-t1-left">▼ Ẩn / Hiện thanh điều khiển nổi</button>
+                                <div id="dock-t1-left" class="floating-dock" data-t1-dock></div>
+                            </div>
+                        </div>
+
+                        <!-- KHUNG PHẢI: BUỒNG VI MÔ PHÂN LI TRONG NƯỚC & BÓNG ĐÈN DẪN ĐIỆN -->
+                        <div id="panel-t1-right" class="panel-box">
+                            <div class="panel-header">
+                                <div class="panel-heading">Buồng Vi mô Phân li trong Nước (20 phân tử HX) &amp; Thử Độ dẫn điện</div>
+                                <button class="fs-btn" type="button" data-fs-target="panel-t1-right">⛶ Phóng to Buồng Phân li</button>
+                            </div>
+
+                            <div class="sub-body">
+                                <div class="btn-row" style="justify-content:space-between;">
+                                    <div class="btn-row">
+                                        <label class="chk-label">
+                                            <input type="checkbox" id="chkShowH2O" checked>
+                                            <span>Hiện H₂O nền mờ</span>
+                                        </label>
+                                        <label class="chk-label">
+                                            <input type="checkbox" id="chkShowHBond" checked>
+                                            <span>Hiện liên kết hydrogen (•••)</span>
+                                        </label>
+                                    </div>
+                                    <div class="btn-row">
+                                        <button id="btnCaptureDissoc" class="btn btn-amber" type="button" title="Phím tắt: Space">📸 Chụp khoảnh khắc (Space)</button>
+                                        <button id="btnResetDissoc" class="btn btn-danger-soft" type="button" title="Phím tắt: R">🔄 Thả lại HX (R)</button>
+                                    </div>
+                                </div>
+
+                                <div class="canvas-stage water-stage" id="dissocCanvasBox">
+                                    <canvas id="dissocCanvas"></canvas>
+                                </div>
+
+                                <!-- Bộ đếm phân li & Thanh mức độ dễ cho proton H⁺ -->
+                                <div class="dissoc-stats-grid">
+                                    <div class="stat-pill-card">
+                                        <span>Phân tử HX còn nguyên:</span>
+                                        <span id="cntIntact" style="color:var(--gold);">17 / 20 (85%)</span>
+                                    </div>
+                                    <div class="stat-pill-card">
+                                        <span>Đã phân li thành H⁺ &amp; X⁻:</span>
+                                        <span id="cntDissoc" style="color:var(--ts-color);">3 / 20 (15%)</span>
+                                    </div>
+                                </div>
+
+                                <div class="mbar-row" style="background:var(--bg-card-alt);border:1px solid var(--border-subtle);border-radius:9px;padding:7px 11px;">
+                                    <div class="mbar-head">
+                                        <span>Mức độ dễ cho proton H⁺ (Tính acid: HF &lt; HCl &lt; HBr &lt; HI)</span>
+                                        <span id="acidStrengthLabel" style="color:var(--gold);">Acid yếu</span>
+                                    </div>
+                                    <div class="mbar-track"><div id="acidStrengthFill" class="mbar-fill" style="width:16%;background:linear-gradient(90deg,#f59e0b,#10b981);"></div></div>
+                                </div>
+
+                                <!-- Bóng đèn thử độ dẫn điện 0,1 M -->
+                                <div class="bulb-strip">
+                                    <svg id="bulbSvg" viewBox="0 0 110 100" width="106" height="96" role="img" aria-label="Bóng đèn thử độ dẫn điện dung dịch HX 0,1 M"></svg>
+                                    <div style="font-size:0.83rem;line-height:1.55;">
+                                        <strong id="bulbTitle" style="font-size:0.9rem;">Thử độ dẫn điện dung dịch HF 0,1 M: Đèn sáng yếu (lờ mờ)</strong>
+                                        <div id="bulbDesc" style="color:var(--text-secondary);margin-top:2px;">Dung dịch HF có rất ít ion H⁺ và F⁻ tự do (chỉ ~10–15% phân li) nên dẫn điện kém hơn hẳn HCl, HBr, HI cùng nồng độ.</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="floating-dock-wrap">
+                                <button class="dock-toggle-pill" type="button" data-toggle-dock="dock-t1-right">▼ Ẩn / Hiện thanh điều khiển nổi</button>
+                                <div id="dock-t1-right" class="floating-dock" data-t1-dock></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Floating Dock cho màn hình đôi Thẻ 1 -->
+                <div class="floating-dock-wrap">
+                    <button class="dock-toggle-pill" type="button" data-toggle-dock="dock-t1-dual">▼ Ẩn / Hiện thanh điều khiển nổi</button>
+                    <div id="dock-t1-dual" class="floating-dock" data-t1-dock></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===============================================================
+             THẺ 2: ĐỒ THỊ ĐA LỚP (HÌNH 22.1) & HAI QUY LUẬT NGƯỢC CHIỀU
+             =============================================================== -->
+        <section id="tab2" class="tab-panel" role="tabpanel">
+            <div class="section-stack">
+                <!-- KHU VỰC 2A: ĐỒ THỊ ĐA LỚP & CỬA SỔ VI MÔ LIÊN PHÂN TỬ -->
+                <div id="panel-t2a" class="panel-box">
+                    <div class="panel-header">
+                        <div class="panel-heading">Khu vực 2A – Đồ thị Tương tác Đa lớp (Hình 22.1: t_s, Eb, d(H–X)) &amp; Tương tác Liên phân tử</div>
+                        <button class="fs-btn" type="button" data-fs-target="panel-t2a">⛶ Phóng to toàn màn hình</button>
+                    </div>
+
+                    <div class="t2a-body">
+                        <!-- 4 công tắc bật/tắt lớp đồ thị -->
+                        <div class="toolbar-strip">
+                            <div class="btn-row">
+                                <label class="chk-label" style="border-color:var(--ts-color);">
+                                    <input type="checkbox" id="chkLayerTs" checked>
+                                    <span style="color:var(--ts-color);">Lớp 1: Nhiệt độ sôi t_s (°C)</span>
+                                </label>
+                                <label class="chk-label" style="border-color:var(--eb-color);">
+                                    <input type="checkbox" id="chkLayerEb" checked>
+                                    <span style="color:var(--eb-color);">Lớp 2: Năng lượng liên kết Eb (kJ/mol)</span>
+                                </label>
+                                <label class="chk-label" style="border-color:var(--len-color);">
+                                    <input type="checkbox" id="chkLayerLen">
+                                    <span style="color:var(--len-color);">Lớp 3: Độ dài d(H–X) &amp; Bán kính R(X) (pm)</span>
+                                </label>
+                                <label class="chk-label" style="border-color:var(--gold);">
+                                    <input type="checkbox" id="chkExtrapHF" checked>
+                                    <span style="color:var(--gold);">Đường ngoại suy HF (≈ −110 °C)</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="t2a-split">
+                            <!-- Đồ thị SVG Đa lớp -->
+                            <div class="chart-svg-card">
+                                <svg id="multiLayerSvg" viewBox="0 0 680 395" role="img" aria-label="Đồ thị đa lớp nhiệt độ sôi, năng lượng liên kết và độ dài liên kết dãy HX"></svg>
+                                <div style="font-size:0.79rem;color:var(--text-muted);text-align:center;margin-top:4px;">
+                                    Bấm trực tiếp vào từng điểm chất (HF, HCl, HBr, HI) trên đồ thị để đối sánh hoạt ảnh lực liên phân tử bên phải.
+                                </div>
+                            </div>
+
+                            <!-- Cửa sổ Vi mô Liên phân tử đồng bộ -->
+                            <div class="t2-micro-col">
+                                <div class="btn-row">
+                                    <button class="btn active" type="button" data-t2-mol="HF">HF</button>
+                                    <button class="btn" type="button" data-t2-mol="HCl">HCl</button>
+                                    <button class="btn" type="button" data-t2-mol="HBr">HBr</button>
+                                    <button class="btn" type="button" data-t2-mol="HI">HI</button>
+                                </div>
+                                <div class="canvas-stage t2-micro-stage" id="t2MicroBox">
+                                    <canvas id="t2MicroCanvas"></canvas>
+                                </div>
+                                <div id="t2MicroDetail" class="micro-detail-box"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="floating-dock-wrap">
+                        <button class="dock-toggle-pill" type="button" data-toggle-dock="dock-t2a">▼ Ẩn / Hiện thanh điều khiển nổi</button>
+                        <div id="dock-t2a" class="floating-dock">
+                            <button class="btn" type="button" data-t2-mol="HF">HF</button>
+                            <button class="btn" type="button" data-t2-mol="HCl">HCl</button>
+                            <button class="btn" type="button" data-t2-mol="HBr">HBr</button>
+                            <button class="btn" type="button" data-t2-mol="HI">HI</button>
+                            <label class="chk-label"><input type="checkbox" id="dockLTs" checked><span>t_s</span></label>
+                            <label class="chk-label"><input type="checkbox" id="dockLEb" checked><span>Eb</span></label>
+                            <label class="chk-label"><input type="checkbox" id="dockLLen"><span>d(H–X)</span></label>
+                            <label class="chk-label"><input type="checkbox" id="dockExtrap" checked><span>Ngoại suy</span></label>
+                            <button class="btn" type="button" data-dock-theme>☀️ / 🌙</button>
+                            <button class="btn btn-danger-soft" type="button" data-dock-exit>✕ Thu nhỏ</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- KHU VỰC 2B: BẢNG SO SÁNH HAI QUY LUẬT NGƯỢC CHIỀU NHÓM VIIA -->
+                <div id="panel-t2b" class="panel-box">
+                    <div class="panel-header">
+                        <div class="panel-heading">Khu vực 2B – Phá bẫy Kinh điển: Hai Quy luật Ngược chiều trong Nhóm VIIA</div>
+                        <button class="fs-btn" type="button" data-fs-target="panel-t2b">⛶ Phóng to toàn màn hình</button>
+                    </div>
+
+                    <div class="t2b-body">
+                        <div class="trend-band ox-band">
+                            <div class="trend-chain">
+                                <strong style="color:var(--ts-color);font-size:0.95rem;">1. TÍNH OXI HÓA CỦA ĐƠN CHẤT HALOGEN — GIẢM DẦN ↘</strong>
+                                <span class="trend-formula-big" style="color:var(--ts-color);">F₂ &nbsp;&gt;&nbsp; Cl₂ &nbsp;&gt;&nbsp; Br₂ &nbsp;&gt;&nbsp; I₂</span>
+                            </div>
+                            <div style="font-size:0.86rem;color:var(--text-primary);">
+                                <strong>Nguyên nhân:</strong> Đi từ F đến I, số lớp electron và bán kính nguyên tử tăng dần (64 → 133 pm) ⇒ lực hút của hạt nhân với electron ngoài cùng giảm ⇒ khả năng nhận thêm 1 electron giảm dần.
+                            </div>
+                        </div>
+
+                        <div class="trend-band acid-band">
+                            <div class="trend-chain">
+                                <strong style="color:var(--eb-color);font-size:0.95rem;">2. ĐỘ MẠNH TÍNH ACID CỦA HYDROHALIC ACID — TĂNG DẦN ↗</strong>
+                                <span class="trend-formula-big" style="color:var(--eb-color);">HF &nbsp;&lt;&nbsp; HCl &nbsp;&lt;&nbsp; HBr &nbsp;&lt;&nbsp; HI</span>
+                            </div>
+                            <div style="font-size:0.86rem;color:var(--text-primary);">
+                                <strong>Nguyên nhân:</strong> Đi từ HF đến HI, độ dài liên kết H–X tăng dần (92 → 161 pm), năng lượng liên kết Eb giảm mạnh (565 → 299 kJ/mol) ⇒ liên kết càng dễ đứt, khả năng tách ion H⁺ tăng dần!
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="floating-dock-wrap">
+                        <button class="dock-toggle-pill" type="button" data-toggle-dock="dock-t2b">▼ Ẩn / Hiện thanh điều khiển nổi</button>
+                        <div id="dock-t2b" class="floating-dock">
+                            <button class="btn" type="button" data-dock-theme>☀️ / 🌙 Sáng – Tối</button>
+                            <button class="btn btn-danger-soft" type="button" data-dock-exit>✕ Thu nhỏ (Esc)</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===============================================================
+             THẺ 3: XƯỞNG KHẮC CHỮ LÊN KÍNH THỦY TINH BẰNG HF & BẢO QUẢN
+             =============================================================== -->
+        <section id="tab3" class="tab-panel" role="tabpanel">
+            <div id="panel-t3" class="panel-box">
+                <div class="panel-header">
+                    <div class="panel-heading">Xưởng Khắc Chữ lên Kính Thủy tinh (SiO₂) bằng Dung dịch HF &amp; Quy tắc Bảo quản An toàn</div>
+                    <button class="fs-btn" type="button" data-fs-target="panel-t3">⛶ Phóng to toàn màn hình</button>
+                </div>
+
+                <div class="t3-body">
+                    <!-- Thanh chọn dung dịch chấm bút, cỡ nét & 4 khuôn khắc nhanh -->
+                    <div class="toolbar-strip">
+                        <div class="btn-row" role="group" aria-label="Chọn dung dịch chấm bút">
+                            <strong style="font-size:0.83rem;">Dung dịch chấm bút:</strong>
+                            <button class="btn active" type="button" data-etch-sol="HF">🧪 Dung dịch HF (Lọ nhựa PE – Ăn mòn kính)</button>
+                            <button class="btn" type="button" data-etch-sol="HCl">🧪 Đối chứng: HCl / HBr / HI (Lọ thủy tinh)</button>
+                        </div>
+
+                        <div class="btn-row">
+                            <strong style="font-size:0.81rem;">Cỡ bút:</strong>
+                            <button class="btn" type="button" data-brush="small">Nhỏ</button>
+                            <button class="btn active" type="button" data-brush="medium">Vừa</button>
+                            <button class="btn" type="button" data-brush="large">Lớn</button>
+                            <button id="btnClearGlass" class="btn btn-danger-soft" type="button" title="Phím tắt: R">🧹 Thay kính mới (R)</button>
+                        </div>
+                    </div>
+
+                    <div class="btn-row">
+                        <strong style="font-size:0.82rem;">Khuôn khắc tự động nhanh (GV):</strong>
+                        <button class="btn btn-primary" type="button" data-stencil="HF">✒ Khắc chữ “HF”</button>
+                        <button class="btn btn-primary" type="button" data-stencil="HOA10">✒ Khắc chữ “HÓA 10”</button>
+                        <button class="btn btn-primary" type="button" data-stencil="SiO2">✒ Khắc “SiO₂”</button>
+                        <button class="btn btn-amber" type="button" data-stencil="STAR">★ Khắc hình Ngôi sao</button>
+                        <span style="font-size:0.79rem;color:var(--text-muted);margin-left:4px;">(Hoặc nhấn giữ chuột / ngón tay tự vẽ trực tiếp lên tấm kính!)</span>
+                    </div>
+
+                    <div class="t3-split">
+                        <!-- Sân khấu Tấm kính thủy tinh tương tác -->
+                        <div style="display:flex;flex-direction:column;gap:10px;">
+                            <div class="canvas-stage etch-stage" id="etchCanvasBox">
+                                <canvas id="etchCanvas"></canvas>
+                            </div>
+                            <div id="etchEqBanner" class="etch-eq-banner">
+                                Phản ứng ăn mòn thủy tinh: <code>SiO₂(s) + 4HF(aq) → SiF₄(g)↑ + 2H₂O(l)</code>
+                            </div>
+                        </div>
+
+                        <!-- Cột phải: Ống kính vi mô SiO₂ & Thử nghiệm Bảo quản An toàn -->
+                        <div class="t3-side-col">
+                            <!-- Tiện ích 1: Ống kính vi mô bề mặt kính SiO₂ -->
+                            <div class="utility-card">
+                                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                                    <strong style="font-size:0.88rem;">🔍 Ống kính Vi mô bề mặt kính SiO₂</strong>
+                                    <label class="chk-label" style="padding:3px 9px;font-size:0.77rem;">
+                                        <input type="checkbox" id="chkSio2Micro" checked>
+                                        <span>Bật mô phỏng</span>
+                                    </label>
+                                </div>
+                                <div class="canvas-stage sio2-micro-stage" id="sio2MicroBox">
+                                    <canvas id="sio2MicroCanvas"></canvas>
+                                </div>
+                                <div id="sio2MicroNote" style="font-size:0.8rem;color:var(--text-secondary);">
+                                    Các phân tử HF tấn công mạng tinh thể <code>–Si–O–Si–</code> của thủy tinh, bứt nguyên tử Si tạo khí <strong>SiF₄↑</strong> bay lên và nước <strong>H₂O</strong>.
+                                </div>
+                            </div>
+
+                            <!-- Tiện ích 2: Thử nghiệm Bảo quản An toàn -->
+                            <div class="utility-card">
+                                <strong style="font-size:0.88rem;">🛡️ Thử nghiệm Bảo quản Dung dịch HF An toàn</strong>
+                                <div class="storage-test-grid">
+                                    <div id="cardBottleGlass" class="bottle-card" role="button" tabindex="0">
+                                        <svg id="svgBottleGlass" viewBox="0 0 110 105" width="94" height="90"></svg>
+                                        <strong style="font-size:0.83rem;">Thử rót vào Lọ Thủy tinh</strong>
+                                    </div>
+                                    <div id="cardBottlePE" class="bottle-card safe-active" role="button" tabindex="0">
+                                        <svg id="svgBottlePE" viewBox="0 0 110 105" width="94" height="90"></svg>
+                                        <strong style="font-size:0.83rem;">Rót vào Lọ Nhựa PE / PP</strong>
+                                    </div>
+                                </div>
+                                <div id="storageResultBox" style="font-size:0.82rem;line-height:1.5;padding:8px 10px;border-radius:8px;background:var(--eb-soft);border-left:3px solid var(--eb-color);">
+                                    <strong>✓ An toàn tuyệt đối (Lọ nhựa PE / PP):</strong> Nhựa polyethylene / polypropylene trơ với dung dịch HF, không bị ăn mòn → vật liệu chuẩn để đựng HF trong phòng thí nghiệm!
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Floating Dock Thẻ 3 -->
+                <div class="floating-dock-wrap">
+                    <button class="dock-toggle-pill" type="button" data-toggle-dock="dock-t3">▼ Ẩn / Hiện thanh điều khiển nổi</button>
+                    <div id="dock-t3" class="floating-dock">
+                        <button class="btn active" type="button" data-etch-sol="HF">🧪 HF</button>
+                        <button class="btn" type="button" data-etch-sol="HCl">🧪 HCl (Đối chứng)</button>
+                        <button class="btn btn-primary" type="button" data-stencil="HF">“HF”</button>
+                        <button class="btn btn-primary" type="button" data-stencil="HOA10">“HÓA 10”</button>
+                        <button class="btn btn-amber" type="button" data-stencil="STAR">★</button>
+                        <button id="dockBtnClearGlass" class="btn btn-danger-soft" type="button">🧹 Kính mới (R)</button>
+                        <button class="btn" type="button" data-dock-theme>☀️ / 🌙</button>
+                        <button class="btn btn-danger-soft" type="button" data-dock-exit>✕ Thu nhỏ</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===============================================================
+             THẺ 4: KIỂM TRA NHANH HIỂU BÀI (6 CÂU TRẮC NGHIỆM)
+             =============================================================== -->
+        <section id="tab4" class="tab-panel" role="tabpanel">
+            <div id="panel-t4" class="panel-box">
+                <div class="panel-header">
+                    <div class="panel-heading">Kiểm tra nhanh Hiểu bài – Hydrogen Halide &amp; Hydrohalic Acid (6 câu hỏi)</div>
+                    <button class="fs-btn" type="button" data-fs-target="panel-t4">⛶ Phóng to toàn màn hình</button>
+                </div>
+
+                <div class="t4-body">
+                    <div class="toolbar-strip">
+                        <div><strong>Chọn trực tiếp đáp án đúng nhất cho từng câu hỏi</strong> để xem chấm điểm tự động và lời giải thích chi tiết.</div>
+                        <div class="btn-row">
+                            <span id="quizProgBadge" class="val-badge">Đã làm: 0 / 6</span>
+                            <span id="quizScoreBadge" class="val-badge ok">Điểm: 0 / 6</span>
+                            <button id="btnQuizReset" class="btn btn-danger-soft" type="button">Làm lại</button>
+                        </div>
+                    </div>
+
+                    <div id="quizGrid" class="quiz-grid"></div>
+                    <div id="quizSummaryBox" class="quiz-summary"></div>
+                </div>
+
+                <div class="floating-dock-wrap">
+                    <button class="dock-toggle-pill" type="button" data-toggle-dock="dock-t4">▼ Ẩn / Hiện thanh điều khiển nổi</button>
+                    <div id="dock-t4" class="floating-dock">
+                        <span id="dockQuizScore" class="val-badge ok">Điểm: 0 / 6</span>
+                        <button id="dockQuizReset" class="btn btn-danger-soft" type="button">Làm lại 6 câu</button>
+                        <button class="btn" type="button" data-dock-theme>☀️ / 🌙</button>
+                        <button class="btn btn-danger-soft" type="button" data-dock-exit>✕ Thu nhỏ</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===============================================================
+             THẺ 5: HƯỚNG DẪN SỬ DỤNG CHI TIẾT (GIÁO VIÊN & HỌC SINH)
+             =============================================================== -->
+        <section id="tab5" class="tab-panel" role="tabpanel">
+            <div class="section-stack">
+                <div class="guide-toc" aria-label="Mục lục hướng dẫn sử dụng">
+                    <strong style="font-size:0.86rem;">Mục lục nhanh:</strong>
+                    <button class="toc-btn" type="button" data-scroll-to="g1">1. Tổng quan 4 khu vực học tập</button>
+                    <button class="toc-btn" type="button" data-scroll-to="g2">2. Kịch bản giảng dạy 6–8 phút (GV)</button>
+                    <button class="toc-btn" type="button" data-scroll-to="g3">3. Thao tác &amp; Quy ước mã màu (HS)</button>
+                    <button class="toc-btn" type="button" data-scroll-to="g4">4. Bảng phím tắt &amp; Sáng / Tối</button>
+                </div>
+
+                <!-- Mục 1 -->
+                <section id="g1" class="guide-card">
+                    <h2 class="guide-title">1. Tổng quan 4 khu vực học tập (SGK Hóa học 10 – Trang 112–114, Bảng 22.1, Hình 22.1)</h2>
+                    <div style="overflow-x:auto;">
+                        <table class="guide-table">
+                            <thead>
+                                <tr>
+                                    <th style="width:22%;">Thẻ chức năng</th>
+                                    <th style="width:45%;">Mục tiêu sư phạm trọng tâm</th>
+                                    <th style="width:33%;">Liên hệ SGK Kết nối tri thức</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>Thẻ 1: Phân li &amp; Tính Acid</strong></td>
+                                    <td>Đối chiếu cấu tạo tỉ lệ thật H–X (92 → 161 pm; Eb 565 → 299 kJ/mol) với cơ chế phân li trong nước (HF yếu ~10–15%, đèn sáng mờ; HCl/HBr/HI 100%, đèn sáng rực).</td>
+                                    <td>Bảng 22.1 (Trang 112) &amp; Mục II (Tính acid của dãy hydrohalic acid, Trang 113).</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Thẻ 2: Đồ thị Đa lớp</strong></td>
+                                    <td>Phân tích Hình 22.1 (bước nhảy +130 °C của HF do liên kết hydrogen và đà tăng HCl → HI do van der Waals), đối chiếu nghịch biến Eb – d(H–X) và bảng 2 quy luật ngược chiều nhóm VIIA.</td>
+                                    <td>Hình 22.1 (Nhiệt độ sôi dãy HX, Trang 112) &amp; So sánh quy luật nhóm VIIA.</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Thẻ 3: Xưởng Khắc Kính HF</strong></td>
+                                    <td>Trực tiếp trải nghiệm phản ứng đặc trưng SiO₂ + 4HF → SiF₄↑ + 2H₂O, đối chứng HCl không ăn mòn kính và kiểm chứng an toàn bảo quản HF trong lọ nhựa PE/PP.</td>
+                                    <td>Tính chất riêng của hydrofluoric acid và ứng dụng khắc thủy tinh (Trang 113–114).</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Thẻ 4: Kiểm tra nhanh</strong></td>
+                                    <td>Củng cố toàn bộ kiến thức trọng tâm qua 6 câu hỏi trắc nghiệm chấm điểm và giải thích chi tiết ngay tại lớp.</td>
+                                    <td>Câu hỏi luyện tập và vận dụng cuối bài Hydrogen halide.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- Mục 2 -->
+                <section id="g2" class="guide-card">
+                    <h2 class="guide-title">2. Kịch bản giảng dạy gợi ý cho Giáo viên trên lớp (6–8 phút)</h2>
+                    <div class="scenario-grid">
+                        <div class="scenario-card">
+                            <div>
+                                <h4>Bước 1 (2 phút – Thẻ 2: Đồ thị Nhiệt độ sôi Hình 22.1)</h4>
+                                Mở Thẻ 2, tắt tạm Lớp Eb để tập trung vào <strong>Nhiệt độ sôi &amp; Đường ngoại suy −110 °C</strong>; bấm lần lượt <strong>HF</strong> (hiện chuỗi liên kết hydrogen <code>•••H–F•••</code>) rồi <strong>HCl → HI</strong> (tương tác van der Waals) để học sinh giải thích hình chữ V lệch.
+                            </div>
+                            <button class="btn btn-primary" type="button" data-launch="t2_ts_only">▶ Mở ngay: Đồ thị Nhiệt độ sôi (Hình 22.1)</button>
+                        </div>
+
+                        <div class="scenario-card" style="border-left-color:var(--eb-color);">
+                            <div>
+                                <h4>Bước 2 (2 phút – Thẻ 1: Giải mã Nghịch lí Acid)</h4>
+                                Mở Thẻ 1, đối sánh <strong>HF</strong> (đèn sáng yếu, phân li ~10–15%, Eb = 565 kJ/mol) với <strong>HI</strong> (đèn sáng chói, phân li 100%, Eb = 299 kJ/mol); nhấn <span class="kbd">Space</span> chụp khoảnh khắc để học sinh đếm trực tiếp ion H⁺ tự do.
+                            </div>
+                            <button class="btn btn-success" type="button" data-launch="t1_hf">▶ Mở ngay: Buồng phân li HF vs HI</button>
+                        </div>
+
+                        <div class="scenario-card" style="border-left-color:var(--ts-color);">
+                            <div>
+                                <h4>Bước 3 (2 phút – Thẻ 3: Khắc kính bằng HF &amp; Bảo quản)</h4>
+                                Mở Thẻ 3, mời học sinh dùng chuột hoặc ngón tay trực tiếp viết chữ lên tấm kính bằng bút chấm <strong>HF</strong> (hoặc bấm khuôn <em>“HÓA 10”</em>), sau đó thử chuyển sang <strong>HCl</strong> đối chứng và thử rót HF vào <strong>Lọ Thủy tinh</strong> để thấy cảnh báo nứt vỡ.
+                            </div>
+                            <button class="btn btn-amber" type="button" data-launch="t3_etch">▶ Mở ngay: Xưởng Khắc Kính HF</button>
+                        </div>
+
+                        <div class="scenario-card" style="border-left-color:var(--len-color);">
+                            <div>
+                                <h4>Bước 4 (1–2 phút – Thẻ 4): Chốt kiến thức với 6 câu hỏi</h4>
+                                Phóng to toàn màn hình 6 câu hỏi kiểm tra nhanh ở Thẻ 4 để tổ chức hỏi đáp nhanh cả lớp và đối chiếu lời giải chuẩn.
+                            </div>
+                            <button class="btn btn-primary" type="button" data-launch="t4_quiz">▶ Mở ngay: 6 câu hỏi kiểm tra nhanh</button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Mục 3 -->
+                <section id="g3" class="guide-card">
+                    <h2 class="guide-title">3. Hướng dẫn thao tác &amp; Quy ước mã màu cho Học sinh</h2>
+                    <p style="font-size:0.87rem;color:var(--text-secondary);margin-bottom:8px;">
+                        • <strong>Vẽ khắc kính trên máy tính hoặc màn hình cảm ứng (Thẻ 3):</strong> Chọn dung dịch <strong>HF</strong>, chọn cỡ bút rồi nhấn giữ chuột/ngón tay viết trực tiếp lên tấm kính. Có thể nhấn <span class="kbd">Space</span> để khắc nhanh khuôn mẫu hoặc <span class="kbd">R</span> để thay tấm kính mới.<br>
+                        • <strong>Ghi nhớ quy luật kép:</strong> Đơn chất halogen đi xuống nhóm VIIA <strong>tính oxi hóa giảm</strong> (<code>F₂ &gt; Cl₂ &gt; Br₂ &gt; I₂</code>), ngược lại dung dịch hydrohalic acid <strong>tính acid tăng</strong> (<code>HF &lt; HCl &lt; HBr &lt; HI</code>).
+                    </p>
+                    <div class="legend-grid">
+                        <div class="legend-card">
+                            <span class="swatch" style="background:var(--ts-color);"></span>
+                            <div><strong>Màu đỏ cam</strong><br><span style="color:var(--text-muted);font-size:0.79rem;">Ion H⁺ tự do trong nước • Đường nhiệt độ sôi t_s (°C).</span></div>
+                        </div>
+                        <div class="legend-card">
+                            <span class="swatch" style="background:var(--eb-color);"></span>
+                            <div><strong>Màu xanh ngọc</strong><br><span style="color:var(--text-muted);font-size:0.79rem;">Đường năng lượng liên kết Eb • Trạng thái bảo quản an toàn PE.</span></div>
+                        </div>
+                        <div class="legend-card">
+                            <span class="swatch" style="background:var(--len-color);"></span>
+                            <div><strong>Màu tím sáng</strong><br><span style="color:var(--text-muted);font-size:0.79rem;">Độ dài liên kết d(H–X) &amp; bán kính nguyên tử X (pm).</span></div>
+                        </div>
+                        <div class="legend-card">
+                            <span class="swatch" style="background:#cbd5e1;border:2px dashed #38bdf8;"></span>
+                            <div><strong>Chuỗi dấu chấm •••</strong><br><span style="color:var(--text-muted);font-size:0.79rem;">Liên kết hydrogen liên phân tử giữa các phân tử HF.</span></div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Mục 4 -->
+                <section id="g4" class="guide-card">
+                    <h2 class="guide-title">4. Bảng phím tắt điều khiển nhanh &amp; Khuyến nghị chọn Chế độ Sáng / Tối</h2>
+                    <div style="overflow-x:auto;">
+                        <table class="guide-table">
+                            <thead>
+                                <tr>
+                                    <th style="width:18%;">Phím tắt</th>
+                                    <th style="width:32%;">Chức năng</th>
+                                    <th style="width:50%;">Khuyến nghị thực tế khi giảng dạy</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><span class="kbd">T</span></td>
+                                    <td>Chuyển đổi <strong>Sáng / Tối</strong></td>
+                                    <td>Chọn <strong>Chế độ Sáng (☀️)</strong> khi bật đèn lớp học hoặc dùng bảng tương tác; chọn <strong>Chế độ Tối (🌙)</strong> khi tắt đèn phòng chiếu máy chiếu. Tấm đệm xanh đá sẫm sau kính ở Thẻ 3 luôn giúp nét khắc nổi bật ở cả hai chế độ.</td>
+                                </tr>
+                                <tr>
+                                    <td><span class="kbd">F</span></td>
+                                    <td>Phóng to / Thu nhỏ toàn màn hình</td>
+                                    <td>Phóng to khu vực đang xem kèm <strong>Thanh điều khiển nổi</strong> ở mép dưới để giáo viên điều khiển liền mạch.</td>
+                                </tr>
+                                <tr>
+                                    <td><span class="kbd">Esc</span></td>
+                                    <td>Thoát chế độ toàn màn hình</td>
+                                    <td>Trở về giao diện chuẩn an toàn trên mọi trình duyệt và môi trường nhúng.</td>
+                                </tr>
+                                <tr>
+                                    <td><span class="kbd">Space</span></td>
+                                    <td><strong>Chụp khoảnh khắc phân li</strong> (Thẻ 1) / <strong>Khắc nhanh khuôn “HF”</strong> (Thẻ 3)</td>
+                                    <td>Rất tiện cho giáo viên đóng băng đếm hạt H⁺ tự do hoặc biểu diễn nhanh phản ứng ăn mòn kính.</td>
+                                </tr>
+                                <tr>
+                                    <td><span class="kbd">R</span></td>
+                                    <td>Thả lại HX vào nước (Thẻ 1) / Thay tấm kính mới (Thẻ 3)</td>
+                                    <td>Làm mới tức thì trạng thái thí nghiệm đang biểu diễn.</td>
+                                </tr>
+                                <tr>
+                                    <td><span class="kbd">1</span> – <span class="kbd">5</span></td>
+                                    <td>Chuyển nhanh 5 Thẻ chức năng</td>
+                                    <td>Di chuyển liền mạch: Phân li (1) → Đồ thị đa lớp (2) → Khắc kính HF (3) → Kiểm tra (4) → Hướng dẫn (5).</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        (function () {
+            'use strict';
+
+            /* =================================================================
+               1. BẢNG DỮ LIỆU KHÓA CỨNG CHUẨN BẢNG 22.1 & HÌNH 22.1 (SGK HÓA 10)
+               ================================================================= */
+            const HX_DATA = {
+                HF: {
+                    key: 'HF', symX: 'F', ionX: 'F⁻', name: 'Hydrogen fluoride', acidName: 'Hydrofluoric acid',
+                    M: 20, rX: 64, dHX: 92, dAng: '0,92 Å', Eb: 565, dChi: 1.78, chiX: 3.98,
+                    ts: 19.5, tsText: '+19,5 °C',
+                    isWeak: true, strengthLabel: 'Acid yếu (~10–15% phân li)', strengthPct: 16,
+                    eq: 'HF ⇌ H⁺ + F⁻',
+                    colorXDark: '#a3e635', colorXLight: '#65a30d',
+                    bondColor: '#ef4444', bondThick: 14,
+                    paradox: '<strong>Giải mã nghịch lí HF:</strong> Dù liên kết H–F phân cực mạnh nhất (Δχ = 3,98 − 2,20 = 1,78), nhưng bán kính nguyên tử F rất nhỏ (64 pm) làm độ dài H–F cực ngắn (92 pm) và năng lượng liên kết siêu bền (<strong>Eb = 565 kJ/mol</strong>), cộng thêm mạng lưới liên kết hydrogen <code>•••H–F•••</code> giữ chặt → rất khó tách H⁺ ⇒ <strong>HF là acid yếu!</strong>',
+                    interNote: '<strong>HF (t_s = +19,5 °C cao bất thường):</strong> Do nguyên tử F có độ âm điện lớn nhất (3,98) và kích thước nhỏ nên các phân tử HF liên kết chặt với nhau thành chuỗi ziczac bằng <strong>liên kết hydrogen liên phân tử</strong> (<code>•••H(δ⁺)–F(δ⁻)•••</code>), đẩy nhiệt độ sôi tăng vọt khoảng <strong>+130 °C</strong> so với đường ngoại suy (≈ −110 °C)!'
+                },
+                HCl: {
+                    key: 'HCl', symX: 'Cl', ionX: 'Cl⁻', name: 'Hydrogen chloride', acidName: 'Hydrochloric acid',
+                    M: 36.5, rX: 99, dHX: 127, dAng: '1,27 Å', Eb: 431, dChi: 0.96, chiX: 3.16,
+                    ts: -85.1, tsText: '−85,1 °C',
+                    isWeak: false, strengthLabel: 'Acid mạnh (Phân li 100%)', strengthPct: 78,
+                    eq: 'HCl → H⁺ + Cl⁻',
+                    colorXDark: '#22c55e', colorXLight: '#16a34a',
+                    bondColor: '#f59e0b', bondThick: 10.5,
+                    paradox: '<strong>Tại sao HCl là acid mạnh?</strong> Bán kính Cl (99 pm) lớn hơn F khá nhiều làm độ dài liên kết H–Cl tăng lên <strong>127 pm</strong> và năng lượng liên kết giảm mạnh xuống <strong>431 kJ/mol</strong> (không có liên kết hydrogen giữ chặt giữa các phân tử) → phân tử nước dễ dàng kéo tách hoàn toàn 100% thành H⁺ và Cl⁻.',
+                    interNote: '<strong>HCl (t_s = −85,1 °C, thấp nhất dãy):</strong> Giữa các phân tử HCl không có liên kết hydrogen, chỉ có tương tác van der Waals tương đối yếu do phân tử khối nhỏ (M = 36,5) → dễ bay hơi ở nhiệt độ âm sâu.'
+                },
+                HBr: {
+                    key: 'HBr', symX: 'Br', ionX: 'Br⁻', name: 'Hydrogen bromide', acidName: 'Hydrobromic acid',
+                    M: 81, rX: 114, dHX: 141, dAng: '1,41 Å', Eb: 366, dChi: 0.76, chiX: 2.96,
+                    ts: -66.7, tsText: '−66,7 °C',
+                    isWeak: false, strengthLabel: 'Acid mạnh (Mạnh hơn HCl)', strengthPct: 90,
+                    eq: 'HBr → H⁺ + Br⁻',
+                    colorXDark: '#fb923c', colorXLight: '#ea580c',
+                    bondColor: '#38bdf8', bondThick: 8,
+                    paradox: '<strong>HBr có tính acid mạnh hơn HCl:</strong> Bán kính Br tăng lên <strong>114 pm</strong> khiến liên kết H–Br tiếp tục kéo dài tới <strong>141 pm</strong> và yếu đi rõ rệt (<strong>Eb = 366 kJ/mol</strong>) → phân li 100% trong nước nhanh và dễ tách proton H⁺ hơn cả HCl.',
+                    interNote: '<strong>HBr (t_s = −66,7 °C):</strong> Không có liên kết hydrogen, nhưng phân tử khối (M = 81) và số electron lớn hơn HCl làm tương tác van der Waals mạnh hơn → nhiệt độ sôi tăng so với HCl.'
+                },
+                HI: {
+                    key: 'HI', symX: 'I', ionX: 'I⁻', name: 'Hydrogen iodide', acidName: 'Hydroiodic acid',
+                    M: 128, rX: 133, dHX: 161, dAng: '1,61 Å', Eb: 299, dChi: 0.46, chiX: 2.66,
+                    ts: -35.4, tsText: '−35,4 °C',
+                    isWeak: false, strengthLabel: 'Acid mạnh nhất trong dãy (100%)', strengthPct: 100,
+                    eq: 'HI → H⁺ + I⁻',
+                    colorXDark: '#a855f7', colorXLight: '#7e22ce',
+                    bondColor: '#10b981', bondThick: 6,
+                    paradox: '<strong>HI là acid mạnh nhất dãy HX:</strong> Dù độ phân cực Δχ nhỏ nhất (0,46), nhưng nguyên tử I có bán kính lớn nhất (<strong>133 pm</strong>) làm liên kết H–I dài nhất (<strong>161 pm</strong>) và kém bền nhất (<strong>Eb = 299 kJ/mol</strong>) → dễ đứt tách proton H⁺ nhất trong cả 4 chất!',
+                    interNote: '<strong>HI (t_s = −35,4 °C):</strong> Có phân tử khối lớn nhất (M = 128) và lớp vỏ nhiều electron nhất trong bộ ba HCl – HBr – HI ⇒ tương tác van der Waals mạnh nhất ⇒ nhiệt độ sôi tiếp tục tăng đều lên −35,4 °C.'
+                }
+            };
+
+            const HX_ORDER = ['HF', 'HCl', 'HBr', 'HI'];
+
+            const QUIZ_QUESTIONS = [
+                {
+                    id: 1,
+                    q: 'Vì sao nhiệt độ sôi của Hydrogen fluoride (HF, +19,5 °C) lại cao bất thường so với Hydrogen chloride (HCl, −85,1 °C)?',
+                    opts: [
+                        'Vì phân tử khối của HF lớn hơn phân tử khối của HCl.',
+                        'Vì giữa các phân tử HF hình thành mạng lưới liên kết hydrogen liên phân tử bền chặt (•••H–F•••H–F•••).',
+                        'Vì HF là hợp chất ion có mạng tinh thể rất bền vững.',
+                        'Vì liên kết cộng hóa trị H–F yếu nên dễ sôi.'
+                    ],
+                    ans: 1,
+                    exp: 'Nguyên tử F có độ âm điện lớn nhất (3,98) và bán kính nhỏ giúp các phân tử HF tạo liên kết hydrogen liên phân tử bền chặt, làm nhiệt độ sôi nhảy vọt thêm ≈ +130 °C so với giá trị ngoại suy (−110 °C).'
+                },
+                {
+                    id: 2,
+                    q: 'Nguyên nhân chính khiến nhiệt độ sôi tăng dần từ HCl (−85,1 °C) → HBr (−66,7 °C) → HI (−35,4 °C) là gì?',
+                    opts: [
+                        'Liên kết hydrogen tăng dần từ HCl đến HI.',
+                        'Độ phân cực liên kết tăng dần từ HCl đến HI.',
+                        'Khối lượng phân tử (36,5 → 81 → 128) và số electron tăng dần làm tương tác van der Waals tăng mạnh dần.',
+                        'Năng lượng liên kết H–X tăng dần từ HCl đến HI.'
+                    ],
+                    ans: 2,
+                    exp: 'Cả HCl, HBr và HI đều không tạo liên kết hydrogen liên phân tử; nhiệt độ sôi của chúng do tương tác van der Waals quyết định và tăng đều theo chiều tăng khối lượng phân tử và số electron.'
+                },
+                {
+                    id: 3,
+                    q: 'Giải thích nào sau đây ĐÚNG về nghịch lí: Liên kết H–F phân cực mạnh nhất (Δχ = 1,78) nhưng dung dịch HF lại là acid yếu nhất trong dãy hydrohalic acid?',
+                    opts: [
+                        'Vì nguyên tử F có bán kính rất nhỏ (64 pm) khiến độ dài liên kết H–F rất ngắn (92 pm), năng lượng liên kết cực lớn (Eb = 565 kJ/mol) kèm liên kết hydrogen giữ chặt nên rất khó phân li tách ion H⁺.',
+                        'Vì HF không tan được trong nước.',
+                        'Vì HF là một base mạnh nên trung hòa hết ion H⁺.',
+                        'Vì nguyên tử H trong HF không mang điện tích dương phần δ⁺.'
+                    ],
+                    ans: 0,
+                    exp: 'Độ mạnh của hydrohalic acid phụ thuộc chủ yếu vào độ bền liên kết H–X: từ HF → HI, Eb giảm mạnh từ 565 xuống 299 kJ/mol nên khả năng tách proton H⁺ tăng dần; HF giữ H⁺ quá chặt nên là acid yếu.'
+                },
+                {
+                    id: 4,
+                    q: 'Chọn dãy sắp xếp ĐÚNG đồng thời hai quy luật ngược chiều trong nhóm VIIA (tính oxi hóa đơn chất giảm dần và độ mạnh tính acid dung dịch tăng dần):',
+                    opts: [
+                        'Tính oxi hóa: F₂ < Cl₂ < Br₂ < I₂ và Tính acid: HF < HCl < HBr < HI.',
+                        'Tính oxi hóa: F₂ > Cl₂ > Br₂ > I₂ và Tính acid: HF > HCl > HBr > HI.',
+                        'Tính oxi hóa: F₂ > Cl₂ > Br₂ > I₂ và Tính acid: HF < HCl < HBr < HI.',
+                        'Tính oxi hóa: I₂ > Br₂ > Cl₂ > F₂ và Tính acid: HI < HBr < HCl < HF.'
+                    ],
+                    ans: 2,
+                    exp: 'Trong nhóm VIIA từ trên xuống dưới: tính oxi hóa đơn chất GIẢM DẦN (F₂ > Cl₂ > Br₂ > I₂), ngược lại độ mạnh tính acid của dung dịch hydrohalic acid TĂNG DẦN (HF < HCl < HBr < HI).'
+                },
+                {
+                    id: 5,
+                    q: 'Phương trình hóa học nào sau đây giải thích đúng ứng dụng khắc chữ, khắc hoa văn lên thủy tinh của dung dịch Hydrofluoric acid (HF)?',
+                    opts: [
+                        'SiO₂ + 2HF → SiF₂ + H₂O',
+                        'SiO₂ + 4HF → SiF₄↑ + 2H₂O',
+                        'SiO₂ + 4HCl → SiCl₄ + 2H₂O',
+                        'Si + 4HF → SiF₄↑ + 2H₂↑'
+                    ],
+                    ans: 1,
+                    exp: 'Dung dịch HF hòa tan thành phần chính SiO₂ của thủy tinh theo phương trình chuẩn: SiO₂(s) + 4HF(aq) → SiF₄(g)↑ + 2H₂O(l). Các acid HCl, HBr, HI không có phản ứng này.'
+                },
+                {
+                    id: 6,
+                    q: 'Trong phòng thí nghiệm hóa học, dung dịch Hydrofluoric acid (HF) bắt buộc phải được bảo quản trong bình làm bằng vật liệu nào và vì sao?',
+                    opts: [
+                        'Bình thủy tinh dày màu nâu để tránh ánh sáng.',
+                        'Bình nhựa chất dẻo (polyethylene – PE hoặc polypropylene – PP) vì HF ăn mòn hòa tan SiO₂ trong thủy tinh.',
+                        'Bình bằng kim loại sắt hoặc nhôm nguyên chất.',
+                        'Bình sứ tráng men thủy tinh trắng.'
+                    ],
+                    ans: 1,
+                    exp: 'Vì dung dịch HF ăn mòn và làm rạn vỡ thủy tinh (và men sứ chứa SiO₂), bắt buộc phải bảo quản HF trong bình nhựa chất dẻo trơ như PE hoặc PP.'
+                }
+            ];
+
+            /* =================================================================
+               2. TRẠNG THÁI ỨNG DỤNG & BẢNG MÀU SÁNG / TỐI ĐỒNG BỘ CANVAS & SVG
+               ================================================================= */
+            const state = {
+                activeTab: 'tab1',
+                isLight: false,
+                // Thẻ 1
+                t1Hx: 'HF',
+                showH2O: true,
+                showHBond: true,
+                captured: false,
+                // Thẻ 2
+                layerTs: true,
+                layerEb: true,
+                layerLen: false,
+                showExtrap: true,
+                t2Selected: 'HF',
+                // Thẻ 3
+                etchSol: 'HF',        // 'HF' | 'HCl'
+                brushSize: 'medium',  // 'small' | 'medium' | 'large'
+                showSio2Micro: true,
+                storageChoice: 'PE',  // 'glass' | 'PE'
+                isDrawing: false,
+                lastDrawPt: null,
+                etchReactTimer: 0,
+                // Thẻ 4
+                quizAnswers: {}
+            };
+
+            let animTime = 0;
+
+            function fmtVN(n, d = 1) {
+                const s = Number(n).toFixed(d).replace('.', ',');
+                return n < 0 ? '−' + s.slice(1) : s;
+            }
+
+            function drawRoundRect(ctx, x, y, w, h, r) {
+                const rr = Math.min(r, w / 2, h / 2);
+                ctx.beginPath();
+                ctx.moveTo(x + rr, y);
+                ctx.lineTo(x + w - rr, y);
+                ctx.quadraticCurveTo(x + w, y, x + w, y + rr);
+                ctx.lineTo(x + w, y + h - rr);
+                ctx.quadraticCurveTo(x + w, y + h, x + w - rr, y + h);
+                ctx.lineTo(x + rr, y + h);
+                ctx.quadraticCurveTo(x, y + h, x, y + h - rr);
+                ctx.lineTo(x, y + rr);
+                ctx.quadraticCurveTo(x, y, x + rr, y);
+                ctx.closePath();
+            }
+
+            function getThemePalette() {
+                if (state.isLight) {
+                    return {
+                        stageBg: '#f4f8fd',
+                        waterBg: '#eef6ff',
+                        grid: '#cbd5e1',
+                        axis: '#334155',
+                        textMain: '#0f172a',
+                        textMuted: '#475569',
+                        badgeBg: 'rgba(255, 255, 255, 0.96)',
+                        hAtomFill: '#ffffff',
+                        hAtomStroke: '#1e293b',
+                        hPlusFill: '#ea580c',
+                        hPlusStroke: '#7c2d12',
+                        hBondDot: '#0369a1',
+                        vdwLine: '#b45309',
+                        tsCol: '#dc2626',
+                        ebCol: '#059669',
+                        lenCol: '#7e22ce',
+                        gold: '#b45309',
+                        waterGhost: 'rgba(2, 132, 199, 0.14)',
+                        waterGhostH: 'rgba(51, 65, 85, 0.16)'
+                    };
+                }
+                return {
+                    stageBg: '#0c1425',
+                    waterBg: '#0c1930',
+                    grid: '#233354',
+                    axis: '#94a3b8',
+                    textMain: '#f8fafc',
+                    textMuted: '#94a3b8',
+                    badgeBg: 'rgba(11, 17, 33, 0.94)',
+                    hAtomFill: '#f1f5f9',
+                    hAtomStroke: '#475569',
+                    hPlusFill: '#f97316',
+                    hPlusStroke: '#ffedd5',
+                    hBondDot: '#38bdf8',
+                    vdwLine: '#fbbf24',
+                    tsCol: '#f97316',
+                    ebCol: '#10b981',
+                    lenCol: '#c084fc',
+                    gold: '#fbbf24',
+                    waterGhost: 'rgba(56, 189, 248, 0.12)',
+                    waterGhostH: 'rgba(226, 232, 240, 0.12)'
+                };
+            }
+
+            /* =================================================================
+               3. HẠ TẦNG SÁNG/TỐI, PHÓNG TO 2 LỚP & ĐỒNG BỘ CANVAS DPR
+               ================================================================= */
+            function applyTheme(isLight, save = true) {
+                state.isLight = isLight;
+                if (isLight) document.documentElement.setAttribute('data-theme', 'light');
+                else document.documentElement.removeAttribute('data-theme');
+
+                const btn = document.getElementById('btnThemeToggle');
+                if (btn) btn.textContent = isLight ? '☀️ Sáng' : '🌙 Tối';
+                if (save) {
+                    try { localStorage.setItem('hx_theme_mode', isLight ? 'light' : 'dark'); } catch (_) {}
+                }
+                renderHxCloseSvg();
+                renderBulbSvg();
+                renderMultiLayerSvg();
+                renderStorageBottles();
+            }
+
+            function syncCanvasDpr(canvas) {
+                if (!canvas || !canvas.parentElement) return;
+                const rect = canvas.parentElement.getBoundingClientRect();
+                const w = Math.max(10, Math.floor(rect.width));
+                const h = Math.max(10, Math.floor(rect.height));
+                const dpr = Math.min(window.devicePixelRatio || 1, 2);
+                if (canvas._w !== w || canvas._h !== h || canvas._dpr !== dpr) {
+                    canvas.width = Math.round(w * dpr);
+                    canvas.height = Math.round(h * dpr);
+                    canvas._w = w;
+                    canvas._h = h;
+                    canvas._dpr = dpr;
+                }
+            }
+
+            function syncAllCanvases() {
+                document.querySelectorAll('.canvas-stage canvas').forEach(syncCanvasDpr);
+            }
+
+            function updateFullscreenUI() {
+                document.querySelectorAll('.panel-box').forEach(panel => {
+                    const isFs = (document.fullscreenElement === panel) || panel.classList.contains('pseudo-fullscreen');
+                    panel.classList.toggle('is-fs', isFs);
+                    const btn = panel.querySelector(':scope > .panel-header .fs-btn');
+                    if (btn) {
+                        if (!btn.dataset.origLabel) btn.dataset.origLabel = btn.textContent;
+                        btn.textContent = isFs ? '✕ Thu nhỏ (Esc)' : btn.dataset.origLabel;
+                    }
+                });
+                setTimeout(syncAllCanvases, 50);
+                setTimeout(syncAllCanvases, 180);
+            }
+
+            async function exitAnyFullscreen() {
+                document.querySelectorAll('.panel-box.pseudo-fullscreen').forEach(p => p.classList.remove('pseudo-fullscreen'));
+                if (document.fullscreenElement) {
+                    try { await document.exitFullscreen(); } catch (_) {}
+                }
+                updateFullscreenUI();
+            }
+
+            async function togglePanelFullscreen(panelEl) {
+                if (!panelEl) return;
+                const active = (document.fullscreenElement === panelEl) || panelEl.classList.contains('pseudo-fullscreen');
+                if (active) {
+                    await exitAnyFullscreen();
+                    return;
+                }
+                document.querySelectorAll('.panel-box.pseudo-fullscreen').forEach(p => p.classList.remove('pseudo-fullscreen'));
+                if (panelEl.requestFullscreen) {
+                    try {
+                        await panelEl.requestFullscreen();
+                        updateFullscreenUI();
+                        return;
+                    } catch (_) {}
+                }
+                panelEl.classList.add('pseudo-fullscreen');
+                updateFullscreenUI();
+            }
+
+            /* =================================================================
+               4. THẺ 1: CẬN CẢNH H–X (SVG), PHÂN LI TRONG NƯỚC (60FPS) & BÓNG ĐÈN
+               ================================================================= */
+            const simDissoc = {
+                units: [],     // 20 đơn vị: { dissociated, splitAt, hx, hy, hvx, hvy, xx, xy, xvx, xvy, rot, vRot }
+                waters: [],    // 26 phân tử H₂O nền mờ
+                elapsed: 0,
+                eqTimer: 0     // Chu kì cân bằng động tái hợp – phân li cho HF
+            };
+
+            function initTab1Docks() {
+                document.querySelectorAll('[data-t1-dock]').forEach(dock => {
+                    dock.innerHTML = `
+                        <button class="btn" type="button" data-hx="HF">1. HF</button>
+                        <button class="btn" type="button" data-hx="HCl">2. HCl</button>
+                        <button class="btn" type="button" data-hx="HBr">3. HBr</button>
+                        <button class="btn" type="button" data-hx="HI">4. HI</button>
+                        <button class="btn btn-amber dock-cap-btn" type="button">📸 Chụp (Space)</button>
+                        <button class="btn btn-danger-soft dock-rst-btn" type="button">🔄 Thả lại (R)</button>
+                        <label class="chk-label"><input type="checkbox" class="dock-chk-h2o" checked><span>H₂O</span></label>
+                        <label class="chk-label"><input type="checkbox" class="dock-chk-hb" checked><span>•••</span></label>
+                        <button class="btn" type="button" data-dock-theme>☀️ / 🌙</button>
+                        <button class="btn btn-danger-soft" type="button" data-dock-exit>✕ Thu nhỏ</button>
+                    `;
+                    dock.querySelector('.dock-cap-btn').addEventListener('click', toggleCaptureT1);
+                    dock.querySelector('.dock-rst-btn').addEventListener('click', resetDissocChamber);
+                    dock.querySelector('.dock-chk-h2o').addEventListener('change', e => syncH2OChk(e.target.checked));
+                    dock.querySelector('.dock-chk-hb').addEventListener('change', e => syncHBondChk(e.target.checked));
+                });
+            }
+
+            function syncH2OChk(v) {
+                state.showH2O = v;
+                document.getElementById('chkShowH2O').checked = v;
+                document.querySelectorAll('.dock-chk-h2o').forEach(c => { c.checked = v; });
+            }
+
+            function syncHBondChk(v) {
+                state.showHBond = v;
+                document.getElementById('chkShowHBond').checked = v;
+                document.querySelectorAll('.dock-chk-hb').forEach(c => { c.checked = v; });
+            }
+
+            function resetDissocChamber() {
+                state.captured = false;
+                simDissoc.elapsed = 0;
+                simDissoc.eqTimer = 0;
+                simDissoc.units = [];
+
+                const d = HX_DATA[state.t1Hx];
+                // Thời gian tách đứt ở giây đầu nhanh dần từ HCl -> HBr -> HI; HF chỉ có 3/20 (15%) phân li
+                const maxSplitWindow = state.t1Hx === 'HI' ? 0.55 : (state.t1Hx === 'HBr' ? 1.15 : 1.85);
+
+                for (let i = 0; i < 20; i++) {
+                    const col = i % 5;
+                    const row = Math.floor(i / 5);
+                    const bx = 0.12 + col * 0.19 + (Math.random() - 0.5) * 0.06;
+                    const by = 0.16 + row * 0.22 + (Math.random() - 0.5) * 0.06;
+                    const ang = Math.random() * Math.PI * 2;
+                    const spd = 0.11 + Math.random() * 0.08;
+
+                    let willSplit = !d.isWeak;
+                    let splitAt = (i / 20) * maxSplitWindow + 0.12;
+                    if (d.isWeak) {
+                        // Chỉ 3 phân tử HF (15%) phân li ở trạng thái cân bằng động
+                        willSplit = (i === 3 || i === 11 || i === 16);
+                        splitAt = 0.45 + (i % 3) * 0.4;
+                    }
+
+                    simDissoc.units.push({
+                        dissociated: false,
+                        willSplit,
+                        splitAt,
+                        xx: bx, xy: by,
+                        xvx: Math.cos(ang) * spd, xvy: Math.sin(ang) * spd,
+                        hx: bx, hy: by,
+                        hvx: -Math.cos(ang) * spd * 1.4, hvy: -Math.sin(ang) * spd * 1.4,
+                        rot: Math.random() * Math.PI * 2,
+                        vRot: (Math.random() - 0.5) * 2.2
+                    });
+                }
+
+                // 26 phân tử nước dung môi mờ trên nền
+                simDissoc.waters = [];
+                for (let i = 0; i < 26; i++) {
+                    const a = Math.random() * Math.PI * 2;
+                    simDissoc.waters.push({
+                        x: 0.05 + Math.random() * 0.90,
+                        y: 0.06 + Math.random() * 0.88,
+                        vx: Math.cos(a) * 0.07,
+                        vy: Math.sin(a) * 0.07,
+                        rot: Math.random() * Math.PI * 2
+                    });
+                }
+
+                updateT1UI();
+            }
+
+            function selectTab1HX(hxKey) {
+                state.t1Hx = hxKey;
+                resetDissocChamber();
+            }
+
+            function toggleCaptureT1() {
+                state.captured = !state.captured;
+                updateT1CaptureBtnUI();
+            }
+
+            function updateT1CaptureBtnUI() {
+                const btn = document.getElementById('btnCaptureDissoc');
+                btn.textContent = state.captured ? '▶ Tiếp tục chuyển động (Space)' : '📸 Chụp khoảnh khắc (Space)';
+                btn.classList.toggle('frozen', state.captured);
+                document.querySelectorAll('.dock-cap-btn').forEach(b => {
+                    b.textContent = state.captured ? '▶ Tiếp tục' : '📸 Chụp (Space)';
+                    b.classList.toggle('frozen', state.captured);
+                });
+            }
+
+            function updateT1UI() {
+                const d = HX_DATA[state.t1Hx];
+                document.querySelectorAll('[data-hx]').forEach(b => b.classList.toggle('active', b.dataset.hx === state.t1Hx));
+
+                const badge = document.getElementById('t1FormulaBadge');
+                badge.textContent = `${d.eq} (${d.isWeak ? 'Acid yếu' : 'Acid mạnh'})`;
+                badge.className = `val-badge ${d.isWeak ? 'warn' : 'ok'}`;
+
+                // 3 thanh đo
+                document.getElementById('mValChi').textContent = `${fmtVN(d.dChi, 2)} (${d.key === 'HF' ? 'Phân cực mạnh nhất' : (d.key === 'HI' ? 'Ít phân cực nhất' : 'Phân cực giảm dần')})`;
+                document.getElementById('mFillChi').style.width = `${Math.round((d.dChi / 1.9) * 100)}%`;
+
+                document.getElementById('mValLen').textContent = `${d.dHX} pm (${d.dAng}) • R(${d.symX}) = ${d.rX} pm`;
+                document.getElementById('mFillLen').style.width = `${Math.round((d.dHX / 172) * 100)}%`;
+
+                document.getElementById('mValEb').textContent = `${d.Eb} kJ/mol (${d.key === 'HF' ? 'Siêu bền' : (d.key === 'HI' ? 'Yếu nhất – dễ đứt' : 'Giảm dần')})`;
+                document.getElementById('mFillEb').style.width = `${Math.round((d.Eb / 590) * 100)}%`;
+
+                const pBox = document.getElementById('paradoxBox');
+                pBox.className = `paradox-box ${d.isWeak ? '' : 'strong-acid'}`;
+                pBox.innerHTML = d.paradox;
+
+                document.getElementById('acidStrengthLabel').textContent = d.strengthLabel;
+                document.getElementById('acidStrengthFill').style.width = `${d.strengthPct}%`;
+
+                // Bóng đèn dẫn điện
+                document.getElementById('bulbTitle').textContent = d.isWeak
+                    ? `Thử độ dẫn điện ${d.key} 0,1 M: Đèn sáng yếu (lờ mờ)`
+                    : `Thử độ dẫn điện ${d.key} 0,1 M: Đèn sáng chói rực rỡ!`;
+                document.getElementById('bulbDesc').textContent = d.isWeak
+                    ? 'Dung dịch HF chỉ phân li một phần nhỏ (~10–15%) thành ion H⁺ và F⁻ tự do nên khả năng dẫn điện kém hơn hẳn các acid mạnh.'
+                    : `Dung dịch ${d.key} phân li hoàn toàn 100% thành rất nhiều ion H⁺ và ${d.ionX} tự do di chuyển nên dẫn điện rất mạnh!`;
+
+                updateT1CaptureBtnUI();
+                renderHxCloseSvg();
+                renderBulbSvg();
+                updateDissocCounters();
+            }
+
+            function updateDissocCounters() {
+                const dissocCount = simDissoc.units.filter(u => u.dissociated).length;
+                const intactCount = 20 - dissocCount;
+                const pctD = Math.round((dissocCount / 20) * 100);
+                const pctI = 100 - pctD;
+                document.getElementById('cntIntact').textContent = `${intactCount} / 20 (${pctI}%)`;
+                document.getElementById('cntDissoc').textContent = `${dissocCount} / 20 (${pctD}%)`;
+            }
+
+            // Vẽ cận cảnh phân tử H–X đúng tỉ lệ kích thước thực tế (SVG)
+            function renderHxCloseSvg() {
+                const svg = document.getElementById('hxCloseSvg');
+                if (!svg) return;
+                const pal = getThemePalette();
+                const d = HX_DATA[state.t1Hx];
+
+                const rH = 22;
+                const rX = Math.round(d.rX * 0.48); // 64->31, 99->48, 114->55, 133->64
+                const bondDist = Math.round(d.dHX * 1.25); // 92->115, 127->159, 141->176, 161->201
+                const cy = 114;
+                const xH = 240 - bondDist * 0.52;
+                const xX = xH + bondDist;
+                const colX = state.isLight ? d.colorXLight : d.colorXDark;
+
+                svg.innerHTML = `
+                    <defs>
+                        <marker id="dipArr" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+                            <path d="M 0 1 L 10 5 L 0 9 z" fill="${pal.tsCol}"/>
+                        </marker>
+                    </defs>
+
+                    <!-- Mũi tên lưỡng cực δ⁺ → δ⁻ -->
+                    <line x1="${(xH + 6).toFixed(1)}" y1="26" x2="${(xX - 8).toFixed(1)}" y2="26" stroke="${pal.tsCol}" stroke-width="2.6" marker-end="url(#dipArr)"/>
+                    <line x1="${(xH + 14).toFixed(1)}" y1="20" x2="${(xH + 14).toFixed(1)}" y2="32" stroke="${pal.tsCol}" stroke-width="2.4"/>
+                    <text x="${xH.toFixed(1)}" y="46" text-anchor="middle" fill="${pal.tsCol}" font-size="13.5" font-weight="900">δ⁺</text>
+                    <text x="${xX.toFixed(1)}" y="46" text-anchor="middle" fill="${pal.accent}" font-size="13.5" font-weight="900">δ⁻</text>
+                    <text x="${((xH + xX) / 2).toFixed(1)}" y="18" text-anchor="middle" fill="${pal.textMuted}" font-size="10.5" font-weight="700">Δχ = ${fmtVN(d.dChi, 2)}</text>
+
+                    <!-- Thanh liên kết H–X co giãn độ dài & độ dày theo đúng Eb -->
+                    <line x1="${xH.toFixed(1)}" y1="${cy}" x2="${xX.toFixed(1)}" y2="${cy}" stroke="${d.bondColor}" stroke-width="${d.bondThick}" stroke-linecap="round"/>
+
+                    <!-- Quả cầu H kích thước cố định -->
+                    <circle cx="${xH.toFixed(1)}" cy="${cy}" r="${rH}" fill="${pal.hAtomFill}" stroke="${pal.hAtomStroke}" stroke-width="2.4"/>
+                    <text x="${xH.toFixed(1)}" y="${cy + 6}" text-anchor="middle" fill="#0f172a" font-size="17" font-weight="900">H</text>
+
+                    <!-- Quả cầu X phóng lớn theo đúng bán kính nguyên tử (64 -> 133 pm) -->
+                    <circle cx="${xX.toFixed(1)}" cy="${cy}" r="${rX}" fill="${colX}" stroke="${state.isLight ? '#1e293b' : '#ffffff'}" stroke-width="2.4"/>
+                    <text x="${xX.toFixed(1)}" y="${cy + 7}" text-anchor="middle" fill="${d.key === 'HF' ? '#0f172a' : '#ffffff'}" font-size="${Math.max(18, Math.round(rX * 0.48))}" font-weight="900">${d.symX}</text>
+
+                    <!-- Đường đo độ dài liên kết d(H–X) phía dưới -->
+                    <line x1="${xH.toFixed(1)}" y1="188" x2="${xX.toFixed(1)}" y2="188" stroke="${pal.lenCol}" stroke-width="1.8" stroke-dasharray="5 3"/>
+                    <line x1="${xH.toFixed(1)}" y1="181" x2="${xH.toFixed(1)}" y2="195" stroke="${pal.lenCol}" stroke-width="2"/>
+                    <line x1="${xX.toFixed(1)}" y1="181" x2="${xX.toFixed(1)}" y2="195" stroke="${pal.lenCol}" stroke-width="2"/>
+                    <text x="${((xH + xX) / 2).toFixed(1)}" y="208" text-anchor="middle" fill="${pal.lenCol}" font-size="11.5" font-weight="800">
+                        d(H–${d.symX}) = ${d.dHX} pm (${d.dAng})  |  Eb = ${d.Eb} kJ/mol
+                    </text>
+                `;
+            }
+
+            // Vẽ bóng đèn thử độ dẫn điện 0,1 M (SVG)
+            function renderBulbSvg() {
+                const svg = document.getElementById('bulbSvg');
+                if (!svg) return;
+                const pal = getThemePalette();
+                const d = HX_DATA[state.t1Hx];
+                const isStrong = !d.isWeak;
+
+                svg.innerHTML = `
+                    <defs>
+                        <radialGradient id="bulbGlowStrong" cx="50%" cy="45%" r="52%">
+                            <stop offset="0%" stop-color="#fef08a" stop-opacity="1"/>
+                            <stop offset="55%" stop-color="#f59e0b" stop-opacity="0.58"/>
+                            <stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/>
+                        </radialGradient>
+                        <radialGradient id="bulbGlowWeak" cx="50%" cy="45%" r="50%">
+                            <stop offset="0%" stop-color="#fde68a" stop-opacity="0.45"/>
+                            <stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/>
+                        </radialGradient>
+                    </defs>
+                    <!-- Hào quang phát sáng -->
+                    <circle cx="55" cy="40" r="${isStrong ? 38 : 24}" fill="url(#${isStrong ? 'bulbGlowStrong' : 'bulbGlowWeak'})"/>
+                    ${isStrong ? `
+                        <g stroke="#fbbf24" stroke-width="2.4" stroke-linecap="round">
+                            <line x1="55" y1="2" x2="55" y2="10"/>
+                            <line x1="18" y1="15" x2="25" y2="21"/>
+                            <line x1="92" y1="15" x2="85" y2="21"/>
+                            <line x1="12" y1="42" x2="21" y2="42"/>
+                            <line x1="89" y1="42" x2="98" y2="42"/>
+                        </g>
+                    ` : ''}
+                    <!-- Bầu thủy tinh bóng đèn -->
+                    <path d="M 35 42 A 22 22 0 1 1 75 42 C 75 54 67 59 66 68 L 44 68 C 43 59 35 54 35 42 Z"
+                          fill="${isStrong ? 'rgba(254, 240, 138, 0.92)' : 'rgba(253, 230, 138, 0.34)'}"
+                          stroke="${pal.axis}" stroke-width="2.2"/>
+                    <!-- Dây tóc bóng đèn -->
+                    <path d="M 48 67 L 48 44 Q 55 34 62 44 L 62 67" fill="none" stroke="${isStrong ? '#ea580c' : '#94a3b8'}" stroke-width="2.2"/>
+                    <!-- Đui đèn kim loại -->
+                    <rect x="44" y="68" width="22" height="14" rx="3" fill="#64748b" stroke="${pal.axis}" stroke-width="1.6"/>
+                    <line x1="44" y1="73" x2="66" y2="73" stroke="#cbd5e1" stroke-width="1.4"/>
+                    <line x1="44" y1="78" x2="66" y2="78" stroke="#cbd5e1" stroke-width="1.4"/>
+                    <text x="55" y="96" text-anchor="middle" fill="${isStrong ? pal.ebCol : pal.gold}" font-size="10.5" font-weight="900">
+                        ${isStrong ? 'SÁNG RỰC' : 'SÁNG YẾU'}
+                    </text>
+                `;
+            }
+
+            // Vẽ Buồng Vi mô Phân li trong Nước (HTML5 Canvas 60fps)
+            function drawDissocCanvas(dt) {
+                const canvas = document.getElementById('dissocCanvas');
+                if (!canvas || state.activeTab !== 'tab1') return;
+                syncCanvasDpr(canvas);
+                const w = canvas._w, h = canvas._h, dpr = canvas._dpr;
+                if (w < 20 || h < 20) return;
+
+                const ctx = canvas.getContext('2d');
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                const pal = getThemePalette();
+                const d = HX_DATA[state.t1Hx];
+                const colX = state.isLight ? d.colorXLight : d.colorXDark;
+                const rX = Math.max(9.5, Math.min(16, d.rX * 0.115));
+
+                ctx.fillStyle = pal.waterBg;
+                ctx.fillRect(0, 0, w, h);
+
+                if (!state.captured) {
+                    simDissoc.elapsed += dt;
+
+                    // Cập nhật nước dung môi mờ
+                    for (const wt of simDissoc.waters) {
+                        wt.x += wt.vx * dt; wt.y += wt.vy * dt; wt.rot += dt * 0.4;
+                        if (wt.x < 0.04) { wt.x = 0.04; wt.vx = Math.abs(wt.vx); }
+                        if (wt.x > 0.96) { wt.x = 0.96; wt.vx = -Math.abs(wt.vx); }
+                        if (wt.y < 0.05) { wt.y = 0.05; wt.vy = Math.abs(wt.vy); }
+                        if (wt.y > 0.95) { wt.y = 0.95; wt.vy = -Math.abs(wt.vy); }
+                    }
+
+                    let changedCount = false;
+                    // Kích hoạt phân li theo thời gian
+                    for (const u of simDissoc.units) {
+                        if (!u.dissociated && u.willSplit && simDissoc.elapsed >= u.splitAt) {
+                            u.dissociated = true;
+                            u.hx = Math.min(0.94, Math.max(0.06, u.xx + Math.cos(u.rot) * 0.04));
+                            u.hy = Math.min(0.92, Math.max(0.08, u.xy + Math.sin(u.rot) * 0.04));
+                            changedCount = true;
+                        }
+                    }
+
+                    // Cân bằng động HF ⇌ H⁺ + F⁻: mỗi 2,6 giây hoán đổi 1 cặp tái hợp và 1 phân tử phân li mới
+                    if (d.isWeak && simDissoc.elapsed > 1.8) {
+                        simDissoc.eqTimer += dt;
+                        if (simDissoc.eqTimer >= 2.6) {
+                            simDissoc.eqTimer = 0;
+                            const disList = simDissoc.units.filter(u => u.dissociated);
+                            const intList = simDissoc.units.filter(u => !u.dissociated);
+                            if (disList.length >= 2 && intList.length >= 2) {
+                                const recomb = disList[Math.floor(Math.random() * disList.length)];
+                                const splitNew = intList[Math.floor(Math.random() * intList.length)];
+                                recomb.dissociated = false;
+                                splitNew.dissociated = true;
+                                splitNew.hx = Math.min(0.94, Math.max(0.06, splitNew.xx + 0.04));
+                                splitNew.hy = Math.min(0.92, Math.max(0.08, splitNew.xy - 0.03));
+                                changedCount = true;
+                            }
+                        }
+                    }
+                    if (changedCount) updateDissocCounters();
+
+                    // Di chuyển các phân tử & ion tự do
+                    for (const u of simDissoc.units) {
+                        u.xx += u.xvx * dt; u.xy += u.xvy * dt; u.rot += u.vRot * dt;
+                        if (u.xx < 0.06) { u.xx = 0.06; u.xvx = Math.abs(u.xvx); }
+                        if (u.xx > 0.94) { u.xx = 0.94; u.xvx = -Math.abs(u.xvx); }
+                        if (u.xy < 0.08) { u.xy = 0.08; u.xvy = Math.abs(u.xvy); }
+                        if (u.xy > 0.92) { u.xy = 0.92; u.xvy = -Math.abs(u.xvy); }
+
+                        if (u.dissociated) {
+                            u.hx += u.hvx * dt; u.hy += u.hvy * dt;
+                            if (u.hx < 0.05) { u.hx = 0.05; u.hvx = Math.abs(u.hvx); }
+                            if (u.hx > 0.95) { u.hx = 0.95; u.hvx = -Math.abs(u.hvx); }
+                            if (u.hy < 0.07) { u.hy = 0.07; u.hvy = Math.abs(u.hvy); }
+                            if (u.hy > 0.93) { u.hy = 0.93; u.hvy = -Math.abs(u.hvy); }
+                        }
+                    }
+                }
+
+                // 1) Vẽ phân tử dung môi H₂O mờ trên nền
+                if (state.showH2O) {
+                    for (const wt of simDissoc.waters) {
+                        const wx = wt.x * w, wy = wt.y * h;
+                        ctx.save();
+                        ctx.translate(wx, wy);
+                        ctx.rotate(wt.rot);
+                        ctx.fillStyle = pal.waterGhost;
+                        ctx.beginPath(); ctx.arc(0, 0, 7, 0, Math.PI * 2); ctx.fill();
+                        ctx.fillStyle = pal.waterGhostH;
+                        ctx.beginPath(); ctx.arc(7, -5, 4, 0, Math.PI * 2); ctx.arc(7, 5, 4, 0, Math.PI * 2); ctx.fill();
+                        ctx.restore();
+                    }
+                }
+
+                // 2) Vẽ chuỗi liên kết hydrogen (•••) giữa các phân tử HF còn nguyên
+                if (d.isWeak && state.showHBond) {
+                    const intactHF = simDissoc.units.filter(u => !u.dissociated);
+                    ctx.fillStyle = pal.hBondDot;
+                    for (let i = 0; i < intactHF.length; i++) {
+                        const a = intactHF[i];
+                        const ax = a.xx * w, ay = a.xy * h;
+                        for (let j = i + 1; j < intactHF.length; j++) {
+                            const b = intactHF[j];
+                            const bx = b.xx * w, by = b.xy * h;
+                            const dist = Math.hypot(bx - ax, by - ay);
+                            if (dist < 118 && dist > 26) {
+                                for (let k = 1; k <= 4; k++) {
+                                    const px = ax + (bx - ax) * (k / 5);
+                                    const py = ay + (by - ay) * (k / 5);
+                                    ctx.beginPath(); ctx.arc(px, py, 2.7, 0, Math.PI * 2); ctx.fill();
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // 3) Vẽ 20 đơn vị (Phân tử HX nguyên vẹn hoặc cặp ion tự do H⁺ và X⁻)
+                let freeHCount = 0;
+                for (const u of simDissoc.units) {
+                    const px = u.xx * w, py = u.xy * h;
+                    if (!u.dissociated) {
+                        // Phân tử HX còn nguyên
+                        const hOff = rX + 6;
+                        const hx = px + Math.cos(u.rot) * hOff;
+                        const hy = py + Math.sin(u.rot) * hOff;
+
+                        ctx.strokeStyle = d.bondColor;
+                        ctx.lineWidth = 4;
+                        ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(hx, hy); ctx.stroke();
+
+                        ctx.beginPath(); ctx.arc(px, py, rX, 0, Math.PI * 2);
+                        ctx.fillStyle = colX; ctx.fill();
+                        ctx.strokeStyle = state.isLight ? '#1e293b' : '#ffffff'; ctx.lineWidth = 1.6; ctx.stroke();
+                        ctx.fillStyle = d.key === 'HF' ? '#0f172a' : '#ffffff';
+                        ctx.font = 'bold 8.5px "Segoe UI", sans-serif';
+                        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+                        ctx.fillText(d.symX, px, py + 0.5);
+
+                        ctx.beginPath(); ctx.arc(hx, hy, 6.2, 0, Math.PI * 2);
+                        ctx.fillStyle = pal.hAtomFill; ctx.fill();
+                        ctx.strokeStyle = pal.hAtomStroke; ctx.lineWidth = 1.4; ctx.stroke();
+                        ctx.fillStyle = '#0f172a';
+                        ctx.font = 'bold 7.5px sans-serif';
+                        ctx.fillText('H', hx, hy + 0.5);
+                    } else {
+                        freeHCount++;
+                        // Ion X⁻ tự do
+                        ctx.beginPath(); ctx.arc(px, py, rX, 0, Math.PI * 2);
+                        ctx.fillStyle = colX; ctx.fill();
+                        ctx.strokeStyle = state.isLight ? '#0f172a' : '#ffffff'; ctx.lineWidth = 1.8; ctx.stroke();
+                        ctx.fillStyle = d.key === 'HF' ? '#0f172a' : '#ffffff';
+                        ctx.font = 'bold 8.5px "Segoe UI", sans-serif';
+                        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+                        ctx.fillText(d.ionX, px, py + 0.5);
+
+                        // Ion H⁺ tự do (đỏ cam rực rỡ)
+                        const ix = u.hx * w, iy = u.hy * h;
+                        if (state.captured) {
+                            ctx.strokeStyle = pal.gold;
+                            ctx.lineWidth = 2.2;
+                            ctx.beginPath(); ctx.arc(ix, iy, 13.5, 0, Math.PI * 2); ctx.stroke();
+                        }
+                        ctx.beginPath(); ctx.arc(ix, iy, 8.2, 0, Math.PI * 2);
+                        ctx.fillStyle = pal.hPlusFill; ctx.fill();
+                        ctx.strokeStyle = pal.hPlusStroke; ctx.lineWidth = 1.6; ctx.stroke();
+                        ctx.fillStyle = '#ffffff';
+                        ctx.font = 'bold 8px "Segoe UI", sans-serif';
+                        ctx.fillText('H⁺', ix, iy + 0.5);
+                    }
+                }
+
+                // Banner đếm H⁺ nổi bật khi đang Chụp khoảnh khắc (Đóng băng)
+                if (state.captured) {
+                    const txt = `📸 ĐÃ ĐÓNG BĂNG: Đếm được ${freeHCount} ion H⁺ tự do (${Math.round(freeHCount / 20 * 100)}% phân li)`;
+                    ctx.font = 'bold 12px "Segoe UI", sans-serif';
+                    const bw = Math.min(w - 24, ctx.measureText(txt).width + 24);
+                    drawRoundRect(ctx, w / 2 - bw / 2, 10, bw, 28, 14);
+                    ctx.fillStyle = pal.badgeBg;
+                    ctx.fill();
+                    ctx.strokeStyle = pal.gold;
+                    ctx.lineWidth = 1.8;
+                    ctx.stroke();
+                    ctx.fillStyle = pal.gold;
+                    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+                    ctx.fillText(txt, w / 2, 24);
+                }
+            }
+
+            /* =================================================================
+               5. THẺ 2: ĐỒ THỊ ĐA LỚP (HÌNH 22.1) & VI MÔ LIÊN PHÂN TỬ 60FPS
+               ================================================================= */
+            const t2Mols = [];
+
+            function initT2MicroMols() {
+                t2Mols.length = 0;
+                for (let i = 0; i < 10; i++) {
+                    t2Mols.push({
+                        x: 0.14 + (i % 5) * 0.18,
+                        y: i < 5 ? 0.34 : 0.68,
+                        vx: (Math.random() - 0.5) * 0.18,
+                        vy: (Math.random() - 0.5) * 0.18,
+                        ang: Math.random() * Math.PI * 2
+                    });
+                }
+            }
+
+            function selectT2Molecule(key) {
+                state.t2Selected = key;
+                document.querySelectorAll('[data-t2-mol]').forEach(b => b.classList.toggle('active', b.dataset.t2Mol === key));
+                const d = HX_DATA[key];
+                const box = document.getElementById('t2MicroDetail');
+                box.style.borderLeftColor = key === 'HF' ? 'var(--ts-color)' : 'var(--accent)';
+                box.innerHTML = `${d.interNote}<br><span style="font-size:0.8rem;color:var(--text-muted);">M = ${d.M} • R(${d.symX}) = ${d.rX} pm • d(H–${d.symX}) = ${d.dHX} pm • Eb = ${d.Eb} kJ/mol</span>`;
+                renderMultiLayerSvg();
+            }
+
+            function renderMultiLayerSvg() {
+                const svg = document.getElementById('multiLayerSvg');
+                if (!svg) return;
+                const pal = getThemePalette();
+
+                const W = 680, H = 395;
+                const padL = 70, padR = 72, padT = 36, padB = 58;
+                const pw = W - padL - padR, ph = H - padT - padB;
+
+                const mapX = idx => padL + ((idx + 0.5) / 4) * pw;
+                // Trục tung TRÁI: Nhiệt độ sôi t_s từ -125 °C -> +45 °C
+                const mapYTs = ts => padT + ((45 - ts) / 170) * ph;
+                // Trục tung PHẢI (chế độ Eb): 240 -> 600 kJ/mol
+                const mapYEb = eb => padT + ((600 - eb) / 360) * ph;
+                // Trục tung PHẢI (chế độ độ dài d): 70 -> 180 pm
+                const mapYLen = pm => padT + ((180 - pm) / 110) * ph;
+
+                // Lưới ngang theo trục trái
+                let gridHtml = '';
+                [-120, -90, -60, -30, 0, 30].forEach(deg => {
+                    const y = mapYTs(deg);
+                    const isZero = deg === 0;
+                    gridHtml += `
+                        <line x1="${padL}" y1="${y.toFixed(1)}" x2="${W - padR}" y2="${y.toFixed(1)}"
+                              stroke="${isZero ? pal.axis : pal.grid}" stroke-width="${isZero ? 1.5 : 1}"
+                              stroke-dasharray="${isZero ? '5 4' : 'none'}" opacity="0.68"/>
+                        <text x="${padL - 9}" y="${(y + 4).toFixed(1)}" text-anchor="end" fill="${pal.tsCol}" font-size="10.5" font-weight="700">${fmtVN(deg, 0)}°</text>
+                    `;
+                });
+
+                // Nhãn trục tung phải thông minh (hiển thị Eb nếu bật Lớp 2, hoặc d(H–X) nếu chỉ bật Lớp 3)
+                let rightAxisHtml = '';
+                if (state.layerEb || state.layerLen) {
+                    const useEb = state.layerEb;
+                    const rCol = useEb ? pal.ebCol : pal.lenCol;
+                    const rTicks = useEb ? [250, 350, 450, 550] : [80, 110, 140, 170];
+                    const rTitle = useEb ? 'Năng lượng liên kết Eb (kJ/mol)' : 'Độ dài liên kết d(H–X) (pm)';
+                    rightAxisHtml += `<line x1="${W - padR}" y1="${padT - 6}" x2="${W - padR}" y2="${H - padB}" stroke="${rCol}" stroke-width="2"/>`;
+                    rTicks.forEach(v => {
+                        const y = useEb ? mapYEb(v) : mapYLen(v);
+                        rightAxisHtml += `<text x="${W - padR + 8}" y="${(y + 4).toFixed(1)}" text-anchor="start" fill="${rCol}" font-size="10.5" font-weight="700">${v}</text>`;
+                    });
+                    rightAxisHtml += `<text x="${W - 14}" y="${padT + ph / 2}" text-anchor="middle" fill="${rCol}" font-size="11" font-weight="800" transform="rotate(90 ${W - 14} ${padT + ph / 2})">${rTitle}</text>`;
+                }
+
+                // Lớp 1: Nhiệt độ sôi + Đường ngoại suy HF (≈ −110 °C)
+                let layer1Html = '';
+                if (state.layerTs) {
+                    const pts = HX_ORDER.map((k, i) => `${mapX(i).toFixed(1)},${mapYTs(HX_DATA[k].ts).toFixed(1)}`).join(' ');
+                    if (state.showExtrap) {
+                        const xHF = mapX(0), yReal = mapYTs(19.5), yHyp = mapYTs(-110);
+                        const xHI = mapX(3), yHI = mapYTs(-35.4);
+                        layer1Html += `
+                            <line x1="${xHI.toFixed(1)}" y1="${yHI.toFixed(1)}" x2="${xHF.toFixed(1)}" y2="${yHyp.toFixed(1)}" stroke="${pal.gold}" stroke-width="2.2" stroke-dasharray="6 4"/>
+                            <circle cx="${xHF.toFixed(1)}" cy="${yHyp.toFixed(1)}" r="6.5" fill="none" stroke="${pal.gold}" stroke-width="2.4" stroke-dasharray="3 2"/>
+                            <text x="${(xHF + 12).toFixed(1)}" y="${(yHyp + 12).toFixed(1)}" fill="${pal.gold}" font-size="10.5" font-weight="800">HF giả định (≈ −110 °C)</text>
+                            <line x1="${xHF.toFixed(1)}" y1="${(yHyp - 8).toFixed(1)}" x2="${xHF.toFixed(1)}" y2="${(yReal + 12).toFixed(1)}" stroke="${pal.tsCol}" stroke-width="2.8" marker-end="url(#upTsArr)"/>
+                            <rect x="${(xHF + 10).toFixed(1)}" y="${(mapYTs(-42) - 18).toFixed(1)}" width="142" height="34" rx="8" fill="${pal.badgeBg}" stroke="${pal.tsCol}" stroke-width="1.4"/>
+                            <text x="${(xHF + 81).toFixed(1)}" y="${(mapYTs(-42) - 3).toFixed(1)}" text-anchor="middle" fill="${pal.tsCol}" font-size="11.5" font-weight="900">+130 °C đột biến!</text>
+                            <text x="${(xHF + 81).toFixed(1)}" y="${(mapYTs(-42) + 10).toFixed(1)}" text-anchor="middle" fill="${pal.textMuted}" font-size="9.5" font-weight="700">Do liên kết hydrogen •••</text>
+                        `;
+                    }
+                    layer1Html += `<polyline points="${pts}" fill="none" stroke="${pal.tsCol}" stroke-width="3.2"/>`;
+                    HX_ORDER.forEach((k, i) => {
+                        const d = HX_DATA[k];
+                        const cx = mapX(i), cy = mapYTs(d.ts);
+                        const sel = state.t2Selected === k;
+                        layer1Html += `
+                            <g data-chart-pick="${k}" style="cursor:pointer;">
+                                ${sel ? `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="13" fill="${pal.tsCol}" opacity="0.24"/>` : ''}
+                                <circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${sel ? 8 : 6.2}" fill="${pal.tsCol}" stroke="#ffffff" stroke-width="2"/>
+                                <text x="${cx.toFixed(1)}" y="${(cy - 12).toFixed(1)}" text-anchor="middle" fill="${pal.tsCol}" font-size="11" font-weight="800">${d.tsText}</text>
+                            </g>
+                        `;
+                    });
+                }
+
+                // Lớp 2: Năng lượng liên kết Eb (kJ/mol)
+                let layer2Html = '';
+                if (state.layerEb) {
+                    const pts = HX_ORDER.map((k, i) => `${mapX(i).toFixed(1)},${mapYEb(HX_DATA[k].Eb).toFixed(1)}`).join(' ');
+                    layer2Html += `<polyline points="${pts}" fill="none" stroke="${pal.ebCol}" stroke-width="3" stroke-dasharray="8 3"/>`;
+                    HX_ORDER.forEach((k, i) => {
+                        const d = HX_DATA[k];
+                        const cx = mapX(i), cy = mapYEb(d.Eb);
+                        layer2Html += `
+                            <g data-chart-pick="${k}" style="cursor:pointer;">
+                                <circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="6" fill="${pal.ebCol}" stroke="#ffffff" stroke-width="1.8"/>
+                                <text x="${(cx + 6).toFixed(1)}" y="${(cy + 16).toFixed(1)}" text-anchor="middle" fill="${pal.ebCol}" font-size="10.5" font-weight="800">${d.Eb} kJ</text>
+                            </g>
+                        `;
+                    });
+                }
+
+                // Lớp 3: Độ dài liên kết d(H–X) & Bán kính X (pm)
+                let layer3Html = '';
+                if (state.layerLen) {
+                    const pts = HX_ORDER.map((k, i) => `${mapX(i).toFixed(1)},${mapYLen(HX_DATA[k].dHX).toFixed(1)}`).join(' ');
+                    layer3Html += `<polyline points="${pts}" fill="none" stroke="${pal.lenCol}" stroke-width="2.8" stroke-dasharray="3 3"/>`;
+                    HX_ORDER.forEach((k, i) => {
+                        const d = HX_DATA[k];
+                        const cx = mapX(i), cy = mapYLen(d.dHX);
+                        layer3Html += `
+                            <g data-chart-pick="${k}" style="cursor:pointer;">
+                                <rect x="${(cx - 5).toFixed(1)}" y="${(cy - 5).toFixed(1)}" width="10" height="10" rx="2" fill="${pal.lenCol}" stroke="#ffffff" stroke-width="1.6"/>
+                                <text x="${cx.toFixed(1)}" y="${(cy - 10).toFixed(1)}" text-anchor="middle" fill="${pal.lenCol}" font-size="10.2" font-weight="800">d=${d.dHX} (R=${d.rX})</text>
+                            </g>
+                        `;
+                    });
+                }
+
+                // Trục hoành 4 mốc chọn được
+                const xLabels = HX_ORDER.map((k, i) => {
+                    const d = HX_DATA[k];
+                    const cx = mapX(i);
+                    const sel = state.t2Selected === k;
+                    return `
+                        <g data-chart-pick="${k}" style="cursor:pointer;">
+                            ${sel ? `<rect x="${(cx - 34).toFixed(1)}" y="${H - padB + 4}" width="68" height="36" rx="8" fill="${pal.badgeBg}" stroke="${pal.tsCol}" stroke-width="1.5"/>` : ''}
+                            <text x="${cx.toFixed(1)}" y="${H - padB + 20}" text-anchor="middle" fill="${sel ? pal.tsCol : pal.textMain}" font-size="13.5" font-weight="900">${k}</text>
+                            <text x="${cx.toFixed(1)}" y="${H - padB + 35}" text-anchor="middle" fill="${pal.textMuted}" font-size="10">M = ${d.M}</text>
+                        </g>
+                    `;
+                }).join('');
+
+                svg.innerHTML = `
+                    <defs>
+                        <marker id="upTsArr" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+                            <path d="M 0 1 L 10 5 L 0 9 z" fill="${pal.tsCol}"/>
+                        </marker>
+                    </defs>
+                    ${gridHtml}
+                    <line x1="${padL}" y1="${padT - 6}" x2="${padL}" y2="${H - padB}" stroke="${pal.tsCol}" stroke-width="2"/>
+                    <line x1="${padL}" y1="${H - padB}" x2="${W - padR}" y2="${H - padB}" stroke="${pal.axis}" stroke-width="2"/>
+                    <text x="16" y="${padT + ph / 2}" text-anchor="middle" fill="${pal.tsCol}" font-size="11.5" font-weight="800" transform="rotate(-90 16 ${padT + ph / 2})">Nhiệt độ sôi t_s (°C)</text>
+                    ${rightAxisHtml}
+                    ${layer1Html}
+                    ${layer2Html}
+                    ${layer3Html}
+                    ${xLabels}
+                `;
+
+                svg.querySelectorAll('[data-chart-pick]').forEach(el => {
+                    el.addEventListener('click', () => selectT2Molecule(el.getAttribute('data-chart-pick')));
+                });
+            }
+
+            // Vẽ cửa sổ Vi mô Liên phân tử ở Thẻ 2A (HF chuỗi ziczac ••• vs HCl/HBr/HI van der Waals)
+            function drawT2MicroCanvas(dt) {
+                const canvas = document.getElementById('t2MicroCanvas');
+                if (!canvas || state.activeTab !== 'tab2') return;
+                syncCanvasDpr(canvas);
+                const w = canvas._w, h = canvas._h, dpr = canvas._dpr;
+                if (w < 20 || h < 20) return;
+
+                const ctx = canvas.getContext('2d');
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                const pal = getThemePalette();
+                const d = HX_DATA[state.t2Selected];
+                const colX = state.isLight ? d.colorXLight : d.colorXDark;
+
+                ctx.fillStyle = pal.stageBg;
+                ctx.fillRect(0, 0, w, h);
+
+                if (state.t2Selected === 'HF') {
+                    // Chuỗi ziczac liên kết hydrogen liên phân tử •••H(δ⁺)–F(δ⁻)•••H(δ⁺)–F(δ⁻)•••
+                    const rows = [h * 0.36, h * 0.70];
+                    rows.forEach((baseY, rIdx) => {
+                        const pts = [];
+                        for (let i = 0; i < 4; i++) {
+                            const fx = w * (0.14 + i * 0.24);
+                            const fy = baseY + (i % 2 === 0 ? -16 : 16) + Math.sin(animTime * 3 + i + rIdx) * 3;
+                            const hx = fx - 20;
+                            const hy = fy + (i % 2 === 0 ? 12 : -12);
+                            pts.push({ fx, fy, hx, hy });
+                        }
+
+                        // Vẽ dấu ba chấm ••• nối từ F(δ⁻) của phân tử trước tới H(δ⁺) của phân tử kế tiếp
+                        ctx.fillStyle = pal.hBondDot;
+                        for (let i = 0; i < pts.length - 1; i++) {
+                            const p1 = pts[i], p2 = pts[i + 1];
+                            for (let k = 1; k <= 4; k++) {
+                                const bx = p1.fx + (p2.hx - p1.fx) * (k / 5);
+                                const by = p1.fy + (p2.hy - p1.fy) * (k / 5);
+                                ctx.beginPath(); ctx.arc(bx, by, 2.8, 0, Math.PI * 2); ctx.fill();
+                            }
+                        }
+
+                        // Vẽ từng phân tử H–F
+                        pts.forEach(p => {
+                            ctx.strokeStyle = pal.tsCol;
+                            ctx.lineWidth = 3.5;
+                            ctx.beginPath(); ctx.moveTo(p.hx, p.hy); ctx.lineTo(p.fx, p.fy); ctx.stroke();
+
+                            ctx.beginPath(); ctx.arc(p.fx, p.fy, 11.5, 0, Math.PI * 2);
+                            ctx.fillStyle = colX; ctx.fill();
+                            ctx.strokeStyle = state.isLight ? '#1e293b' : '#ffffff'; ctx.lineWidth = 1.4; ctx.stroke();
+                            ctx.fillStyle = '#0f172a'; ctx.font = 'bold 9.5px sans-serif';
+                            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+                            ctx.fillText('F', p.fx, p.fy + 0.5);
+
+                            ctx.beginPath(); ctx.arc(p.hx, p.hy, 7, 0, Math.PI * 2);
+                            ctx.fillStyle = pal.hAtomFill; ctx.fill();
+                            ctx.strokeStyle = pal.hAtomStroke; ctx.lineWidth = 1.3; ctx.stroke();
+                            ctx.fillStyle = '#0f172a'; ctx.font = 'bold 8px sans-serif';
+                            ctx.fillText('H', p.hx, p.hy + 0.5);
+                        });
+                    });
+
+                    ctx.fillStyle = pal.hBondDot;
+                    ctx.font = 'bold 11px "Segoe UI", sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('Chuỗi liên kết hydrogen: •••H(δ⁺)–F(δ⁻)•••H(δ⁺)–F(δ⁻)•••', w / 2, 18);
+                } else {
+                    // HCl, HBr, HI: Chuyển động tự do + tương tác van der Waals tăng dần theo M
+                    const radX = d.rX * 0.125;
+                    const vdwRange = d.key === 'HI' ? 128 : (d.key === 'HBr' ? 105 : 84);
+                    const speed = d.key === 'HCl' ? 1.15 : (d.key === 'HBr' ? 0.85 : 0.62);
+
+                    for (const m of t2Mols) {
+                        m.x += m.vx * dt * speed; m.y += m.vy * dt * speed; m.ang += dt * 0.9;
+                        if (m.x < 0.10) { m.x = 0.10; m.vx = Math.abs(m.vx); }
+                        if (m.x > 0.90) { m.x = 0.90; m.vx = -Math.abs(m.vx); }
+                        if (m.y < 0.18) { m.y = 0.18; m.vy = Math.abs(m.vy); }
+                        if (m.y > 0.88) { m.y = 0.88; m.vy = -Math.abs(m.vy); }
+                    }
+
+                    // Vẽ tia van der Waals nét đứt
+                    ctx.save();
+                    ctx.strokeStyle = pal.vdwLine;
+                    ctx.lineWidth = d.key === 'HI' ? 2.2 : (d.key === 'HBr' ? 1.6 : 1.1);
+                    ctx.setLineDash([4, 4]);
+                    for (let i = 0; i < t2Mols.length; i++) {
+                        const ax = t2Mols[i].x * w, ay = t2Mols[i].y * h;
+                        for (let j = i + 1; j < t2Mols.length; j++) {
+                            const bx = t2Mols[j].x * w, by = t2Mols[j].y * h;
+                            const dist = Math.hypot(bx - ax, by - ay);
+                            if (dist < vdwRange && dist > radX * 2) {
+                                ctx.globalAlpha = d.key === 'HI' ? 0.82 : (d.key === 'HBr' ? 0.58 : 0.38);
+                                ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.stroke();
+                            }
+                        }
+                    }
+                    ctx.restore();
+
+                    // Vẽ phân tử HX với kích thước lớn dần từ HCl -> HBr -> HI
+                    for (const m of t2Mols) {
+                        const px = m.x * w, py = m.y * h;
+                        const hx = px + Math.cos(m.ang) * (radX + 6);
+                        const hy = py + Math.sin(m.ang) * (radX + 6);
+
+                        ctx.strokeStyle = pal.axis; ctx.lineWidth = 2.6;
+                        ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(hx, hy); ctx.stroke();
+
+                        ctx.beginPath(); ctx.arc(px, py, radX, 0, Math.PI * 2);
+                        ctx.fillStyle = colX; ctx.fill();
+                        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.4; ctx.stroke();
+                        ctx.fillStyle = '#ffffff'; ctx.font = 'bold 9.5px sans-serif';
+                        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+                        ctx.fillText(d.symX, px, py + 0.5);
+
+                        ctx.beginPath(); ctx.arc(hx, hy, 5.5, 0, Math.PI * 2);
+                        ctx.fillStyle = pal.hAtomFill; ctx.fill();
+                        ctx.strokeStyle = pal.hAtomStroke; ctx.lineWidth = 1.1; ctx.stroke();
+                    }
+
+                    ctx.fillStyle = pal.vdwLine;
+                    ctx.font = 'bold 11px "Segoe UI", sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(`${d.key} (M = ${d.M}): Tương tác van der Waals ${d.key === 'HI' ? 'mạnh nhất bộ ba' : (d.key === 'HBr' ? 'trung bình' : 'yếu nhất')}`, w / 2, 18);
+                }
+            }
+
+            /* =================================================================
+               6. THẺ 3: XƯỞNG KHẮC CHỮ LÊN KÍNH THỦY TINH BẰNG HF & BẢO QUẢN
+               ================================================================= */
+            const etchSim = {
+                // Lưu mọi nét khắc vĩnh viễn dưới dạng tọa độ chuẩn hóa [0..1] để không bao giờ méo/mất khi Phóng to!
+                etchedStrokes: [],  // { x1, y1, x2, y2, rFrac }
+                wetTrails: [],      // Vệt HCl/HBr/HI bay hơi mất sau ~2s
+                bubbles: [],        // Bọt khí SiF₄↑ bay lên tại đầu bút
+                stencilQueue: [],   // Hàng đợi đoạn thẳng để chạy hoạt ảnh khắc khuôn từng nét
+                // Dữ liệu cho ống kính vi mô bề mặt kính SiO₂
+                hfAttackDots: [],
+                sif4GasDots: []
+            };
+
+            function initSio2MicroDots() {
+                etchSim.hfAttackDots = [];
+                etchSim.sif4GasDots = [];
+                for (let i = 0; i < 8; i++) {
+                    etchSim.hfAttackDots.push({
+                        x: 0.10 + (i / 8) * 0.80,
+                        y: 0.14 + Math.random() * 0.28,
+                        vy: 0.16 + Math.random() * 0.10
+                    });
+                }
+            }
+
+            function getBrushRadiusFrac() {
+                return state.brushSize === 'small' ? 0.011 : (state.brushSize === 'large' ? 0.025 : 0.017);
+            }
+
+            function addEtchSegment(nx1, ny1, nx2, ny2) {
+                const rFrac = getBrushRadiusFrac();
+                if (state.etchSol === 'HF') {
+                    etchSim.etchedStrokes.push({ x1: nx1, y1: ny1, x2: nx2, y2: ny2, rFrac });
+                    state.etchReactTimer = 1.6;
+                    // Tạo bọt khí SiF₄↑ sủi lên tại đầu bút
+                    if (etchSim.bubbles.length < 75) {
+                        for (let k = 0; k < 2; k++) {
+                            etchSim.bubbles.push({
+                                x: nx2 + (Math.random() - 0.5) * 0.025,
+                                y: ny2 + (Math.random() - 0.5) * 0.02,
+                                vy: 0.11 + Math.random() * 0.12,
+                                r: 2.2 + Math.random() * 2.8,
+                                life: 1.0
+                            });
+                        }
+                    }
+                } else {
+                    etchSim.wetTrails.push({ x1: nx1, y1: ny1, x2: nx2, y2: ny2, rFrac, life: 1.0 });
+                }
+            }
+
+            // Tạo danh sách đoạn nét cho 4 khuôn khắc nhanh ("HF", "HÓA 10", "SiO₂", "Ngôi sao")
+            function buildStencilSegments(name) {
+                const polylines = [];
+                if (name === 'HF') {
+                    // Chữ H
+                    polylines.push([[0.28, 0.25], [0.28, 0.75]]);
+                    polylines.push([[0.44, 0.25], [0.44, 0.75]]);
+                    polylines.push([[0.28, 0.50], [0.44, 0.50]]);
+                    // Chữ F
+                    polylines.push([[0.56, 0.25], [0.56, 0.75]]);
+                    polylines.push([[0.56, 0.25], [0.73, 0.25]]);
+                    polylines.push([[0.56, 0.50], [0.70, 0.50]]);
+                } else if (name === 'HOA10') {
+                    // H
+                    polylines.push([[0.10, 0.30], [0.10, 0.72]]);
+                    polylines.push([[0.20, 0.30], [0.20, 0.72]]);
+                    polylines.push([[0.10, 0.51], [0.20, 0.51]]);
+                    // O + dấu sắc
+                    polylines.push([[0.32, 0.30], [0.26, 0.36], [0.26, 0.66], [0.32, 0.72], [0.38, 0.66], [0.38, 0.36], [0.32, 0.30]]);
+                    polylines.push([[0.31, 0.23], [0.36, 0.17]]);
+                    // A
+                    polylines.push([[0.43, 0.72], [0.50, 0.30], [0.57, 0.72]]);
+                    polylines.push([[0.455, 0.56], [0.545, 0.56]]);
+                    // 1
+                    polylines.push([[0.67, 0.38], [0.71, 0.30], [0.71, 0.72]]);
+                    polylines.push([[0.66, 0.72], [0.76, 0.72]]);
+                    // 0
+                    polylines.push([[0.85, 0.30], [0.80, 0.37], [0.80, 0.65], [0.85, 0.72], [0.90, 0.65], [0.90, 0.37], [0.85, 0.30]]);
+                } else if (name === 'SiO2') {
+                    // S
+                    polylines.push([[0.28, 0.32], [0.20, 0.28], [0.15, 0.36], [0.20, 0.48], [0.28, 0.56], [0.26, 0.70], [0.16, 0.70]]);
+                    // i
+                    polylines.push([[0.36, 0.44], [0.36, 0.70]]);
+                    polylines.push([[0.36, 0.32], [0.36, 0.34]]);
+                    // O
+                    polylines.push([[0.54, 0.28], [0.46, 0.36], [0.46, 0.64], [0.54, 0.72], [0.62, 0.64], [0.62, 0.36], [0.54, 0.28]]);
+                    // 2 (chỉ số dưới)
+                    polylines.push([[0.70, 0.56], [0.76, 0.50], [0.82, 0.56], [0.76, 0.66], [0.70, 0.76], [0.83, 0.76]]);
+                } else {
+                    // Ngôi sao 5 cánh
+                    const star = [];
+                    const cx = 0.50, cy = 0.51, rOut = 0.34, rIn = 0.14;
+                    for (let i = 0; i <= 10; i++) {
+                        const ang = -Math.PI / 2 + (i * Math.PI) / 5;
+                        const rr = i % 2 === 0 ? rOut : rIn;
+                        star.push([cx + Math.cos(ang) * rr * 0.72, cy + Math.sin(ang) * rr]);
+                    }
+                    polylines.push(star);
+                }
+
+                // Chia nhỏ từng đoạn để chạy hoạt ảnh khắc mượt mà như bút vẽ thật
+                const segs = [];
+                polylines.forEach(line => {
+                    for (let i = 0; i < line.length - 1; i++) {
+                        const [x1, y1] = line[i], [x2, y2] = line[i + 1];
+                        const steps = Math.max(4, Math.ceil(Math.hypot(x2 - x1, y2 - y1) * 42));
+                        for (let s = 0; s < steps; s++) {
+                            const f1 = s / steps, f2 = (s + 1) / steps;
+                            segs.push([
+                                x1 + (x2 - x1) * f1, y1 + (y2 - y1) * f1,
+                                x1 + (x2 - x1) * f2, y1 + (y2 - y1) * f2
+                            ]);
+                        }
+                    }
+                });
+                return segs;
+            }
+
+            function runStencil(name) {
+                etchSim.stencilQueue = buildStencilSegments(name);
+            }
+
+            function clearGlassPane() {
+                etchSim.etchedStrokes = [];
+                etchSim.wetTrails = [];
+                etchSim.bubbles = [];
+                etchSim.stencilQueue = [];
+                state.etchReactTimer = 0;
+            }
+
+            function drawEtchCanvas(dt) {
+                const canvas = document.getElementById('etchCanvas');
+                if (!canvas || state.activeTab !== 'tab3') return;
+                syncCanvasDpr(canvas);
+                const w = canvas._w, h = canvas._h, dpr = canvas._dpr;
+                if (w < 20 || h < 20) return;
+
+                const ctx = canvas.getContext('2d');
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+                // Xử lí hàng đợi khắc khuôn tự động (vẽ 3 đoạn mỗi khung hình)
+                for (let k = 0; k < 3 && etchSim.stencilQueue.length > 0; k++) {
+                    const [x1, y1, x2, y2] = etchSim.stencilQueue.shift();
+                    addEtchSegment(x1, y1, x2, y2);
+                }
+
+                // 1) TẤM ĐỆM NỀN XANH ĐÁ SẪM (#1e293b) CỐ ĐỊNH Ở CẢ SÁNG & TỐI
+                ctx.fillStyle = '#1e293b';
+                ctx.fillRect(0, 0, w, h);
+
+                // Tấm kính thủy tinh hình chữ nhật (SiO₂) trong suốt có ánh phản chiếu chéo
+                const gx = 20, gy = 22, gw = w - 40, gh = h - 44;
+                const glassGrad = ctx.createLinearGradient(gx, gy, gx + gw, gy + gh);
+                glassGrad.addColorStop(0, 'rgba(186, 230, 253, 0.22)');
+                glassGrad.addColorStop(0.35, 'rgba(226, 232, 240, 0.12)');
+                glassGrad.addColorStop(0.65, 'rgba(125, 211, 252, 0.20)');
+                glassGrad.addColorStop(1, 'rgba(148, 163, 184, 0.14)');
+                drawRoundRect(ctx, gx, gy, gw, gh, 10);
+                ctx.fillStyle = glassGrad;
+                ctx.fill();
+
+                // Vệt sáng phản chiếu thủy tinh chéo tinh tế
+                ctx.save();
+                drawRoundRect(ctx, gx, gy, gw, gh, 10);
+                ctx.clip();
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.06)';
+                ctx.beginPath();
+                ctx.moveTo(gx + gw * 0.14, gy);
+                ctx.lineTo(gx + gw * 0.26, gy);
+                ctx.lineTo(gx + gw * 0.04, gy + gh);
+                ctx.lineTo(gx - gw * 0.08, gy + gh);
+                ctx.closePath();
+                ctx.fill();
+                ctx.restore();
+
+                // Viền vát tấm kính
+                drawRoundRect(ctx, gx, gy, gw, gh, 10);
+                ctx.strokeStyle = 'rgba(186, 230, 253, 0.65)';
+                ctx.lineWidth = 2.6;
+                ctx.stroke();
+
+                // 2) Vẽ các nét khắc mờ trắng nhám vĩnh viễn bằng HF
+                ctx.save();
+                ctx.lineCap = 'round';
+                ctx.lineJoin = 'round';
+                const baseScale = Math.min(w, h);
+                for (const st of etchSim.etchedStrokes) {
+                    const x1 = st.x1 * w, y1 = st.y1 * h;
+                    const x2 = st.x2 * w, y2 = st.y2 * h;
+                    const lw = Math.max(4, st.rFrac * baseScale * 1.45);
+                    // Lớp viền mờ nhám ngoài
+                    ctx.strokeStyle = 'rgba(226, 232, 240, 0.45)';
+                    ctx.lineWidth = lw + 4;
+                    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+                    // Lõi khắc trắng nhám sâu vào mặt kính
+                    ctx.strokeStyle = 'rgba(248, 250, 252, 0.90)';
+                    ctx.lineWidth = lw;
+                    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+                }
+
+                // 3) Vẽ vệt nước đối chứng của HCl / HBr / HI (tự bay hơi biến mất sau 2 giây)
+                for (let i = etchSim.wetTrails.length - 1; i >= 0; i--) {
+                    const tr = etchSim.wetTrails[i];
+                    tr.life -= dt * 0.55;
+                    if (tr.life <= 0) { etchSim.wetTrails.splice(i, 1); continue; }
+                    ctx.strokeStyle = `rgba(125, 211, 252, ${(tr.life * 0.42).toFixed(2)})`;
+                    ctx.lineWidth = Math.max(4, tr.rFrac * baseScale * 1.3);
+                    ctx.beginPath(); ctx.moveTo(tr.x1 * w, tr.y1 * h); ctx.lineTo(tr.x2 * w, tr.y2 * h); ctx.stroke();
+                }
+                ctx.restore();
+
+                // 4) Bọt khí SiF₄↑ nhỏ li ti sủi lên từ nét khắc HF
+                for (let i = etchSim.bubbles.length - 1; i >= 0; i--) {
+                    const b = etchSim.bubbles[i];
+                    b.y -= b.vy * dt;
+                    b.x += Math.sin(animTime * 10 + i) * 0.002;
+                    b.life -= dt * 0.85;
+                    if (b.life <= 0 || b.y < 0.03) { etchSim.bubbles.splice(i, 1); continue; }
+                    ctx.save();
+                    ctx.globalAlpha = b.life;
+                    ctx.beginPath(); ctx.arc(b.x * w, b.y * h, b.r, 0, Math.PI * 2);
+                    ctx.fillStyle = 'rgba(186, 230, 253, 0.72)'; ctx.fill();
+                    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1; ctx.stroke();
+                    ctx.restore();
+                }
+
+                // Nhãn góc tấm kính
+                ctx.fillStyle = 'rgba(226, 232, 240, 0.78)';
+                ctx.font = 'bold 11px "Segoe UI", sans-serif';
+                ctx.textAlign = 'left';
+                ctx.fillText('Tấm kính thủy tinh (thành phần chính: SiO₂)', gx + 12, gy + 18);
+                ctx.textAlign = 'right';
+                ctx.fillStyle = state.etchSol === 'HF' ? '#7dd3fc' : '#fca5a5';
+                ctx.fillText(
+                    state.etchSol === 'HF'
+                        ? 'Đầu bút đang chấm: Dung dịch HF (Khắc ăn mòn kính)'
+                        : 'Đầu bút đang chấm: HCl/HBr/HI (Không ăn mòn kính!)',
+                    gx + gw - 12, gy + 18
+                );
+
+                // Cập nhật ánh sáng phương trình khi đang phản ứng
+                const eqBanner = document.getElementById('etchEqBanner');
+                if (state.etchReactTimer > 0) {
+                    state.etchReactTimer = Math.max(0, state.etchReactTimer - dt);
+                    eqBanner.classList.add('reacting');
+                    eqBanner.innerHTML = '✨ Đang ăn mòn bề mặt kính (Sủi bọt SiF₄↑): <code>SiO₂(s) + 4HF(aq) → SiF₄(g)↑ + 2H₂O(l)</code>';
+                } else {
+                    eqBanner.classList.remove('reacting');
+                    eqBanner.innerHTML = state.etchSol === 'HF'
+                        ? 'Phương trình ăn mòn thủy tinh: <code>SiO₂(s) + 4HF(aq) → SiF₄(g)↑ + 2H₂O(l)</code>'
+                        : '<strong>Đối chứng (HCl / HBr / HI):</strong> Không phản ứng với SiO₂ — vệt dung dịch chỉ làm ướt bề mặt rồi khô đi!';
+                }
+            }
+
+            // Vẽ Ống kính Vi mô bề mặt kính SiO₂ (Canvas 60fps)
+            function drawSio2MicroCanvas(dt) {
+                const canvas = document.getElementById('sio2MicroCanvas');
+                if (!canvas || state.activeTab !== 'tab3' || !state.showSio2Micro) return;
+                syncCanvasDpr(canvas);
+                const w = canvas._w, h = canvas._h, dpr = canvas._dpr;
+                if (w < 20 || h < 20) return;
+
+                const ctx = canvas.getContext('2d');
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                const pal = getThemePalette();
+
+                ctx.fillStyle = pal.stageBg;
+                ctx.fillRect(0, 0, w, h);
+
+                const surfY = h * 0.62;
+                // Mạng lưới –Si–O–Si– ở nửa dưới (mặt kính thủy tinh)
+                ctx.fillStyle = state.isLight ? 'rgba(148, 163, 184, 0.22)' : 'rgba(56, 189, 248, 0.10)';
+                ctx.fillRect(0, surfY, w, h - surfY);
+
+                const cols = 6;
+                const stepX = w / (cols + 1);
+                ctx.strokeStyle = pal.axis;
+                ctx.lineWidth = 2;
+                for (let i = 1; i <= cols; i++) {
+                    const x = i * stepX;
+                    if (i < cols) {
+                        ctx.beginPath(); ctx.moveTo(x, surfY + 12); ctx.lineTo(x + stepX, surfY + 12); ctx.stroke();
+                        ctx.beginPath(); ctx.moveTo(x, surfY + 46); ctx.lineTo(x + stepX, surfY + 46); ctx.stroke();
+                    }
+                    ctx.beginPath(); ctx.moveTo(x, surfY + 12); ctx.lineTo(x, surfY + 46); ctx.stroke();
+
+                    // Nguyên tử Si (xám xanh) và O (đỏ nhỏ)
+                    [surfY + 12, surfY + 46].forEach(y => {
+                        ctx.beginPath(); ctx.arc(x, y, 9.5, 0, Math.PI * 2);
+                        ctx.fillStyle = '#64748b'; ctx.fill();
+                        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.2; ctx.stroke();
+                        ctx.fillStyle = '#ffffff'; ctx.font = 'bold 8px sans-serif';
+                        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+                        ctx.fillText('Si', x, y + 0.5);
+                    });
+                    if (i < cols) {
+                        ctx.beginPath(); ctx.arc(x + stepX / 2, surfY + 12, 5.5, 0, Math.PI * 2);
+                        ctx.fillStyle = '#ef4444'; ctx.fill();
+                    }
+                }
+
+                // Các phân tử HF (hoặc HCl) tấn công từ trên xuống
+                const isHF = state.etchSol === 'HF';
+                for (const d of etchSim.hfAttackDots) {
+                    d.y += d.vy * dt;
+                    if (d.y > 0.60) {
+                        if (isHF && etchSim.sif4GasDots.length < 14) {
+                            etchSim.sif4GasDots.push({ x: d.x, y: 0.58, vy: 0.24 + Math.random() * 0.12, life: 1.0 });
+                        }
+                        d.y = 0.08 + Math.random() * 0.12;
+                        d.x = 0.10 + Math.random() * 0.80;
+                    }
+                    const px = d.x * w, py = d.y * h;
+                    ctx.beginPath(); ctx.arc(px, py, 8.5, 0, Math.PI * 2);
+                    ctx.fillStyle = isHF ? '#65a30d' : '#16a34a'; ctx.fill();
+                    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.2; ctx.stroke();
+                    ctx.fillStyle = '#ffffff'; ctx.font = 'bold 7.5px sans-serif';
+                    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+                    ctx.fillText(isHF ? 'HF' : 'HCl', px, py + 0.5);
+                }
+
+                // Khí SiF₄↑ bay lên khi dùng HF
+                for (let i = etchSim.sif4GasDots.length - 1; i >= 0; i--) {
+                    const g = etchSim.sif4GasDots[i];
+                    g.y -= g.vy * dt;
+                    g.life -= dt * 0.65;
+                    if (g.life <= 0 || g.y < 0.08) { etchSim.sif4GasDots.splice(i, 1); continue; }
+                    ctx.save();
+                    ctx.globalAlpha = g.life;
+                    ctx.beginPath(); ctx.arc(g.x * w, g.y * h, 11, 0, Math.PI * 2);
+                    ctx.fillStyle = pal.accent; ctx.fill();
+                    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.2; ctx.stroke();
+                    ctx.fillStyle = '#ffffff'; ctx.font = 'bold 7.5px sans-serif';
+                    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+                    ctx.fillText('SiF₄↑', g.x * w, g.y * h + 0.5);
+                    ctx.restore();
+                }
+
+                ctx.fillStyle = isHF ? pal.accent : pal.textMuted;
+                ctx.font = 'bold 10px "Segoe UI", sans-serif';
+                ctx.textAlign = 'left';
+                ctx.fillText(isHF ? 'HF phá vỡ mạng –Si–O–Si– → SiF₄↑ + H₂O' : 'HCl bật ngược ra — không phá vỡ được SiO₂!', 8, 14);
+            }
+
+            // Vẽ 2 lọ thử nghiệm Bảo quản An toàn (Lọ Thủy tinh rạn nứt vs Lọ Nhựa PE)
+            function renderStorageBottles() {
+                const pal = getThemePalette();
+                const isGlass = state.storageChoice === 'glass';
+
+                document.getElementById('cardBottleGlass').className = `bottle-card ${isGlass ? 'danger-active' : ''}`;
+                document.getElementById('cardBottlePE').className = `bottle-card ${!isGlass ? 'safe-active' : ''}`;
+
+                // Lọ thủy tinh
+                document.getElementById('svgBottleGlass').innerHTML = `
+                    <rect x="42" y="8" width="26" height="14" rx="3" fill="#64748b"/>
+                    <path d="M 42 22 L 42 32 L 26 44 L 26 92 Q 26 98 34 98 L 76 98 Q 84 98 84 92 L 84 44 L 68 32 L 68 22 Z"
+                          fill="${isGlass ? 'rgba(244, 63, 94, 0.25)' : 'rgba(186, 230, 253, 0.24)'}"
+                          stroke="${isGlass ? '#f43f5e' : pal.axis}" stroke-width="2.4"/>
+                    <rect x="29" y="58" width="52" height="36" rx="4" fill="rgba(163, 230, 53, 0.42)"/>
+                    ${isGlass ? `
+                        <!-- Vết mờ đục ăn mòn & vết rạn nứt -->
+                        <path d="M 34 50 L 48 64 L 40 76 L 56 88" fill="none" stroke="#f43f5e" stroke-width="2.4"/>
+                        <path d="M 74 52 L 64 68 L 72 82" fill="none" stroke="#f43f5e" stroke-width="2.2"/>
+                        <text x="55" y="78" text-anchor="middle" fill="#f43f5e" font-size="11" font-weight="900">NỨT VỠ!</text>
+                    ` : `<text x="55" y="78" text-anchor="middle" fill="${pal.textMain}" font-size="10.5" font-weight="800">Thủy tinh</text>`}
+                `;
+
+                // Lọ nhựa PE
+                document.getElementById('svgBottlePE').innerHTML = `
+                    <rect x="40" y="8" width="30" height="14" rx="3" fill="#0284c7"/>
+                    <path d="M 40 22 L 40 30 L 25 40 L 25 92 Q 25 98 34 98 L 76 98 Q 85 98 85 92 L 85 40 L 70 30 L 70 22 Z"
+                          fill="${!isGlass ? 'rgba(16, 185, 129, 0.22)' : 'rgba(226, 232, 240, 0.35)'}"
+                          stroke="${!isGlass ? '#10b981' : pal.axis}" stroke-width="2.4"/>
+                    <rect x="33" y="52" width="44" height="32" rx="5" fill="${pal.badgeBg}" stroke="#10b981" stroke-width="1.4"/>
+                    <text x="55" y="66" text-anchor="middle" fill="${pal.ebCol}" font-size="10.5" font-weight="900">HF (PE)</text>
+                    <text x="55" y="79" text-anchor="middle" fill="${pal.ebCol}" font-size="8.5" font-weight="800">✓ An toàn</text>
+                `;
+
+                const resBox = document.getElementById('storageResultBox');
+                if (isGlass) {
+                    resBox.style.background = 'var(--danger-soft)';
+                    resBox.style.borderLeftColor = 'var(--danger)';
+                    resBox.innerHTML = '<strong>⚠️ CẢNH BÁO NGUY HIỂM (Lọ Thủy tinh):</strong> Dung dịch HF ăn mòn ngay thành lọ (<code>SiO₂ + 4HF → SiF₄↑ + 2H₂O</code>), gây mờ đục, rạn nứt vỡ bình và rò rỉ hóa chất độc hại!';
+                } else {
+                    resBox.style.background = 'var(--eb-soft)';
+                    resBox.style.borderLeftColor = 'var(--eb-color)';
+                    resBox.innerHTML = '<strong>✓ An toàn tuyệt đối (Lọ nhựa PE / PP):</strong> Nhựa polyethylene / polypropylene trơ với dung dịch HF, không bị ăn mòn → vật liệu chuẩn để đựng HF trong phòng thí nghiệm!';
+                }
+            }
+
+            /* =================================================================
+               7. THẺ 4: KIỂM TRA NHANH 6 CÂU HỎI TƯƠNG TÁC
+               ================================================================= */
+            function renderQuiz() {
+                const grid = document.getElementById('quizGrid');
+                grid.innerHTML = '';
+                const letters = ['A', 'B', 'C', 'D'];
+                let done = 0, score = 0;
+
+                QUIZ_QUESTIONS.forEach((q, idx) => {
+                    const sel = state.quizAnswers[q.id];
+                    const isAns = sel !== undefined;
+                    const isOk = isAns && sel === q.ans;
+                    if (isAns) done++;
+                    if (isOk) score++;
+
+                    const card = document.createElement('div');
+                    card.className = `quiz-card ${isAns ? (isOk ? 'ok' : 'err') : ''}`;
+                    const optsHtml = q.opts.map((txt, oIdx) => {
+                        let cls = 'quiz-opt-btn';
+                        if (isAns) {
+                            if (oIdx === q.ans) cls += ' opt-ok';
+                            else if (oIdx === sel && sel !== q.ans) cls += ' opt-err';
+                        }
+                        return `
+                            <button type="button" class="${cls}" data-qid="${q.id}" data-oid="${oIdx}" ${isAns ? 'disabled' : ''}>
+                                <strong>${letters[oIdx]}.</strong> ${txt}
+                            </button>
+                        `;
+                    }).join('');
+
+                    card.innerHTML = `
+                        <div class="quiz-q"><span class="q-tag">Câu ${idx + 1}</span>${q.q}</div>
+                        <div class="quiz-opts">${optsHtml}</div>
+                        <div class="quiz-explain ${isAns ? `visible ${isOk ? 'ok' : 'err'}` : ''}">
+                            <strong>${isOk ? '✓ Chính xác!' : '✕ Chưa chính xác.'}</strong> ${q.exp}
+                        </div>
+                    `;
+                    grid.appendChild(card);
+                });
+
+                grid.querySelectorAll('.quiz-opt-btn:not(:disabled)').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        state.quizAnswers[Number(btn.dataset.qid)] = Number(btn.dataset.oid);
+                        renderQuiz();
+                    });
+                });
+
+                document.getElementById('quizProgBadge').textContent = `Đã làm: ${done} / ${QUIZ_QUESTIONS.length}`;
+                document.getElementById('quizScoreBadge').textContent = `Điểm: ${score} / ${QUIZ_QUESTIONS.length}`;
+                document.getElementById('dockQuizScore').textContent = `Điểm: ${score} / ${QUIZ_QUESTIONS.length}`;
+
+                const sumBox = document.getElementById('quizSummaryBox');
+                if (done === QUIZ_QUESTIONS.length) {
+                    sumBox.classList.add('visible');
+                    sumBox.textContent = score === 6
+                        ? '🎉 Xuất sắc! Bạn đạt trọn vẹn 6 / 6 điểm – Giải mã hoàn toàn dãy Hydrogen Halide và Hydrohalic Acid!'
+                        : `Hoàn thành: ${score} / 6 câu đúng. Hãy đọc kĩ phần giải thích ở các câu chưa đúng để nắm thật chắc kiến thức nhé!`;
+                } else {
+                    sumBox.classList.remove('visible');
+                }
+            }
+
+            /* =================================================================
+               8. CHUYỂN THẺ, PHÍM TẮT (T, F, ESC, SPACE, R, 1–5) & SỰ KIỆN UI
+               ================================================================= */
+            function switchTab(tabId) {
+                state.activeTab = tabId;
+                document.querySelectorAll('.tab-btn').forEach(b => {
+                    const on = b.dataset.tab === tabId;
+                    b.classList.toggle('active', on);
+                    b.setAttribute('aria-selected', String(on));
+                });
+                document.querySelectorAll('.tab-panel').forEach(p => {
+                    p.classList.toggle('active', p.id === tabId);
+                });
+                setTimeout(() => {
+                    syncAllCanvases();
+                    if (tabId === 'tab1') { renderHxCloseSvg(); renderBulbSvg(); }
+                    if (tabId === 'tab2') renderMultiLayerSvg();
+                }, 40);
+            }
+
+            function getPrimaryPanelForTab() {
+                const map = { tab1: 'panel-t1-dual', tab2: 'panel-t2a', tab3: 'panel-t3', tab4: 'panel-t4' };
+                return map[state.activeTab] || null;
+            }
+
+            function bindAllEvents() {
+                // Chuyển 5 thẻ
+                document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+
+                // Sáng / Tối
+                document.getElementById('btnThemeToggle').addEventListener('click', () => applyTheme(!state.isLight));
+                document.querySelectorAll('[data-dock-theme]').forEach(b => b.addEventListener('click', () => applyTheme(!state.isLight)));
+
+                // Toàn màn hình ứng dụng & từng khung
+                document.getElementById('btnAppFullscreen').addEventListener('click', async () => {
+                    if (!document.fullscreenElement) {
+                        try { await document.documentElement.requestFullscreen(); } catch (_) {}
+                    } else {
+                        try { await document.exitFullscreen(); } catch (_) {}
+                    }
+                });
+                document.querySelectorAll('[data-fs-target]').forEach(b => {
+                    b.addEventListener('click', () => togglePanelFullscreen(document.getElementById(b.dataset.fsTarget)));
+                });
+                document.querySelectorAll('[data-dock-exit]').forEach(b => b.addEventListener('click', exitAnyFullscreen));
+                document.querySelectorAll('[data-toggle-dock]').forEach(b => {
+                    b.addEventListener('click', () => {
+                        const d = document.getElementById(b.dataset.toggleDock);
+                        if (d) d.classList.toggle('collapsed');
+                    });
+                });
+                document.addEventListener('fullscreenchange', updateFullscreenUI);
+
+                // --- THẺ 1 ---
+                document.querySelectorAll('[data-hx]').forEach(b => b.addEventListener('click', () => selectTab1HX(b.dataset.hx)));
+                document.getElementById('chkShowH2O').addEventListener('change', e => syncH2OChk(e.target.checked));
+                document.getElementById('chkShowHBond').addEventListener('change', e => syncHBondChk(e.target.checked));
+                document.getElementById('btnCaptureDissoc').addEventListener('click', toggleCaptureT1);
+                document.getElementById('btnResetDissoc').addEventListener('click', resetDissocChamber);
+
+                // --- THẺ 2 ---
+                document.querySelectorAll('[data-t2-mol]').forEach(b => b.addEventListener('click', () => selectT2Molecule(b.dataset.t2Mol)));
+
+                const syncLayerTs = v => { state.layerTs = v; document.getElementById('chkLayerTs').checked = v; document.getElementById('dockLTs').checked = v; renderMultiLayerSvg(); };
+                const syncLayerEb = v => { state.layerEb = v; document.getElementById('chkLayerEb').checked = v; document.getElementById('dockLEb').checked = v; renderMultiLayerSvg(); };
+                const syncLayerLen = v => { state.layerLen = v; document.getElementById('chkLayerLen').checked = v; document.getElementById('dockLLen').checked = v; renderMultiLayerSvg(); };
+                const syncExtrap = v => { state.showExtrap = v; document.getElementById('chkExtrapHF').checked = v; document.getElementById('dockExtrap').checked = v; renderMultiLayerSvg(); };
+
+                document.getElementById('chkLayerTs').addEventListener('change', e => syncLayerTs(e.target.checked));
+                document.getElementById('dockLTs').addEventListener('change', e => syncLayerTs(e.target.checked));
+                document.getElementById('chkLayerEb').addEventListener('change', e => syncLayerEb(e.target.checked));
+                document.getElementById('dockLEb').addEventListener('change', e => syncLayerEb(e.target.checked));
+                document.getElementById('chkLayerLen').addEventListener('change', e => syncLayerLen(e.target.checked));
+                document.getElementById('dockLLen').addEventListener('change', e => syncLayerLen(e.target.checked));
+                document.getElementById('chkExtrapHF').addEventListener('change', e => syncExtrap(e.target.checked));
+                document.getElementById('dockExtrap').addEventListener('change', e => syncExtrap(e.target.checked));
+
+                // --- THẺ 3 (VẼ KHẮC KÍNH POINTER EVENTS CHÍNH XÁC BẰNG getBoundingClientRect) ---
+                document.querySelectorAll('[data-etch-sol]').forEach(b => {
+                    b.addEventListener('click', () => {
+                        state.etchSol = b.dataset.etchSol;
+                        document.querySelectorAll('[data-etch-sol]').forEach(x => x.classList.toggle('active', x.dataset.etchSol === state.etchSol));
+                    });
+                });
+                document.querySelectorAll('[data-brush]').forEach(b => {
+                    b.addEventListener('click', () => {
+                        state.brushSize = b.dataset.brush;
+                        document.querySelectorAll('[data-brush]').forEach(x => x.classList.toggle('active', x.dataset.brush === state.brushSize));
+                    });
+                });
+                document.querySelectorAll('[data-stencil]').forEach(b => {
+                    b.addEventListener('click', () => runStencil(b.dataset.stencil));
+                });
+                document.getElementById('btnClearGlass').addEventListener('click', clearGlassPane);
+                document.getElementById('dockBtnClearGlass').addEventListener('click', clearGlassPane);
+
+                document.getElementById('chkSio2Micro').addEventListener('change', e => {
+                    state.showSio2Micro = e.target.checked;
+                    document.getElementById('sio2MicroBox').style.display = state.showSio2Micro ? 'block' : 'none';
+                });
+
+                document.getElementById('cardBottleGlass').addEventListener('click', () => { state.storageChoice = 'glass'; renderStorageBottles(); });
+                document.getElementById('cardBottlePE').addEventListener('click', () => { state.storageChoice = 'PE'; renderStorageBottles(); });
+
+                const etchCanvas = document.getElementById('etchCanvas');
+                function getNormalizedEtchPt(e) {
+                    const rect = etchCanvas.getBoundingClientRect();
+                    const nx = Math.max(0.05, Math.min(0.95, (e.clientX - rect.left) / rect.width));
+                    const ny = Math.max(0.08, Math.min(0.92, (e.clientY - rect.top) / rect.height));
+                    return { x: nx, y: ny };
+                }
+
+                etchCanvas.addEventListener('pointerdown', e => {
+                    state.isDrawing = true;
+                    const pt = getNormalizedEtchPt(e);
+                    state.lastDrawPt = pt;
+                    addEtchSegment(pt.x, pt.y, pt.x + 0.002, pt.y + 0.002);
+                    try { etchCanvas.setPointerCapture(e.pointerId); } catch (_) {}
+                });
+                etchCanvas.addEventListener('pointermove', e => {
+                    if (!state.isDrawing || !state.lastDrawPt) return;
+                    const pt = getNormalizedEtchPt(e);
+                    if (Math.hypot(pt.x - state.lastDrawPt.x, pt.y - state.lastDrawPt.y) > 0.004) {
+                        addEtchSegment(state.lastDrawPt.x, state.lastDrawPt.y, pt.x, pt.y);
+                        state.lastDrawPt = pt;
+                    }
+                });
+                const stopEtchDraw = () => { state.isDrawing = false; state.lastDrawPt = null; };
+                etchCanvas.addEventListener('pointerup', stopEtchDraw);
+                etchCanvas.addEventListener('pointercancel', stopEtchDraw);
+
+                // --- THẺ 4 ---
+                const resetQuiz = () => { state.quizAnswers = {}; renderQuiz(); };
+                document.getElementById('btnQuizReset').addEventListener('click', resetQuiz);
+                document.getElementById('dockQuizReset').addEventListener('click', resetQuiz);
+
+                // --- THẺ 5 (MỤC LỤC & NÚT MỞ NHANH KỊCH BẢN) ---
+                document.querySelectorAll('[data-scroll-to]').forEach(b => {
+                    b.addEventListener('click', () => {
+                        const el = document.getElementById(b.dataset.scrollTo);
+                        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    });
+                });
+                document.querySelectorAll('[data-launch]').forEach(b => {
+                    b.addEventListener('click', () => {
+                        const act = b.dataset.launch;
+                        if (act === 't2_ts_only') {
+                            switchTab('tab2');
+                            syncLayerTs(true);
+                            syncLayerEb(false);
+                            syncLayerLen(false);
+                            syncExtrap(true);
+                            selectT2Molecule('HF');
+                        } else if (act === 't1_hf') {
+                            switchTab('tab1');
+                            selectTab1HX('HF');
+                        } else if (act === 't3_etch') {
+                            switchTab('tab3');
+                            state.etchSol = 'HF';
+                            document.querySelectorAll('[data-etch-sol]').forEach(x => x.classList.toggle('active', x.dataset.etchSol === 'HF'));
+                            clearGlassPane();
+                            runStencil('HOA10');
+                        } else if (act === 't4_quiz') {
+                            switchTab('tab4');
+                        }
+                    });
+                });
+
+                // --- PHÍM TẮT TOÀN CỤC (T, F, ESC, SPACE, R, 1–5) ---
+                window.addEventListener('keydown', e => {
+                    const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+                    if (tag === 'input' || tag === 'textarea' || tag === 'select') {
+                        if (e.key !== 'Escape') return;
+                    }
+                    const k = e.key.toLowerCase();
+                    if (k === 't') {
+                        applyTheme(!state.isLight);
+                    } else if (k === 'f') {
+                        const pid = getPrimaryPanelForTab();
+                        if (pid) togglePanelFullscreen(document.getElementById(pid));
+                    } else if (e.key === 'Escape') {
+                        exitAnyFullscreen();
+                    } else if (['1', '2', '3', '4', '5'].includes(e.key)) {
+                        switchTab('tab' + e.key);
+                    } else if (e.code === 'Space') {
+                        if (state.activeTab === 'tab1') {
+                            e.preventDefault();
+                            toggleCaptureT1();
+                        } else if (state.activeTab === 'tab3') {
+                            e.preventDefault();
+                            runStencil('HF');
+                        }
+                    } else if (k === 'r') {
+                        if (state.activeTab === 'tab1') resetDissocChamber();
+                        else if (state.activeTab === 'tab3') clearGlassPane();
+                    }
+                });
+
+                if (typeof ResizeObserver !== 'undefined') {
+                    const ro = new ResizeObserver(syncAllCanvases);
+                    document.querySelectorAll('.canvas-stage').forEach(el => ro.observe(el));
+                }
+                window.addEventListener('resize', syncAllCanvases);
+            }
+
+            /* =================================================================
+               9. KHỞI TẠO & VÒNG LẶP ANIMATION 60FPS
+               ================================================================= */
+            window.onload = function () {
+                let savedLight = false;
+                try { savedLight = localStorage.getItem('hx_theme_mode') === 'light'; } catch (_) {}
+
+                initTab1Docks();
+                initT2MicroMols();
+                initSio2MicroDots();
+                bindAllEvents();
+
+                selectTab1HX('HF');
+                selectT2Molecule('HF');
+                renderStorageBottles();
+                renderQuiz();
+                applyTheme(savedLight, false);
+                syncAllCanvases();
+
+                let lastTs = performance.now();
+                function loop(now) {
+                    requestAnimationFrame(loop);
+                    const dt = Math.min(0.05, (now - lastTs) / 1000);
+                    lastTs = now;
+                    animTime += dt;
+
+                    if (state.activeTab === 'tab1') {
+                        drawDissocCanvas(dt);
+                    } else if (state.activeTab === 'tab2') {
+                        drawT2MicroCanvas(dt);
+                    } else if (state.activeTab === 'tab3') {
+                        drawEtchCanvas(dt);
+                        drawSio2MicroCanvas(dt);
+                    }
+                }
+                requestAnimationFrame(loop);
+            };
+        })();
+    </script>
+</body>
+</html>

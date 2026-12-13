@@ -1,0 +1,3789 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cân Năng lượng Phá vỡ &amp; Hình thành Liên kết – Tính ΔrH°₂₉₈ theo Năng lượng Liên kết (Eb)</title>
+    <style>
+        /* =====================================================================
+           1. HỆ THỐNG BIẾN MÀU SÁNG / TỐI ĐỒNG BỘ TOÀN DIỆN (CSS + SVG + CANVAS)
+           Quy ước màu xuyên suốt:
+           - Thu vào / Phá vỡ liên kết (+∑Eb(cđ)): Đỏ cam (#f97316 / #ea580c)
+           - Tỏa ra / Tạo liên kết mới (−∑Eb(sp)): Xanh ngọc (#10b981 / #059669)
+           ===================================================================== */
+        :root {
+            --bg-body: #090e1c;
+            --bg-header: rgba(11, 17, 33, 0.96);
+            --bg-panel: #111b31;
+            --bg-card: #182542;
+            --bg-card-alt: #0d1527;
+            --bg-hover: #22355d;
+            --border-subtle: #283a61;
+            --border-strong: #415c92;
+
+            --text-primary: #f8fafc;
+            --text-secondary: #cbd5e1;
+            --text-muted: #94a3b8;
+
+            --break-color: #f97316;
+            --break-strong: #ea580c;
+            --break-soft: rgba(249, 115, 22, 0.16);
+
+            --form-color: #10b981;
+            --form-strong: #059669;
+            --form-soft: rgba(16, 185, 129, 0.16);
+
+            --accent: #38bdf8;
+            --accent-strong: #0284c7;
+            --accent-soft: rgba(56, 189, 248, 0.16);
+
+            --gold: #fbbf24;
+            --gold-soft: rgba(251, 191, 36, 0.16);
+            --danger: #f43f5e;
+            --danger-soft: rgba(244, 63, 94, 0.16);
+            --purple: #c084fc;
+
+            --stage-bg: #0c1425;
+            --dock-bg: rgba(11, 17, 33, 0.95);
+            --shadow-card: 0 10px 28px rgba(0, 0, 0, 0.44);
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+        }
+
+        [data-theme="light"] {
+            --bg-body: #eef3f9;
+            --bg-header: rgba(255, 255, 255, 0.97);
+            --bg-panel: #ffffff;
+            --bg-card: #f4f8fd;
+            --bg-card-alt: #eaf0f8;
+            --bg-hover: #dde7f6;
+            --border-subtle: #cbd5e1;
+            --border-strong: #94a3b8;
+
+            --text-primary: #0f172a;
+            --text-secondary: #334155;
+            --text-muted: #64748b;
+
+            --break-color: #ea580c;
+            --break-strong: #c2410c;
+            --break-soft: rgba(234, 88, 12, 0.12);
+
+            --form-color: #059669;
+            --form-strong: #047857;
+            --form-soft: rgba(5, 150, 105, 0.12);
+
+            --accent: #0284c7;
+            --accent-strong: #0369a1;
+            --accent-soft: rgba(2, 132, 199, 0.12);
+
+            --gold: #b45309;
+            --gold-soft: rgba(180, 83, 9, 0.13);
+            --danger: #e11d48;
+            --danger-soft: rgba(225, 29, 72, 0.12);
+            --purple: #7e22ce;
+
+            --stage-bg: #f3f7fd;
+            --dock-bg: rgba(255, 255, 255, 0.96);
+            --shadow-card: 0 8px 24px rgba(15, 23, 42, 0.08);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html, body {
+            width: 100%;
+            min-height: 100vh;
+            background: var(--bg-body);
+            color: var(--text-primary);
+            font-family: 'Segoe UI', system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
+            line-height: 1.55;
+            overflow-x: hidden;
+            transition: background-color 0.25s ease, color 0.25s ease;
+        }
+
+        /* =====================================================================
+           2. THANH TIÊU ĐỀ (HEADER) & ĐIỀU HƯỚNG 5 THẺ
+           ===================================================================== */
+        .app-header {
+            position: sticky;
+            top: 0;
+            z-index: 80;
+            background: var(--bg-header);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border-subtle);
+            padding: 10px 18px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+        }
+
+        .header-inner {
+            max-width: 1480px;
+            margin: 0 auto;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .brand-logo {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, rgba(249, 115, 22, 0.25), rgba(16, 185, 129, 0.25));
+            border: 1.5px solid var(--break-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 900;
+            font-size: 0.86rem;
+            color: var(--text-primary);
+            flex-shrink: 0;
+        }
+
+        .brand-title {
+            font-size: clamp(0.95rem, 1.35vw, 1.15rem);
+            font-weight: 800;
+            color: var(--text-primary);
+            line-height: 1.25;
+        }
+
+        .brand-sub {
+            font-size: 0.76rem;
+            color: var(--text-muted);
+        }
+
+        .nav-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .tab-btn {
+            appearance: none;
+            background: var(--bg-card);
+            color: var(--text-secondary);
+            border: 1px solid var(--border-subtle);
+            border-radius: 10px;
+            padding: 8px 12px;
+            font-size: 0.83rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.18s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .tab-btn:hover {
+            border-color: var(--accent);
+            color: var(--text-primary);
+            background: var(--bg-hover);
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(135deg, #ea580c, #059669);
+            border-color: #34d399;
+            color: #ffffff;
+            box-shadow: 0 3px 12px rgba(234, 88, 12, 0.3);
+        }
+
+        .tab-num {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.22);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.74rem;
+            font-weight: 800;
+        }
+
+        .header-tools {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .tool-btn {
+            appearance: none;
+            background: var(--bg-card);
+            color: var(--text-primary);
+            border: 1.5px solid var(--border-strong);
+            border-radius: 999px;
+            padding: 7px 13px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.16s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            white-space: nowrap;
+        }
+
+        .tool-btn:hover {
+            border-color: var(--accent);
+            background: var(--bg-hover);
+            transform: translateY(-1px);
+        }
+
+        /* =====================================================================
+           3. BỐ CỤC CHUNG, PHÓNG TO TOÀN MÀN HÌNH 2 LỚP & FLOATING DOCK
+           ===================================================================== */
+        .main-shell {
+            max-width: 1480px;
+            margin: 0 auto;
+            padding: 15px 18px 36px;
+        }
+
+        .tab-panel {
+            display: none;
+            animation: fadeUp 0.22s ease;
+        }
+
+        .tab-panel.active {
+            display: block;
+        }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .panel-box {
+            background: var(--bg-panel);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-card);
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .panel-header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 10px 15px;
+            border-bottom: 1px solid var(--border-subtle);
+            background: var(--bg-card);
+            flex-shrink: 0;
+        }
+
+        .panel-heading {
+            font-size: 0.95rem;
+            font-weight: 800;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .fs-btn {
+            appearance: none;
+            background: var(--bg-panel);
+            color: var(--text-primary);
+            border: 1.5px solid var(--border-strong);
+            border-radius: 8px;
+            padding: 6px 11px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.16s ease;
+            white-space: nowrap;
+        }
+
+        .fs-btn:hover {
+            border-color: var(--accent);
+            background: var(--accent-soft);
+            color: var(--accent-strong);
+        }
+
+        :root:not([data-theme="light"]) .fs-btn:hover {
+            color: #e0f2fe;
+        }
+
+        /* Phóng to toàn màn hình 2 lớp (Fullscreen API + Dự phòng CSS) */
+        .panel-box.pseudo-fullscreen,
+        .panel-box:fullscreen {
+            position: fixed !important;
+            inset: 0 !important;
+            z-index: 9999 !important;
+            width: 100vw !important;
+            height: 100vh !important;
+            max-width: none !important;
+            max-height: none !important;
+            border-radius: 0 !important;
+            border: none !important;
+            margin: 0 !important;
+            background: var(--bg-panel) !important;
+            overflow-y: auto !important;
+        }
+
+        .panel-box.is-fs > .panel-header .fs-btn {
+            background: var(--danger);
+            border-color: var(--danger);
+            color: #ffffff;
+        }
+
+        /* Thanh điều khiển nổi (Floating Dock) ở mép dưới khi đang phóng to */
+        .floating-dock-wrap {
+            display: none;
+            position: fixed;
+            bottom: 12px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 10030;
+            max-width: calc(100vw - 24px);
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .panel-box.is-fs > .floating-dock-wrap {
+            display: flex;
+        }
+
+        .dock-toggle-pill {
+            appearance: none;
+            background: var(--dock-bg);
+            color: var(--text-primary);
+            border: 1px solid var(--border-strong);
+            border-radius: 999px;
+            padding: 4px 13px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+        }
+
+        .floating-dock {
+            background: var(--dock-bg);
+            backdrop-filter: blur(12px);
+            border: 1.5px solid var(--border-strong);
+            border-radius: 14px;
+            padding: 9px 13px;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .floating-dock.collapsed {
+            display: none;
+        }
+
+        /* Nút bấm, Badge & Form */
+        .btn {
+            appearance: none;
+            background: var(--bg-card);
+            color: var(--text-primary);
+            border: 1.5px solid var(--border-strong);
+            border-radius: 9px;
+            padding: 8px 12px;
+            font-size: 0.83rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.16s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .btn:hover:not(:disabled) {
+            border-color: var(--accent);
+            background: var(--bg-hover);
+            transform: translateY(-1px);
+        }
+
+        .btn:disabled {
+            opacity: 0.44;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn.active,
+        .btn-primary {
+            background: linear-gradient(135deg, #0284c7, #2563eb);
+            border-color: #38bdf8;
+            color: #ffffff;
+        }
+
+        .btn-break {
+            background: linear-gradient(135deg, #ea580c, #f97316);
+            border-color: #fdba74;
+            color: #ffffff;
+        }
+
+        .btn-form {
+            background: linear-gradient(135deg, #059669, #10b981);
+            border-color: #34d399;
+            color: #ffffff;
+        }
+
+        .btn-gold {
+            background: linear-gradient(135deg, #d97706, #f59e0b);
+            border-color: #fcd34d;
+            color: #0b1120;
+            font-weight: 800;
+        }
+
+        .btn-gold:hover:not(:disabled) {
+            color: #ffffff;
+        }
+
+        .btn-danger-soft {
+            background: var(--danger-soft);
+            border-color: var(--danger);
+            color: var(--danger);
+        }
+
+        .val-badge {
+            background: var(--accent-soft);
+            border: 1px solid var(--accent);
+            color: var(--accent);
+            padding: 3px 10px;
+            border-radius: 999px;
+            font-size: 0.81rem;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+
+        .val-badge.break {
+            background: var(--break-soft);
+            border-color: var(--break-color);
+            color: var(--break-color);
+        }
+
+        .val-badge.form {
+            background: var(--form-soft);
+            border-color: var(--form-color);
+            color: var(--form-color);
+        }
+
+        .chk-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            font-size: 0.83rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .chk-label input {
+            accent-color: var(--accent);
+            width: 16px;
+            height: 16px;
+            cursor: pointer;
+        }
+
+        input[type="range"] {
+            accent-color: var(--break-color);
+            cursor: pointer;
+        }
+
+        .toolbar-strip {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            background: var(--bg-card-alt);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            padding: 10px 13px;
+        }
+
+        .btn-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            align-items: center;
+        }
+
+        /* =====================================================================
+           4. THẺ 1: XƯỞNG KHAI TRIỂN CẤU TẠO & KÍCH CHỌN ĐẾM LIÊN KẾT
+           ===================================================================== */
+        .t1-body {
+            padding: 14px 16px 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 13px;
+            flex: 1;
+        }
+
+        .mol-grid-10 {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            align-items: center;
+        }
+
+        .t1-split {
+            display: grid;
+            grid-template-columns: 1.65fr 1fr;
+            gap: 15px;
+            align-items: stretch;
+            flex: 1;
+        }
+
+        .svg-stage-box {
+            background: var(--stage-bg);
+            border: 1.5px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            min-height: 400px;
+        }
+
+        #panel-t1.is-fs .svg-stage-box {
+            min-height: calc(100vh - 260px);
+        }
+
+        #t1StructSvg {
+            width: 100%;
+            height: 100%;
+            min-height: 330px;
+            display: block;
+            user-select: none;
+        }
+
+        .bond-clickable {
+            cursor: pointer;
+        }
+
+        .bond-clickable:hover .bond-stroke {
+            filter: drop-shadow(0 0 6px var(--accent));
+        }
+
+        .t1-info-col {
+            display: flex;
+            flex-direction: column;
+            gap: 11px;
+        }
+
+        .summary-card {
+            background: var(--bg-card-alt);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            padding: 13px 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+        }
+
+        .bond-count-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 10px;
+            border-radius: 9px;
+            background: var(--bg-panel);
+            border: 1px solid var(--border-subtle);
+            font-size: 0.87rem;
+            font-weight: 700;
+        }
+
+        .bond-count-row.done {
+            border-color: var(--form-color);
+            background: var(--form-soft);
+        }
+
+        .trap-box {
+            background: var(--gold-soft);
+            border: 1.5px solid var(--gold);
+            border-radius: 10px;
+            padding: 11px 13px;
+            font-size: 0.85rem;
+            color: var(--text-primary);
+            line-height: 1.55;
+        }
+
+        .energy-total-box {
+            background: var(--break-soft);
+            border: 1.5px solid var(--break-color);
+            border-radius: 11px;
+            padding: 12px 14px;
+            text-align: center;
+        }
+
+        .energy-total-val {
+            font-size: 1.45rem;
+            font-weight: 900;
+            color: var(--break-color);
+        }
+
+        /* =====================================================================
+           5. THẺ 2: CÂN NĂNG LƯỢNG 2 GIAI ĐOẠN (KHUNG A + B + C ĐỒNG BỘ)
+           ===================================================================== */
+        .t2-body {
+            padding: 12px 14px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            flex: 1;
+        }
+
+        .rxn-selector-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .rxn-btn {
+            appearance: none;
+            background: var(--bg-panel);
+            color: var(--text-secondary);
+            border: 1.5px solid var(--border-subtle);
+            border-radius: 9px;
+            padding: 7px 11px;
+            font-size: 0.81rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.16s ease;
+        }
+
+        .rxn-btn:hover {
+            border-color: var(--accent);
+            color: var(--text-primary);
+            background: var(--bg-hover);
+        }
+
+        .rxn-btn.active {
+            background: linear-gradient(135deg, #0284c7, #2563eb);
+            border-color: #38bdf8;
+            color: #ffffff;
+        }
+
+        .rxn-btn.endo.active {
+            background: linear-gradient(135deg, #ea580c, #f97316);
+            border-color: #fdba74;
+        }
+
+        .progress-control-bar {
+            background: var(--bg-card-alt);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            padding: 11px 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+        }
+
+        .slider-stage-wrap {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .stage-range {
+            flex: 1;
+            min-width: 220px;
+            height: 8px;
+        }
+
+        .stage-milestones {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.77rem;
+            font-weight: 700;
+            color: var(--text-muted);
+        }
+
+        /* Lưới 3 khung đồng bộ: Khung A ở trên rộng, Khung B & C song song phía dưới */
+        .t2-three-grid {
+            display: grid;
+            grid-template-columns: 1.2fr 1fr;
+            gap: 14px;
+        }
+
+        .t2-micro-span {
+            grid-column: 1 / -1;
+        }
+
+        .canvas-stage {
+            position: relative;
+            width: 100%;
+            background: var(--stage-bg);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            overflow: hidden;
+        }
+
+        .canvas-stage canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        .t2-micro-stage {
+            height: 310px;
+        }
+
+        #panel-t2-micro.is-fs .t2-micro-stage {
+            height: calc(100vh - 180px);
+            min-height: 440px;
+        }
+
+        #panel-t2-all.is-fs .t2-micro-stage {
+            height: 330px;
+        }
+
+        .t2-svg-pad {
+            padding: 10px 12px 12px;
+            background: var(--stage-bg);
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        #hillSvg, #barsSvg {
+            width: 100%;
+            height: auto;
+            min-height: 295px;
+            display: block;
+            user-select: none;
+        }
+
+        #panel-t2-hill.is-fs #hillSvg,
+        #panel-t2-bars.is-fs #barsSvg {
+            max-height: calc(100vh - 170px);
+        }
+
+        .conclusion-card {
+            border-radius: 12px;
+            padding: 12px 15px;
+            font-size: 0.9rem;
+            line-height: 1.6;
+            font-weight: 600;
+            border-left: 5px solid var(--form-color);
+            background: var(--form-soft);
+            color: var(--text-primary);
+        }
+
+        .conclusion-card.endo {
+            border-left-color: var(--break-color);
+            background: var(--break-soft);
+        }
+
+        /* =====================================================================
+           6. THẺ 3: XƯỞNG TỰ TÍNH ΔrH°₂₉₈ TỪNG BƯỚC & BẮT LỖI KINH ĐIỂN
+           ===================================================================== */
+        .t3-body {
+            padding: 15px 16px 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .t3-layout {
+            display: grid;
+            grid-template-columns: 1.85fr 0.85fr;
+            gap: 16px;
+            align-items: start;
+        }
+
+        .calc-steps-col {
+            display: flex;
+            flex-direction: column;
+            gap: 13px;
+        }
+
+        .step-card {
+            background: var(--bg-card-alt);
+            border: 1.5px solid var(--border-subtle);
+            border-radius: 12px;
+            padding: 14px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            transition: border-color 0.2s ease;
+        }
+
+        .step-card.ok { border-color: var(--form-color); }
+        .step-card.warn { border-color: var(--gold); }
+        .step-card.err { border-color: var(--danger); }
+
+        .step-title {
+            font-size: 0.95rem;
+            font-weight: 800;
+            color: var(--accent);
+        }
+
+        .bond-inputs-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+            gap: 8px;
+        }
+
+        .bond-inp-box {
+            background: var(--bg-panel);
+            border: 1px solid var(--border-subtle);
+            border-radius: 9px;
+            padding: 8px 10px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            font-size: 0.85rem;
+            font-weight: 700;
+        }
+
+        .num-input {
+            width: 82px;
+            background: var(--bg-card);
+            color: var(--text-primary);
+            border: 1.5px solid var(--border-strong);
+            border-radius: 7px;
+            padding: 6px 8px;
+            font-size: 0.92rem;
+            font-weight: 800;
+            text-align: center;
+        }
+
+        .num-input:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        .num-input.wide {
+            width: 140px;
+            text-align: left;
+            padding: 7px 10px;
+        }
+
+        .step-fb {
+            display: none;
+            padding: 10px 12px;
+            border-radius: 9px;
+            font-size: 0.85rem;
+            line-height: 1.56;
+            font-weight: 600;
+        }
+
+        .step-fb.visible { display: block; }
+        .step-fb.ok { background: var(--form-soft); border-left: 4px solid var(--form-color); color: var(--text-primary); }
+        .step-fb.warn { background: var(--gold-soft); border-left: 4px solid var(--gold); color: var(--text-primary); }
+        .step-fb.err { background: var(--danger-soft); border-left: 4px solid var(--danger); color: var(--text-primary); }
+
+        .hint-svg-drawer {
+            display: none;
+            background: var(--stage-bg);
+            border: 1.5px dashed var(--gold);
+            border-radius: 10px;
+            padding: 10px;
+        }
+
+        .hint-svg-drawer.visible { display: block; }
+
+        .eb-ref-card {
+            background: var(--bg-card-alt);
+            border: 1px solid var(--border-subtle);
+            border-radius: 12px;
+            padding: 13px 14px;
+            position: sticky;
+            top: 76px;
+        }
+
+        .eb-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.83rem;
+            margin-top: 8px;
+        }
+
+        .eb-table th, .eb-table td {
+            border: 1px solid var(--border-subtle);
+            padding: 6px 8px;
+            text-align: center;
+        }
+
+        .eb-table th {
+            background: var(--bg-card);
+            color: var(--text-primary);
+            font-weight: 800;
+        }
+
+        .eb-table td {
+            background: var(--bg-panel);
+            color: var(--text-primary);
+            font-weight: 700;
+        }
+
+        .solution-drawer {
+            display: none;
+            background: var(--accent-soft);
+            border: 1.5px solid var(--accent);
+            border-radius: 12px;
+            padding: 14px 16px;
+            font-size: 0.89rem;
+            line-height: 1.7;
+        }
+
+        .solution-drawer.visible { display: block; }
+
+        /* =====================================================================
+           7. THẺ 4: KIỂM TRA NHANH 6 CÂU HỎI TƯƠNG TÁC
+           ===================================================================== */
+        .t4-body {
+            padding: 16px 18px 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .quiz-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 13px;
+        }
+
+        .quiz-card {
+            background: var(--bg-card-alt);
+            border: 1.5px solid var(--border-subtle);
+            border-radius: 12px;
+            padding: 15px 16px;
+            transition: border-color 0.2s ease;
+        }
+
+        .quiz-card.ok { border-color: var(--form-color); }
+        .quiz-card.err { border-color: var(--danger); }
+
+        .quiz-q {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 10px;
+        }
+
+        .q-tag {
+            display: inline-block;
+            background: var(--accent-soft);
+            color: var(--accent);
+            border: 1px solid var(--accent);
+            border-radius: 6px;
+            padding: 1px 8px;
+            font-size: 0.78rem;
+            font-weight: 800;
+            margin-right: 8px;
+        }
+
+        .quiz-opts {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 9px;
+        }
+
+        .quiz-opt-btn {
+            appearance: none;
+            text-align: left;
+            background: var(--bg-panel);
+            color: var(--text-secondary);
+            border: 1.5px solid var(--border-subtle);
+            border-radius: 9px;
+            padding: 10px 13px;
+            font-size: 0.89rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.16s ease;
+        }
+
+        .quiz-opt-btn:hover:not(:disabled) {
+            border-color: var(--accent);
+            color: var(--text-primary);
+            background: var(--bg-hover);
+        }
+
+        .quiz-opt-btn.opt-ok { border-color: var(--form-color); background: var(--form-soft); color: var(--text-primary); }
+        .quiz-opt-btn.opt-err { border-color: var(--danger); background: var(--danger-soft); color: var(--text-primary); }
+
+        .quiz-explain {
+            display: none;
+            margin-top: 10px;
+            padding: 10px 13px;
+            border-radius: 9px;
+            font-size: 0.86rem;
+            line-height: 1.56;
+        }
+
+        .quiz-explain.visible { display: block; }
+        .quiz-explain.ok { background: var(--form-soft); border-left: 4px solid var(--form-color); color: var(--text-primary); }
+        .quiz-explain.err { background: var(--danger-soft); border-left: 4px solid var(--danger); color: var(--text-primary); }
+
+        .quiz-summary {
+            display: none;
+            padding: 15px;
+            border-radius: 12px;
+            background: var(--form-soft);
+            border: 1.5px solid var(--form-color);
+            text-align: center;
+            font-weight: 800;
+        }
+
+        .quiz-summary.visible { display: block; }
+
+        /* =====================================================================
+           8. THẺ 5: HƯỚNG DẪN SỬ DỤNG CHI TIẾT
+           ===================================================================== */
+        .guide-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .guide-toc {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+            background: var(--bg-panel);
+            border: 1px solid var(--border-subtle);
+            border-radius: 12px;
+            padding: 12px 15px;
+        }
+
+        .toc-btn {
+            appearance: none;
+            background: var(--bg-card);
+            color: var(--text-primary);
+            border: 1px solid var(--border-strong);
+            border-radius: 999px;
+            padding: 6px 13px;
+            font-size: 0.83rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.16s ease;
+        }
+
+        .toc-btn:hover {
+            border-color: var(--accent);
+            background: var(--accent-soft);
+            color: var(--accent);
+        }
+
+        .guide-card {
+            background: var(--bg-panel);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
+            padding: 18px 20px;
+            box-shadow: var(--shadow-card);
+            scroll-margin-top: 84px;
+        }
+
+        .guide-title {
+            font-size: 1.04rem;
+            font-weight: 800;
+            color: var(--accent);
+            margin-bottom: 12px;
+        }
+
+        .guide-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.87rem;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .guide-table th, .guide-table td {
+            border: 1px solid var(--border-subtle);
+            padding: 10px 12px;
+            text-align: left;
+            vertical-align: top;
+        }
+
+        .guide-table th { background: var(--bg-card); color: var(--text-primary); font-weight: 800; }
+        .guide-table td { background: var(--bg-card-alt); color: var(--text-secondary); }
+
+        .scenario-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 12px;
+        }
+
+        .scenario-card {
+            background: var(--bg-card-alt);
+            border: 1px solid var(--border-subtle);
+            border-left: 4px solid var(--break-color);
+            border-radius: 11px;
+            padding: 13px 14px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 10px;
+            font-size: 0.86rem;
+            color: var(--text-secondary);
+        }
+
+        .scenario-card h4 { color: var(--text-primary); font-size: 0.92rem; margin-bottom: 4px; }
+
+        .color-legend-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .color-legend-card {
+            background: var(--bg-card-alt);
+            border: 1px solid var(--border-subtle);
+            border-radius: 10px;
+            padding: 10px 12px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.84rem;
+        }
+
+        .swatch {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .kbd {
+            display: inline-block;
+            background: var(--bg-card);
+            border: 1.5px solid var(--border-strong);
+            border-radius: 6px;
+            padding: 2px 8px;
+            font-family: Consolas, monospace;
+            font-size: 0.84rem;
+            font-weight: 800;
+            color: var(--accent);
+        }
+
+        /* =====================================================================
+           9. ĐÁP ỨNG ĐA THIẾT BỊ
+           ===================================================================== */
+        @media (max-width: 1100px) {
+            .t1-split,
+            .t2-three-grid,
+            .t3-layout {
+                grid-template-columns: 1fr;
+            }
+            .eb-ref-card { position: static; }
+        }
+
+        @media (max-width: 680px) {
+            .main-shell { padding: 10px 10px 28px; }
+            .t2-micro-stage { height: 270px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ===================================================================
+         THANH TIÊU ĐỀ TOÀN CỤC (HEADER)
+         =================================================================== -->
+    <header class="app-header">
+        <div class="header-inner">
+            <div class="brand">
+                <div class="brand-logo" aria-hidden="true">ΔrH°</div>
+                <div>
+                    <h1 class="brand-title">Cân Năng lượng Phá vỡ &amp; Hình thành Liên kết – Tính ΔrH°₂₉₈ theo Eb</h1>
+                    <p class="brand-sub">Hóa học lớp 10 (Chương trình GDPT 2018) – SGK Kết nối tri thức với cuộc sống (Trang 86–88)</p>
+                </div>
+            </div>
+
+            <nav class="nav-tabs" role="tablist" aria-label="Điều hướng 5 thẻ chức năng">
+                <button class="tab-btn active" type="button" role="tab" aria-selected="true" data-tab="tab1">
+                    <span class="tab-num">1</span> Xưởng Đếm Liên kết
+                </button>
+                <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="tab2">
+                    <span class="tab-num">2</span> Cân Năng lượng 2 Giai đoạn
+                </button>
+                <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="tab3">
+                    <span class="tab-num">3</span> Tự tính ΔrH°₂₉₈
+                </button>
+                <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="tab4">
+                    <span class="tab-num">4</span> Kiểm tra (6 câu)
+                </button>
+                <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="tab5">
+                    <span class="tab-num">5</span> Hướng dẫn sử dụng
+                </button>
+            </nav>
+
+            <div class="header-tools">
+                <button id="btnThemeToggle" class="tool-btn" type="button" title="Chuyển chế độ Sáng / Tối (Phím T)">🌙 Tối</button>
+                <button id="btnAppFullscreen" class="tool-btn" type="button" title="Toàn màn hình ứng dụng">⛶ Toàn màn hình</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="main-shell">
+
+        <!-- ===============================================================
+             THẺ 1: XƯỞNG KHAI TRIỂN CẤU TẠO & KÍCH CHỌN ĐẾM LIÊN KẾT (10 PHÂN TỬ)
+             =============================================================== -->
+        <section id="tab1" class="tab-panel active" role="tabpanel">
+            <div id="panel-t1" class="panel-box">
+                <div class="panel-header">
+                    <div class="panel-heading">Xưởng Khai triển Công thức Cấu tạo Phẳng &amp; Kích chọn Đếm Liên kết (10 Phân tử chuẩn)</div>
+                    <button class="fs-btn" type="button" data-fs-target="panel-t1">⛶ Phóng to toàn màn hình</button>
+                </div>
+
+                <div class="t1-body">
+                    <!-- Thanh chọn 10 phân tử & Bộ chọn hệ số cân bằng 1×, 2×, 3× -->
+                    <div class="toolbar-strip">
+                        <div class="mol-grid-10" id="t1MolBtnList" role="group" aria-label="Chọn 10 phân tử chuẩn"></div>
+
+                        <div class="btn-row">
+                            <strong style="font-size:0.82rem;">Hệ số cân bằng:</strong>
+                            <button class="btn active" type="button" data-coeff="1">1×</button>
+                            <button class="btn" type="button" data-coeff="2">2×</button>
+                            <button class="btn" type="button" data-coeff="3">3×</button>
+                        </div>
+                    </div>
+
+                    <div class="t1-split">
+                        <!-- Sân khấu SVG công thức cấu tạo phẳng tương tác -->
+                        <div class="svg-stage-box">
+                            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;">
+                                <span id="t1StageTitle" style="font-size:0.94rem;font-weight:800;">Khai triển: 1 × CH₄ (Methane) – Bấm trực tiếp lên từng gạch liên kết để đếm!</span>
+                                <div class="btn-row">
+                                    <button id="btnAutoCount" class="btn btn-form" type="button">✨ Tự động đếm tuần tự</button>
+                                    <button id="btnResetCount" class="btn btn-danger-soft" type="button">🔄 Bỏ chọn để đếm lại</button>
+                                </div>
+                            </div>
+
+                            <svg id="t1StructSvg" viewBox="0 0 820 350" role="img" aria-label="Công thức cấu tạo phẳng tương tác đánh số liên kết"></svg>
+
+                            <div style="font-size:0.79rem;color:var(--text-muted);text-align:center;">
+                                Ghi chú: Giá trị Eb trung bình ở điều kiện chuẩn 298 K (kJ/mol), áp dụng cho các phân tử cộng hóa trị ở thể khí (g).
+                            </div>
+                        </div>
+
+                        <!-- Cột tổng hợp liên kết & cảnh báo bẫy sư phạm -->
+                        <div class="t1-info-col">
+                            <div class="summary-card">
+                                <div style="display:flex;justify-content:space-between;align-items:center;">
+                                    <strong style="font-size:0.92rem;">Bảng tổng hợp Liên kết đã đếm</strong>
+                                    <span id="t1CountProgress" class="val-badge">0 / 4 gạch</span>
+                                </div>
+                                <div id="t1BondSummaryList" style="display:flex;flex-direction:column;gap:7px;"></div>
+                            </div>
+
+                            <div class="energy-total-box">
+                                <div style="font-size:0.8rem;font-weight:700;color:var(--text-secondary);">Tổng năng lượng cần thu để phá vỡ các liên kết đã chọn:</div>
+                                <div id="t1SelectedEnergy" class="energy-total-val">+0 kJ</div>
+                                <div id="t1FullEnergyRef" style="font-size:0.8rem;color:var(--text-muted);margin-top:2px;">Tổng thực tế toàn bộ: +1656 kJ</div>
+                            </div>
+
+                            <div id="t1TrapBox" class="trap-box"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Floating Dock Thẻ 1 -->
+                <div class="floating-dock-wrap">
+                    <button class="dock-toggle-pill" type="button" data-toggle-dock="dock-t1">▼ Ẩn / Hiện thanh điều khiển nổi</button>
+                    <div id="dock-t1" class="floating-dock">
+                        <select id="dockT1MolSelect" class="btn" aria-label="Chọn phân tử"></select>
+                        <button class="btn" type="button" data-coeff="1">1×</button>
+                        <button class="btn" type="button" data-coeff="2">2×</button>
+                        <button class="btn" type="button" data-coeff="3">3×</button>
+                        <button id="dockBtnAutoCount" class="btn btn-form" type="button">✨ Đếm tuần tự</button>
+                        <button id="dockBtnResetCount" class="btn btn-danger-soft" type="button">🔄 Đếm lại</button>
+                        <button class="btn" type="button" data-dock-theme>☀️ / 🌙</button>
+                        <button class="btn btn-danger-soft" type="button" data-dock-exit>✕ Thu nhỏ</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===============================================================
+             THẺ 2: CÂN NĂNG LƯỢNG 2 GIAI ĐOẠN (ĐỒI PHÁ VỠ & THÁC HÌNH THÀNH)
+             =============================================================== -->
+        <section id="tab2" class="tab-panel" role="tabpanel">
+            <div id="panel-t2-all" class="panel-box">
+                <div class="panel-header">
+                    <div class="panel-heading">Cân Năng lượng 2 Giai đoạn: Đồi Phá vỡ Liên kết (+∑Eb(cđ)) &amp; Thác Tạo Liên kết Mới (−∑Eb(sp))</div>
+                    <button class="fs-btn" type="button" data-fs-target="panel-t2-all">⛶ Phóng to sân khấu tổng hợp</button>
+                </div>
+
+                <div class="t2-body">
+                    <!-- Thanh chọn 6 phản ứng khí -->
+                    <div class="toolbar-strip">
+                        <div class="rxn-selector-row" id="t2RxnButtons" role="group" aria-label="Chọn 6 phản ứng thể khí"></div>
+                    </div>
+
+                    <!-- Thanh trượt tổng hợp 0% → 100% & Nút điều khiển nhanh -->
+                    <div class="progress-control-bar">
+                        <div class="slider-stage-wrap">
+                            <strong style="font-size:0.86rem;">Tiến trình 2 giai đoạn:</strong>
+                            <input type="range" id="stageSlider" class="stage-range" min="0" max="100" step="0.5" value="0">
+                            <span id="stagePctBadge" class="val-badge">0% • Chất đầu</span>
+                        </div>
+                        <div class="stage-milestones">
+                            <span>0% (Chất đầu)</span>
+                            <span style="color:var(--break-color);">← Giai đoạn 1: Phá vỡ (+∑Eb(cđ)) →</span>
+                            <span style="color:var(--gold);">⛰ 50% (Đỉnh đồi – Nguyên tử tự do)</span>
+                            <span style="color:var(--form-color);">← Giai đoạn 2: Hình thành (−∑Eb(sp)) →</span>
+                            <span>100% (Sản phẩm)</span>
+                        </div>
+
+                        <div class="btn-row" style="justify-content:space-between;margin-top:2px;">
+                            <div class="btn-row">
+                                <button id="btnPlayStages" class="btn btn-primary" type="button" title="Phím tắt: Space">▶ Chạy tự động 2 giai đoạn (Space)</button>
+                                <button id="btnJumpPeak" class="btn btn-break" type="button">⛰ Dừng tại Đỉnh đồi (50%)</button>
+                                <button id="btnJumpEnd" class="btn btn-form" type="button">🏁 Hoàn tất (100%)</button>
+                                <button id="btnJumpStart" class="btn btn-danger-soft" type="button">🔄 Đặt lại (0%)</button>
+                            </div>
+                            <label class="chk-label">
+                                <input type="checkbox" id="chkShowBondLabels" checked>
+                                <span>Hiện nhãn từng gạch liên kết &amp; giá trị Eb</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- 3 KHUNG ĐỒNG BỘ THỜI GIAN THỰC (MỖI KHUNG CÓ NÚT PHÓNG TO RIÊNG) -->
+                    <div class="t2-three-grid">
+                        <!-- KHUNG A: SÂN KHẤU VI MÔ 2D (HTML5 CANVAS 60FPS) -->
+                        <div id="panel-t2-micro" class="panel-box t2-micro-span">
+                            <div class="panel-header">
+                                <div class="panel-heading" id="t2MicroHeading">Khung A – Sân khấu Vi mô 2D (Bảo toàn tuyệt đối số lượng từng nguyên tử)</div>
+                                <button class="fs-btn" type="button" data-fs-target="panel-t2-micro">⛶ Phóng to Khung A</button>
+                            </div>
+                            <div style="padding:10px 12px 12px;flex:1;">
+                                <div class="canvas-stage t2-micro-stage" id="t2MicroBox">
+                                    <canvas id="t2MicroCanvas"></canvas>
+                                </div>
+                            </div>
+
+                            <!-- Floating Dock riêng cho Khung A -->
+                            <div class="floating-dock-wrap">
+                                <button class="dock-toggle-pill" type="button" data-toggle-dock="dock-t2a">▼ Ẩn / Hiện thanh điều khiển nổi</button>
+                                <div id="dock-t2a" class="floating-dock" data-t2-dock></div>
+                            </div>
+                        </div>
+
+                        <!-- KHUNG B: GIẢN ĐỒ ĐỒI – THÁC NĂNG LƯỢNG (SVG) -->
+                        <div id="panel-t2-hill" class="panel-box">
+                            <div class="panel-header">
+                                <div class="panel-heading">Khung B – Giản đồ Đồi – Thác Năng lượng (kJ)</div>
+                                <button class="fs-btn" type="button" data-fs-target="panel-t2-hill">⛶ Phóng to Khung B</button>
+                            </div>
+                            <div class="t2-svg-pad">
+                                <svg id="hillSvg" viewBox="0 0 560 320" role="img" aria-label="Giản đồ đồi thác năng lượng 2 giai đoạn"></svg>
+                            </div>
+
+                            <!-- Floating Dock riêng cho Khung B -->
+                            <div class="floating-dock-wrap">
+                                <button class="dock-toggle-pill" type="button" data-toggle-dock="dock-t2b">▼ Ẩn / Hiện thanh điều khiển nổi</button>
+                                <div id="dock-t2b" class="floating-dock" data-t2-dock></div>
+                            </div>
+                        </div>
+
+                        <!-- KHUNG C: BIỂU ĐỒ 2 CỘT NĂNG LƯỢNG ĐỐI SÁNH TRỰC TIẾP (SVG) -->
+                        <div id="panel-t2-bars" class="panel-box">
+                            <div class="panel-header">
+                                <div class="panel-heading">Khung C – Đối sánh 2 Cột: Thu vào (+∑Eb(cđ)) vs Tỏa ra (−∑Eb(sp))</div>
+                                <button class="fs-btn" type="button" data-fs-target="panel-t2-bars">⛶ Phóng to Khung C</button>
+                            </div>
+                            <div class="t2-svg-pad">
+                                <svg id="barsSvg" viewBox="0 0 470 320" role="img" aria-label="Biểu đồ 2 cột so sánh năng lượng thu vào và tỏa ra"></svg>
+                            </div>
+
+                            <!-- Floating Dock riêng cho Khung C -->
+                            <div class="floating-dock-wrap">
+                                <button class="dock-toggle-pill" type="button" data-toggle-dock="dock-t2c">▼ Ẩn / Hiện thanh điều khiển nổi</button>
+                                <div id="dock-t2c" class="floating-dock" data-t2-dock></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Thẻ kết luận bản chất tự động -->
+                    <div id="t2ConclusionCard" class="conclusion-card"></div>
+                </div>
+
+                <!-- Floating Dock khi phóng to toàn bộ sân khấu tổng hợp Thẻ 2 -->
+                <div class="floating-dock-wrap">
+                    <button class="dock-toggle-pill" type="button" data-toggle-dock="dock-t2-all">▼ Ẩn / Hiện thanh điều khiển nổi</button>
+                    <div id="dock-t2-all" class="floating-dock" data-t2-dock></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===============================================================
+             THẺ 3: XƯỞNG TỰ TÍNH ΔrH°₂₉₈ TỪNG BƯỚC & BẮT LỖI KINH ĐIỂN
+             =============================================================== -->
+        <section id="tab3" class="tab-panel" role="tabpanel">
+            <div id="panel-t3" class="panel-box">
+                <div class="panel-header">
+                    <div class="panel-heading">Xưởng Tự tính ΔrH°₂₉₈ từng bước &amp; Hệ thống Bắt lỗi Kinh điển (7 Bài tập chuẩn)</div>
+                    <button class="fs-btn" type="button" data-fs-target="panel-t3">⛶ Phóng to toàn màn hình</button>
+                </div>
+
+                <div class="t3-body">
+                    <div class="toolbar-strip">
+                        <div class="rxn-selector-row" id="t3ExerciseBtns" role="group" aria-label="Chọn bài tập tính ΔrH°₂₉₈"></div>
+                        <div class="btn-row">
+                            <button id="btnToggleSol" class="btn btn-gold" type="button">👁 Hiện lời giải chi tiết (Dành cho Giáo viên)</button>
+                            <button id="btnResetCalc" class="btn btn-danger-soft" type="button">🔄 Làm lại bài này</button>
+                        </div>
+                    </div>
+
+                    <div id="t3EqBanner" style="text-align:center;font-size:1.12rem;font-weight:900;padding:10px 14px;background:var(--bg-card-alt);border:1.5px solid var(--border-strong);border-radius:11px;"></div>
+
+                    <div class="t3-layout">
+                        <!-- Cột trái: Lộ trình 3 bước tương tác -->
+                        <div class="calc-steps-col">
+                            <!-- Bước 1 -->
+                            <div id="s3Card1" class="step-card">
+                                <div class="step-title" style="color:var(--break-color);">Bước 1: Đếm số liên kết trong Chất đầu &amp; Tính tổng năng lượng thu vào ∑Eb(cđ)</div>
+                                <div id="s3ReactantInputs" class="bond-inputs-grid"></div>
+                                <div class="btn-row" style="margin-top:4px;">
+                                    <label style="font-size:0.86rem;font-weight:800;">Tổng ∑Eb(chất đầu) =</label>
+                                    <input id="inpSumCd" class="num-input wide" type="text" placeholder="Nhập kJ (VD: 679)">
+                                    <span style="font-size:0.85rem;font-weight:700;">kJ</span>
+                                    <button id="btnCheckS1" class="btn btn-break" type="button">Kiểm tra Bước 1</button>
+                                </div>
+                                <div id="fbS1" class="step-fb"></div>
+                                <div id="hintSvgReactants" class="hint-svg-drawer"></div>
+                            </div>
+
+                            <!-- Bước 2 -->
+                            <div id="s3Card2" class="step-card">
+                                <div class="step-title" style="color:var(--form-color);">Bước 2: Đếm số liên kết trong Sản phẩm &amp; Tính tổng năng lượng tỏa ra ∑Eb(sp)</div>
+                                <div id="s3ProductInputs" class="bond-inputs-grid"></div>
+                                <div class="btn-row" style="margin-top:4px;">
+                                    <label style="font-size:0.86rem;font-weight:800;">Tổng ∑Eb(sản phẩm) =</label>
+                                    <input id="inpSumSp" class="num-input wide" type="text" placeholder="Nhập kJ (VD: 864)">
+                                    <span style="font-size:0.85rem;font-weight:700;">kJ</span>
+                                    <button id="btnCheckS2" class="btn btn-form" type="button">Kiểm tra Bước 2</button>
+                                </div>
+                                <div id="fbS2" class="step-fb"></div>
+                                <div id="hintSvgProducts" class="hint-svg-drawer"></div>
+                            </div>
+
+                            <!-- Bước 3 -->
+                            <div id="s3Card3" class="step-card">
+                                <div class="step-title">Bước 3: Tính ΔrH°₂₉₈ = ∑Eb(cđ) − ∑Eb(sp) &amp; Kết luận loại phản ứng</div>
+                                <div class="btn-row">
+                                    <label style="font-size:0.88rem;font-weight:800;">ΔrH°₂₉₈ =</label>
+                                    <input id="inpDeltaH" class="num-input wide" type="text" placeholder="Có dấu + hoặc −">
+                                    <span style="font-size:0.85rem;font-weight:700;">kJ</span>
+                                </div>
+                                <div class="btn-row">
+                                    <strong style="font-size:0.84rem;">Kết luận:</strong>
+                                    <button id="btnChoiceExo" class="btn" type="button" data-rxn-kind="exo">Phản ứng tỏa nhiệt (ΔrH°₂₉₈ &lt; 0)</button>
+                                    <button id="btnChoiceEndo" class="btn" type="button" data-rxn-kind="endo">Phản ứng thu nhiệt (ΔrH°₂₉₈ &gt; 0)</button>
+                                    <button id="btnCheckS3" class="btn btn-primary" type="button">✓ Kiểm tra kết quả cuối cùng</button>
+                                </div>
+                                <div id="fbS3" class="step-fb"></div>
+                            </div>
+
+                            <!-- Khung Lời giải chi tiết (ẩn mặc định, chỉ mở khi GV bấm) -->
+                            <div id="t3SolutionDrawer" class="solution-drawer"></div>
+                        </div>
+
+                        <!-- Cột phải: Bảng tra cứu nhanh năng lượng liên kết Eb -->
+                        <aside class="eb-ref-card">
+                            <strong style="font-size:0.9rem;color:var(--accent);">Bảng tra cứu nhanh Eb (kJ/mol)</strong>
+                            <p style="font-size:0.76rem;color:var(--text-muted);margin-top:2px;">Điều kiện chuẩn 298 K, thể khí (g)</p>
+                            <table class="eb-table">
+                                <thead>
+                                    <tr><th>Liên kết</th><th>Eb (kJ/mol)</th></tr>
+                                </thead>
+                                <tbody id="ebRefTableBody"></tbody>
+                            </table>
+                        </aside>
+                    </div>
+                </div>
+
+                <!-- Floating Dock Thẻ 3 -->
+                <div class="floating-dock-wrap">
+                    <button class="dock-toggle-pill" type="button" data-toggle-dock="dock-t3">▼ Ẩn / Hiện thanh điều khiển nổi</button>
+                    <div id="dock-t3" class="floating-dock">
+                        <select id="dockT3RxnSelect" class="btn" aria-label="Chọn bài tập"></select>
+                        <button id="dockBtnToggleSol" class="btn btn-gold" type="button">👁 Lời giải chi tiết</button>
+                        <button id="dockBtnResetCalc" class="btn btn-danger-soft" type="button">🔄 Làm lại</button>
+                        <button class="btn" type="button" data-dock-theme>☀️ / 🌙</button>
+                        <button class="btn btn-danger-soft" type="button" data-dock-exit>✕ Thu nhỏ</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===============================================================
+             THẺ 4: KIỂM TRA NHANH HIỂU BÀI (6 CÂU HỎI TƯƠNG TÁC)
+             =============================================================== -->
+        <section id="tab4" class="tab-panel" role="tabpanel">
+            <div id="panel-t4" class="panel-box">
+                <div class="panel-header">
+                    <div class="panel-heading">Kiểm tra nhanh Hiểu bài – Năng lượng Liên kết (Eb) &amp; Tính ΔrH°₂₉₈ (6 câu hỏi)</div>
+                    <button class="fs-btn" type="button" data-fs-target="panel-t4">⛶ Phóng to toàn màn hình</button>
+                </div>
+
+                <div class="t4-body">
+                    <div class="toolbar-strip">
+                        <div><strong>Chọn trực tiếp đáp án đúng nhất cho từng câu hỏi</strong> để xem chấm điểm tự động và lời giải thích chi tiết.</div>
+                        <div class="btn-row">
+                            <span id="quizProgBadge" class="val-badge">Đã làm: 0 / 6</span>
+                            <span id="quizScoreBadge" class="val-badge form">Điểm: 0 / 6</span>
+                            <button id="btnQuizReset" class="btn btn-danger-soft" type="button">Làm lại</button>
+                        </div>
+                    </div>
+
+                    <div id="quizGrid" class="quiz-grid"></div>
+                    <div id="quizSummaryBox" class="quiz-summary"></div>
+                </div>
+
+                <!-- Floating Dock Thẻ 4 -->
+                <div class="floating-dock-wrap">
+                    <button class="dock-toggle-pill" type="button" data-toggle-dock="dock-t4">▼ Ẩn / Hiện thanh điều khiển nổi</button>
+                    <div id="dock-t4" class="floating-dock">
+                        <span id="dockQuizScore" class="val-badge form">Điểm: 0 / 6</span>
+                        <button id="dockQuizReset" class="btn btn-danger-soft" type="button">Làm lại 6 câu</button>
+                        <button class="btn" type="button" data-dock-theme>☀️ / 🌙</button>
+                        <button class="btn btn-danger-soft" type="button" data-dock-exit>✕ Thu nhỏ</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===============================================================
+             THẺ 5: HƯỚNG DẪN SỬ DỤNG CHI TIẾT (DÀNH CHO GIÁO VIÊN & HỌC SINH)
+             =============================================================== -->
+        <section id="tab5" class="tab-panel" role="tabpanel">
+            <div class="guide-stack">
+                <div class="guide-toc" aria-label="Mục lục hướng dẫn sử dụng">
+                    <strong style="font-size:0.86rem;">Mục lục nhanh:</strong>
+                    <button class="toc-btn" type="button" data-scroll-to="g1">1. Tổng quan 4 khu vực học tập</button>
+                    <button class="toc-btn" type="button" data-scroll-to="g2">2. Kịch bản giảng dạy 6–8 phút (GV)</button>
+                    <button class="toc-btn" type="button" data-scroll-to="g3">3. Quy ước màu &amp; Mẹo nhớ dấu (HS)</button>
+                    <button class="toc-btn" type="button" data-scroll-to="g4">4. Bảng phím tắt &amp; Sáng / Tối</button>
+                </div>
+
+                <!-- Mục 1 -->
+                <section id="g1" class="guide-card">
+                    <h2 class="guide-title">1. Tổng quan 4 khu vực học tập (SGK Hóa học 10 – Trang 86–88)</h2>
+                    <div style="overflow-x:auto;">
+                        <table class="guide-table">
+                            <thead>
+                                <tr>
+                                    <th style="width:22%;">Thẻ chức năng</th>
+                                    <th style="width:45%;">Mục tiêu sư phạm trọng tâm</th>
+                                    <th style="width:33%;">Liên hệ SGK Kết nối tri thức</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>Thẻ 1: Xưởng Đếm Liên kết</strong></td>
+                                    <td>Khai triển công thức phân tử sang công thức cấu tạo phẳng, bấm đánh số trực tiếp từng gạch liên kết để khắc phục dứt điểm lỗi đếm thiếu (CH₄, CO₂, C₂H₄, C₃H₈ và có hệ số 2×, 3×).</td>
+                                    <td>Kĩ năng nền tảng xác định tổng năng lượng liên kết trước khi áp dụng công thức Eb.</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Thẻ 2: Cân Năng lượng 2 Giai đoạn</strong></td>
+                                    <td>Trực quan hóa 2 chặng nối tiếp: Phá vỡ liên kết chất đầu (+∑Eb(cđ)) lên Đỉnh đồi nguyên tử tự do (50%) → Hình thành sản phẩm (−∑Eb(sp)) và so sánh trực tiếp 2 cột Thu – Tỏa.</td>
+                                    <td>Mục III – Tính biến thiên enthalpy của phản ứng dựa vào năng lượng liên kết (Trang 86–88).</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Thẻ 3: Tự tính ΔrH°₂₉₈</strong></td>
+                                    <td>Hướng dẫn học sinh tự tính 3 bước cho 7 phản ứng khí (gồm cả thử thách đốt cháy C₃H₈), tự động gợi ý hình vẽ đánh số khi đếm sai và bắt đúng lỗi ngược dấu công thức.</td>
+                                    <td>Ví dụ vận dụng H₂ + Cl₂, CH₄ + Cl₂, N₂ + 3H₂ và bài tập mở rộng đốt cháy alkane.</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Thẻ 4: Kiểm tra nhanh</strong></td>
+                                    <td>Đánh giá và chốt kiến thức với 6 câu trắc nghiệm xoáy sâu vào dấu năng lượng, quy tắc đếm liên kết, điều kiện tỏa nhiệt và phạm vi áp dụng ở thể khí (g).</td>
+                                    <td>Câu hỏi củng cố, luyện tập cuối bài Tính biến thiên enthalpy của phản ứng.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- Mục 2 -->
+                <section id="g2" class="guide-card">
+                    <h2 class="guide-title">2. Kịch bản giảng dạy gợi ý cho Giáo viên trên lớp (6–8 phút)</h2>
+                    <div class="scenario-grid">
+                        <div class="scenario-card">
+                            <div>
+                                <h4>Bước 1 (1,5 phút – Thẻ 1): Phá bẫy đếm liên kết</h4>
+                                Phóng to toàn màn hình Xưởng khai triển, mở lần lượt <strong>CO₂</strong> (2 C=O), <strong>C₃H₈</strong> (2 C–C và 8 C–H) và thử hệ số <strong>2× NH₃</strong> (6 N–H) cho học sinh bấm đánh số trực tiếp từng gạch.
+                            </div>
+                            <button class="btn btn-primary" type="button" data-launch="t1_c3h8">▶ Mở nhanh ngay: Đếm liên kết C₃H₈</button>
+                        </div>
+
+                        <div class="scenario-card">
+                            <div>
+                                <h4>Bước 2 (2,5 phút – Thẻ 2): Đỉnh đồi 50% &amp; Thác 100%</h4>
+                                Chọn <strong>H₂(g) + Cl₂(g) → 2HCl(g)</strong>, dừng tại <strong>50% (Đỉnh đồi)</strong> để thấy toàn bộ liên kết đứt thành 2 H(g) + 2 Cl(g) cần thu <strong>+679 kJ</strong>, rồi kéo tới <strong>100%</strong> thấy cột tỏa ra <strong>−864 kJ</strong> vượt trội → tự rút ra công thức <code>ΔrH°₂₉₈ = ∑Eb(cđ) − ∑Eb(sp)</code>.
+                            </div>
+                            <button class="btn btn-break" type="button" data-launch="t2_peak">▶ Mở nhanh ngay: H₂ + Cl₂ tại Đỉnh đồi 50%</button>
+                        </div>
+
+                        <div class="scenario-card">
+                            <div>
+                                <h4>Bước 3 (1,5 phút – Đối chứng Thu nhiệt): 2NH₃ → N₂ + 3H₂</h4>
+                                Chuyển sang phản ứng 6 tại mốc <strong>100%</strong> để học sinh đối sánh: cột Thu vào (+2346 kJ) cao hơn cột Tỏa ra (−2253 kJ) → <code>ΔrH°₂₉₈ = +93 kJ &gt; 0</code> (phản ứng thu nhiệt).
+                            </div>
+                            <button class="btn btn-gold" type="button" data-launch="t2_endo">▶ Mở nhanh ngay: Đối chứng Thu nhiệt (+93 kJ)</button>
+                        </div>
+
+                        <div class="scenario-card">
+                            <div>
+                                <h4>Bước 4 (2 phút – Thẻ 3 &amp; Thẻ 4): Tự tính &amp; Chốt bài</h4>
+                                Cho học sinh tự tính <strong>CH₄ + Cl₂</strong> hoặc <strong>N₂ + 3H₂</strong> ở Thẻ 3 (có bộ bắt lỗi ngược dấu), rồi phóng to 6 câu trắc nghiệm ở Thẻ 4 hỏi đáp nhanh cả lớp.
+                            </div>
+                            <button class="btn btn-form" type="button" data-launch="t3_ch4cl2">▶ Mở nhanh ngay: Bài tập CH₄ + Cl₂ (Thẻ 3)</button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Mục 3 -->
+                <section id="g3" class="guide-card">
+                    <h2 class="guide-title">3. Quy ước màu sắc &amp; Mẹo ghi nhớ công thức không bao giờ nhầm dấu cho Học sinh</h2>
+                    <p style="font-size:0.88rem;color:var(--text-secondary);margin-bottom:8px;">
+                        • <strong>Mẹo nhớ bản chất công thức theo Eb:</strong> <em>“Phá vỡ tốn tiền (+), Tạo mới sinh lời (−)”</em> ⇒ Muốn phá vỡ liên kết ở <strong>chất đầu</strong> luôn phải <strong>thu năng lượng (+)</strong>; khi hình thành liên kết mới ở <strong>sản phẩm</strong> luôn <strong>tỏa năng lượng (−)</strong> ⇒ Tổng hợp hai giai đoạn: <strong>ΔrH°₂₉₈ = (+∑Eb(cđ)) + (−∑Eb(sp)) = ∑Eb(chất đầu) − ∑Eb(sản phẩm)</strong>.<br>
+                        • <strong>Lưu ý tránh nhầm lẫn:</strong> Khác với công thức theo nhiệt tạo thành chuẩn <code>ΔfH°₂₉₈</code> (lấy Sản phẩm − Chất đầu), công thức theo năng lượng liên kết <code>Eb</code> lấy <strong>Chất đầu − Sản phẩm</strong> và chỉ áp dụng cho các chất ở <strong>thể khí (g)</strong>.
+                    </p>
+                    <div class="color-legend-grid">
+                        <div class="color-legend-card">
+                            <span class="swatch" style="background:var(--break-color);"></span>
+                            <div><strong>Màu đỏ cam (+∑Eb(cđ))</strong><br><span style="color:var(--text-muted);font-size:0.79rem;">Giai đoạn 1: Thu nhiệt phá vỡ liên kết chất đầu.</span></div>
+                        </div>
+                        <div class="color-legend-card">
+                            <span class="swatch" style="background:var(--form-color);"></span>
+                            <div><strong>Màu xanh ngọc (−∑Eb(sp))</strong><br><span style="color:var(--text-muted);font-size:0.79rem;">Giai đoạn 2: Tỏa nhiệt khi tạo liên kết sản phẩm mới.</span></div>
+                        </div>
+                        <div class="color-legend-card">
+                            <span class="swatch" style="background:var(--gold);"></span>
+                            <div><strong>Huy hiệu tròn #1, #2...</strong><br><span style="color:var(--text-muted);font-size:0.79rem;">Đánh số thứ tự từng gạch liên kết đã đếm ở Thẻ 1.</span></div>
+                        </div>
+                        <div class="color-legend-card">
+                            <span class="swatch" style="background:linear-gradient(135deg,#334155,#f1f5f9);border:2px solid #475569;"></span>
+                            <div><strong>Màu nguyên tử chuẩn</strong><br><span style="color:var(--text-muted);font-size:0.79rem;">C xám đậm • H trắng bạc • O đỏ • N xanh lam • Cl xanh lục.</span></div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Mục 4 -->
+                <section id="g4" class="guide-card">
+                    <h2 class="guide-title">4. Bảng phím tắt điều khiển nhanh &amp; Khuyến nghị Chế độ Sáng / Tối</h2>
+                    <div style="overflow-x:auto;">
+                        <table class="guide-table">
+                            <thead>
+                                <tr>
+                                    <th style="width:18%;">Phím tắt</th>
+                                    <th style="width:32%;">Chức năng</th>
+                                    <th style="width:50%;">Khuyến nghị khi giảng dạy trên lớp</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><span class="kbd">T</span></td>
+                                    <td>Chuyển đổi <strong>Sáng / Tối</strong></td>
+                                    <td>Chọn <strong>Chế độ Sáng (☀️)</strong> khi bật đèn lớp học hoặc dùng bảng tương tác; chọn <strong>Chế độ Tối (🌙)</strong> khi tắt đèn phòng chiếu máy chiếu để hiệu ứng đứt/tạo liên kết nổi bật nhất.</td>
+                                </tr>
+                                <tr>
+                                    <td><span class="kbd">F</span></td>
+                                    <td>Phóng to / Thu nhỏ toàn màn hình</td>
+                                    <td>Phóng to khung chính của Thẻ đang mở kèm <strong>Thanh điều khiển nổi</strong> ở mép dưới để thao tác trực tiếp.</td>
+                                </tr>
+                                <tr>
+                                    <td><span class="kbd">Esc</span></td>
+                                    <td>Thoát chế độ toàn màn hình</td>
+                                    <td>Trở về giao diện chuẩn an toàn trên mọi trình duyệt và môi trường nhúng.</td>
+                                </tr>
+                                <tr>
+                                    <td><span class="kbd">Space</span></td>
+                                    <td>Phát / Tạm dừng hoạt ảnh 2 giai đoạn (Thẻ 2)</td>
+                                    <td>Bấm chạy tự động từ 0% → 100%, bấm lần nữa để dừng đúng khoảnh khắc cần giảng giải.</td>
+                                </tr>
+                                <tr>
+                                    <td><span class="kbd">←</span> / <span class="kbd">→</span></td>
+                                    <td>Lùi / Tiến 2% thanh trượt năng lượng (Thẻ 2)</td>
+                                    <td>Rất tiện cho giáo viên dùng bút trình chiếu hoặc bàn phím di chuyển chậm qua mốc đỉnh đồi 50%.</td>
+                                </tr>
+                                <tr>
+                                    <td><span class="kbd">1</span> – <span class="kbd">5</span></td>
+                                    <td>Chuyển nhanh 5 Thẻ chức năng</td>
+                                    <td>Di chuyển tức thì: Đếm liên kết (1) → Cân năng lượng 2 giai đoạn (2) → Tự tính (3) → Kiểm tra (4) → Hướng dẫn (5).</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        (function () {
+            'use strict';
+
+            /* =================================================================
+               1. BẢNG NĂNG LƯỢNG LIÊN KẾT CHUẨN KHÓA CỨNG (Eb, kJ/mol, 298 K)
+               ================================================================= */
+            const EB = {
+                'H–H': 436,
+                'Cl–Cl': 243,
+                'H–Cl': 432,
+                'O=O': 498,
+                'O–H': 464,
+                'N≡N': 945,
+                'N–H': 391,
+                'C–H': 414,
+                'C–Cl': 339,
+                'C–C': 347,
+                'C=C': 614,
+                'C=O': 799
+            };
+
+            const EB_LIST_DISPLAY = [
+                ['H–H', 436], ['Cl–Cl', 243], ['H–Cl', 432],
+                ['O=O', 498], ['O–H', 464], ['N≡N', 945],
+                ['N–H', 391], ['C–H', 414], ['C–Cl', 339],
+                ['C–C', 347], ['C=C', 614], ['C=O (trong CO₂)', 799]
+            ];
+
+            /* =================================================================
+               2. DỮ LIỆU KHÓA CỨNG 10 PHÂN TỬ CHO THẺ 1 & GỢI Ý THẺ 3
+               (Tọa độ cục bộ quanh tâm (0,0) để ghép gọn 1×, 2×, 3× không tràn)
+               ================================================================= */
+            const MOL_DEFS = {
+                H2: {
+                    id: 'H2', formula: 'H₂', name: 'Hydrogen',
+                    trap: 'Mỗi phân tử H₂ có đúng 1 liên kết đơn H–H (Eb = 436 kJ/mol). Nhớ nhân thêm hệ số cân bằng nếu phương trình có 2H₂ hoặc 3H₂!',
+                    atoms: [
+                        { sym: 'H', x: -55, y: 0 },
+                        { sym: 'H', x: 55, y: 0 }
+                    ],
+                    bonds: [{ a: 0, b: 1, type: 'H–H', order: 1 }]
+                },
+                Cl2: {
+                    id: 'Cl2', formula: 'Cl₂', name: 'Chlorine',
+                    trap: 'Mỗi phân tử Cl₂ có 1 liên kết đơn Cl–Cl (Eb = 243 kJ/mol) khá dễ bị phá vỡ so với H–H hay N≡N.',
+                    atoms: [
+                        { sym: 'Cl', x: -60, y: 0 },
+                        { sym: 'Cl', x: 60, y: 0 }
+                    ],
+                    bonds: [{ a: 0, b: 1, type: 'Cl–Cl', order: 1 }]
+                },
+                O2: {
+                    id: 'O2', formula: 'O₂', name: 'Oxygen',
+                    trap: '⚠ Lưu ý quan trọng: O=O là 1 liên kết đôi, tính là đúng 1 đơn vị Eb(O=O) = 498 kJ/mol — tuyệt đối KHÔNG nhân đôi thành 2 × 498!',
+                    atoms: [
+                        { sym: 'O', x: -62, y: 0 },
+                        { sym: 'O', x: 62, y: 0 }
+                    ],
+                    bonds: [{ a: 0, b: 1, type: 'O=O', order: 2 }]
+                },
+                N2: {
+                    id: 'N2', formula: 'N₂', name: 'Nitrogen',
+                    trap: '⚠ Lưu ý quan trọng: N≡N là 1 liên kết ba cực bền (Eb = 945 kJ/mol), tính là đúng 1 đơn vị Eb(N≡N) — KHÔNG nhân 3!',
+                    atoms: [
+                        { sym: 'N', x: -62, y: 0 },
+                        { sym: 'N', x: 62, y: 0 }
+                    ],
+                    bonds: [{ a: 0, b: 1, type: 'N≡N', order: 3 }]
+                },
+                H2O: {
+                    id: 'H2O', formula: 'H₂O', name: 'Nước (Water)',
+                    trap: 'Mỗi phân tử H₂O có 2 liên kết đơn O–H (2 × 464 = 928 kJ/mol). Nếu có 2H₂O phải nhân thành 4 liên kết O–H!',
+                    atoms: [
+                        { sym: 'O', x: 0, y: -32 },
+                        { sym: 'H', x: -72, y: 42 },
+                        { sym: 'H', x: 72, y: 42 }
+                    ],
+                    bonds: [
+                        { a: 0, b: 1, type: 'O–H', order: 1 },
+                        { a: 0, b: 2, type: 'O–H', order: 1 }
+                    ]
+                },
+                NH3: {
+                    id: 'NH3', formula: 'NH₃', name: 'Ammonia',
+                    trap: 'Mỗi phân tử NH₃ có 3 liên kết đơn N–H (3 × 391 = 1173 kJ/mol). Chú ý: trong phản ứng tổng hợp 2NH₃ có tới 2 × 3 = 6 liên kết N–H!',
+                    atoms: [
+                        { sym: 'N', x: 0, y: -22 },
+                        { sym: 'H', x: -78, y: 48 },
+                        { sym: 'H', x: 0, y: 74 },
+                        { sym: 'H', x: 78, y: 48 }
+                    ],
+                    bonds: [
+                        { a: 0, b: 1, type: 'N–H', order: 1 },
+                        { a: 0, b: 2, type: 'N–H', order: 1 },
+                        { a: 0, b: 3, type: 'N–H', order: 1 }
+                    ]
+                },
+                CO2: {
+                    id: 'CO2', formula: 'CO₂', name: 'Carbon dioxide',
+                    trap: '⚠ CẢNH BÁO BẪY KINH ĐIỂN: Trong phân tử O=C=O có tới 2 liên kết đôi C=O (2 × 799 = 1598 kJ/mol). Học sinh rất hay đếm nhầm chỉ có 1 liên kết C=O!',
+                    atoms: [
+                        { sym: 'O', x: -102, y: 0 },
+                        { sym: 'C', x: 0, y: 0 },
+                        { sym: 'O', x: 102, y: 0 }
+                    ],
+                    bonds: [
+                        { a: 0, b: 1, type: 'C=O', order: 2 },
+                        { a: 1, b: 2, type: 'C=O', order: 2 }
+                    ]
+                },
+                CH4: {
+                    id: 'CH4', formula: 'CH₄', name: 'Methane',
+                    trap: '⚠ CẢNH BÁO BẪY KINH ĐIỂN: Mỗi phân tử CH₄ có 4 liên kết đơn C–H (4 × 414 = 1656 kJ/mol). Tuyệt đối không quên nhân 4 khi tính ∑Eb(cđ)!',
+                    atoms: [
+                        { sym: 'C', x: 0, y: 0 },
+                        { sym: 'H', x: 0, y: -82 },
+                        { sym: 'H', x: 0, y: 82 },
+                        { sym: 'H', x: -86, y: 0 },
+                        { sym: 'H', x: 86, y: 0 }
+                    ],
+                    bonds: [
+                        { a: 0, b: 1, type: 'C–H', order: 1 },
+                        { a: 0, b: 2, type: 'C–H', order: 1 },
+                        { a: 0, b: 3, type: 'C–H', order: 1 },
+                        { a: 0, b: 4, type: 'C–H', order: 1 }
+                    ]
+                },
+                C2H4: {
+                    id: 'C2H4', formula: 'C₂H₄', name: 'Ethene',
+                    trap: '⚠ CẢNH BÁO BẪY: Trong H₂C=CH₂ cần đếm đủ cả 2 loại liên kết: 1 liên kết đôi C=C (614) và 4 liên kết đơn C–H (4 × 414) → tổng 2270 kJ/mol!',
+                    atoms: [
+                        { sym: 'C', x: -56, y: 0 },
+                        { sym: 'C', x: 56, y: 0 },
+                        { sym: 'H', x: -116, y: -62 },
+                        { sym: 'H', x: -116, y: 62 },
+                        { sym: 'H', x: 116, y: -62 },
+                        { sym: 'H', x: 116, y: 62 }
+                    ],
+                    bonds: [
+                        { a: 0, b: 1, type: 'C=C', order: 2 },
+                        { a: 0, b: 2, type: 'C–H', order: 1 },
+                        { a: 0, b: 3, type: 'C–H', order: 1 },
+                        { a: 1, b: 4, type: 'C–H', order: 1 },
+                        { a: 1, b: 5, type: 'C–H', order: 1 }
+                    ]
+                },
+                C3H8: {
+                    id: 'C3H8', formula: 'C₃H₈', name: 'Propane',
+                    trap: '⚠ CẢNH BÁO BẪY KINH ĐIỂN: Phân tử CH₃–CH₂–CH₃ có 3 nguyên tử C nhưng chỉ có 2 liên kết đơn C–C (học sinh rất hay đếm nhầm thành 3 C–C!) cộng với 8 liên kết đơn C–H → tổng 4006 kJ/mol.',
+                    atoms: [
+                        { sym: 'C', x: -102, y: 0 },
+                        { sym: 'C', x: 0, y: 0 },
+                        { sym: 'C', x: 102, y: 0 },
+                        { sym: 'H', x: -102, y: -74 },
+                        { sym: 'H', x: -102, y: 74 },
+                        { sym: 'H', x: -176, y: 0 },
+                        { sym: 'H', x: 0, y: -74 },
+                        { sym: 'H', x: 0, y: 74 },
+                        { sym: 'H', x: 102, y: -74 },
+                        { sym: 'H', x: 102, y: 74 },
+                        { sym: 'H', x: 176, y: 0 }
+                    ],
+                    bonds: [
+                        { a: 0, b: 1, type: 'C–C', order: 1 },
+                        { a: 1, b: 2, type: 'C–C', order: 1 },
+                        { a: 0, b: 3, type: 'C–H', order: 1 },
+                        { a: 0, b: 4, type: 'C–H', order: 1 },
+                        { a: 0, b: 5, type: 'C–H', order: 1 },
+                        { a: 1, b: 6, type: 'C–H', order: 1 },
+                        { a: 1, b: 7, type: 'C–H', order: 1 },
+                        { a: 2, b: 8, type: 'C–H', order: 1 },
+                        { a: 2, b: 9, type: 'C–H', order: 1 },
+                        { a: 2, b: 10, type: 'C–H', order: 1 }
+                    ]
+                },
+                // Bổ sung cấu tạo CH3Cl, HCl, C2H6 phục vụ vẽ gợi ý hình ở Thẻ 3
+                HCl: {
+                    id: 'HCl', formula: 'HCl', name: 'Hydrogen chloride',
+                    trap: 'Mỗi phân tử HCl có 1 liên kết đơn H–Cl (432 kJ/mol).',
+                    atoms: [{ sym: 'H', x: -55, y: 0 }, { sym: 'Cl', x: 55, y: 0 }],
+                    bonds: [{ a: 0, b: 1, type: 'H–Cl', order: 1 }]
+                },
+                CH3Cl: {
+                    id: 'CH3Cl', formula: 'CH₃Cl', name: 'Chloromethane',
+                    trap: 'CH₃Cl có 3 liên kết C–H và 1 liên kết C–Cl.',
+                    atoms: [
+                        { sym: 'C', x: 0, y: 0 },
+                        { sym: 'H', x: 0, y: -78 },
+                        { sym: 'H', x: 0, y: 78 },
+                        { sym: 'H', x: -82, y: 0 },
+                        { sym: 'Cl', x: 86, y: 0 }
+                    ],
+                    bonds: [
+                        { a: 0, b: 1, type: 'C–H', order: 1 },
+                        { a: 0, b: 2, type: 'C–H', order: 1 },
+                        { a: 0, b: 3, type: 'C–H', order: 1 },
+                        { a: 0, b: 4, type: 'C–Cl', order: 1 }
+                    ]
+                },
+                C2H6: {
+                    id: 'C2H6', formula: 'C₂H₆', name: 'Ethane',
+                    trap: 'C₂H₆ có 1 liên kết đơn C–C và 6 liên kết đơn C–H.',
+                    atoms: [
+                        { sym: 'C', x: -58, y: 0 },
+                        { sym: 'C', x: 58, y: 0 },
+                        { sym: 'H', x: -58, y: -74 },
+                        { sym: 'H', x: -58, y: 74 },
+                        { sym: 'H', x: -132, y: 0 },
+                        { sym: 'H', x: 58, y: -74 },
+                        { sym: 'H', x: 58, y: 74 },
+                        { sym: 'H', x: 132, y: 0 }
+                    ],
+                    bonds: [
+                        { a: 0, b: 1, type: 'C–C', order: 1 },
+                        { a: 0, b: 2, type: 'C–H', order: 1 },
+                        { a: 0, b: 3, type: 'C–H', order: 1 },
+                        { a: 0, b: 4, type: 'C–H', order: 1 },
+                        { a: 1, b: 5, type: 'C–H', order: 1 },
+                        { a: 1, b: 6, type: 'C–H', order: 1 },
+                        { a: 1, b: 7, type: 'C–H', order: 1 }
+                    ]
+                }
+            };
+
+            const MOL_10_KEYS = ['H2', 'Cl2', 'O2', 'N2', 'H2O', 'NH3', 'CO2', 'CH4', 'C2H4', 'C3H8'];
+
+            /* =================================================================
+               3. DỮ LIỆU KHÓA CỨNG 6 PHẢN ỨNG KHÍ (THẺ 2) + BÀI THỬ THÁCH 7 (THẺ 3)
+               Bảo toàn chính xác 100% số lượng từng nguyên tử xuyên suốt 0% -> 50% -> 100%
+               ================================================================= */
+            const REACTIONS = [
+                {
+                    id: 'r1',
+                    shortLabel: '1. H₂ + Cl₂ → 2HCl',
+                    eq: 'H₂(g) + Cl₂(g) → 2HCl(g)',
+                    freeAtomsText: '2 H(g) + 2 Cl(g)',
+                    reactantBonds: [{ type: 'H–H', count: 1 }, { type: 'Cl–Cl', count: 1 }],
+                    productBonds: [{ type: 'H–Cl', count: 2 }],
+                    reactantMols: [{ key: 'H2', coeff: 1 }, { key: 'Cl2', coeff: 1 }],
+                    productMols: [{ key: 'HCl', coeff: 2 }],
+                    ebIn: 679,
+                    ebOut: 864,
+                    deltaH: -185,
+                    kind: 'exo',
+                    atoms: [
+                        { sym: 'H', s: [0.24, 0.48], p: [0.22, 0.30], e: [0.27, 0.48] },
+                        { sym: 'H', s: [0.37, 0.48], p: [0.42, 0.62], e: [0.63, 0.48] },
+                        { sym: 'Cl', s: [0.60, 0.48], p: [0.60, 0.28], e: [0.40, 0.48] },
+                        { sym: 'Cl', s: [0.75, 0.48], p: [0.78, 0.62], e: [0.76, 0.48] }
+                    ],
+                    rLinks: [
+                        { a: 0, b: 1, type: 'H–H', order: 1 },
+                        { a: 2, b: 3, type: 'Cl–Cl', order: 1 }
+                    ],
+                    pLinks: [
+                        { a: 0, b: 2, type: 'H–Cl', order: 1 },
+                        { a: 1, b: 3, type: 'H–Cl', order: 1 }
+                    ]
+                },
+                {
+                    id: 'r2',
+                    shortLabel: '2. CH₄ + Cl₂ → CH₃Cl + HCl',
+                    eq: 'CH₄(g) + Cl₂(g) → CH₃Cl(g) + HCl(g)',
+                    freeAtomsText: '1 C(g) + 4 H(g) + 2 Cl(g)',
+                    reactantBonds: [{ type: 'C–H', count: 4 }, { type: 'Cl–Cl', count: 1 }],
+                    productBonds: [{ type: 'C–H', count: 3 }, { type: 'C–Cl', count: 1 }, { type: 'H–Cl', count: 1 }],
+                    reactantMols: [{ key: 'CH4', coeff: 1 }, { key: 'Cl2', coeff: 1 }],
+                    productMols: [{ key: 'CH3Cl', coeff: 1 }, { key: 'HCl', coeff: 1 }],
+                    ebIn: 1899,
+                    ebOut: 2013,
+                    deltaH: -114,
+                    kind: 'exo',
+                    atoms: [
+                        { sym: 'C', s: [0.30, 0.50], p: [0.30, 0.46], e: [0.30, 0.50] },
+                        { sym: 'H', s: [0.30, 0.24], p: [0.16, 0.24], e: [0.30, 0.24] },
+                        { sym: 'H', s: [0.30, 0.76], p: [0.18, 0.76], e: [0.30, 0.76] },
+                        { sym: 'H', s: [0.18, 0.50], p: [0.46, 0.26], e: [0.18, 0.50] },
+                        { sym: 'H', s: [0.42, 0.50], p: [0.56, 0.70], e: [0.67, 0.50] },
+                        { sym: 'Cl', s: [0.66, 0.50], p: [0.66, 0.28], e: [0.43, 0.50] },
+                        { sym: 'Cl', s: [0.81, 0.50], p: [0.82, 0.64], e: [0.80, 0.50] }
+                    ],
+                    rLinks: [
+                        { a: 0, b: 1, type: 'C–H', order: 1 },
+                        { a: 0, b: 2, type: 'C–H', order: 1 },
+                        { a: 0, b: 3, type: 'C–H', order: 1 },
+                        { a: 0, b: 4, type: 'C–H', order: 1 },
+                        { a: 5, b: 6, type: 'Cl–Cl', order: 1 }
+                    ],
+                    pLinks: [
+                        { a: 0, b: 1, type: 'C–H', order: 1 },
+                        { a: 0, b: 2, type: 'C–H', order: 1 },
+                        { a: 0, b: 3, type: 'C–H', order: 1 },
+                        { a: 0, b: 5, type: 'C–Cl', order: 1 },
+                        { a: 4, b: 6, type: 'H–Cl', order: 1 }
+                    ]
+                },
+                {
+                    id: 'r3',
+                    shortLabel: '3. N₂ + 3H₂ → 2NH₃',
+                    eq: 'N₂(g) + 3H₂(g) → 2NH₃(g)',
+                    freeAtomsText: '2 N(g) + 6 H(g)',
+                    reactantBonds: [{ type: 'N≡N', count: 1 }, { type: 'H–H', count: 3 }],
+                    productBonds: [{ type: 'N–H', count: 6 }],
+                    reactantMols: [{ key: 'N2', coeff: 1 }, { key: 'H2', coeff: 3 }],
+                    productMols: [{ key: 'NH3', coeff: 2 }],
+                    ebIn: 2253,
+                    ebOut: 2346,
+                    deltaH: -93,
+                    kind: 'exo',
+                    atoms: [
+                        { sym: 'N', s: [0.20, 0.50], p: [0.34, 0.34], e: [0.30, 0.42] },
+                        { sym: 'N', s: [0.33, 0.50], p: [0.66, 0.34], e: [0.70, 0.42] },
+                        { sym: 'H', s: [0.56, 0.25], p: [0.16, 0.26], e: [0.20, 0.66] },
+                        { sym: 'H', s: [0.68, 0.25], p: [0.22, 0.68], e: [0.30, 0.74] },
+                        { sym: 'H', s: [0.56, 0.50], p: [0.42, 0.68], e: [0.40, 0.66] },
+                        { sym: 'H', s: [0.68, 0.50], p: [0.58, 0.68], e: [0.60, 0.66] },
+                        { sym: 'H', s: [0.56, 0.75], p: [0.78, 0.68], e: [0.70, 0.74] },
+                        { sym: 'H', s: [0.68, 0.75], p: [0.84, 0.26], e: [0.80, 0.66] }
+                    ],
+                    rLinks: [
+                        { a: 0, b: 1, type: 'N≡N', order: 3 },
+                        { a: 2, b: 3, type: 'H–H', order: 1 },
+                        { a: 4, b: 5, type: 'H–H', order: 1 },
+                        { a: 6, b: 7, type: 'H–H', order: 1 }
+                    ],
+                    pLinks: [
+                        { a: 0, b: 2, type: 'N–H', order: 1 },
+                        { a: 0, b: 3, type: 'N–H', order: 1 },
+                        { a: 0, b: 4, type: 'N–H', order: 1 },
+                        { a: 1, b: 5, type: 'N–H', order: 1 },
+                        { a: 1, b: 6, type: 'N–H', order: 1 },
+                        { a: 1, b: 7, type: 'N–H', order: 1 }
+                    ]
+                },
+                {
+                    id: 'r4',
+                    shortLabel: '4. CH₄ + 2O₂ → CO₂ + 2H₂O',
+                    eq: 'CH₄(g) + 2O₂(g) → CO₂(g) + 2H₂O(g)',
+                    freeAtomsText: '1 C(g) + 4 H(g) + 4 O(g)',
+                    reactantBonds: [{ type: 'C–H', count: 4 }, { type: 'O=O', count: 2 }],
+                    productBonds: [{ type: 'C=O', count: 2 }, { type: 'O–H', count: 4 }],
+                    reactantMols: [{ key: 'CH4', coeff: 1 }, { key: 'O2', coeff: 2 }],
+                    productMols: [{ key: 'CO2', coeff: 1 }, { key: 'H2O', coeff: 2 }],
+                    ebIn: 2652,
+                    ebOut: 3454,
+                    deltaH: -802,
+                    kind: 'exo',
+                    atoms: [
+                        { sym: 'C', s: [0.27, 0.50], p: [0.28, 0.46], e: [0.27, 0.50] },
+                        { sym: 'H', s: [0.27, 0.24], p: [0.54, 0.22], e: [0.60, 0.34] },
+                        { sym: 'H', s: [0.27, 0.76], p: [0.76, 0.22], e: [0.78, 0.34] },
+                        { sym: 'H', s: [0.15, 0.50], p: [0.54, 0.78], e: [0.60, 0.78] },
+                        { sym: 'H', s: [0.39, 0.50], p: [0.76, 0.78], e: [0.78, 0.78] },
+                        { sym: 'O', s: [0.62, 0.32], p: [0.14, 0.32], e: [0.13, 0.50] },
+                        { sym: 'O', s: [0.77, 0.32], p: [0.42, 0.32], e: [0.41, 0.50] },
+                        { sym: 'O', s: [0.62, 0.68], p: [0.65, 0.40], e: [0.69, 0.20] },
+                        { sym: 'O', s: [0.77, 0.68], p: [0.65, 0.64], e: [0.69, 0.62] }
+                    ],
+                    rLinks: [
+                        { a: 0, b: 1, type: 'C–H', order: 1 },
+                        { a: 0, b: 2, type: 'C–H', order: 1 },
+                        { a: 0, b: 3, type: 'C–H', order: 1 },
+                        { a: 0, b: 4, type: 'C–H', order: 1 },
+                        { a: 5, b: 6, type: 'O=O', order: 2 },
+                        { a: 7, b: 8, type: 'O=O', order: 2 }
+                    ],
+                    pLinks: [
+                        { a: 0, b: 5, type: 'C=O', order: 2 },
+                        { a: 0, b: 6, type: 'C=O', order: 2 },
+                        { a: 7, b: 1, type: 'O–H', order: 1 },
+                        { a: 7, b: 2, type: 'O–H', order: 1 },
+                        { a: 8, b: 3, type: 'O–H', order: 1 },
+                        { a: 8, b: 4, type: 'O–H', order: 1 }
+                    ]
+                },
+                {
+                    id: 'r5',
+                    shortLabel: '5. C₂H₄ + H₂ → C₂H₆',
+                    eq: 'C₂H₄(g) + H₂(g) → C₂H₆(g)',
+                    freeAtomsText: '2 C(g) + 6 H(g)',
+                    reactantBonds: [{ type: 'C=C', count: 1 }, { type: 'C–H', count: 4 }, { type: 'H–H', count: 1 }],
+                    productBonds: [{ type: 'C–C', count: 1 }, { type: 'C–H', count: 6 }],
+                    reactantMols: [{ key: 'C2H4', coeff: 1 }, { key: 'H2', coeff: 1 }],
+                    productMols: [{ key: 'C2H6', coeff: 1 }],
+                    ebIn: 2706,
+                    ebOut: 2831,
+                    deltaH: -125,
+                    kind: 'exo',
+                    atoms: [
+                        { sym: 'C', s: [0.27, 0.50], p: [0.38, 0.48], e: [0.42, 0.50] },
+                        { sym: 'C', s: [0.43, 0.50], p: [0.62, 0.48], e: [0.58, 0.50] },
+                        { sym: 'H', s: [0.18, 0.27], p: [0.22, 0.24], e: [0.42, 0.24] },
+                        { sym: 'H', s: [0.18, 0.73], p: [0.22, 0.76], e: [0.42, 0.76] },
+                        { sym: 'H', s: [0.52, 0.27], p: [0.56, 0.22], e: [0.58, 0.24] },
+                        { sym: 'H', s: [0.52, 0.73], p: [0.56, 0.78], e: [0.58, 0.76] },
+                        { sym: 'H', s: [0.71, 0.50], p: [0.18, 0.50], e: [0.28, 0.50] },
+                        { sym: 'H', s: [0.83, 0.50], p: [0.82, 0.50], e: [0.72, 0.50] }
+                    ],
+                    rLinks: [
+                        { a: 0, b: 1, type: 'C=C', order: 2 },
+                        { a: 0, b: 2, type: 'C–H', order: 1 },
+                        { a: 0, b: 3, type: 'C–H', order: 1 },
+                        { a: 1, b: 4, type: 'C–H', order: 1 },
+                        { a: 1, b: 5, type: 'C–H', order: 1 },
+                        { a: 6, b: 7, type: 'H–H', order: 1 }
+                    ],
+                    pLinks: [
+                        { a: 0, b: 1, type: 'C–C', order: 1 },
+                        { a: 0, b: 2, type: 'C–H', order: 1 },
+                        { a: 0, b: 3, type: 'C–H', order: 1 },
+                        { a: 0, b: 6, type: 'C–H', order: 1 },
+                        { a: 1, b: 4, type: 'C–H', order: 1 },
+                        { a: 1, b: 5, type: 'C–H', order: 1 },
+                        { a: 1, b: 7, type: 'C–H', order: 1 }
+                    ]
+                },
+                {
+                    id: 'r6',
+                    shortLabel: '6. Thu nhiệt: 2NH₃ → N₂ + 3H₂',
+                    eq: '2NH₃(g) → N₂(g) + 3H₂(g)',
+                    freeAtomsText: '2 N(g) + 6 H(g)',
+                    reactantBonds: [{ type: 'N–H', count: 6 }],
+                    productBonds: [{ type: 'N≡N', count: 1 }, { type: 'H–H', count: 3 }],
+                    reactantMols: [{ key: 'NH3', coeff: 2 }],
+                    productMols: [{ key: 'N2', coeff: 1 }, { key: 'H2', coeff: 3 }],
+                    ebIn: 2346,
+                    ebOut: 2253,
+                    deltaH: 93,
+                    kind: 'endo',
+                    atoms: [
+                        { sym: 'N', s: [0.30, 0.42], p: [0.34, 0.34], e: [0.20, 0.50] },
+                        { sym: 'N', s: [0.70, 0.42], p: [0.66, 0.34], e: [0.33, 0.50] },
+                        { sym: 'H', s: [0.20, 0.66], p: [0.16, 0.26], e: [0.56, 0.25] },
+                        { sym: 'H', s: [0.30, 0.74], p: [0.22, 0.68], e: [0.68, 0.25] },
+                        { sym: 'H', s: [0.40, 0.66], p: [0.42, 0.68], e: [0.56, 0.50] },
+                        { sym: 'H', s: [0.60, 0.66], p: [0.58, 0.68], e: [0.68, 0.50] },
+                        { sym: 'H', s: [0.70, 0.74], p: [0.78, 0.68], e: [0.56, 0.75] },
+                        { sym: 'H', s: [0.80, 0.66], p: [0.84, 0.26], e: [0.68, 0.75] }
+                    ],
+                    rLinks: [
+                        { a: 0, b: 2, type: 'N–H', order: 1 },
+                        { a: 0, b: 3, type: 'N–H', order: 1 },
+                        { a: 0, b: 4, type: 'N–H', order: 1 },
+                        { a: 1, b: 5, type: 'N–H', order: 1 },
+                        { a: 1, b: 6, type: 'N–H', order: 1 },
+                        { a: 1, b: 7, type: 'N–H', order: 1 }
+                    ],
+                    pLinks: [
+                        { a: 0, b: 1, type: 'N≡N', order: 3 },
+                        { a: 2, b: 3, type: 'H–H', order: 1 },
+                        { a: 4, b: 5, type: 'H–H', order: 1 },
+                        { a: 6, b: 7, type: 'H–H', order: 1 }
+                    ]
+                }
+            ];
+
+            // Bài tập thử thách số 7 dành riêng cho Thẻ 3 (Đốt cháy Propane)
+            const EXERCISE_7 = {
+                id: 'r7',
+                shortLabel: '7. Thử thách: C₃H₈ + 5O₂ → 3CO₂ + 4H₂O',
+                eq: 'C₃H₈(g) + 5O₂(g) → 3CO₂(g) + 4H₂O(g)',
+                reactantBonds: [{ type: 'C–C', count: 2 }, { type: 'C–H', count: 8 }, { type: 'O=O', count: 5 }],
+                productBonds: [{ type: 'C=O', count: 6 }, { type: 'O–H', count: 8 }],
+                reactantMols: [{ key: 'C3H8', coeff: 1 }, { key: 'O2', coeff: 5 }],
+                productMols: [{ key: 'CO2', coeff: 3 }, { key: 'H2O', coeff: 4 }],
+                ebIn: 6496,
+                ebOut: 8506,
+                deltaH: -2010,
+                kind: 'exo'
+            };
+
+            const ALL_EXERCISES = [...REACTIONS, EXERCISE_7];
+
+            const QUIZ_QUESTIONS = [
+                {
+                    id: 1,
+                    q: 'Trong cơ chế 2 giai đoạn của phản ứng hóa học ở thể khí, dấu năng lượng của Giai đoạn 1 (phá vỡ liên kết chất đầu) và Giai đoạn 2 (hình thành liên kết sản phẩm) lần lượt là:',
+                    opts: [
+                        'Giai đoạn 1 luôn tỏa nhiệt (−); Giai đoạn 2 luôn thu nhiệt (+).',
+                        'Giai đoạn 1 luôn thu nhiệt (+); Giai đoạn 2 luôn tỏa nhiệt (−).',
+                        'Cả hai giai đoạn đều luôn tỏa nhiệt (−).',
+                        'Cả hai giai đoạn đều luôn thu nhiệt (+).'
+                    ],
+                    ans: 1,
+                    exp: 'Để bẻ gãy liên kết bền vững trong chất đầu (Giai đoạn 1) luôn phải cung cấp năng lượng (+∑Eb(cđ)); ngược lại khi nguyên tử tự do kết hợp tạo liên kết mới bền hơn (Giai đoạn 2) luôn giải phóng năng lượng (−∑Eb(sp)).'
+                },
+                {
+                    id: 2,
+                    q: 'Vì sao công thức tính biến thiên enthalpy chuẩn của phản ứng theo năng lượng liên kết (Eb) lại là ΔrH°₂₉₈ = ∑Eb(chất đầu) − ∑Eb(sản phẩm)?',
+                    opts: [
+                        'Vì theo định luật bảo toàn năng lượng: ΔrH°₂₉₈ = (+ năng lượng thu vào phá vỡ chất đầu) + (− năng lượng tỏa ra khi tạo sản phẩm) = ∑Eb(cđ) − ∑Eb(sp).',
+                        'Vì tổng năng lượng liên kết của chất đầu luôn lớn hơn sản phẩm.',
+                        'Vì quy ước lấy giống hệt công thức nhiệt tạo thành chuẩn ΔfH°₂₉₈.',
+                        'Vì sản phẩm không có năng lượng liên kết.'
+                    ],
+                    ans: 0,
+                    exp: 'Cộng đại số năng lượng 2 giai đoạn: thu vào (+∑Eb(cđ)) và tỏa ra (−∑Eb(sp)) ta được ngay ΔrH°₂₉₈ = ∑Eb(cđ) − ∑Eb(sp).'
+                },
+                {
+                    id: 3,
+                    q: 'Số lượng từng loại liên kết trong 1 phân tử propane (C₃H₈) và trong 2 phân tử carbon dioxide (2CO₂) lần lượt là:',
+                    opts: [
+                        'C₃H₈ có 3 liên kết C–C, 8 liên kết C–H; 2CO₂ có 2 liên kết đôi C=O.',
+                        'C₃H₈ có 2 liên kết C–C, 8 liên kết C–H; 2CO₂ có 4 liên kết đôi C=O.',
+                        'C₃H₈ có 2 liên kết C–C, 6 liên kết C–H; 2CO₂ có 4 liên kết đôi C=O.',
+                        'C₃H₈ có 3 liên kết C–C, 6 liên kết C–H; 2CO₂ có 2 liên kết đôi C=O.'
+                    ],
+                    ans: 1,
+                    exp: 'Khai triển mạch CH₃–CH₂–CH₃ thấy có 2 gạch đơn C–C và 8 gạch đơn C–H. Mỗi phân tử O=C=O có 2 liên kết đôi C=O nên 2CO₂ có 2 × 2 = 4 liên kết đôi C=O.'
+                },
+                {
+                    id: 4,
+                    q: 'Dựa vào năng lượng liên kết Eb, điều kiện để một phản ứng hóa học là PHẢN ỨNG TỎA NHIỆT (ΔrH°₂₉₈ < 0) là:',
+                    opts: [
+                        '∑Eb(sản phẩm) > ∑Eb(chất đầu) — tức là tổng độ bền liên kết trong sản phẩm lớn hơn trong chất đầu.',
+                        '∑Eb(chất đầu) > ∑Eb(sản phẩm) — tức là liên kết chất đầu bền hơn sản phẩm.',
+                        '∑Eb(chất đầu) = ∑Eb(sản phẩm).',
+                        'Phản ứng chỉ có 1 chất tham gia.'
+                    ],
+                    ans: 0,
+                    exp: 'Khi liên kết tạo mới ở sản phẩm bền hơn (∑Eb(sp) > ∑Eb(cđ)), năng lượng tỏa ra ở giai đoạn 2 vượt trội so với năng lượng thu vào ở giai đoạn 1 ⇒ ΔrH°₂₉₈ = ∑Eb(cđ) − ∑Eb(sp) < 0 (tỏa nhiệt).'
+                },
+                {
+                    id: 5,
+                    q: 'Cho Eb(H–H) = 436 kJ/mol, Eb(Cl–Cl) = 243 kJ/mol, Eb(H–Cl) = 432 kJ/mol. Giá trị ΔrH°₂₉₈ của phản ứng H₂(g) + Cl₂(g) → 2HCl(g) là:',
+                    opts: ['+185 kJ', '+247 kJ', '−185 kJ', '−247 kJ'],
+                    ans: 2,
+                    exp: '∑Eb(cđ) = 436 + 243 = 679 kJ; ∑Eb(sp) = 2 × 432 = 864 kJ ⇒ ΔrH°₂₉₈ = 679 − 864 = −185 kJ. (Đáp án +185 kJ là bẫy ngược dấu; +247 kJ là bẫy quên nhân 2 ở 2HCl!)'
+                },
+                {
+                    id: 6,
+                    q: 'Điều kiện áp dụng chuẩn xác của công thức tính ΔrH°₂₉₈ dựa vào năng lượng liên kết Eb là gì?',
+                    opts: [
+                        'Áp dụng cho mọi phản ứng bất kể chất rắn, chất lỏng hay dung dịch.',
+                        'Chỉ áp dụng cho phản ứng mà tất cả các chất tham gia và sản phẩm đều ở thể khí (g) và có liên kết cộng hóa trị.',
+                        'Chỉ áp dụng cho các hợp chất ion ở trạng thái tinh thể rắn.',
+                        'Chỉ áp dụng cho các phản ứng thu nhiệt ở 0 °C.'
+                    ],
+                    ans: 1,
+                    exp: 'Năng lượng liên kết Eb được xác định ở trạng thái khí cho liên kết cộng hóa trị (không tính nhiệt nóng chảy, hóa hơi hay mạng tinh thể ion), nên công thức chỉ áp dụng khi tất cả chất đầu và sản phẩm đều ở thể khí (g).'
+                }
+            ];
+
+            /* =================================================================
+               4. TRẠNG THÁI ỨNG DỤNG & BẢNG MÀU SÁNG / TỐI ĐỒNG BỘ SVG + CANVAS
+               ================================================================= */
+            const state = {
+                activeTab: 'tab1',
+                isLight: false,
+                // Thẻ 1
+                t1MolId: 'CH4',
+                t1Coeff: 1,
+                t1SelectedBonds: [], // mảng các bondUid theo thứ tự đã bấm để đánh số #1, #2...
+                t1AutoTimer: null,
+                // Thẻ 2
+                t2RxnId: 'r1',
+                t2Progress: 0,       // 0..100
+                t2Playing: false,
+                t2ShowLabels: true,
+                // Thẻ 3
+                t3ExId: 'r1',
+                t3ChoiceKind: null,  // 'exo' | 'endo'
+                t3ShowSol: false,
+                // Thẻ 4
+                quizAnswers: {}
+            };
+
+            function getT2Rxn() {
+                return REACTIONS.find(r => r.id === state.t2RxnId) || REACTIONS[0];
+            }
+
+            function getT3Ex() {
+                return ALL_EXERCISES.find(r => r.id === state.t3ExId) || ALL_EXERCISES[0];
+            }
+
+            function fmtSigned(n) {
+                if (n > 0) return `+${n}`;
+                if (n < 0) return `−${Math.abs(n)}`;
+                return '0';
+            }
+
+            function parseNum(str) {
+                if (!str || !str.trim()) return NaN;
+                const clean = str.trim().replace(/\s+/g, '').replace('−', '-').replace(',', '.');
+                return Number(clean);
+            }
+
+            function drawRoundRect(ctx, x, y, w, h, r) {
+                const rr = Math.min(r, w / 2, h / 2);
+                ctx.beginPath();
+                ctx.moveTo(x + rr, y);
+                ctx.lineTo(x + w - rr, y);
+                ctx.quadraticCurveTo(x + w, y, x + w, y + rr);
+                ctx.lineTo(x + w, y + h - rr);
+                ctx.quadraticCurveTo(x + w, y + h, x + w - rr, y + h);
+                ctx.lineTo(x + rr, y + h);
+                ctx.quadraticCurveTo(x, y + h, x, y + h - rr);
+                ctx.lineTo(x, y + rr);
+                ctx.quadraticCurveTo(x, y, x + rr, y);
+                ctx.closePath();
+            }
+
+            function getPalette() {
+                if (state.isLight) {
+                    return {
+                        stageBg: '#f3f7fd',
+                        grid: '#cbd5e1',
+                        axis: '#334155',
+                        textMain: '#0f172a',
+                        textMuted: '#475569',
+                        badgeBg: 'rgba(255, 255, 255, 0.96)',
+                        bondDefault: '#334155',
+                        bondSelected: '#ea580c',
+                        breakCol: '#ea580c',
+                        breakFill: 'rgba(234, 88, 12, 0.16)',
+                        formCol: '#059669',
+                        formFill: 'rgba(5, 150, 105, 0.16)',
+                        gold: '#b45309',
+                        goldFill: '#fef3c7',
+                        atoms: {
+                            C: { fill: '#334155', stroke: '#0f172a', text: '#ffffff', r: 19 },
+                            H: { fill: '#ffffff', stroke: '#1e293b', text: '#0f172a', r: 14 },
+                            O: { fill: '#dc2626', stroke: '#7f1d1d', text: '#ffffff', r: 18 },
+                            N: { fill: '#2563eb', stroke: '#1e3a8a', text: '#ffffff', r: 18 },
+                            Cl: { fill: '#16a34a', stroke: '#14532d', text: '#ffffff', r: 20 }
+                        }
+                    };
+                }
+                return {
+                    stageBg: '#0c1425',
+                    grid: '#233354',
+                    axis: '#94a3b8',
+                    textMain: '#f8fafc',
+                    textMuted: '#94a3b8',
+                    badgeBg: 'rgba(11, 17, 33, 0.94)',
+                    bondDefault: '#cbd5e1',
+                    bondSelected: '#fb923c',
+                    breakCol: '#f97316',
+                    breakFill: 'rgba(249, 115, 22, 0.22)',
+                    formCol: '#10b981',
+                    formFill: 'rgba(16, 185, 129, 0.22)',
+                    gold: '#fbbf24',
+                    goldFill: 'rgba(251, 191, 36, 0.24)',
+                    atoms: {
+                        C: { fill: '#334155', stroke: '#e2e8f0', text: '#ffffff', r: 19 },
+                        H: { fill: '#f1f5f9', stroke: '#475569', text: '#0f172a', r: 14 },
+                        O: { fill: '#ef4444', stroke: '#fecaca', text: '#ffffff', r: 18 },
+                        N: { fill: '#3b82f6', stroke: '#bfdbfe', text: '#ffffff', r: 18 },
+                        Cl: { fill: '#22c55e', stroke: '#bbf7d0', text: '#052e16', r: 20 }
+                    }
+                };
+            }
+
+            /* =================================================================
+               5. HẠ TẦNG SÁNG/TỐI, PHÓNG TO 2 LỚP & ĐỒNG BỘ CANVAS DPR
+               ================================================================= */
+            function applyTheme(isLight, save = true) {
+                state.isLight = isLight;
+                if (isLight) document.documentElement.setAttribute('data-theme', 'light');
+                else document.documentElement.removeAttribute('data-theme');
+
+                const btn = document.getElementById('btnThemeToggle');
+                if (btn) btn.textContent = isLight ? '☀️ Sáng' : '🌙 Tối';
+                if (save) {
+                    try { localStorage.setItem('eb_theme_mode', isLight ? 'light' : 'dark'); } catch (_) {}
+                }
+
+                renderTab1Svg();
+                renderHillSvg();
+                renderBarsSvg();
+                // Nếu đang mở khung gợi ý hình ở Thẻ 3 thì vẽ lại theo nền mới
+                const hR = document.getElementById('hintSvgReactants');
+                const hP = document.getElementById('hintSvgProducts');
+                if (hR && hR.classList.contains('visible')) renderStepHintSvg(hR, getT3Ex().reactantMols, 'Chất đầu');
+                if (hP && hP.classList.contains('visible')) renderStepHintSvg(hP, getT3Ex().productMols, 'Sản phẩm');
+            }
+
+            function syncCanvasDpr(canvas) {
+                if (!canvas || !canvas.parentElement) return;
+                const rect = canvas.parentElement.getBoundingClientRect();
+                const w = Math.max(10, Math.floor(rect.width));
+                const h = Math.max(10, Math.floor(rect.height));
+                const dpr = Math.min(window.devicePixelRatio || 1, 2);
+                if (canvas._w !== w || canvas._h !== h || canvas._dpr !== dpr) {
+                    canvas.width = Math.round(w * dpr);
+                    canvas.height = Math.round(h * dpr);
+                    canvas._w = w;
+                    canvas._h = h;
+                    canvas._dpr = dpr;
+                }
+            }
+
+            function syncAllCanvases() {
+                document.querySelectorAll('.canvas-stage canvas').forEach(syncCanvasDpr);
+            }
+
+            function updateFullscreenUI() {
+                document.querySelectorAll('.panel-box').forEach(panel => {
+                    const isFs = (document.fullscreenElement === panel) || panel.classList.contains('pseudo-fullscreen');
+                    panel.classList.toggle('is-fs', isFs);
+                    const btn = panel.querySelector(':scope > .panel-header .fs-btn');
+                    if (btn) {
+                        if (!btn.dataset.origLabel) btn.dataset.origLabel = btn.textContent;
+                        btn.textContent = isFs ? '✕ Thu nhỏ (Esc)' : btn.dataset.origLabel;
+                    }
+                });
+                setTimeout(syncAllCanvases, 50);
+                setTimeout(syncAllCanvases, 180);
+            }
+
+            async function exitAnyFullscreen() {
+                document.querySelectorAll('.panel-box.pseudo-fullscreen').forEach(p => p.classList.remove('pseudo-fullscreen'));
+                if (document.fullscreenElement) {
+                    try { await document.exitFullscreen(); } catch (_) {}
+                }
+                updateFullscreenUI();
+            }
+
+            async function togglePanelFullscreen(panelEl) {
+                if (!panelEl) return;
+                const active = (document.fullscreenElement === panelEl) || panelEl.classList.contains('pseudo-fullscreen');
+                if (active) {
+                    await exitAnyFullscreen();
+                    return;
+                }
+                document.querySelectorAll('.panel-box.pseudo-fullscreen').forEach(p => p.classList.remove('pseudo-fullscreen'));
+                if (panelEl.requestFullscreen) {
+                    try {
+                        await panelEl.requestFullscreen();
+                        updateFullscreenUI();
+                        return;
+                    } catch (_) {}
+                }
+                panelEl.classList.add('pseudo-fullscreen');
+                updateFullscreenUI();
+            }
+
+            /* =================================================================
+               6. THẺ 1: XƯỞNG KHAI TRIỂN CẤU TẠO & KÍCH CHỌN ĐẾM LIÊN KẾT
+               ================================================================= */
+            function stopT1AutoCount() {
+                if (state.t1AutoTimer) {
+                    clearInterval(state.t1AutoTimer);
+                    state.t1AutoTimer = null;
+                }
+            }
+
+            function initTab1Controls() {
+                const listEl = document.getElementById('t1MolBtnList');
+                const dockSel = document.getElementById('dockT1MolSelect');
+                listEl.innerHTML = '';
+                dockSel.innerHTML = '';
+
+                MOL_10_KEYS.forEach(k => {
+                    const m = MOL_DEFS[k];
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = `btn ${k === state.t1MolId ? 'active' : ''}`;
+                    btn.dataset.molKey = k;
+                    btn.textContent = m.formula;
+                    btn.addEventListener('click', () => selectTab1Molecule(k));
+                    listEl.appendChild(btn);
+
+                    const opt = document.createElement('option');
+                    opt.value = k;
+                    opt.textContent = `${m.formula} (${m.name})`;
+                    dockSel.appendChild(opt);
+                });
+                dockSel.value = state.t1MolId;
+                dockSel.addEventListener('change', e => selectTab1Molecule(e.target.value));
+            }
+
+            function selectTab1Molecule(molKey) {
+                stopT1AutoCount();
+                state.t1MolId = molKey;
+                state.t1SelectedBonds = [];
+                document.querySelectorAll('[data-mol-key]').forEach(b => b.classList.toggle('active', b.dataset.molKey === molKey));
+                document.getElementById('dockT1MolSelect').value = molKey;
+                renderTab1All();
+            }
+
+            function setTab1Coeff(c) {
+                stopT1AutoCount();
+                state.t1Coeff = Number(c);
+                state.t1SelectedBonds = [];
+                document.querySelectorAll('[data-coeff]').forEach(b => b.classList.toggle('active', Number(b.dataset.coeff) === state.t1Coeff));
+                renderTab1All();
+            }
+
+            function getBondOffsets(order) {
+                if (order === 1) return [0];
+                if (order === 2) return [-6.5, 6.5];
+                return [-10, 0, 10];
+            }
+
+            function renderTab1Svg() {
+                const svg = document.getElementById('t1StructSvg');
+                if (!svg) return;
+                const pal = getPalette();
+                const mol = MOL_DEFS[state.t1MolId];
+                const coeff = state.t1Coeff;
+
+                // Tính vị trí đặt 1, 2 hoặc 3 phân tử cân đối trong viewBox 820×350
+                const W = 820, H = 350;
+                const centers = coeff === 1
+                    ? [[410, 178]]
+                    : (coeff === 2 ? [[215, 178], [605, 178]] : [[142, 178], [410, 178], [678, 178]]);
+                const scale = (mol.id === 'C3H8' && coeff === 3) ? 0.56
+                    : (mol.id === 'C3H8' && coeff === 2) ? 0.80
+                    : (mol.id === 'C2H4' && coeff === 3) ? 0.68
+                    : (coeff === 3 ? 0.78 : (coeff === 2 ? 0.92 : 1.08));
+
+                let bondsMarkup = '';
+                let atomsMarkup = '';
+                let badgesMarkup = '';
+
+                centers.forEach(([cx, cy], copyIdx) => {
+                    // Nếu coeff > 1, vẽ khung mờ phân tách từng phân tử
+                    if (coeff > 1) {
+                        const boxW = W / coeff - 18;
+                        bondsMarkup += `
+                            <rect x="${(cx - boxW / 2).toFixed(1)}" y="14" width="${boxW.toFixed(1)}" height="${H - 28}" rx="12"
+                                  fill="none" stroke="${pal.grid}" stroke-width="1.2" stroke-dasharray="5 4"/>
+                            <text x="${cx}" y="34" text-anchor="middle" fill="${pal.textMuted}" font-size="11.5" font-weight="700">Phân tử #${copyIdx + 1} (${mol.formula})</text>
+                        `;
+                    }
+
+                    // Vẽ các gạch liên kết bấm được
+                    mol.bonds.forEach((b, bIdx) => {
+                        const uid = `${copyIdx}_${bIdx}`;
+                        const a = mol.atoms[b.a], bb = mol.atoms[b.b];
+                        const x1 = cx + a.x * scale, y1 = cy + a.y * scale;
+                        const x2 = cx + bb.x * scale, y2 = cy + bb.y * scale;
+                        const dx = x2 - x1, dy = y2 - y1;
+                        const len = Math.hypot(dx, dy) || 1;
+                        const nx = -dy / len, ny = dx / len;
+
+                        const selOrderIdx = state.t1SelectedBonds.indexOf(uid);
+                        const isSel = selOrderIdx !== -1;
+                        const strokeCol = isSel ? pal.bondSelected : pal.bondDefault;
+                        const strokeW = (isSel ? 5.2 : 3.8) * Math.max(0.75, scale);
+
+                        const lines = getBondOffsets(b.order).map(off => {
+                            const o = off * Math.max(0.7, scale);
+                            return `<line class="bond-stroke" x1="${(x1 + nx * o).toFixed(1)}" y1="${(y1 + ny * o).toFixed(1)}" x2="${(x2 + nx * o).toFixed(1)}" y2="${(y2 + ny * o).toFixed(1)}" stroke="${strokeCol}" stroke-width="${strokeW.toFixed(1)}" stroke-linecap="round"/>`;
+                        }).join('');
+
+                        // Vùng bấm rộng trong suốt giúp click cực dễ
+                        bondsMarkup += `
+                            <g class="bond-clickable" data-bond-uid="${uid}">
+                                <line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="transparent" stroke-width="28"/>
+                                ${lines}
+                            </g>
+                        `;
+
+                        if (isSel) {
+                            const mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
+                            const num = selOrderIdx + 1;
+                            const badgeR = Math.max(11, 13 * Math.min(1, scale));
+                            badgesMarkup += `
+                                <g class="bond-clickable" data-bond-uid="${uid}">
+                                    <circle cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" r="${badgeR.toFixed(1)}" fill="${pal.breakCol}" stroke="#ffffff" stroke-width="2"/>
+                                    <text x="${mx.toFixed(1)}" y="${(my + 4).toFixed(1)}" text-anchor="middle" fill="#ffffff" font-size="${(badgeR * 0.92).toFixed(1)}" font-weight="900">${num}</text>
+                                </g>
+                            `;
+                            // Nhãn loại liên kết + Eb nhỏ gọn bên cạnh khi đang chọn 1 phân tử
+                            if (coeff === 1) {
+                                const lx = mx + nx * 24, ly = my + ny * 24;
+                                badgesMarkup += `
+                                    <g pointer-events="none">
+                                        <rect x="${(lx - 42).toFixed(1)}" y="${(ly - 10).toFixed(1)}" width="84" height="19" rx="9" fill="${pal.badgeBg}" stroke="${pal.breakCol}" stroke-width="1.2"/>
+                                        <text x="${lx.toFixed(1)}" y="${(ly + 3).toFixed(1)}" text-anchor="middle" fill="${pal.breakCol}" font-size="10.2" font-weight="800">${b.type} (${EB[b.type]})</text>
+                                    </g>
+                                `;
+                            }
+                        }
+                    });
+
+                    // Vẽ các quả cầu nguyên tử
+                    mol.atoms.forEach(at => {
+                        const ax = cx + at.x * scale, ay = cy + at.y * scale;
+                        const st = pal.atoms[at.sym];
+                        const r = st.r * Math.max(0.72, Math.min(1.06, scale));
+                        atomsMarkup += `
+                            <circle cx="${ax.toFixed(1)}" cy="${ay.toFixed(1)}" r="${r.toFixed(1)}" fill="${st.fill}" stroke="${st.stroke}" stroke-width="2.2"/>
+                            <text x="${ax.toFixed(1)}" y="${(ay + r * 0.34).toFixed(1)}" text-anchor="middle" fill="${st.text}" font-size="${(r * 0.92).toFixed(1)}" font-weight="900" pointer-events="none">${at.sym}</text>
+                        `;
+                    });
+                });
+
+                svg.innerHTML = bondsMarkup + atomsMarkup + badgesMarkup;
+
+                svg.querySelectorAll('[data-bond-uid]').forEach(el => {
+                    el.addEventListener('click', () => {
+                        stopT1AutoCount();
+                        const uid = el.getAttribute('data-bond-uid');
+                        const idx = state.t1SelectedBonds.indexOf(uid);
+                        if (idx === -1) state.t1SelectedBonds.push(uid);
+                        else state.t1SelectedBonds.splice(idx, 1);
+                        renderTab1All();
+                    });
+                });
+            }
+
+            function renderTab1All() {
+                const mol = MOL_DEFS[state.t1MolId];
+                const coeff = state.t1Coeff;
+                const totalBonds = mol.bonds.length * coeff;
+
+                document.getElementById('t1StageTitle').textContent =
+                    `Khai triển: ${coeff > 1 ? coeff + ' × ' : ''}${mol.formula} (${mol.name}) – Bấm trực tiếp từng gạch liên kết để đánh số!`;
+                document.getElementById('t1CountProgress').textContent = `${state.t1SelectedBonds.length} / ${totalBonds} gạch`;
+
+                // Thống kê theo từng loại liên kết
+                const totalsByType = {};
+                const selByType = {};
+                mol.bonds.forEach((b, bIdx) => {
+                    totalsByType[b.type] = (totalsByType[b.type] || 0) + coeff;
+                    if (!selByType[b.type]) selByType[b.type] = 0;
+                    for (let c = 0; c < coeff; c++) {
+                        if (state.t1SelectedBonds.includes(`${c}_${bIdx}`)) selByType[b.type]++;
+                    }
+                });
+
+                let sumSelected = 0, sumTotal = 0;
+                const sumList = document.getElementById('t1BondSummaryList');
+                sumList.innerHTML = '';
+
+                Object.keys(totalsByType).forEach(type => {
+                    const tot = totalsByType[type];
+                    const sel = selByType[type];
+                    const ebVal = EB[type];
+                    sumSelected += sel * ebVal;
+                    sumTotal += tot * ebVal;
+
+                    const row = document.createElement('div');
+                    row.className = `bond-count-row ${sel === tot ? 'done' : ''}`;
+                    row.innerHTML = `
+                        <span>Liên kết <strong>${type}</strong> <span style="color:var(--text-muted);font-weight:600;">(${ebVal} kJ/mol)</span></span>
+                        <span style="color:${sel === tot ? 'var(--form-color)' : 'var(--break-color)'};">${sel} / ${tot} ${sel === tot ? '✓' : ''}</span>
+                    `;
+                    sumList.appendChild(row);
+                });
+
+                document.getElementById('t1SelectedEnergy').textContent = `+${sumSelected} kJ`;
+                document.getElementById('t1FullEnergyRef').textContent = `Tổng năng lượng phá vỡ toàn bộ (${coeff > 1 ? coeff + mol.formula : mol.formula}): +${sumTotal} kJ`;
+                document.getElementById('t1TrapBox').innerHTML = `<strong>Chú ý sư phạm (${mol.formula}):</strong> ${mol.trap}`;
+
+                renderTab1Svg();
+            }
+
+            function runTab1AutoCount() {
+                stopT1AutoCount();
+                const mol = MOL_DEFS[state.t1MolId];
+                const allUids = [];
+                for (let c = 0; c < state.t1Coeff; c++) {
+                    mol.bonds.forEach((_, bIdx) => allUids.push(`${c}_${bIdx}`));
+                }
+                state.t1SelectedBonds = [];
+                renderTab1All();
+                let ptr = 0;
+                state.t1AutoTimer = setInterval(() => {
+                    if (ptr >= allUids.length) {
+                        stopT1AutoCount();
+                        return;
+                    }
+                    state.t1SelectedBonds.push(allUids[ptr++]);
+                    renderTab1All();
+                }, 360);
+            }
+
+            /* =================================================================
+               7. THẺ 2: CÂN NĂNG LƯỢNG 2 GIAI ĐOẠN (CANVAS 60FPS + 2 SVG ĐỒNG BỘ)
+               ================================================================= */
+            let animTime = 0;
+
+            function initTab2Controls() {
+                const container = document.getElementById('t2RxnButtons');
+                container.innerHTML = '';
+                REACTIONS.forEach(r => {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = `rxn-btn ${r.kind === 'endo' ? 'endo' : ''} ${r.id === state.t2RxnId ? 'active' : ''}`;
+                    btn.dataset.t2Rxn = r.id;
+                    btn.textContent = r.shortLabel;
+                    btn.addEventListener('click', () => selectTab2Reaction(r.id));
+                    container.appendChild(btn);
+                });
+
+                // Khởi tạo nội dung đồng bộ cho cả 4 Floating Dock trong Thẻ 2 (Tổng hợp + Khung A, B, C)
+                document.querySelectorAll('[data-t2-dock]').forEach(dock => {
+                    dock.innerHTML = `
+                        <select class="btn dock-t2-rxn-sel" aria-label="Chọn phản ứng">
+                            ${REACTIONS.map(r => `<option value="${r.id}">${r.shortLabel}</option>`).join('')}
+                        </select>
+                        <button class="btn btn-primary dock-t2-play" type="button">▶ Phát (Space)</button>
+                        <input type="range" class="dock-t2-slider" min="0" max="100" step="0.5" value="0" style="width:130px;">
+                        <span class="val-badge dock-t2-pct">0%</span>
+                        <button class="btn btn-break dock-t2-peak" type="button">⛰ 50%</button>
+                        <button class="btn btn-form dock-t2-end" type="button">🏁 100%</button>
+                        <button class="btn" type="button" data-dock-theme>☀️ / 🌙</button>
+                        <button class="btn btn-danger-soft" type="button" data-dock-exit>✕ Thu nhỏ</button>
+                    `;
+                    dock.querySelector('.dock-t2-rxn-sel').addEventListener('change', e => selectTab2Reaction(e.target.value));
+                    dock.querySelector('.dock-t2-play').addEventListener('click', toggleTab2Play);
+                    dock.querySelector('.dock-t2-slider').addEventListener('input', e => {
+                        state.t2Playing = false;
+                        setTab2Progress(parseFloat(e.target.value));
+                    });
+                    dock.querySelector('.dock-t2-peak').addEventListener('click', () => { state.t2Playing = false; setTab2Progress(50); });
+                    dock.querySelector('.dock-t2-end').addEventListener('click', () => { state.t2Playing = false; setTab2Progress(100); });
+                });
+            }
+
+            function selectTab2Reaction(rxnId) {
+                state.t2RxnId = rxnId;
+                state.t2Playing = false;
+                setTab2Progress(0);
+                document.querySelectorAll('[data-t2-rxn]').forEach(b => b.classList.toggle('active', b.dataset.t2Rxn === rxnId));
+                document.querySelectorAll('.dock-t2-rxn-sel').forEach(s => { s.value = rxnId; });
+                updateTab2StaticText();
+            }
+
+            function toggleTab2Play() {
+                if (state.t2Progress >= 99.5) state.t2Progress = 0;
+                state.t2Playing = !state.t2Playing;
+                syncTab2PlayButtons();
+            }
+
+            function syncTab2PlayButtons() {
+                const txt = state.t2Playing ? '⏸ Tạm dừng (Space)' : '▶ Chạy tự động 2 giai đoạn (Space)';
+                document.getElementById('btnPlayStages').textContent = txt;
+                document.querySelectorAll('.dock-t2-play').forEach(b => {
+                    b.textContent = state.t2Playing ? '⏸ Dừng' : '▶ Phát (Space)';
+                });
+            }
+
+            function setTab2Progress(val) {
+                state.t2Progress = Math.max(0, Math.min(100, val));
+                const p = state.t2Progress;
+                document.getElementById('stageSlider').value = String(p);
+                document.querySelectorAll('.dock-t2-slider').forEach(s => { s.value = String(p); });
+
+                let stageTag = 'Chất đầu';
+                let cls = 'val-badge';
+                if (p > 0 && p < 49.5) { stageTag = 'GĐ 1: Đang phá vỡ liên kết'; cls = 'val-badge break'; }
+                else if (p >= 49.5 && p <= 50.5) { stageTag = '⛰ Đỉnh đồi (Nguyên tử tự do)'; cls = 'val-badge break'; }
+                else if (p > 50.5 && p < 99.5) { stageTag = 'GĐ 2: Đang tạo liên kết mới'; cls = 'val-badge form'; }
+                else if (p >= 99.5) { stageTag = 'Hoàn tất (Sản phẩm)'; cls = 'val-badge form'; }
+
+                const badge = document.getElementById('stagePctBadge');
+                badge.textContent = `${Math.round(p)}% • ${stageTag}`;
+                badge.className = cls;
+                document.querySelectorAll('.dock-t2-pct').forEach(el => { el.textContent = `${Math.round(p)}%`; });
+
+                syncTab2PlayButtons();
+                renderHillSvg();
+                renderBarsSvg();
+            }
+
+            function updateTab2StaticText() {
+                const r = getT2Rxn();
+                document.getElementById('t2MicroHeading').textContent =
+                    `Khung A – Sân khấu Vi mô 2D: ${r.eq}  (Đỉnh đồi: ${r.freeAtomsText})`;
+
+                const card = document.getElementById('t2ConclusionCard');
+                const isEndo = r.kind === 'endo';
+                card.className = `conclusion-card ${isEndo ? 'endo' : ''}`;
+                if (!isEndo) {
+                    card.innerHTML = `
+                        <strong>Bản chất bảo toàn năng lượng (${r.eq}):</strong>
+                        Liên kết trong sản phẩm bền hơn (<strong>cột Tỏa ra −${r.ebOut} kJ</strong> cao vượt <strong>cột Thu vào +${r.ebIn} kJ</strong>) → dư năng lượng phóng thích ra môi trường →
+                        <strong>ΔrH°₂₉₈ = ∑Eb(cđ) − ∑Eb(sp) = ${r.ebIn} − ${r.ebOut} = ${fmtSigned(r.deltaH)} kJ &lt; 0 (Phản ứng tỏa nhiệt)</strong>.
+                    `;
+                } else {
+                    card.innerHTML = `
+                        <strong>Đối chứng Phản ứng Thu nhiệt (${r.eq}):</strong>
+                        Liên kết trong chất đầu bền hơn (<strong>cột Thu vào +${r.ebIn} kJ</strong> cao hơn <strong>cột Tỏa ra −${r.ebOut} kJ</strong>) → hệ phải nhận thêm nhiệt từ môi trường mới xảy ra phản ứng →
+                        <strong>ΔrH°₂₉₈ = ∑Eb(cđ) − ∑Eb(sp) = ${r.ebIn} − ${r.ebOut} = ${fmtSigned(r.deltaH)} kJ &gt; 0 (Phản ứng thu nhiệt)</strong>.
+                    `;
+                }
+            }
+
+            // KHUNG A: SÂN KHẤU VI MÔ 2D (HTML5 CANVAS 60FPS)
+            function drawT2MicroCanvas() {
+                const canvas = document.getElementById('t2MicroCanvas');
+                if (!canvas || state.activeTab !== 'tab2') return;
+                syncCanvasDpr(canvas);
+                const w = canvas._w, h = canvas._h, dpr = canvas._dpr;
+                if (w < 20 || h < 20) return;
+
+                const ctx = canvas.getContext('2d');
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                const pal = getPalette();
+                const r = getT2Rxn();
+                const p = state.t2Progress; // 0..100
+
+                ctx.fillStyle = pal.stageBg;
+                ctx.fillRect(0, 0, w, h);
+
+                // 1) Hiệu ứng ngọn lửa / nguồn nhiệt cấp năng lượng ở đáy buồng trong Giai đoạn 1 (0% -> 50%)
+                if (p > 1 && p < 55) {
+                    const heatStrength = p <= 45 ? Math.min(1, p / 30) : Math.max(0, (55 - p) / 10);
+                    const grad = ctx.createLinearGradient(0, h, 0, h - 95);
+                    grad.addColorStop(0, `rgba(249, 115, 22, ${(0.34 * heatStrength).toFixed(2)})`);
+                    grad.addColorStop(1, 'rgba(249, 115, 22, 0)');
+                    ctx.fillStyle = grad;
+                    ctx.fillRect(0, h - 95, w, 95);
+
+                    // Các tia lửa nhỏ rung nhẹ dọc đáy
+                    for (let i = 0; i < 9; i++) {
+                        const fx = w * (0.12 + i * 0.095);
+                        const fh = (14 + Math.sin(animTime * 11 + i * 1.7) * 6) * heatStrength;
+                        ctx.fillStyle = `rgba(251, 146, 60, ${(0.65 * heatStrength).toFixed(2)})`;
+                        ctx.beginPath();
+                        ctx.moveTo(fx - 7, h);
+                        ctx.quadraticCurveTo(fx, h - fh * 2.1, fx + 7, h);
+                        ctx.closePath();
+                        ctx.fill();
+                    }
+                }
+
+                // 2) Hiệu ứng vòng sóng phóng thích nhiệt màu xanh ngọc trong Giai đoạn 2 (55% -> 100%)
+                if (p > 55) {
+                    const releaseStrength = p < 95 ? Math.min(1, (p - 55) / 25) : 0.45;
+                    for (let k = 0; k < 3; k++) {
+                        const waveP = ((animTime * 0.65 + k * 0.33) % 1);
+                        const rad = 50 + waveP * Math.min(w, h) * 0.65;
+                        ctx.strokeStyle = `rgba(16, 185, 129, ${((1 - waveP) * 0.42 * releaseStrength).toFixed(2)})`;
+                        ctx.lineWidth = 2.4;
+                        ctx.beginPath();
+                        ctx.arc(w / 2, h / 2, rad, 0, Math.PI * 2);
+                        ctx.stroke();
+                    }
+                }
+
+                // 3) Tính vị trí tức thời của TỪNG nguyên tử (bảo toàn 100% không mất/thêm nguyên tử nào)
+                const atomPositions = r.atoms.map((at, idx) => {
+                    let nx, ny;
+                    if (p <= 50) {
+                        const t = p / 50; // 0..1
+                        // Chậm rãi rời ra sau khi liên kết bắt đầu yếu dần (từ t = 0.25 -> 1.0)
+                        const moveT = t < 0.22 ? 0 : Math.min(1, (t - 0.22) / 0.78);
+                        const ease = moveT < 0.5 ? 2 * moveT * moveT : 1 - Math.pow(-2 * moveT + 2, 2) / 2;
+                        nx = at.s[0] + (at.p[0] - at.s[0]) * ease;
+                        ny = at.s[1] + (at.p[1] - at.s[1]) * ease;
+                        // Rung nhiệt mạnh khi đang cấp nhiệt phá vỡ liên kết
+                        const vib = (p > 3 && p < 46) ? (Math.sin(animTime * 28 + idx * 2.3) * 0.006 * (p / 40)) : 0;
+                        nx += vib;
+                        ny += Math.cos(animTime * 25 + idx) * (p > 3 && p < 46 ? 0.005 * (p / 40) : 0);
+                    } else {
+                        const t = (p - 50) / 50; // 0..1
+                        const moveT = Math.min(1, t / 0.76);
+                        const ease = 1 - Math.pow(1 - moveT, 3);
+                        nx = at.p[0] + (at.e[0] - at.p[0]) * ease;
+                        ny = at.p[1] + (at.e[1] - at.p[1]) * ease;
+                    }
+                    return { sym: at.sym, x: nx * w, y: ny * h };
+                });
+
+                const scaleR = Math.min(1.05, Math.max(0.75, Math.min(w / 780, h / 310)));
+
+                // Hàm vẽ liên kết đơn/đôi/ba + nhãn Eb
+                function drawCanvasBond(p1, p2, order, color, alpha, dash, labelText) {
+                    const dx = p2.x - p1.x, dy = p2.y - p1.y;
+                    const len = Math.hypot(dx, dy) || 1;
+                    const ux = -dy / len, uy = dx / len;
+                    const offs = order === 1 ? [0] : (order === 2 ? [-5, 5] : [-8, 0, 8]);
+
+                    ctx.save();
+                    ctx.globalAlpha = alpha;
+                    ctx.strokeStyle = color;
+                    ctx.lineWidth = 3.8 * scaleR;
+                    ctx.lineCap = 'round';
+                    if (dash) ctx.setLineDash([6, 4]);
+
+                    offs.forEach(o => {
+                        ctx.beginPath();
+                        ctx.moveTo(p1.x + ux * o, p1.y + uy * o);
+                        ctx.lineTo(p2.x + ux * o, p2.y + uy * o);
+                        ctx.stroke();
+                    });
+                    ctx.setLineDash([]);
+
+                    if (state.t2ShowLabels && labelText && alpha > 0.55) {
+                        const mx = (p1.x + p2.x) / 2;
+                        const my = (p1.y + p2.y) / 2;
+                        ctx.font = 'bold 10px "Segoe UI", sans-serif';
+                        const tw = ctx.measureText(labelText).width + 12;
+                        drawRoundRect(ctx, mx - tw / 2, my - 9, tw, 18, 9);
+                        ctx.fillStyle = pal.badgeBg;
+                        ctx.fill();
+                        ctx.strokeStyle = color;
+                        ctx.lineWidth = 1.2;
+                        ctx.stroke();
+                        ctx.fillStyle = pal.textMain;
+                        ctx.textAlign = 'center';
+                        ctx.textBaseline = 'middle';
+                        ctx.fillText(labelText, mx, my + 0.5);
+                    }
+                    ctx.restore();
+                }
+
+                // 4) Vẽ các liên kết chất đầu (0% -> 44%) đứt rời tuần tự kèm tia sáng tách nối
+                if (p < 46) {
+                    const totalR = r.rLinks.length;
+                    r.rLinks.forEach((lk, idx) => {
+                        const snapAt = 16 + (idx / Math.max(1, totalR)) * 24; // trải đều từ 16% -> 40%
+                        const p1 = atomPositions[lk.a], p2 = atomPositions[lk.b];
+
+                        if (p < snapAt) {
+                            const stress = Math.max(0, (p - (snapAt - 12)) / 12);
+                            const col = stress > 0.25 ? pal.breakCol : pal.bondDefault;
+                            drawCanvasBond(p1, p2, lk.order, col, 1, stress > 0.65, `${lk.type} (${EB[lk.type]})`);
+                        } else if (p < snapAt + 7) {
+                            // Tia sáng tách nối khi gạch vừa đứt!
+                            const spkLife = 1 - (p - snapAt) / 7;
+                            const mx = (p1.x + p2.x) / 2, my = (p1.y + p2.y) / 2;
+                            ctx.save();
+                            ctx.strokeStyle = pal.breakCol;
+                            ctx.lineWidth = 2.5 * spkLife;
+                            for (let k = 0; k < 6; k++) {
+                                const ang = (k * Math.PI) / 3 + 0.3;
+                                const r1 = 6, r2 = 22 * (1.2 - spkLife * 0.5);
+                                ctx.beginPath();
+                                ctx.moveTo(mx + Math.cos(ang) * r1, my + Math.sin(ang) * r1);
+                                ctx.lineTo(mx + Math.cos(ang) * r2, my + Math.sin(ang) * r2);
+                                ctx.stroke();
+                            }
+                            ctx.restore();
+                        }
+                    });
+                }
+
+                // 5) Vẽ các liên kết sản phẩm hình thành (58% -> 100%) phát sáng xanh ngọc
+                if (p > 56) {
+                    const totalP = r.pLinks.length;
+                    r.pLinks.forEach((lk, idx) => {
+                        const formStart = 58 + (idx / Math.max(1, totalP)) * 26;
+                        if (p >= formStart) {
+                            const alpha = Math.min(1, (p - formStart) / 9);
+                            const p1 = atomPositions[lk.a], p2 = atomPositions[lk.b];
+                            drawCanvasBond(p1, p2, lk.order, pal.formCol, alpha, alpha < 0.7, `${lk.type} (${EB[lk.type]})`);
+                        }
+                    });
+                }
+
+                // 6) Vẽ toàn bộ nguyên tử (với độ tương phản cao ở cả Sáng & Tối)
+                atomPositions.forEach(ap => {
+                    const st = pal.atoms[ap.sym];
+                    const rad = st.r * scaleR;
+                    ctx.beginPath();
+                    ctx.arc(ap.x, ap.y, rad, 0, Math.PI * 2);
+                    ctx.fillStyle = st.fill;
+                    ctx.fill();
+                    ctx.strokeStyle = st.stroke;
+                    ctx.lineWidth = 2.2;
+                    ctx.stroke();
+
+                    ctx.fillStyle = st.text;
+                    ctx.font = `900 ${Math.round(rad * 0.88)}px "Segoe UI", sans-serif`;
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText(ap.sym, ap.x, ap.y + 0.5);
+                });
+
+                // 7) Nhãn trạng thái góc trên sân khấu vi mô
+                let topStatus = `Chất đầu (0%): ${r.eq.split('→')[0].trim()}`;
+                let borderCol = pal.axis;
+                if (p > 2 && p < 47) {
+                    topStatus = `Giai đoạn 1: Đang cấp nhiệt phá vỡ liên kết chất đầu (+${Math.round(r.ebIn * (p / 50))} / +${r.ebIn} kJ)`;
+                    borderCol = pal.breakCol;
+                } else if (p >= 47 && p <= 53) {
+                    topStatus = `⛰ Đỉnh đồi năng lượng (50%): Các nguyên tử khí tự do — ${r.freeAtomsText}`;
+                    borderCol = pal.gold;
+                } else if (p > 53 && p < 98) {
+                    const curOut = Math.round(r.ebOut * ((p - 50) / 50));
+                    topStatus = `Giai đoạn 2: Nguyên tử ghép liên kết mới & tỏa nhiệt (−${curOut} / −${r.ebOut} kJ)`;
+                    borderCol = pal.formCol;
+                } else if (p >= 98) {
+                    topStatus = `Hoàn tất (100%): ${r.eq.split('→')[1].trim()}  •  ΔrH°₂₉₈ = ${fmtSigned(r.deltaH)} kJ`;
+                    borderCol = r.kind === 'exo' ? pal.formCol : pal.breakCol;
+                }
+
+                ctx.font = 'bold 12px "Segoe UI", sans-serif';
+                const tw = Math.min(w - 24, ctx.measureText(topStatus).width + 26);
+                drawRoundRect(ctx, w / 2 - tw / 2, 10, tw, 27, 13.5);
+                ctx.fillStyle = pal.badgeBg;
+                ctx.fill();
+                ctx.strokeStyle = borderCol;
+                ctx.lineWidth = 1.6;
+                ctx.stroke();
+                ctx.fillStyle = pal.textMain;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(topStatus, w / 2, 24);
+            }
+
+            // KHUNG B: GIẢN ĐỒ ĐỒI – THÁC NĂNG LƯỢNG (SVG)
+            function renderHillSvg() {
+                const svg = document.getElementById('hillSvg');
+                if (!svg) return;
+                const pal = getPalette();
+                const r = getT2Rxn();
+                const p = state.t2Progress;
+
+                const W = 560, H = 320;
+                const padL = 62, padR = 26, padT = 38, padB = 46;
+                const plotH = H - padT - padB;
+
+                // Mức năng lượng tương đối: Chất đầu = 0; Đỉnh đồi = +ebIn; Sản phẩm = deltaH
+                const minE = Math.min(0, r.deltaH) - Math.max(240, Math.abs(r.deltaH) * 0.45);
+                const maxE = r.ebIn * 1.15;
+                const mapY = (e) => padT + ((maxE - e) / (maxE - minE)) * plotH;
+
+                const yReact = mapY(0);
+                const yPeak = mapY(r.ebIn);
+                const yProd = mapY(r.deltaH);
+
+                // Tọa độ X của 3 bậc: Chất đầu (82..170), Đỉnh đồi (245..335), Sản phẩm (410..508)
+                const x1A = 82, x1B = 165;
+                const x2A = 248, x2B = 332;
+                const x3A = 415, x3B = 510;
+
+                // Tính vị trí chấm sáng chạy mượt dọc đường đồi – thác theo p (0..100)
+                let dotX, dotY;
+                if (p <= 50) {
+                    const t = p / 50;
+                    const ease = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+                    dotX = x1B + (x2A - x1B) * t;
+                    if (t < 0.05) dotX = x1A + (x1B - x1A) * (t / 0.05);
+                    dotY = yReact + (yPeak - yReact) * ease;
+                } else {
+                    const t = (p - 50) / 50;
+                    const ease = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+                    dotX = x2B + (x3A - x2B) * t;
+                    if (t > 0.95) dotX = x3A + (x3B - x3A) * ((t - 0.95) / 0.05);
+                    dotY = yPeak + (yProd - yPeak) * ease;
+                }
+
+                const deltaCol = r.kind === 'exo' ? pal.formCol : pal.breakCol;
+
+                svg.innerHTML = `
+                    <defs>
+                        <marker id="arrBreak" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+                            <path d="M 0 1 L 10 5 L 0 9 z" fill="${pal.breakCol}"/>
+                        </marker>
+                        <marker id="arrForm" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+                            <path d="M 0 1 L 10 5 L 0 9 z" fill="${pal.formCol}"/>
+                        </marker>
+                        <marker id="arrDelta" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+                            <path d="M 0 1 L 10 5 L 0 9 z" fill="${deltaCol}"/>
+                        </marker>
+                    </defs>
+
+                    <!-- Trục tung Năng lượng -->
+                    <line x1="${padL}" y1="${padT - 12}" x2="${padL}" y2="${H - padB + 6}" stroke="${pal.axis}" stroke-width="2.2"/>
+                    <polygon points="${padL},${padT - 18} ${padL - 5},${padT - 7} ${padL + 5},${padT - 7}" fill="${pal.axis}"/>
+                    <text x="18" y="${padT + plotH / 2}" text-anchor="middle" fill="${pal.textMain}" font-size="12" font-weight="800"
+                          transform="rotate(-90 18 ${padT + plotH / 2})">Mức năng lượng (kJ)</text>
+
+                    <!-- Đường đứt gióng ngang từ bậc chất đầu sang phải để thấy ΔrH°₂₉₈ -->
+                    <line x1="${x1B}" y1="${yReact.toFixed(1)}" x2="${x3B}" y2="${yReact.toFixed(1)}" stroke="${pal.grid}" stroke-width="1.4" stroke-dasharray="5 4"/>
+
+                    <!-- Đường cong Đồi – Thác -->
+                    <path d="M ${x1B} ${yReact.toFixed(1)} C ${(x1B + 42)} ${yReact.toFixed(1)}, ${(x2A - 42)} ${yPeak.toFixed(1)}, ${x2A} ${yPeak.toFixed(1)}"
+                          fill="none" stroke="${pal.breakCol}" stroke-width="3" opacity="${p > 0 ? 1 : 0.45}"/>
+                    <path d="M ${x2B} ${yPeak.toFixed(1)} C ${(x2B + 42)} ${yPeak.toFixed(1)}, ${(x3A - 42)} ${yProd.toFixed(1)}, ${x3A} ${yProd.toFixed(1)}"
+                          fill="none" stroke="${pal.formCol}" stroke-width="3" opacity="${p >= 50 ? 1 : 0.4}"/>
+
+                    <!-- 3 Bậc năng lượng -->
+                    <line x1="${x1A}" y1="${yReact.toFixed(1)}" x2="${x1B}" y2="${yReact.toFixed(1)}" stroke="${pal.textMain}" stroke-width="4" stroke-linecap="round"/>
+                    <text x="${(x1A + x1B) / 2}" y="${(yReact + 18).toFixed(1)}" text-anchor="middle" fill="${pal.textMain}" font-size="11.5" font-weight="800">Chất đầu</text>
+
+                    <line x1="${x2A}" y1="${yPeak.toFixed(1)}" x2="${x2B}" y2="${yPeak.toFixed(1)}" stroke="${pal.gold}" stroke-width="4.2" stroke-linecap="round"/>
+                    <text x="${(x2A + x2B) / 2}" y="${(yPeak - 11).toFixed(1)}" text-anchor="middle" fill="${pal.gold}" font-size="11.5" font-weight="900">Nguyên tử tự do (g)</text>
+
+                    <line x1="${x3A}" y1="${yProd.toFixed(1)}" x2="${x3B}" y2="${yProd.toFixed(1)}" stroke="${deltaCol}" stroke-width="4" stroke-linecap="round"/>
+                    <text x="${(x3A + x3B) / 2}" y="${(yProd + 18).toFixed(1)}" text-anchor="middle" fill="${deltaCol}" font-size="11.5" font-weight="800">Sản phẩm</text>
+
+                    <!-- Mũi tên +∑Eb(cđ) lên đỉnh -->
+                    <line x1="215" y1="${(yReact - 4).toFixed(1)}" x2="215" y2="${(yPeak + 8).toFixed(1)}" stroke="${pal.breakCol}" stroke-width="2.6" marker-end="url(#arrBreak)"/>
+                    <rect x="135" y="${((yReact + yPeak) / 2 - 12).toFixed(1)}" width="108" height="22" rx="8" fill="${pal.badgeBg}" stroke="${pal.breakCol}" stroke-width="1.3"/>
+                    <text x="189" y="${((yReact + yPeak) / 2 + 3).toFixed(1)}" text-anchor="middle" fill="${pal.breakCol}" font-size="11" font-weight="900">+${r.ebIn} kJ</text>
+
+                    <!-- Mũi tên −∑Eb(sp) đổ xuống -->
+                    <line x1="365" y1="${(yPeak + 4).toFixed(1)}" x2="365" y2="${(yProd - 8).toFixed(1)}" stroke="${pal.formCol}" stroke-width="2.6" marker-end="url(#arrForm)"/>
+                    <rect x="336" y="${((yPeak + yProd) / 2 - 12).toFixed(1)}" width="108" height="22" rx="8" fill="${pal.badgeBg}" stroke="${pal.formCol}" stroke-width="1.3"/>
+                    <text x="390" y="${((yPeak + yProd) / 2 + 3).toFixed(1)}" text-anchor="middle" fill="${pal.formCol}" font-size="11" font-weight="900">−${r.ebOut} kJ</text>
+
+                    <!-- Mũi tên hiệu số ΔrH°₂₉₈ giữa Chất đầu & Sản phẩm -->
+                    <line x1="498" y1="${yReact.toFixed(1)}" x2="498" y2="${(yProd + (r.kind === 'exo' ? -6 : 6)).toFixed(1)}" stroke="${deltaCol}" stroke-width="3" marker-end="url(#arrDelta)"/>
+                    <text x="498" y="${(Math.max(yReact, yProd) + 34).toFixed(1)}" text-anchor="middle" fill="${deltaCol}" font-size="12" font-weight="900">
+                        ΔrH°₂₉₈ = ${fmtSigned(r.deltaH)} kJ
+                    </text>
+
+                    <!-- Chấm sáng trượt mượt theo thanh tiến độ 0% → 100% -->
+                    <circle cx="${dotX.toFixed(1)}" cy="${dotY.toFixed(1)}" r="12" fill="${p < 50 ? pal.breakCol : pal.formCol}" opacity="0.28"/>
+                    <circle cx="${dotX.toFixed(1)}" cy="${dotY.toFixed(1)}" r="6.8" fill="${p < 50 ? pal.breakCol : pal.formCol}" stroke="#ffffff" stroke-width="2.2"/>
+                `;
+            }
+
+            // KHUNG C: BIỂU ĐỒ 2 CỘT ĐỐI SÁNH TRỰC TIẾP (+∑Eb(cđ) CẠNH −∑Eb(sp))
+            function renderBarsSvg() {
+                const svg = document.getElementById('barsSvg');
+                if (!svg) return;
+                const pal = getPalette();
+                const r = getT2Rxn();
+                const p = state.t2Progress;
+
+                const W = 470, H = 320;
+                const padL = 58, padR = 24, padT = 36, padB = 74;
+                const plotH = H - padT - padB;
+                const baseY = H - padB;
+
+                const maxVal = Math.max(r.ebIn, r.ebOut) * 1.15;
+                const inRatio = Math.min(1, p / 50);
+                const outRatio = p <= 50 ? 0 : Math.min(1, (p - 50) / 50);
+
+                const curIn = Math.round(r.ebIn * inRatio);
+                const curOut = Math.round(r.ebOut * outRatio);
+
+                const hIn = (curIn / maxVal) * plotH;
+                const hOut = (curOut / maxVal) * plotH;
+                const yIn = baseY - hIn;
+                const yOut = baseY - hOut;
+
+                const colW = 104;
+                const xIn = 112;
+                const xOut = 256;
+
+                // Khối hiệu số chênh lệch |ΔrH°₂₉₈| khi cả hai cột đã hiện rõ (p > 55)
+                let diffMarkup = '';
+                if (p >= 92) {
+                    const yShort = Math.max(yIn, yOut); // Y lớn hơn = cột ngắn hơn
+                    const yTall = Math.min(yIn, yOut);
+                    const tallX = r.ebOut > r.ebIn ? xOut : xIn;
+                    const diffCol = r.kind === 'exo' ? pal.formCol : pal.breakCol;
+
+                    diffMarkup = `
+                        <!-- Đường gióng ngang nét đứt từ đỉnh cột ngắn sang cột dài -->
+                        <line x1="${xIn}" y1="${yShort.toFixed(1)}" x2="${xOut + colW + 12}" y2="${yShort.toFixed(1)}"
+                              stroke="${pal.gold}" stroke-width="2" stroke-dasharray="6 4"/>
+                        <!-- Tô sáng phần vượt trội |ΔrH°₂₉₈| trên cột dài hơn -->
+                        <rect x="${tallX}" y="${yTall.toFixed(1)}" width="${colW}" height="${Math.max(4, yShort - yTall).toFixed(1)}" rx="4"
+                              fill="${pal.gold}" opacity="0.34" stroke="${pal.gold}" stroke-width="2"/>
+                        <!-- Nhãn hiệu số chênh lệch -->
+                        <rect x="${(tallX + colW / 2 - 58).toFixed(1)}" y="${(yTall - 28).toFixed(1)}" width="116" height="22" rx="11"
+                              fill="${pal.badgeBg}" stroke="${diffCol}" stroke-width="1.6"/>
+                        <text x="${(tallX + colW / 2).toFixed(1)}" y="${(yTall - 13).toFixed(1)}" text-anchor="middle"
+                              fill="${diffCol}" font-size="11.5" font-weight="900">Hiệu: ${fmtSigned(r.deltaH)} kJ</text>
+                    `;
+                }
+
+                svg.innerHTML = `
+                    <!-- Trục đứng & đường nền -->
+                    <line x1="${padL}" y1="${padT - 8}" x2="${padL}" y2="${baseY}" stroke="${pal.axis}" stroke-width="2"/>
+                    <line x1="${padL}" y1="${baseY}" x2="${W - padR}" y2="${baseY}" stroke="${pal.axis}" stroke-width="2"/>
+                    <text x="18" y="${padT + plotH / 2}" text-anchor="middle" fill="${pal.textMain}" font-size="11.5" font-weight="800"
+                          transform="rotate(-90 18 ${padT + plotH / 2})">Độ lớn năng lượng (kJ)</text>
+
+                    <!-- Cột 1: Thu vào phá vỡ liên kết (+∑Eb(cđ)) -->
+                    <rect x="${xIn}" y="${yIn.toFixed(1)}" width="${colW}" height="${Math.max(2, hIn).toFixed(1)}" rx="6"
+                          fill="${pal.breakCol}" opacity="0.88"/>
+                    <text x="${xIn + colW / 2}" y="${(yIn - 8).toFixed(1)}" text-anchor="middle" fill="${pal.breakCol}" font-size="12.5" font-weight="900">
+                        +${curIn} kJ
+                    </text>
+                    <text x="${xIn + colW / 2}" y="${baseY + 19}" text-anchor="middle" fill="${pal.breakCol}" font-size="11.5" font-weight="800">Thu vào (+∑Eb(cđ))</text>
+                    <text x="${xIn + colW / 2}" y="${baseY + 34}" text-anchor="middle" fill="${pal.textMuted}" font-size="10">Phá vỡ chất đầu</text>
+
+                    <!-- Cột 2: Tỏa ra tạo liên kết mới (−∑Eb(sp)) -->
+                    <rect x="${xOut}" y="${yOut.toFixed(1)}" width="${colW}" height="${Math.max(2, hOut).toFixed(1)}" rx="6"
+                          fill="${pal.formCol}" opacity="0.88"/>
+                    <text x="${xOut + colW / 2}" y="${(yOut - 8).toFixed(1)}" text-anchor="middle" fill="${pal.formCol}" font-size="12.5" font-weight="900">
+                        −${curOut} kJ
+                    </text>
+                    <text x="${xOut + colW / 2}" y="${baseY + 19}" text-anchor="middle" fill="${pal.formCol}" font-size="11.5" font-weight="800">Tỏa ra (−∑Eb(sp))</text>
+                    <text x="${xOut + colW / 2}" y="${baseY + 34}" text-anchor="middle" fill="${pal.textMuted}" font-size="10">Tạo sản phẩm mới</text>
+
+                    ${diffMarkup}
+
+                    <!-- Công thức đối sánh ở chân biểu đồ -->
+                    <rect x="44" y="${H - 28}" width="${W - 68}" height="24" rx="8" fill="${pal.badgeBg}" stroke="${pal.grid}" stroke-width="1.2"/>
+                    <text x="${W / 2 + 10}" y="${H - 12}" text-anchor="middle" fill="${pal.textMain}" font-size="11.5" font-weight="800">
+                        ΔrH°₂₉₈ = ∑Eb(cđ) − ∑Eb(sp) = ${r.ebIn} − ${r.ebOut} = ${fmtSigned(r.deltaH)} kJ
+                    </text>
+                `;
+            }
+
+            /* =================================================================
+               8. THẺ 3: XƯỞNG TỰ TÍNH ΔrH°₂₉₈ 3 BƯỚC & BỘ BẮT LỖI THÔNG MINH
+               ================================================================= */
+            function initTab3Controls() {
+                const btnWrap = document.getElementById('t3ExerciseBtns');
+                const dockSel = document.getElementById('dockT3RxnSelect');
+                btnWrap.innerHTML = '';
+                dockSel.innerHTML = '';
+
+                ALL_EXERCISES.forEach(ex => {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = `rxn-btn ${ex.kind === 'endo' ? 'endo' : ''} ${ex.id === state.t3ExId ? 'active' : ''}`;
+                    btn.dataset.t3Ex = ex.id;
+                    btn.textContent = ex.shortLabel;
+                    btn.addEventListener('click', () => selectTab3Exercise(ex.id));
+                    btnWrap.appendChild(btn);
+
+                    const opt = document.createElement('option');
+                    opt.value = ex.id;
+                    opt.textContent = ex.shortLabel;
+                    dockSel.appendChild(opt);
+                });
+                dockSel.value = state.t3ExId;
+                dockSel.addEventListener('change', e => selectTab3Exercise(e.target.value));
+
+                // Điền Bảng tra cứu nhanh Eb
+                const tbody = document.getElementById('ebRefTableBody');
+                tbody.innerHTML = EB_LIST_DISPLAY.map(([k, v]) => `<tr><td>${k}</td><td>${v}</td></tr>`).join('');
+            }
+
+            function selectTab3Exercise(exId) {
+                state.t3ExId = exId;
+                state.t3ChoiceKind = null;
+                state.t3ShowSol = false;
+
+                document.querySelectorAll('[data-t3-ex]').forEach(b => b.classList.toggle('active', b.dataset.t3Ex === exId));
+                document.getElementById('dockT3RxnSelect').value = exId;
+                renderTab3Workspace();
+            }
+
+            function renderTab3Workspace() {
+                const ex = getT3Ex();
+                document.getElementById('t3EqBanner').textContent = `Phương trình phản ứng: ${ex.eq}`;
+
+                const rWrap = document.getElementById('s3ReactantInputs');
+                rWrap.innerHTML = ex.reactantBonds.map((b, i) => `
+                    <div class="bond-inp-box">
+                        <span>Số liên kết <strong>${b.type}</strong> <small style="color:var(--text-muted);">(${EB[b.type]})</small></span>
+                        <input class="num-input" type="text" id="inpR_${i}" placeholder="?" aria-label="Số liên kết ${b.type} chất đầu">
+                    </div>
+                `).join('');
+
+                const pWrap = document.getElementById('s3ProductInputs');
+                pWrap.innerHTML = ex.productBonds.map((b, i) => `
+                    <div class="bond-inp-box">
+                        <span>Số liên kết <strong>${b.type}</strong> <small style="color:var(--text-muted);">(${EB[b.type]})</small></span>
+                        <input class="num-input" type="text" id="inpP_${i}" placeholder="?" aria-label="Số liên kết ${b.type} sản phẩm">
+                    </div>
+                `).join('');
+
+                ['inpSumCd', 'inpSumSp', 'inpDeltaH'].forEach(id => { document.getElementById(id).value = ''; });
+                ['s3Card1', 's3Card2', 's3Card3'].forEach(id => { document.getElementById(id).className = 'step-card'; });
+                ['fbS1', 'fbS2', 'fbS3'].forEach(id => {
+                    const el = document.getElementById(id);
+                    el.className = 'step-fb';
+                    el.innerHTML = '';
+                });
+                ['hintSvgReactants', 'hintSvgProducts'].forEach(id => {
+                    const el = document.getElementById(id);
+                    el.classList.remove('visible');
+                    el.innerHTML = '';
+                });
+
+                document.querySelectorAll('[data-rxn-kind]').forEach(b => b.classList.remove('active'));
+                const solDrawer = document.getElementById('t3SolutionDrawer');
+                solDrawer.classList.remove('visible');
+                document.getElementById('btnToggleSol').textContent = '👁 Hiện lời giải chi tiết (Dành cho Giáo viên)';
+            }
+
+            // Vẽ khung gợi ý cấu tạo phẳng đánh số từng gạch liên kết khi học sinh đếm sai ở Bước 1 hoặc Bước 2
+            function renderStepHintSvg(containerEl, molList, sideTitle) {
+                const pal = getPalette();
+                // Mở rộng tất cả phân tử (tối đa vẽ đại diện kèm hệ số nếu > 3 phân tử như 5O2 để gọn đẹp)
+                const units = [];
+                molList.forEach(item => {
+                    if (item.coeff <= 3) {
+                        for (let c = 0; c < item.coeff; c++) units.push({ key: item.key, multLabel: '' });
+                    } else {
+                        units.push({ key: item.key, multLabel: `${item.coeff} ×` });
+                    }
+                });
+
+                const W = 740, H = 185;
+                const slotW = W / units.length;
+                let svgInner = '';
+                let globalBondCounter = 0;
+
+                units.forEach((u, idx) => {
+                    const mol = MOL_DEFS[u.key];
+                    const cx = idx * slotW + slotW / 2;
+                    const cy = 102;
+                    const sc = mol.id === 'C3H8' ? 0.56 : (units.length >= 3 ? 0.62 : 0.78);
+
+                    svgInner += `<text x="${cx.toFixed(1)}" y="20" text-anchor="middle" fill="${pal.gold}" font-size="11.5" font-weight="800">${u.multLabel ? u.multLabel + ' ' : ''}${mol.formula}</text>`;
+
+                    mol.bonds.forEach(b => {
+                        globalBondCounter++;
+                        const a = mol.atoms[b.a], bb = mol.atoms[b.b];
+                        const x1 = cx + a.x * sc, y1 = cy + a.y * sc;
+                        const x2 = cx + bb.x * sc, y2 = cy + bb.y * sc;
+                        const dx = x2 - x1, dy = y2 - y1;
+                        const len = Math.hypot(dx, dy) || 1;
+                        const nx = -dy / len, ny = dx / len;
+                        getBondOffsets(b.order).forEach(off => {
+                            const o = off * 0.68;
+                            svgInner += `<line x1="${(x1 + nx * o).toFixed(1)}" y1="${(y1 + ny * o).toFixed(1)}" x2="${(x2 + nx * o).toFixed(1)}" y2="${(y2 + ny * o).toFixed(1)}" stroke="${pal.breakCol}" stroke-width="3" stroke-linecap="round"/>`;
+                        });
+                        const mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
+                        svgInner += `
+                            <circle cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" r="9" fill="${pal.breakCol}" stroke="#fff" stroke-width="1.3"/>
+                            <text x="${mx.toFixed(1)}" y="${(my + 3).toFixed(1)}" text-anchor="middle" fill="#fff" font-size="8.5" font-weight="900">${globalBondCounter}</text>
+                        `;
+                    });
+
+                    mol.atoms.forEach(at => {
+                        const ax = cx + at.x * sc, ay = cy + at.y * sc;
+                        const st = pal.atoms[at.sym];
+                        const r = st.r * Math.max(0.62, sc);
+                        svgInner += `
+                            <circle cx="${ax.toFixed(1)}" cy="${ay.toFixed(1)}" r="${r.toFixed(1)}" fill="${st.fill}" stroke="${st.stroke}" stroke-width="1.6"/>
+                            <text x="${ax.toFixed(1)}" y="${(ay + r * 0.34).toFixed(1)}" text-anchor="middle" fill="${st.text}" font-size="${(r * 0.92).toFixed(1)}" font-weight="900">${at.sym}</text>
+                        `;
+                    });
+                });
+
+                containerEl.classList.add('visible');
+                containerEl.innerHTML = `
+                    <div style="font-size:0.8rem;font-weight:800;color:var(--gold);margin-bottom:4px;">💡 Gợi ý trực quan – Khai triển cấu tạo phẳng đánh số các gạch liên kết của ${sideTitle}:</div>
+                    <svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block;">${svgInner}</svg>
+                `;
+            }
+
+            function checkStep1() {
+                const ex = getT3Ex();
+                const card = document.getElementById('s3Card1');
+                const fb = document.getElementById('fbS1');
+                const hintBox = document.getElementById('hintSvgReactants');
+                const wrongTypes = [];
+
+                ex.reactantBonds.forEach((b, i) => {
+                    const v = parseNum(document.getElementById(`inpR_${i}`).value);
+                    if (v !== b.count) wrongTypes.push(b.type);
+                });
+                const sumVal = parseNum(document.getElementById('inpSumCd').value);
+
+                if (wrongTypes.length > 0) {
+                    card.className = 'step-card warn';
+                    fb.className = 'step-fb visible warn';
+                    fb.innerHTML = `⚠ Bạn đếm chưa chính xác số lượng liên kết loại <strong>${wrongTypes.join(', ')}</strong> trong chất đầu! Hãy quan sát hình khai triển công thức cấu tạo đánh số ngay bên dưới (chú ý nhân hệ số cân bằng) và sửa lại nhé.`;
+                    renderStepHintSvg(hintBox, ex.reactantMols, 'Chất đầu');
+                    return;
+                }
+
+                hintBox.classList.remove('visible');
+                if (Math.abs(sumVal - ex.ebIn) <= 1) {
+                    card.className = 'step-card ok';
+                    fb.className = 'step-fb visible ok';
+                    const formulaStr = ex.reactantBonds.map(b => `${b.count}×${EB[b.type]}`).join(' + ');
+                    fb.innerHTML = `✓ Chính xác hoàn toàn! ∑Eb(cđ) = ${formulaStr} = <strong>+${ex.ebIn} kJ</strong>.`;
+                } else {
+                    card.className = 'step-card err';
+                    fb.className = 'step-fb visible err';
+                    fb.innerHTML = '✕ Bạn đã đếm đúng số lượng từng liên kết, nhưng phép cộng tính tổng ∑Eb(cđ) bị nhầm! Hãy nhân từng số lượng với Eb trong bảng bên phải rồi cộng lại.';
+                }
+            }
+
+            function checkStep2() {
+                const ex = getT3Ex();
+                const card = document.getElementById('s3Card2');
+                const fb = document.getElementById('fbS2');
+                const hintBox = document.getElementById('hintSvgProducts');
+                const wrongTypes = [];
+
+                ex.productBonds.forEach((b, i) => {
+                    const v = parseNum(document.getElementById(`inpP_${i}`).value);
+                    if (v !== b.count) wrongTypes.push(b.type);
+                });
+                const sumVal = parseNum(document.getElementById('inpSumSp').value);
+
+                if (wrongTypes.length > 0) {
+                    card.className = 'step-card warn';
+                    fb.className = 'step-fb visible warn';
+                    fb.innerHTML = `⚠ Bạn đếm chưa chính xác số lượng liên kết loại <strong>${wrongTypes.join(', ')}</strong> trong sản phẩm! Hãy xem hình khai triển đánh số bên dưới (nhớ nhân hệ số đứng trước công thức) để đếm lại.`;
+                    renderStepHintSvg(hintBox, ex.productMols, 'Sản phẩm');
+                    return;
+                }
+
+                hintBox.classList.remove('visible');
+                if (Math.abs(sumVal - ex.ebOut) <= 1) {
+                    card.className = 'step-card ok';
+                    fb.className = 'step-fb visible ok';
+                    const formulaStr = ex.productBonds.map(b => `${b.count}×${EB[b.type]}`).join(' + ');
+                    fb.innerHTML = `✓ Chính xác hoàn toàn! ∑Eb(sp) = ${formulaStr} = <strong>${ex.ebOut} kJ</strong> (tỏa ra −${ex.ebOut} kJ).`;
+                } else {
+                    card.className = 'step-card err';
+                    fb.className = 'step-fb visible err';
+                    fb.innerHTML = '✕ Số lượng liên kết đã đúng nhưng phép cộng ∑Eb(sp) bị sai. Hãy kiểm tra lại phép tính nhân và cộng!';
+                }
+            }
+
+            function checkStep3() {
+                const ex = getT3Ex();
+                const card = document.getElementById('s3Card3');
+                const fb = document.getElementById('fbS3');
+                const val = parseNum(document.getElementById('inpDeltaH').value);
+
+                if (Number.isNaN(val)) {
+                    card.className = 'step-card err';
+                    fb.className = 'step-fb visible err';
+                    fb.innerHTML = 'Vui lòng nhập giá trị ΔrH°₂₉₈ (kèm dấu − nếu âm hoặc + nếu dương).';
+                    return;
+                }
+
+                // Bắt lỗi kinh điển: nhập ngược dấu do lấy ∑Eb(sản phẩm) − ∑Eb(chất đầu)
+                if (Math.abs(val - (-ex.deltaH)) <= 1 && ex.deltaH !== 0) {
+                    card.className = 'step-card warn';
+                    fb.className = 'step-fb visible warn';
+                    fb.innerHTML = `⚠ <strong>Cẩn thận ngược chiều công thức!</strong> Bạn đang nhập <strong>${fmtSigned(val)} kJ</strong> (ngược dấu kết quả đúng). Tính theo năng lượng liên kết Eb phải lấy <strong>∑Eb(chất đầu) − ∑Eb(sản phẩm)</strong> vì giai đoạn phá vỡ chất đầu là thu nhiệt (+), còn tạo sản phẩm là tỏa nhiệt (−).`;
+                    return;
+                }
+
+                if (Math.abs(val - ex.deltaH) > 1) {
+                    card.className = 'step-card err';
+                    fb.className = 'step-fb visible err';
+                    fb.innerHTML = '✕ Giá trị ΔrH°₂₉₈ chưa đúng! Áp dụng công thức: ΔrH°₂₉₈ = ∑Eb(chất đầu) − ∑Eb(sản phẩm).';
+                    return;
+                }
+
+                if (!state.t3ChoiceKind) {
+                    card.className = 'step-card warn';
+                    fb.className = 'step-fb visible warn';
+                    fb.innerHTML = `Giá trị <strong>${fmtSigned(ex.deltaH)} kJ</strong> đã đúng! Hãy bấm chọn kết luận <strong>Phản ứng tỏa nhiệt</strong> hay <strong>Phản ứng thu nhiệt</strong> ở trên rồi kiểm tra lại.`;
+                    return;
+                }
+
+                if (state.t3ChoiceKind !== ex.kind) {
+                    card.className = 'step-card warn';
+                    fb.className = 'step-fb visible warn';
+                    fb.innerHTML = `Số liệu <strong>${fmtSigned(ex.deltaH)} kJ</strong> đã đúng nhưng kết luận bị ngược! Nhớ: ΔrH°₂₉₈ &lt; 0 là <strong>Tỏa nhiệt</strong>, còn ΔrH°₂₉₈ &gt; 0 là <strong>Thu nhiệt</strong>.`;
+                    return;
+                }
+
+                card.className = 'step-card ok';
+                fb.className = 'step-fb visible ok';
+                fb.innerHTML = `🎉 <strong>Hoàn hảo!</strong> ΔrH°₂₉₈ = ${ex.ebIn} − ${ex.ebOut} = <strong>${fmtSigned(ex.deltaH)} kJ</strong> ⇒ đây là <strong>${ex.kind === 'exo' ? 'phản ứng tỏa nhiệt' : 'phản ứng thu nhiệt'}</strong>!`;
+            }
+
+            function toggleSolutionDrawer() {
+                state.t3ShowSol = !state.t3ShowSol;
+                const ex = getT3Ex();
+                const drawer = document.getElementById('t3SolutionDrawer');
+                const btn = document.getElementById('btnToggleSol');
+                if (state.t3ShowSol) {
+                    const rText = ex.reactantBonds.map(b => `${b.count}×Eb(${b.type})`).join(' + ');
+                    const rNums = ex.reactantBonds.map(b => `${b.count}×${EB[b.type]}`).join(' + ');
+                    const pText = ex.productBonds.map(b => `${b.count}×Eb(${b.type})`).join(' + ');
+                    const pNums = ex.productBonds.map(b => `${b.count}×${EB[b.type]}`).join(' + ');
+
+                    drawer.classList.add('visible');
+                    drawer.innerHTML = `
+                        <strong style="color:var(--accent);font-size:0.96rem;">Lời giải chi tiết chuẩn SGK (${ex.eq}):</strong><br>
+                        • <strong>Giai đoạn 1 (Thu vào phá vỡ chất đầu):</strong><br>
+                        &nbsp;&nbsp;∑Eb(cđ) = ${rText} = ${rNums} = <strong style="color:var(--break-color);">+${ex.ebIn} kJ</strong>.<br>
+                        • <strong>Giai đoạn 2 (Tỏa ra tạo sản phẩm):</strong><br>
+                        &nbsp;&nbsp;∑Eb(sp) = ${pText} = ${pNums} = <strong style="color:var(--form-color);">${ex.ebOut} kJ</strong> (tỏa ra −${ex.ebOut} kJ).<br>
+                        • <strong>Biến thiên enthalpy chuẩn:</strong><br>
+                        &nbsp;&nbsp;ΔrH°₂₉₈ = ∑Eb(cđ) − ∑Eb(sp) = ${ex.ebIn} − ${ex.ebOut} = <strong>${fmtSigned(ex.deltaH)} kJ</strong> ⇒ <strong>${ex.kind === 'exo' ? 'Phản ứng tỏa nhiệt (ΔrH°₂₉₈ < 0)' : 'Phản ứng thu nhiệt (ΔrH°₂₉₈ > 0)'}</strong>.
+                    `;
+                    btn.textContent = '🙈 Ẩn lời giải chi tiết';
+                } else {
+                    drawer.classList.remove('visible');
+                    btn.textContent = '👁 Hiện lời giải chi tiết (Dành cho Giáo viên)';
+                }
+            }
+
+            /* =================================================================
+               9. THẺ 4: KIỂM TRA NHANH 6 CÂU HỎI TƯƠNG TÁC
+               ================================================================= */
+            function renderQuiz() {
+                const grid = document.getElementById('quizGrid');
+                grid.innerHTML = '';
+                const letters = ['A', 'B', 'C', 'D'];
+                let done = 0, score = 0;
+
+                QUIZ_QUESTIONS.forEach((q, idx) => {
+                    const sel = state.quizAnswers[q.id];
+                    const isAns = sel !== undefined;
+                    const isOk = isAns && sel === q.ans;
+                    if (isAns) done++;
+                    if (isOk) score++;
+
+                    const card = document.createElement('div');
+                    card.className = `quiz-card ${isAns ? (isOk ? 'ok' : 'err') : ''}`;
+                    const optsHtml = q.opts.map((txt, oIdx) => {
+                        let cls = 'quiz-opt-btn';
+                        if (isAns) {
+                            if (oIdx === q.ans) cls += ' opt-ok';
+                            else if (oIdx === sel && sel !== q.ans) cls += ' opt-err';
+                        }
+                        return `
+                            <button type="button" class="${cls}" data-qid="${q.id}" data-oid="${oIdx}" ${isAns ? 'disabled' : ''}>
+                                <strong>${letters[oIdx]}.</strong> ${txt}
+                            </button>
+                        `;
+                    }).join('');
+
+                    card.innerHTML = `
+                        <div class="quiz-q"><span class="q-tag">Câu ${idx + 1}</span>${q.q}</div>
+                        <div class="quiz-opts">${optsHtml}</div>
+                        <div class="quiz-explain ${isAns ? `visible ${isOk ? 'ok' : 'err'}` : ''}">
+                            <strong>${isOk ? '✓ Chính xác!' : '✕ Chưa chính xác.'}</strong> ${q.exp}
+                        </div>
+                    `;
+                    grid.appendChild(card);
+                });
+
+                grid.querySelectorAll('.quiz-opt-btn:not(:disabled)').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        state.quizAnswers[Number(btn.dataset.qid)] = Number(btn.dataset.oid);
+                        renderQuiz();
+                    });
+                });
+
+                document.getElementById('quizProgBadge').textContent = `Đã làm: ${done} / ${QUIZ_QUESTIONS.length}`;
+                document.getElementById('quizScoreBadge').textContent = `Điểm: ${score} / ${QUIZ_QUESTIONS.length}`;
+                document.getElementById('dockQuizScore').textContent = `Điểm: ${score} / ${QUIZ_QUESTIONS.length}`;
+
+                const sumBox = document.getElementById('quizSummaryBox');
+                if (done === QUIZ_QUESTIONS.length) {
+                    sumBox.classList.add('visible');
+                    sumBox.textContent = score === 6
+                        ? '🎉 Xuất sắc! Bạn đạt trọn vẹn 6 / 6 điểm – Nắm vững hoàn toàn cơ chế 2 giai đoạn và công thức tính ΔrH°₂₉₈ theo Eb!'
+                        : `Hoàn thành: ${score} / 6 câu đúng. Hãy xem kĩ phần giải thích ở các câu chưa đúng để làm chủ kiến thức nhé!`;
+                } else {
+                    sumBox.classList.remove('visible');
+                }
+            }
+
+            /* =================================================================
+               10. CHUYỂN THẺ, PHÍM TẮT (T, F, ESC, SPACE, ←/→, 1–5) & SỰ KIỆN
+               ================================================================= */
+            function switchTab(tabId) {
+                state.activeTab = tabId;
+                document.querySelectorAll('.tab-btn').forEach(b => {
+                    const on = b.dataset.tab === tabId;
+                    b.classList.toggle('active', on);
+                    b.setAttribute('aria-selected', String(on));
+                });
+                document.querySelectorAll('.tab-panel').forEach(p => {
+                    p.classList.toggle('active', p.id === tabId);
+                });
+
+                if (tabId !== 'tab2') {
+                    state.t2Playing = false;
+                    syncTab2PlayButtons();
+                }
+                setTimeout(() => {
+                    syncAllCanvases();
+                    if (tabId === 'tab1') renderTab1Svg();
+                    if (tabId === 'tab2') { renderHillSvg(); renderBarsSvg(); }
+                }, 40);
+            }
+
+            function getPrimaryPanelForTab() {
+                const map = { tab1: 'panel-t1', tab2: 'panel-t2-all', tab3: 'panel-t3', tab4: 'panel-t4' };
+                return map[state.activeTab] || null;
+            }
+
+            function bindAllEvents() {
+                // Chuyển 5 thẻ
+                document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+
+                // Sáng / Tối
+                document.getElementById('btnThemeToggle').addEventListener('click', () => applyTheme(!state.isLight));
+                document.querySelectorAll('[data-dock-theme]').forEach(b => b.addEventListener('click', () => applyTheme(!state.isLight)));
+
+                // Toàn màn hình ứng dụng & từng khung
+                document.getElementById('btnAppFullscreen').addEventListener('click', async () => {
+                    if (!document.fullscreenElement) {
+                        try { await document.documentElement.requestFullscreen(); } catch (_) {}
+                    } else {
+                        try { await document.exitFullscreen(); } catch (_) {}
+                    }
+                });
+                document.querySelectorAll('[data-fs-target]').forEach(b => {
+                    b.addEventListener('click', () => togglePanelFullscreen(document.getElementById(b.dataset.fsTarget)));
+                });
+                document.querySelectorAll('[data-dock-exit]').forEach(b => b.addEventListener('click', exitAnyFullscreen));
+                document.querySelectorAll('[data-toggle-dock]').forEach(b => {
+                    b.addEventListener('click', () => {
+                        const d = document.getElementById(b.dataset.toggleDock);
+                        if (d) d.classList.toggle('collapsed');
+                    });
+                });
+                document.addEventListener('fullscreenchange', updateFullscreenUI);
+
+                // --- THẺ 1 ---
+                document.querySelectorAll('[data-coeff]').forEach(b => {
+                    b.addEventListener('click', () => setTab1Coeff(b.dataset.coeff));
+                });
+                document.getElementById('btnAutoCount').addEventListener('click', runTab1AutoCount);
+                document.getElementById('dockBtnAutoCount').addEventListener('click', runTab1AutoCount);
+                const resetT1 = () => { stopT1AutoCount(); state.t1SelectedBonds = []; renderTab1All(); };
+                document.getElementById('btnResetCount').addEventListener('click', resetT1);
+                document.getElementById('dockBtnResetCount').addEventListener('click', resetT1);
+
+                // --- THẺ 2 ---
+                document.getElementById('stageSlider').addEventListener('input', e => {
+                    state.t2Playing = false;
+                    setTab2Progress(parseFloat(e.target.value));
+                });
+                document.getElementById('btnPlayStages').addEventListener('click', toggleTab2Play);
+                document.getElementById('btnJumpPeak').addEventListener('click', () => { state.t2Playing = false; setTab2Progress(50); });
+                document.getElementById('btnJumpEnd').addEventListener('click', () => { state.t2Playing = false; setTab2Progress(100); });
+                document.getElementById('btnJumpStart').addEventListener('click', () => { state.t2Playing = false; setTab2Progress(0); });
+                document.getElementById('chkShowBondLabels').addEventListener('change', e => { state.t2ShowLabels = e.target.checked; });
+
+                // --- THẺ 3 ---
+                document.getElementById('btnCheckS1').addEventListener('click', checkStep1);
+                document.getElementById('btnCheckS2').addEventListener('click', checkStep2);
+                document.getElementById('btnCheckS3').addEventListener('click', checkStep3);
+                document.querySelectorAll('[data-rxn-kind]').forEach(b => {
+                    b.addEventListener('click', () => {
+                        state.t3ChoiceKind = b.dataset.rxnKind;
+                        document.querySelectorAll('[data-rxn-kind]').forEach(x => x.classList.toggle('active', x.dataset.rxnKind === state.t3ChoiceKind));
+                    });
+                });
+                document.getElementById('btnToggleSol').addEventListener('click', toggleSolutionDrawer);
+                document.getElementById('dockBtnToggleSol').addEventListener('click', toggleSolutionDrawer);
+                document.getElementById('btnResetCalc').addEventListener('click', () => selectTab3Exercise(state.t3ExId));
+                document.getElementById('dockBtnResetCalc').addEventListener('click', () => selectTab3Exercise(state.t3ExId));
+
+                // --- THẺ 4 ---
+                const resetQuiz = () => { state.quizAnswers = {}; renderQuiz(); };
+                document.getElementById('btnQuizReset').addEventListener('click', resetQuiz);
+                document.getElementById('dockQuizReset').addEventListener('click', resetQuiz);
+
+                // --- THẺ 5 (MỤC LỤC & NÚT MỞ NHANH KỊCH BẢN) ---
+                document.querySelectorAll('[data-scroll-to]').forEach(b => {
+                    b.addEventListener('click', () => {
+                        const el = document.getElementById(b.dataset.scrollTo);
+                        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    });
+                });
+                document.querySelectorAll('[data-launch]').forEach(b => {
+                    b.addEventListener('click', () => {
+                        const act = b.dataset.launch;
+                        if (act === 't1_c3h8') {
+                            switchTab('tab1');
+                            setTab1Coeff(1);
+                            selectTab1Molecule('C3H8');
+                        } else if (act === 't2_peak') {
+                            switchTab('tab2');
+                            selectTab2Reaction('r1');
+                            setTab2Progress(50);
+                        } else if (act === 't2_endo') {
+                            switchTab('tab2');
+                            selectTab2Reaction('r6');
+                            setTab2Progress(100);
+                        } else if (act === 't3_ch4cl2') {
+                            switchTab('tab3');
+                            selectTab3Exercise('r2');
+                        }
+                    });
+                });
+
+                // --- PHÍM TẮT TOÀN CỤC (T, F, ESC, SPACE, ←/→, 1–5) ---
+                window.addEventListener('keydown', e => {
+                    const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+                    if (tag === 'input' || tag === 'textarea' || tag === 'select') {
+                        if (e.key !== 'Escape') return;
+                    }
+                    const k = e.key.toLowerCase();
+                    if (k === 't') {
+                        applyTheme(!state.isLight);
+                    } else if (k === 'f') {
+                        const pid = getPrimaryPanelForTab();
+                        if (pid) togglePanelFullscreen(document.getElementById(pid));
+                    } else if (e.key === 'Escape') {
+                        exitAnyFullscreen();
+                    } else if (['1', '2', '3', '4', '5'].includes(e.key)) {
+                        switchTab('tab' + e.key);
+                    } else if (state.activeTab === 'tab2') {
+                        if (e.code === 'Space') {
+                            e.preventDefault();
+                            toggleTab2Play();
+                        } else if (e.key === 'ArrowRight') {
+                            e.preventDefault();
+                            state.t2Playing = false;
+                            setTab2Progress(state.t2Progress + 2);
+                        } else if (e.key === 'ArrowLeft') {
+                            e.preventDefault();
+                            state.t2Playing = false;
+                            setTab2Progress(state.t2Progress - 2);
+                        }
+                    }
+                });
+
+                if (typeof ResizeObserver !== 'undefined') {
+                    const ro = new ResizeObserver(syncAllCanvases);
+                    document.querySelectorAll('.canvas-stage').forEach(el => ro.observe(el));
+                }
+                window.addEventListener('resize', syncAllCanvases);
+            }
+
+            /* =================================================================
+               11. KHỞI TẠO ỨNG DỤNG & VÒNG LẶP 60FPS
+               ================================================================= */
+            window.onload = function () {
+                let savedLight = false;
+                try { savedLight = localStorage.getItem('eb_theme_mode') === 'light'; } catch (_) {}
+
+                initTab1Controls();
+                initTab2Controls();
+                initTab3Controls();
+                bindAllEvents();
+
+                renderTab1All();
+                selectTab2Reaction('r1');
+                selectTab3Exercise('r1');
+                renderQuiz();
+                applyTheme(savedLight, false);
+                syncAllCanvases();
+
+                let lastTs = performance.now();
+                function loop(now) {
+                    requestAnimationFrame(loop);
+                    const dt = Math.min(0.05, (now - lastTs) / 1000);
+                    lastTs = now;
+                    animTime += dt;
+
+                    if (state.activeTab === 'tab2') {
+                        if (state.t2Playing) {
+                            const nextP = state.t2Progress + dt * 16;
+                            if (nextP >= 100) {
+                                state.t2Playing = false;
+                                setTab2Progress(100);
+                            } else {
+                                setTab2Progress(nextP);
+                            }
+                        }
+                        drawT2MicroCanvas();
+                    }
+                }
+                requestAnimationFrame(loop);
+            };
+        })();
+    </script>
+</body>
+</html>

@@ -1,0 +1,3298 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sự xen phủ Orbital nguyên tử tạo liên kết σ và liên kết π – Hóa học 10</title>
+
+    <!-- Nạp thư viện Three.js 0.160.0 và OrbitControls qua ES Module importmap (jsDelivr) -->
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+            "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+        }
+    }
+    </script>
+
+    <style>
+        /* =====================================================================
+           HỆ THỐNG GIAO DIỆN NỀN TỐI KHOA HỌC (#0b1020) – TỐI ƯU MÁY CHIẾU
+           ===================================================================== */
+        :root {
+            --bg-space: #0b1020;
+            --bg-topbar: #0e1529;
+            --bg-panel: #11192f;
+            --bg-card: #182340;
+            --bg-card-hover: #213056;
+            --border-subtle: #2a3a61;
+            --border-strong: #3f558a;
+
+            --text-primary: #f8fafc;
+            --text-secondary: #cbd5e1;
+            --text-muted: #94a3b8;
+
+            /* Hệ màu nhận diện Orbital chuẩn khoa học */
+            --sigma-color: #00d4ff;
+            --sigma-glow: rgba(0, 212, 255, 0.35);
+            --pi1-color: #ff6b4a;
+            --pi1-glow: rgba(255, 107, 74, 0.35);
+            --pi2-color: #c084fc;
+            --pi2-glow: rgba(192, 132, 252, 0.35);
+            --overlap-gold: #ffd166;
+            --overlap-glow: rgba(255, 209, 102, 0.4);
+
+            --success: #10b981;
+            --danger: #f43f5e;
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            background-color: var(--bg-space);
+            color: var(--text-primary);
+            font-family: 'Segoe UI', system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
+            line-height: 1.5;
+            overflow: hidden;
+        }
+
+        /* Khung ứng dụng tổng: Thanh tiêu đề trên cùng + 2 cột bên dưới */
+        .app-wrapper {
+            display: flex;
+            flex-direction: column;
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* ================= THANH TIÊU ĐỀ GỌN GÀNG PHÍA TRÊN ================= */
+        .app-topbar {
+            height: 56px;
+            padding: 0 20px;
+            background: linear-gradient(90deg, #0d1428 0%, #121d38 55%, #0e162c 100%);
+            border-bottom: 1px solid var(--border-subtle);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            flex-shrink: 0;
+            z-index: 30;
+        }
+
+        .topbar-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-width: 0;
+        }
+
+        .brand-mark {
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, rgba(0, 212, 255, 0.22), rgba(255, 107, 74, 0.22));
+            border: 1px solid rgba(0, 212, 255, 0.55);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 900;
+            font-size: 0.95rem;
+            color: var(--sigma-color);
+            flex-shrink: 0;
+        }
+
+        .topbar-titles {
+            min-width: 0;
+        }
+
+        .app-main-title {
+            font-size: 1.04rem;
+            font-weight: 800;
+            color: #ffffff;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .app-main-sub {
+            font-size: 0.76rem;
+            color: var(--text-muted);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .topbar-right {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+        .top-pill-btn {
+            appearance: none;
+            background: rgba(24, 35, 64, 0.9);
+            color: var(--text-secondary);
+            border: 1px solid var(--border-strong);
+            border-radius: 999px;
+            padding: 6px 13px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.18s ease;
+        }
+
+        .top-pill-btn:hover {
+            border-color: var(--sigma-color);
+            color: #ffffff;
+            background: rgba(0, 212, 255, 0.16);
+        }
+
+        .top-pill-btn.guide-pill {
+            border-color: rgba(255, 209, 102, 0.55);
+            color: #fef08a;
+            background: rgba(255, 209, 102, 0.12);
+        }
+
+        .top-pill-btn.guide-pill:hover {
+            background: rgba(255, 209, 102, 0.24);
+            color: #ffffff;
+        }
+
+        /* ================= BỐ CỤC 2 CỘT: 70% 3D – 30% ĐIỀU KHIỂN ================= */
+        .app-shell {
+            display: flex;
+            flex: 1;
+            min-height: 0;
+            width: 100%;
+            overflow: hidden;
+        }
+
+        /* Cột trái 70%: Sân khấu WebGL 3D */
+        .viewport-col {
+            flex: 7;
+            min-width: 0;
+            height: 100%;
+            position: relative;
+            background: radial-gradient(circle at 46% 42%, #14203e 0%, var(--bg-space) 72%);
+            overflow: hidden;
+        }
+
+        #webgl-container {
+            width: 100%;
+            height: 100%;
+            display: block;
+            cursor: grab;
+        }
+
+        #webgl-container:active {
+            cursor: grabbing;
+        }
+
+        /* Thẻ trạng thái nổi góc trên trái sân khấu 3D */
+        .hud-top-left {
+            position: absolute;
+            top: 14px;
+            left: 14px;
+            max-width: min(465px, calc(100% - 28px));
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            pointer-events: none;
+            z-index: 15;
+        }
+
+        .hud-badge-card {
+            background: rgba(11, 16, 32, 0.84);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(0, 212, 255, 0.35);
+            border-radius: var(--radius-md);
+            padding: 10px 14px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+        }
+
+        .hud-kicker {
+            font-size: 0.72rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.55px;
+            color: var(--sigma-color);
+            margin-bottom: 2px;
+        }
+
+        .hud-title {
+            font-size: 1.04rem;
+            font-weight: 800;
+            color: #ffffff;
+        }
+
+        .hud-subtitle {
+            font-size: 0.82rem;
+            color: var(--text-secondary);
+            margin-top: 2px;
+        }
+
+        .hud-alert {
+            display: none;
+            background: rgba(124, 45, 18, 0.92);
+            backdrop-filter: blur(8px);
+            border: 1.5px solid var(--pi1-color);
+            border-radius: var(--radius-md);
+            padding: 9px 13px;
+            color: #ffedd5;
+            font-size: 0.84rem;
+            font-weight: 700;
+            box-shadow: 0 6px 20px rgba(255, 107, 74, 0.25);
+        }
+
+        .hud-alert.visible {
+            display: block;
+        }
+
+        .hud-alert.danger {
+            background: rgba(136, 19, 55, 0.94);
+            border-color: var(--danger);
+            color: #ffe4e6;
+            box-shadow: 0 6px 20px rgba(244, 63, 94, 0.3);
+        }
+
+        /* Chú giải mã màu góc trên phải sân khấu 3D */
+        .hud-legend {
+            position: absolute;
+            top: 14px;
+            right: 14px;
+            background: rgba(11, 16, 32, 0.82);
+            backdrop-filter: blur(8px);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            padding: 8px 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            font-size: 0.77rem;
+            color: var(--text-secondary);
+            pointer-events: none;
+            z-index: 15;
+        }
+
+        .hud-legend-row {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            font-weight: 600;
+        }
+
+        .swatch {
+            width: 11px;
+            height: 11px;
+            border-radius: 50%;
+            display: inline-block;
+            flex-shrink: 0;
+        }
+
+        /* Thanh công cụ điều khiển máy quay (camera) nổi ở góc dưới sân khấu 3D */
+        .hud-bottom-dock {
+            position: absolute;
+            bottom: 12px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: calc(100% - 24px);
+            max-width: 890px;
+            background: rgba(14, 21, 41, 0.89);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border-strong);
+            border-radius: var(--radius-lg);
+            padding: 9px 13px;
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
+            z-index: 20;
+        }
+
+        .dock-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .cam-btn-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .cam-btn {
+            appearance: none;
+            background: rgba(30, 41, 74, 0.92);
+            color: var(--text-secondary);
+            border: 1px solid var(--border-subtle);
+            border-radius: 8px;
+            padding: 6px 11px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.18s ease;
+        }
+
+        .cam-btn:hover {
+            border-color: var(--sigma-color);
+            color: #ffffff;
+            background: rgba(0, 212, 255, 0.16);
+        }
+
+        .cam-btn.active {
+            background: linear-gradient(135deg, #0284c7, #00a8cc);
+            border-color: var(--sigma-color);
+            color: #ffffff;
+            box-shadow: 0 0 12px var(--sigma-glow);
+        }
+
+        .helper-toggles {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 11px;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        .chk-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            user-select: none;
+        }
+
+        .chk-pill input {
+            accent-color: var(--sigma-color);
+            width: 15px;
+            height: 15px;
+            cursor: pointer;
+        }
+
+        .mouse-hint {
+            font-size: 0.74rem;
+            color: var(--text-muted);
+        }
+
+        /* ================= CỘT PHẢI (30%): 4 THẺ CHỨC NĂNG (LƯỚI 2x2) ================= */
+        .sidebar-col {
+            flex: 3;
+            min-width: 360px;
+            max-width: 500px;
+            height: 100%;
+            background: var(--bg-panel);
+            border-left: 1px solid var(--border-subtle);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* Thanh 4 thẻ bố trí lưới 2x2 gọn gàng, cỡ chữ rõ nét cho máy chiếu */
+        .tab-bar {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 7px;
+            padding: 11px 14px;
+            border-bottom: 1px solid var(--border-subtle);
+            background: rgba(13, 20, 40, 0.85);
+            flex-shrink: 0;
+        }
+
+        .tab-btn {
+            appearance: none;
+            background: var(--bg-card);
+            color: var(--text-secondary);
+            border: 1.5px solid var(--border-subtle);
+            border-radius: 10px;
+            padding: 9px 8px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-align: center;
+            line-height: 1.3;
+        }
+
+        .tab-btn:hover {
+            border-color: var(--sigma-color);
+            color: #ffffff;
+            background: var(--bg-card-hover);
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(135deg, #0284c7, #2563eb);
+            border-color: var(--sigma-color);
+            color: #ffffff;
+            box-shadow: 0 3px 14px rgba(2, 132, 199, 0.38);
+        }
+
+        .tab-btn.guide-tab-btn.active {
+            background: linear-gradient(135deg, #d97706, #f59e0b);
+            border-color: var(--overlap-gold);
+            color: #0b1020;
+            box-shadow: 0 3px 14px rgba(245, 158, 11, 0.35);
+        }
+
+        .sidebar-body {
+            flex: 1;
+            overflow-y: auto;
+            padding: 14px 15px 28px;
+            scroll-behavior: smooth;
+            scrollbar-width: thin;
+            scrollbar-color: var(--border-strong) transparent;
+        }
+
+        .tab-panel {
+            display: none;
+            flex-direction: column;
+            gap: 12px;
+            animation: fadeIn 0.22s ease;
+        }
+
+        .tab-panel.active {
+            display: flex;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Thẻ khối nội dung trong bảng điều khiển */
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            padding: 13px 14px;
+        }
+
+        .card-title {
+            font-size: 0.84rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.45px;
+            color: var(--sigma-color);
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .choice-grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .choice-btn {
+            appearance: none;
+            background: rgba(11, 16, 32, 0.74);
+            color: var(--text-secondary);
+            border: 1.5px solid var(--border-subtle);
+            border-radius: 10px;
+            padding: 9px 10px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.18s ease;
+            text-align: left;
+            line-height: 1.35;
+        }
+
+        .choice-btn small {
+            display: block;
+            font-size: 0.74rem;
+            font-weight: 500;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        .choice-btn:hover {
+            border-color: var(--sigma-color);
+            color: #ffffff;
+            background: var(--bg-card-hover);
+        }
+
+        .choice-btn.active {
+            border-color: var(--sigma-color);
+            background: rgba(0, 212, 255, 0.15);
+            color: #ffffff;
+            box-shadow: 0 0 12px rgba(0, 212, 255, 0.22);
+        }
+
+        .choice-btn.pi-accent.active {
+            border-color: var(--pi1-color);
+            background: rgba(255, 107, 74, 0.17);
+            box-shadow: 0 0 12px var(--pi1-glow);
+        }
+
+        .sub-toggle-row {
+            display: none;
+            margin-top: 9px;
+            padding-top: 9px;
+            border-top: 1px dashed var(--border-subtle);
+            gap: 8px;
+        }
+
+        .sub-toggle-row.visible {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+        }
+
+        .sub-btn {
+            appearance: none;
+            background: rgba(11, 16, 32, 0.75);
+            color: var(--text-secondary);
+            border: 1px solid var(--border-strong);
+            border-radius: 8px;
+            padding: 7px 8px;
+            font-size: 0.81rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.16s ease;
+        }
+
+        .sub-btn.active {
+            background: rgba(0, 212, 255, 0.2);
+            border-color: var(--sigma-color);
+            color: #e0faff;
+        }
+
+        /* Thanh trượt & Nút bấm */
+        .slider-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.85rem;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .val-pill {
+            background: rgba(0, 212, 255, 0.15);
+            border: 1px solid rgba(0, 212, 255, 0.42);
+            color: #7eeeff;
+            padding: 2px 9px;
+            border-radius: 999px;
+            font-size: 0.8rem;
+            font-weight: 800;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            accent-color: var(--sigma-color);
+            cursor: pointer;
+            height: 6px;
+        }
+
+        .slider-scale-labels {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.73rem;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        .action-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .btn {
+            appearance: none;
+            flex: 1;
+            min-width: 120px;
+            background: var(--bg-card-hover);
+            color: var(--text-primary);
+            border: 1px solid var(--border-strong);
+            border-radius: 9px;
+            padding: 8px 11px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.18s ease;
+            text-align: center;
+        }
+
+        .btn:hover:not(:disabled) {
+            border-color: var(--sigma-color);
+            background: #2b3f6c;
+        }
+
+        .btn:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #0284c7, #00a8cc);
+            border-color: var(--sigma-color);
+            color: #ffffff;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: linear-gradient(135deg, #0369a1, #0284c7);
+        }
+
+        .btn-coral {
+            background: linear-gradient(135deg, #ea580c, #ff6b4a);
+            border-color: #ff9a82;
+            color: #ffffff;
+        }
+
+        .btn-coral:hover:not(:disabled) {
+            box-shadow: 0 0 16px var(--pi1-glow);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #059669, #10b981);
+            border-color: #34d399;
+            color: #ffffff;
+        }
+
+        /* Thanh đo mức độ xen phủ */
+        .meter-track {
+            width: 100%;
+            height: 12px;
+            background: #090e1d;
+            border: 1px solid var(--border-subtle);
+            border-radius: 999px;
+            overflow: hidden;
+            margin: 6px 0 10px;
+        }
+
+        .meter-fill {
+            height: 100%;
+            width: 0%;
+            border-radius: 999px;
+            background: linear-gradient(90deg, var(--sigma-color), var(--overlap-gold));
+            transition: width 0.12s linear, background 0.25s ease;
+        }
+
+        .status-box {
+            border-radius: 10px;
+            padding: 10px 12px;
+            font-size: 0.84rem;
+            font-weight: 600;
+            line-height: 1.5;
+            border-left: 4px solid var(--border-strong);
+            background: rgba(11, 16, 32, 0.72);
+            color: var(--text-secondary);
+        }
+
+        .status-box.ok {
+            background: rgba(16, 185, 129, 0.14);
+            border-left-color: var(--success);
+            color: #d1fae5;
+        }
+
+        .status-box.danger {
+            background: rgba(244, 63, 94, 0.16);
+            border-left-color: var(--danger);
+            color: #ffe4e6;
+        }
+
+        .status-box.warn {
+            background: rgba(255, 107, 74, 0.15);
+            border-left-color: var(--pi1-color);
+            color: #ffedd5;
+        }
+
+        /* Hộp cảnh báo chống ngộ nhận 1 liên kết π */
+        .pi-callout {
+            display: none;
+            background: linear-gradient(135deg, rgba(255, 107, 74, 0.2), rgba(255, 209, 102, 0.1));
+            border: 1.5px solid var(--pi1-color);
+            border-radius: var(--radius-md);
+            padding: 12px 13px;
+            color: #ffedd5;
+            font-size: 0.84rem;
+            line-height: 1.55;
+        }
+
+        .pi-callout.visible {
+            display: block;
+        }
+
+        /* Công tắc từng lớp Orbital (Thẻ 2) */
+        .layer-list {
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+        }
+
+        .layer-item {
+            background: rgba(11, 16, 32, 0.68);
+            border: 1px solid var(--border-subtle);
+            border-radius: 10px;
+            padding: 9px 11px;
+            transition: opacity 0.2s ease;
+        }
+
+        .layer-item.disabled {
+            opacity: 0.42;
+            pointer-events: none;
+        }
+
+        .layer-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            font-size: 0.83rem;
+            font-weight: 700;
+        }
+
+        .layer-opacity-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 7px;
+            font-size: 0.74rem;
+            color: var(--text-muted);
+        }
+
+        .layer-opacity-row input[type="range"] {
+            flex: 1;
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        .stat-mini {
+            background: rgba(11, 16, 32, 0.75);
+            border: 1px solid var(--border-subtle);
+            border-radius: 9px;
+            padding: 8px 10px;
+            text-align: center;
+        }
+
+        .stat-mini .lbl {
+            font-size: 0.73rem;
+            color: var(--text-muted);
+        }
+
+        .stat-mini .num {
+            font-size: 1.15rem;
+            font-weight: 800;
+            margin-top: 2px;
+        }
+
+        .formula-display {
+            text-align: center;
+            font-size: 1.28rem;
+            font-weight: 800;
+            letter-spacing: 1.5px;
+            padding: 8px;
+            background: rgba(11, 16, 32, 0.8);
+            border: 1px solid var(--border-strong);
+            border-radius: 9px;
+            margin-bottom: 10px;
+            color: #ffffff;
+        }
+
+        /* Thẻ 3: Trắc nghiệm nhanh */
+        .quiz-item {
+            background: rgba(11, 16, 32, 0.72);
+            border: 1px solid var(--border-subtle);
+            border-radius: 10px;
+            padding: 11px 12px;
+            margin-bottom: 10px;
+        }
+
+        .quiz-item.q-ok {
+            border-color: var(--success);
+        }
+
+        .quiz-item.q-err {
+            border-color: var(--danger);
+        }
+
+        .quiz-q {
+            font-size: 0.84rem;
+            font-weight: 700;
+            color: #ffffff;
+            margin-bottom: 8px;
+        }
+
+        .quiz-opts {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .quiz-opt {
+            display: flex;
+            align-items: flex-start;
+            gap: 7px;
+            padding: 6px 8px;
+            border-radius: 7px;
+            background: rgba(24, 35, 64, 0.85);
+            border: 1px solid transparent;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .quiz-opt:hover {
+            border-color: var(--sigma-color);
+            color: #ffffff;
+        }
+
+        .quiz-opt input {
+            margin-top: 3px;
+            accent-color: var(--sigma-color);
+            cursor: pointer;
+        }
+
+        .quiz-opt.opt-correct {
+            background: rgba(16, 185, 129, 0.22);
+            border-color: var(--success);
+            color: #ecfdf5;
+        }
+
+        .quiz-opt.opt-wrong {
+            background: rgba(244, 63, 94, 0.22);
+            border-color: var(--danger);
+            color: #fff1f2;
+        }
+
+        .quiz-exp {
+            display: none;
+            margin-top: 8px;
+            padding: 8px 10px;
+            border-radius: 8px;
+            font-size: 0.79rem;
+            line-height: 1.5;
+        }
+
+        .quiz-exp.visible {
+            display: block;
+        }
+
+        .quiz-exp.ok {
+            background: rgba(16, 185, 129, 0.14);
+            border-left: 3px solid var(--success);
+            color: #d1fae5;
+        }
+
+        .quiz-exp.err {
+            background: rgba(244, 63, 94, 0.14);
+            border-left: 3px solid var(--danger);
+            color: #ffe4e6;
+        }
+
+        .quiz-score-banner {
+            display: none;
+            margin-top: 10px;
+            padding: 10px 12px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, rgba(2, 132, 199, 0.28), rgba(16, 185, 129, 0.22));
+            border: 1px solid var(--success);
+            text-align: center;
+            font-size: 0.86rem;
+            font-weight: 800;
+            color: #ecfdf5;
+        }
+
+        .quiz-score-banner.visible {
+            display: block;
+        }
+
+        /* ================= THẺ 4: HƯỚNG DẪN SỬ DỤNG CHI TIẾT ================= */
+        .guide-toc {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            background: rgba(11, 16, 32, 0.75);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            padding: 9px 10px;
+        }
+
+        .toc-chip {
+            appearance: none;
+            background: var(--bg-card);
+            color: var(--text-secondary);
+            border: 1px solid var(--border-strong);
+            border-radius: 999px;
+            padding: 4px 10px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.16s ease;
+        }
+
+        .toc-chip:hover {
+            border-color: var(--overlap-gold);
+            color: #fef08a;
+            background: rgba(255, 209, 102, 0.12);
+        }
+
+        .guide-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            padding: 13px 14px;
+            scroll-margin-top: 10px;
+        }
+
+        .guide-heading {
+            font-size: 0.87rem;
+            font-weight: 800;
+            color: var(--overlap-gold);
+            margin-bottom: 9px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .guide-num {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 22px;
+            height: 22px;
+            border-radius: 6px;
+            background: rgba(255, 209, 102, 0.18);
+            border: 1px solid rgba(255, 209, 102, 0.5);
+            color: #fef08a;
+            font-size: 0.76rem;
+            font-weight: 900;
+            flex-shrink: 0;
+        }
+
+        .guide-text {
+            font-size: 0.82rem;
+            color: var(--text-secondary);
+            line-height: 1.58;
+            margin-bottom: 8px;
+        }
+
+        .guide-list {
+            padding-left: 17px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            font-size: 0.81rem;
+            color: var(--text-secondary);
+            line-height: 1.55;
+        }
+
+        .guide-list li strong {
+            color: #ffffff;
+        }
+
+        .color-guide-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 7px;
+            margin-top: 8px;
+        }
+
+        .color-guide-item {
+            background: rgba(11, 16, 32, 0.72);
+            border: 1px solid var(--border-subtle);
+            border-radius: 9px;
+            padding: 8px 9px;
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+            font-size: 0.77rem;
+            line-height: 1.4;
+        }
+
+        .color-bar {
+            width: 12px;
+            height: 28px;
+            border-radius: 4px;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+
+        .guide-step-box {
+            background: rgba(11, 16, 32, 0.72);
+            border: 1px solid var(--border-subtle);
+            border-left: 3px solid var(--sigma-color);
+            border-radius: 9px;
+            padding: 9px 11px;
+            margin-bottom: 8px;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            line-height: 1.52;
+        }
+
+        .guide-step-box.pi-border {
+            border-left-color: var(--pi1-color);
+        }
+
+        .guide-step-box.purple-border {
+            border-left-color: var(--pi2-color);
+        }
+
+        .guide-step-box.gold-border {
+            border-left-color: var(--overlap-gold);
+        }
+
+        .guide-step-title {
+            font-weight: 800;
+            color: #ffffff;
+            margin-bottom: 4px;
+            font-size: 0.82rem;
+        }
+
+        .quick-jump-btn {
+            appearance: none;
+            margin-top: 7px;
+            width: 100%;
+            background: linear-gradient(135deg, rgba(0, 212, 255, 0.16), rgba(37, 99, 235, 0.24));
+            color: #e0f7ff;
+            border: 1px solid rgba(0, 212, 255, 0.55);
+            border-radius: 8px;
+            padding: 7px 10px;
+            font-size: 0.79rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.18s ease;
+            text-align: left;
+        }
+
+        .quick-jump-btn:hover {
+            background: linear-gradient(135deg, #0284c7, #2563eb);
+            color: #ffffff;
+            transform: translateY(-1px);
+        }
+
+        .quick-jump-btn.coral {
+            background: linear-gradient(135deg, rgba(255, 107, 74, 0.18), rgba(234, 88, 12, 0.25));
+            border-color: rgba(255, 107, 74, 0.65);
+            color: #ffedd5;
+        }
+
+        .quick-jump-btn.coral:hover {
+            background: linear-gradient(135deg, #ea580c, #ff6b4a);
+            color: #ffffff;
+        }
+
+        .quick-jump-btn.purple {
+            background: linear-gradient(135deg, rgba(192, 132, 252, 0.18), rgba(126, 34, 206, 0.25));
+            border-color: rgba(192, 132, 252, 0.65);
+            color: #f3e8ff;
+        }
+
+        .quick-jump-btn.purple:hover {
+            background: linear-gradient(135deg, #7e22ce, #a855f7);
+            color: #ffffff;
+        }
+
+        .kbd-tag {
+            display: inline-block;
+            background: #0b1020;
+            border: 1px solid var(--border-strong);
+            border-radius: 5px;
+            padding: 1px 6px;
+            font-family: Consolas, monospace;
+            font-size: 0.76rem;
+            font-weight: 800;
+            color: #fef08a;
+        }
+
+        /* Đáp ứng màn hình nhỏ / máy tính bảng */
+        @media (max-width: 980px) {
+            html, body {
+                overflow: auto;
+                height: auto;
+            }
+            .app-wrapper {
+                height: auto;
+                min-height: 100vh;
+                overflow: visible;
+            }
+            .app-topbar {
+                height: auto;
+                padding: 10px 14px;
+                flex-wrap: wrap;
+            }
+            .app-main-title, .app-main-sub {
+                white-space: normal;
+            }
+            .app-shell {
+                flex-direction: column;
+                height: auto;
+                overflow: visible;
+            }
+            .viewport-col {
+                flex: none;
+                width: 100%;
+                height: 58vh;
+                min-height: 420px;
+            }
+            .sidebar-col {
+                flex: none;
+                width: 100%;
+                min-width: 100%;
+                max-width: 100%;
+                height: auto;
+                border-left: none;
+                border-top: 1px solid var(--border-subtle);
+            }
+            .sidebar-body {
+                overflow-y: visible;
+            }
+            .hud-legend {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-wrapper">
+    <!-- ===================================================================
+         THANH TIÊU ĐỀ GỌN GÀNG PHÍA TRÊN
+         =================================================================== -->
+    <header class="app-topbar">
+        <div class="topbar-left">
+            <div class="brand-mark" aria-hidden="true">σπ</div>
+            <div class="topbar-titles">
+                <h1 class="app-main-title">Sự xen phủ Orbital nguyên tử tạo liên kết σ và liên kết π</h1>
+                <p class="app-main-sub">Hóa học 10 – Chương trình Giáo dục phổ thông 2018 (SGK Kết nối tri thức với cuộc sống, trang 59–61, Hình 12.7 – 12.11)</p>
+            </div>
+        </div>
+        <div class="topbar-right">
+            <button id="btnTopFullscreen" class="top-pill-btn" type="button" title="Bật hoặc tắt chế độ toàn màn hình (F11)">⛶ Toàn màn hình</button>
+            <button id="btnTopGuide" class="top-pill-btn guide-pill" type="button">📖 Hướng dẫn sử dụng</button>
+        </div>
+    </header>
+
+    <!-- ===================================================================
+         KHÔNG GIAN CHÍNH 2 CỘT (TRÁI 70% WEBGL 3D – PHẢI 30% ĐIỀU KHIỂN)
+         =================================================================== -->
+    <div class="app-shell">
+        <!-- CỘT TRÁI (70%): SÂN KHẤU 3D WEBGL + THANH CÔNG CỤ MÁY QUAY -->
+        <section class="viewport-col" aria-label="Không gian mô phỏng 3D tương tác">
+            <div id="webgl-container"></div>
+
+            <!-- Nhãn thông tin nổi góc trên trái -->
+            <div class="hud-top-left">
+                <div class="hud-badge-card">
+                    <div class="hud-kicker" id="hudKicker">Thẻ 1 • Xen phủ Orbital theo khoảng cách</div>
+                    <div class="hud-title" id="hudTitle">Xen phủ trục 1s – 1s (Phân tử H₂)</div>
+                    <div class="hud-subtitle" id="hudSubtitle">Hình 12.7 – Hai orbital cầu 1s tiến lại xen phủ dọc trục Ox tạo 1 liên kết σ.</div>
+                </div>
+                <div id="hudAlert" class="hud-alert"></div>
+            </div>
+
+            <!-- Chú giải màu orbital góc trên phải -->
+            <div class="hud-legend" aria-label="Bảng quy ước màu orbital">
+                <div class="hud-legend-row"><span class="swatch" style="background: var(--sigma-color);"></span> Đám mây liên kết σ (Xanh lơ)</div>
+                <div class="hud-legend-row"><span class="swatch" style="background: var(--pi1-color);"></span> Liên kết π₁ – Mặt phẳng Oxy</div>
+                <div class="hud-legend-row"><span class="swatch" style="background: var(--pi2-color);"></span> Liên kết π₂ – Mặt phẳng Oxz</div>
+                <div class="hud-legend-row"><span class="swatch" style="background: var(--overlap-gold);"></span> Vùng giao thoa xen phủ</div>
+            </div>
+
+            <!-- Thanh công cụ điều khiển máy quay (camera) nổi góc dưới -->
+            <div class="hud-bottom-dock">
+                <div class="dock-row">
+                    <div class="cam-btn-group" role="group" aria-label="Các góc nhìn máy quay nhanh">
+                        <button class="cam-btn active" type="button" data-cam="iso">Góc nhìn 3D chuẩn</button>
+                        <button class="cam-btn" type="button" data-cam="axisX">Nhìn dọc trục liên kết (Chiếu trục Ox)</button>
+                        <button class="cam-btn" type="button" data-cam="planeOxy">Nhìn mặt phẳng Oxy</button>
+                        <button class="cam-btn" type="button" data-cam="planeOxz">Nhìn mặt phẳng Oxz</button>
+                    </div>
+                </div>
+                <div class="dock-row">
+                    <div class="helper-toggles">
+                        <label class="chk-pill">
+                            <input type="checkbox" id="chkAxes" checked>
+                            <span>Hệ trục Oxyz</span>
+                        </label>
+                        <label class="chk-pill">
+                            <input type="checkbox" id="chkPlanes">
+                            <span>Mặt phẳng Oxy &amp; Oxz</span>
+                        </label>
+                        <label class="chk-pill">
+                            <input type="checkbox" id="chkAutoRotate">
+                            <span>Tự động xoay chậm</span>
+                        </label>
+                    </div>
+                    <span class="mouse-hint">Chuột trái: Xoay 360° | Con lăn: Thu phóng | Chuột phải: Dịch chuyển</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- CỘT PHẢI (30%): LƯỚI 4 THẺ CHỨC NĂNG 2×2 & NỘI DUNG CHI TIẾT -->
+        <aside class="sidebar-col" aria-label="Bảng điều khiển và nội dung học tập">
+            <nav class="tab-bar" role="tablist" aria-label="Bốn thẻ chức năng chính">
+                <button class="tab-btn active" type="button" role="tab" aria-selected="true" data-tab="tab1">
+                    1. Xen phủ Orbital<br>(σ và π)
+                </button>
+                <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="tab2">
+                    2. Mổ xẻ 3D<br>(O₂, N₂, C₂H₄, C₂H₂)
+                </button>
+                <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="tab3">
+                    3. Thí nghiệm Xoay<br>&amp; Trắc nghiệm
+                </button>
+                <button class="tab-btn guide-tab-btn" type="button" role="tab" aria-selected="false" data-tab="tab4">
+                    4. Hướng dẫn<br>sử dụng chi tiết
+                </button>
+            </nav>
+
+            <div class="sidebar-body" id="sidebarScroll">
+                <!-- ==================== THẺ 1: XEN PHỦ ORBITAL (σ VÀ π) ==================== -->
+                <section id="tab1" class="tab-panel active" role="tabpanel">
+                    <div class="card">
+                        <div class="card-title">Chọn kiểu xen phủ cơ bản (Hình 12.7 – 12.10)</div>
+                        <div class="choice-grid-2">
+                            <button class="choice-btn active" type="button" data-overlap="ss">
+                                1s – 1s (H₂)
+                                <small>Xen phủ trục → 1σ</small>
+                            </button>
+                            <button class="choice-btn" type="button" data-overlap="sp">
+                                1s – 2p<sub>z</sub> / 3p<sub>z</sub> (HF, HCl)
+                                <small>Xen phủ trục → 1σ</small>
+                            </button>
+                            <button class="choice-btn" type="button" data-overlap="ppAxial">
+                                3p<sub>z</sub> – 3p<sub>z</sub> (Cl₂)
+                                <small>Xen phủ trục → 1σ</small>
+                            </button>
+                            <button class="choice-btn pi-accent" type="button" data-overlap="ppLateral">
+                                p<sub>x</sub> – p<sub>x</sub> song song
+                                <small>Xen phủ bên → 1π</small>
+                            </button>
+                        </div>
+
+                        <!-- Công tắc con chuyển nhanh giữa HF (2p_z) và HCl (3p_z) -->
+                        <div id="spSubToggle" class="sub-toggle-row">
+                            <button class="sub-btn active" type="button" data-sp="HF">HF (1s – 2p<sub>z</sub>)</button>
+                            <button class="sub-btn" type="button" data-sp="HCl">HCl (1s – 3p<sub>z</sub>)</button>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-title">
+                            <span>Khoảng cách giữa hai hạt nhân (d)</span>
+                            <span id="distReadout" class="val-pill">d ≈ d₀ (Cân bằng)</span>
+                        </div>
+                        <input type="range" id="distanceSlider" min="1.15" max="5.40" step="0.02" value="1.95">
+                        <div class="slider-scale-labels">
+                            <span>Quá gần (Đẩy mạnh)</span>
+                            <span style="color: var(--overlap-gold); font-weight: 700;">Cân bằng d₀</span>
+                            <span>Tách rời</span>
+                        </div>
+
+                        <div class="action-row">
+                            <button id="btnPlayApproach" class="btn btn-primary" type="button">▶ Phát tiến lại gần</button>
+                            <button id="btnResetEq" class="btn" type="button">Đưa về khoảng cách cân bằng d₀</button>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="slider-header">
+                            <span>Mức độ xen phủ orbital</span>
+                            <span id="overlapPctVal" class="val-pill">100%</span>
+                        </div>
+                        <div class="meter-track">
+                            <div id="overlapMeterFill" class="meter-fill" style="width: 100%;"></div>
+                        </div>
+                        <div id="overlapStatusBox" class="status-box ok">
+                            Xen phủ tối ưu – Hình thành 1 liên kết σ bền vững!
+                        </div>
+                    </div>
+
+                    <!-- Hộp cảnh báo chống ngộ nhận riêng cho mô hình liên kết π -->
+                    <div id="piWarningBox" class="pi-callout">
+                        <div style="font-weight: 800; margin-bottom: 6px; color: #ffd166;">
+                            ⚠️ LƯU Ý CHỐNG NGỘ NHẬN QUAN TRỌNG:
+                        </div>
+                        <p style="margin-bottom: 10px;">
+                            Cả hai vùng đám mây phía trên và phía dưới trục liên kết thuộc về <strong>CÙNG MỘT (1) liên kết π duy nhất!</strong> (Không phải hai liên kết riêng rẽ).
+                        </p>
+                        <button id="btnHighlightPi" class="btn btn-coral" type="button" style="width: 100%;">
+                            ✨ Làm nổi bật bản chất 1 liên kết π
+                        </button>
+                    </div>
+                </section>
+
+                <!-- ==================== THẺ 2: MỔ XẺ 3D LIÊN KẾT BỘI ==================== -->
+                <section id="tab2" class="tab-panel" role="tabpanel">
+                    <div class="card">
+                        <div class="card-title">Chọn phân tử có liên kết bội (Trục chính Ox)</div>
+                        <div class="choice-grid-2">
+                            <button class="choice-btn active" type="button" data-mol="O2">
+                                O₂ (Oxygen)
+                                <small>Liên kết đôi: 1σ + 1π</small>
+                            </button>
+                            <button class="choice-btn" type="button" data-mol="N2">
+                                N₂ (Nitrogen)
+                                <small>Liên kết ba: 1σ + 2π (H.12.11)</small>
+                            </button>
+                            <button class="choice-btn" type="button" data-mol="C2H4">
+                                C₂H₄ (Ethene)
+                                <small>Phẳng 120°: 5σ + 1π</small>
+                            </button>
+                            <button class="choice-btn" type="button" data-mol="C2H2">
+                                C₂H₂ (Ethyne)
+                                <small>Thẳng 180°: 3σ + 2π</small>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-title">Bật / Tắt từng lớp &amp; Độ mờ đục (Opacity)</div>
+                        <div class="layer-list">
+                            <div class="layer-item">
+                                <div class="layer-top">
+                                    <label class="chk-pill">
+                                        <input type="checkbox" id="lyrFrameChk" checked>
+                                        <span>Khung hạt nhân &amp; Trục liên kết</span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div class="layer-item">
+                                <div class="layer-top">
+                                    <label class="chk-pill" style="color: var(--sigma-color);">
+                                        <input type="checkbox" id="lyrSigmaChk" checked>
+                                        <span id="lyrSigmaLabel">Lớp liên kết σ (Xanh lơ – 1σ)</span>
+                                    </label>
+                                    <span id="lyrSigmaOpVal" style="font-size:0.75rem; color:var(--text-muted);">58%</span>
+                                </div>
+                                <div class="layer-opacity-row">
+                                    <span>Độ mờ đục:</span>
+                                    <input type="range" id="lyrSigmaOp" min="0.1" max="0.95" step="0.05" value="0.58">
+                                </div>
+                            </div>
+
+                            <!-- 1 công tắc duy nhất điều khiển đồng bộ cả 2 thùy trên & dưới của π₁ -->
+                            <div class="layer-item">
+                                <div class="layer-top">
+                                    <label class="chk-pill" style="color: var(--pi1-color);">
+                                        <input type="checkbox" id="lyrPi1Chk" checked>
+                                        <span>Lớp liên kết π₁ – Mặt phẳng Oxy (2 thùy là 1π)</span>
+                                    </label>
+                                    <span id="lyrPi1OpVal" style="font-size:0.75rem; color:var(--text-muted);">55%</span>
+                                </div>
+                                <div class="layer-opacity-row">
+                                    <span>Độ mờ đục:</span>
+                                    <input type="range" id="lyrPi1Op" min="0.1" max="0.95" step="0.05" value="0.55">
+                                </div>
+                            </div>
+
+                            <!-- Lớp π₂ (tự động khóa mờ cho O₂ và C₂H₄) -->
+                            <div class="layer-item" id="lyrPi2Wrap">
+                                <div class="layer-top">
+                                    <label class="chk-pill" style="color: var(--pi2-color);">
+                                        <input type="checkbox" id="lyrPi2Chk" checked>
+                                        <span>Lớp liên kết π₂ – Mặt phẳng Oxz (Vuông góc 90°)</span>
+                                    </label>
+                                    <span id="lyrPi2OpVal" style="font-size:0.75rem; color:var(--text-muted);">55%</span>
+                                </div>
+                                <div class="layer-opacity-row">
+                                    <span>Độ mờ đục:</span>
+                                    <input type="range" id="lyrPi2Op" min="0.1" max="0.95" step="0.05" value="0.55">
+                                </div>
+                            </div>
+
+                            <div class="layer-item">
+                                <div class="layer-top">
+                                    <label class="chk-pill">
+                                        <input type="checkbox" id="lyrPlanesChk">
+                                        <span>Mặt phẳng tham chiếu Oxy và Oxz (vuông góc 90°)</span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-title">Tóm tắt cấu trúc không gian</div>
+                        <div id="molFormulaBox" class="formula-display">O=O</div>
+                        <div class="summary-grid">
+                            <div class="stat-mini">
+                                <div class="lbl">Tổng số liên kết σ</div>
+                                <div id="molSigmaCount" class="num" style="color: var(--sigma-color);">1σ</div>
+                            </div>
+                            <div class="stat-mini">
+                                <div class="lbl">Tổng số liên kết π</div>
+                                <div id="molPiCount" class="num" style="color: var(--pi1-color);">1π</div>
+                            </div>
+                        </div>
+                        <p id="molSpatialDesc" style="font-size: 0.82rem; color: var(--text-secondary); line-height: 1.56;"></p>
+                    </div>
+                </section>
+
+                <!-- ==================== THẺ 3: XOAY TỰ DO VS. CẢN TRỞ QUAY & TRẮC NGHIỆM ==================== -->
+                <section id="tab3" class="tab-panel" role="tabpanel">
+                    <div class="card">
+                        <div class="card-title">Phần A • Xoay tự do (σ) vs. Cản trở quay (π)</div>
+                        <div class="choice-grid-2" style="margin-bottom: 11px;">
+                            <button class="choice-btn active" type="button" data-rotmode="sigmaOnly">
+                                Chỉ có liên kết đơn σ
+                                <small>Khung C–C có nhóm gắn H</small>
+                            </button>
+                            <button class="choice-btn pi-accent" type="button" data-rotmode="sigmaPi">
+                                Liên kết đôi σ + π
+                                <small>Phân tử Ethene (C₂H₄)</small>
+                            </button>
+                        </div>
+
+                        <div class="slider-header">
+                            <span>Góc xoay nguyên tử bên phải quanh trục Ox</span>
+                            <span id="rotAngleVal" class="val-pill">θ = 0°</span>
+                        </div>
+                        <input type="range" id="rotSlider" min="0" max="360" step="1" value="0">
+                        <div class="slider-scale-labels">
+                            <span>0°</span>
+                            <span style="color: var(--danger); font-weight: 700;">90°</span>
+                            <span>180°</span>
+                            <span style="color: var(--danger); font-weight: 700;">270°</span>
+                            <span>360°</span>
+                        </div>
+
+                        <div class="action-row" style="margin-bottom: 12px;">
+                            <button id="btnAutoSpin" class="btn btn-primary" type="button">▶ Tự động xoay chậm</button>
+                            <button id="btnResetAngle" class="btn" type="button">Đặt về 0°</button>
+                        </div>
+
+                        <div class="slider-header">
+                            <span id="rotMetricLabel">Độ bền xen phủ liên kết σ</span>
+                            <span id="rotStrengthVal" class="val-pill">100%</span>
+                        </div>
+                        <div class="meter-track">
+                            <div id="rotMeterFill" class="meter-fill" style="width: 100%;"></div>
+                        </div>
+                        <div id="rotConclusionBox" class="status-box ok">
+                            Liên kết σ có tính đối xứng quay quanh trục liên kết → Các nguyên tử quay tự do mà không làm đứt liên kết!
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-title">Phần B • Kiểm tra nhanh hiểu bài (4 câu)</div>
+                        <div id="quizContainer"></div>
+                        <div class="action-row">
+                            <button id="btnCheckQuiz" class="btn btn-success" type="button">Kiểm tra kết quả</button>
+                            <button id="btnResetQuiz" class="btn" type="button">Làm lại</button>
+                        </div>
+                        <div id="quizScoreBanner" class="quiz-score-banner"></div>
+                    </div>
+                </section>
+
+                <!-- ==================== THẺ 4: HƯỚNG DẪN SỬ DỤNG CHI TIẾT ==================== -->
+                <section id="tab4" class="tab-panel" role="tabpanel">
+                    <!-- Mục lục cuộn nhanh gọn gàng -->
+                    <div class="guide-toc" aria-label="Mục lục hướng dẫn sử dụng">
+                        <button class="toc-chip" type="button" data-scroll="guide-sec-1">1. Tổng quan &amp; Màu sắc</button>
+                        <button class="toc-chip" type="button" data-scroll="guide-sec-2">2. Thao tác 3D &amp; Máy quay</button>
+                        <button class="toc-chip" type="button" data-scroll="guide-sec-3">3. Hướng dẫn từng thẻ</button>
+                        <button class="toc-chip" type="button" data-scroll="guide-sec-4">4. Kịch bản giảng dạy GV</button>
+                        <button class="toc-chip" type="button" data-scroll="guide-sec-5">5. Mẹo trình chiếu</button>
+                    </div>
+
+                    <!-- Mục 1: Tổng quan & Quy ước màu sắc khoa học -->
+                    <div id="guide-sec-1" class="guide-card">
+                        <div class="guide-heading">
+                            <span class="guide-num">1</span>
+                            <span>Tổng quan &amp; Quy ước màu sắc khoa học</span>
+                        </div>
+                        <p class="guide-text">
+                            Ứng dụng trực quan hóa không gian 3 chiều (3D) sự xen phủ orbital nguyên tử tạo liên kết cộng hóa trị theo đúng SGK Hóa học 10 – Kết nối tri thức với cuộc sống (trang 59–61), dành cho cả <strong>Giáo viên trình chiếu</strong> và <strong>Học sinh tự khám phá</strong>.
+                        </p>
+                        <div class="color-guide-grid">
+                            <div class="color-guide-item">
+                                <span class="color-bar" style="background: var(--sigma-color);"></span>
+                                <div>
+                                    <strong style="color: var(--sigma-color);">Liên kết σ (Xanh lơ)</strong><br>
+                                    Xen phủ trục dọc đường nối 2 hạt nhân, đối xứng quay.
+                                </div>
+                            </div>
+                            <div class="color-guide-item">
+                                <span class="color-bar" style="background: var(--pi1-color);"></span>
+                                <div>
+                                    <strong style="color: var(--pi1-color);">Liên kết π₁ (Cam san hô)</strong><br>
+                                    Xen phủ bên thuộc mặt phẳng đứng Oxy (2 thùy là 1π).
+                                </div>
+                            </div>
+                            <div class="color-guide-item">
+                                <span class="color-bar" style="background: var(--pi2-color);"></span>
+                                <div>
+                                    <strong style="color: var(--pi2-color);">Liên kết π₂ (Tím)</strong><br>
+                                    Xen phủ bên thuộc mặt phẳng Oxz, vuông góc 90° với π₁.
+                                </div>
+                            </div>
+                            <div class="color-guide-item">
+                                <span class="color-bar" style="background: var(--overlap-gold);"></span>
+                                <div>
+                                    <strong style="color: var(--overlap-gold);">Vùng xen phủ (Vàng kim)</strong><br>
+                                    Nơi tập trung mật độ xác suất electron dùng chung cao nhất.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Mục 2: Thao tác chuột / cảm ứng & 4 nút góc nhìn máy quay 3D -->
+                    <div id="guide-sec-2" class="guide-card">
+                        <div class="guide-heading">
+                            <span class="guide-num">2</span>
+                            <span>Thao tác chuột / cảm ứng &amp; 4 góc nhìn máy quay 3D</span>
+                        </div>
+                        <ul class="guide-list" style="margin-bottom: 9px;">
+                            <li><strong>Xoay 360° tự do:</strong> Nhấn giữ <strong>chuột trái</strong> (hoặc kéo 1 ngón tay trên màn hình cảm ứng) rồi di chuyển mọi hướng.</li>
+                            <li><strong>Phóng to / Thu nhỏ:</strong> Cuộn <strong>con lăn chuột</strong> (hoặc chụm/tách 2 ngón tay).</li>
+                            <li><strong>Dịch chuyển khung hình:</strong> Nhấn giữ <strong>chuột phải</strong> và kéo.</li>
+                        </ul>
+                        <div class="guide-step-box">
+                            <div class="guide-step-title">Khi nào nên bấm từng nút trên thanh máy quay (góc dưới)?</div>
+                            • <strong>Góc nhìn 3D chuẩn:</strong> Quan sát tổng thể chiều sâu không gian ngay khi mở bài hoặc đặt lại góc nhìn chuẩn.<br>
+                            • <strong>Nhìn dọc trục liên kết (Chiếu trục Ox):</strong> Rất hữu ích cho phân tử <strong>N₂</strong> và <strong>C₂H₂</strong> để thấy rõ thiết diện tròn σ ở tâm cùng π₁, π₂ tạo hình chữ thập vuông góc đúng 90°.<br>
+                            • <strong>Nhìn mặt phẳng Oxy:</strong> Quan sát chính diện sự xen phủ trên – dưới của liên kết π₁ (giống mặt cắt phẳng trong SGK).<br>
+                            • <strong>Nhìn mặt phẳng Oxz:</strong> Quan sát từ trên xuống để thấy rõ hình học phẳng 120° của <strong>C₂H₄</strong> và phương của liên kết π₂.<br>
+                            • <strong>Hệ trục Oxyz &amp; Mặt phẳng Oxy/Oxz:</strong> Bật khi cần học sinh định vị rõ trục liên kết Ox và góc vuông 90° giữa hai mặt phẳng.
+                        </div>
+                    </div>
+
+                    <!-- Mục 3: Hướng dẫn thao tác chi tiết từng thẻ -->
+                    <div id="guide-sec-3" class="guide-card">
+                        <div class="guide-heading">
+                            <span class="guide-num">3</span>
+                            <span>Hướng dẫn thao tác chi tiết từng thẻ chức năng</span>
+                        </div>
+                        <div class="guide-step-box">
+                            <div class="guide-step-title">Thẻ 1 – Xen phủ Orbital (σ và π)</div>
+                            Chọn 1 trong 4 kiểu xen phủ (nhớ dùng công tắc con để so sánh kích thước 2p<sub>z</sub> của HF với 3p<sub>z</sub> của HCl). Kéo thanh trượt <strong>khoảng cách d</strong> qua 4 mốc: <em>Tách rời → Bắt đầu tiếp xúc → Cân bằng tối ưu d₀ (100%) → Quá gần (d &lt; d₀, hạt nhân rung đỏ báo đẩy mạnh)</em>. Ở mô hình <strong>p<sub>x</sub> – p<sub>x</sub> song song</strong>, bấm nút <strong>"Làm nổi bật bản chất 1 liên kết π"</strong> để chứng minh cả hai thùy trên – dưới cùng sáng rực thuộc về 1 liên kết π duy nhất.
+                        </div>
+                        <div class="guide-step-box purple-border">
+                            <div class="guide-step-title">Thẻ 2 – Mổ xẻ 3D phân tử có liên kết bội</div>
+                            Chọn lần lượt O₂, N₂, C₂H₄, C₂H₂. Tắt/mở từng hộp kiểm (Khung hạt nhân, lớp σ, lớp π₁, lớp π₂, Mặt phẳng Oxy/Oxz) và kéo thanh trượt <strong>Độ mờ đục (Opacity)</strong> để nhìn rõ lõi liên kết σ nằm sâu bên trong các đám mây π.
+                        </div>
+                        <div class="guide-step-box pi-border">
+                            <div class="guide-step-title">Thẻ 3 – Thí nghiệm Xoay &amp; Trắc nghiệm nhanh</div>
+                            So sánh 2 mô hình (chỉ có σ so với σ + π ở C₂H₄) khi kéo góc xoay θ từ 0° → 360°. Quan sát chỉ số độ bền xen phủ: liên kết σ luôn đạt 100%, còn liên kết π giảm đúng theo hàm <strong>|cos(θ)| × 100%</strong> và đứt gãy hoàn toàn (0%) tại 90° và 270°. Sau đó làm 4 câu trắc nghiệm và bấm <strong>"Kiểm tra kết quả"</strong> để xem giải thích chi tiết.
+                        </div>
+                    </div>
+
+                    <!-- Mục 4: Gợi ý kịch bản trình chiếu nhanh trên lớp cho Giáo viên -->
+                    <div id="guide-sec-4" class="guide-card">
+                        <div class="guide-heading">
+                            <span class="guide-num">4</span>
+                            <span>Kịch bản trình chiếu nhanh cho Giáo viên (Hình 12.7 → 12.11)</span>
+                        </div>
+                        <p class="guide-text">
+                            Thầy/Cô có thể bấm trực tiếp các nút thực hành nhanh dưới đây ngay trong khi giảng bài để chuyển tức thì sang mô hình và góc máy tối ưu:
+                        </p>
+
+                        <div class="guide-step-box">
+                            <div class="guide-step-title">Bước 1 (Hình 12.7 – 12.9): Hình thành liên kết σ bằng xen phủ trục</div>
+                            Trình chiếu 1s – 1s (H₂), chuyển sang 1s – 2p<sub>z</sub>/3p<sub>z</sub> (HF/HCl) và 3p<sub>z</sub> – 3p<sub>z</sub> (Cl₂), bấm phát hoạt ảnh tiến về khoảng cách cân bằng d₀.
+                            <button class="quick-jump-btn" type="button" data-quick="demoSigma">▶ Thực hành nhanh: Mở Xen phủ trục 1s – 1s (H₂ – Thẻ 1)</button>
+                        </div>
+
+                        <div class="guide-step-box pi-border">
+                            <div class="guide-step-title">Bước 2 (Hình 12.10): Phá vỡ ngộ nhận về 2 thùy của 1 liên kết π</div>
+                            Mở mô hình xen phủ bên p<sub>x</sub> – p<sub>x</sub>, kích hoạt nhấp nháy đồng thời hai vùng đám mây trên – dưới trục để học sinh khẳng định chỉ có <strong>1 liên kết π</strong>.
+                            <button class="quick-jump-btn coral" type="button" data-quick="demoPi">▶ Thực hành nhanh: Mô phỏng liên kết π &amp; Làm nổi bật (Thẻ 1)</button>
+                        </div>
+
+                        <div class="guide-step-box purple-border">
+                            <div class="guide-step-title">Bước 3 (Hình 12.11): Mổ xẻ không gian 90° của phân tử N₂</div>
+                            Mở phân tử N₂ (1σ + 2π), bật sẵn 2 mặt phẳng Oxy/Oxz và chuyển máy quay sang góc nhìn dọc trục Ox để cả lớp thấy thiết diện chữ thập vuông góc 90°.
+                            <button class="quick-jump-btn purple" type="button" data-quick="demoN2Ox">▶ Thực hành nhanh: Mổ xẻ phân tử N₂ góc chiếu Ox (Thẻ 2)</button>
+                        </div>
+
+                        <div class="guide-step-box gold-border">
+                            <div class="guide-step-title">Bước 4 (Vận dụng): So sánh xoay tự do (σ) và cản trở quay (π)</div>
+                            Mở phân tử Ethene (C₂H₄) ở Thẻ 3 và chạy tự động xoay quanh trục Ox để học sinh tận mắt thấy liên kết π biến mất tại góc 90°, sau đó chốt kiến thức bằng 4 câu trắc nghiệm.
+                            <button class="quick-jump-btn coral" type="button" data-quick="demoRotC2H4">▶ Thực hành nhanh: Thử xoay liên kết đôi C₂H₄ (Thẻ 3)</button>
+                        </div>
+                    </div>
+
+                    <!-- Mục 5: Mẹo trình chiếu & Lưu ý kỹ thuật -->
+                    <div id="guide-sec-5" class="guide-card">
+                        <div class="guide-heading">
+                            <span class="guide-num">5</span>
+                            <span>Mẹo trình chiếu &amp; Lưu ý kỹ thuật</span>
+                        </div>
+                        <ul class="guide-list" style="margin-bottom: 10px;">
+                            <li><strong>Chế độ toàn màn hình máy chiếu:</strong> Nhấn phím <span class="kbd-tag">F11</span> (hoặc nút <strong>"⛶ Toàn màn hình"</strong> trên thanh tiêu đề) để ẩn thanh địa chỉ trình duyệt, giúp khung 3D hiển thị rộng và sắc nét nhất.</li>
+                            <li><strong>Đặt lại máy quay nhanh:</strong> Nếu học sinh xoay hoặc phóng quá xa làm lạc mô hình, chỉ cần bấm nút <strong>"Góc nhìn 3D chuẩn"</strong> (hoặc nút bên dưới) để đưa máy quay mượt mà về tâm.</li>
+                            <li><strong>Yêu cầu kết nối mạng:</strong> Ứng dụng là một tệp HTML độc lập nhưng cần có kết nối Internet để trình duyệt tải thư viện đồ họa 3D <strong>Three.js 0.160.0</strong> qua mạng phân phối nội dung (CDN jsDelivr). Khuyến nghị mở bằng trình duyệt Chrome hoặc Edge phiên bản mới để đạt hiệu năng WebGL 60 khung hình/giây mượt mà nhất.</li>
+                        </ul>
+                        <button id="btnGuideResetCam" class="btn btn-primary" type="button" style="width: 100%;">
+                            🎯 Đưa máy quay về góc nhìn 3D chuẩn ngay
+                        </button>
+                    </div>
+                </section>
+            </div>
+        </aside>
+    </div>
+</div>
+
+<script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+    /* =========================================================================
+       1. HẰNG SỐ MÀU SẮC & CẤU HÌNH HÓA HỌC CHUẨN
+       ========================================================================= */
+    const COLORS = {
+        bg: 0x0b1020,
+        sigma: 0x00d4ff,
+        pi1: 0xff6b4a,
+        pi2: 0xc084fc,
+        gold: 0xffd166,
+        danger: 0xff3b5c,
+        nucleusH: 0xe2e8f0,
+        nucleusC: 0x64748b,
+        nucleusN: 0x3b82f6,
+        nucleusO: 0xef4444,
+        nucleusF: 0x22c55e,
+        nucleusCl: 0x10b981,
+        bondRod: 0x94a3b8
+    };
+
+    /* =========================================================================
+       2. TRẠNG THÁI ỨNG DỤNG TẬP TRUNG
+       ========================================================================= */
+    const state = {
+        activeTab: 'tab1',
+        last3DTab: 'tab1',     // Giữ lại khung cảnh 3D đang xem khi mở Thẻ 4 (Hướng dẫn)
+        // Thẻ 1
+        overlapType: 'ss',     // 'ss' | 'sp' | 'ppAxial' | 'ppLateral'
+        spVariant: 'HF',       // 'HF' | 'HCl'
+        distance: 1.95,
+        eqDistance: 1.95,
+        isPlayingApproach: false,
+        approachDir: -1,
+        piFlashActive: false,
+        piFlashTimer: 0,
+        // Thẻ 2
+        molecule: 'O2',        // 'O2' | 'N2' | 'C2H4' | 'C2H2'
+        layers: {
+            frame: true,
+            sigma: true,
+            sigmaOp: 0.58,
+            pi1: true,
+            pi1Op: 0.55,
+            pi2: true,
+            pi2Op: 0.55
+        },
+        // Thẻ 3
+        rotMode: 'sigmaOnly',  // 'sigmaOnly' | 'sigmaPi'
+        rotAngleDeg: 0,
+        isAutoSpinning: false,
+        // Máy quay & đối tượng phụ trợ
+        showAxes: true,
+        showPlanes: false,
+        autoRotateCamera: false,
+        camAnim: null,
+        clockTime: 0
+    };
+
+    /* =========================================================================
+       3. KHỞI TẠO THREE.JS, HỆ ÁNH SÁNG 3 ĐIỂM & ORBITCONTROLS
+       ========================================================================= */
+    let scene, camera, renderer, controls;
+    let axesHelperGroup, planesHelperGroup;
+    let tab1Root, tab2Root, tab3Root;
+    let overlapPointLight;
+    let softParticleTex = null;
+
+    let t1Refs = {};
+    let t2Refs = {};
+    let t3Refs = {};
+
+    // Hàm vẽ hình chữ nhật bo góc an toàn trên mọi trình duyệt
+    function drawRoundedRectPath(ctx, x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.lineTo(x + w - r, y);
+        ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+        ctx.lineTo(x + w, y + h - r);
+        ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+        ctx.lineTo(x + r, y + h);
+        ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+        ctx.lineTo(x, y + r);
+        ctx.quadraticCurveTo(x, y, x + r, y);
+        ctx.closePath();
+    }
+
+    function createSoftGlowTexture() {
+        const size = 64;
+        const canvas = document.createElement('canvas');
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext('2d');
+        const grad = ctx.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
+        grad.addColorStop(0, 'rgba(255, 245, 196, 1)');
+        grad.addColorStop(0.35, 'rgba(255, 209, 102, 0.85)');
+        grad.addColorStop(0.7, 'rgba(255, 209, 102, 0.22)');
+        grad.addColorStop(1, 'rgba(255, 209, 102, 0)');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, size, size);
+        const tex = new THREE.CanvasTexture(canvas);
+        tex.needsUpdate = true;
+        return tex;
+    }
+
+    // Tạo nhãn chữ 3D rõ nét bằng CanvasTexture/Sprite
+    function createLabelSprite(text, bgColor = 'rgba(11, 16, 32, 0.85)', textColor = '#ffffff', borderColor = '#38bdf8', scale = 0.68) {
+        const canvas = document.createElement('canvas');
+        canvas.width = 256;
+        canvas.height = 128;
+        const ctx = canvas.getContext('2d');
+
+        ctx.clearRect(0, 0, 256, 128);
+        if (bgColor !== 'none') {
+            drawRoundedRectPath(ctx, 36, 22, 184, 84, 24);
+            ctx.fillStyle = bgColor;
+            ctx.fill();
+            ctx.strokeStyle = borderColor;
+            ctx.lineWidth = 5;
+            ctx.stroke();
+        }
+
+        ctx.font = 'bold 52px "Segoe UI", Arial, sans-serif';
+        ctx.fillStyle = textColor;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(text, 128, 66);
+
+        const tex = new THREE.CanvasTexture(canvas);
+        tex.needsUpdate = true;
+        const mat = new THREE.SpriteMaterial({
+            map: tex,
+            transparent: true,
+            depthTest: false,
+            depthWrite: false
+        });
+        const sprite = new THREE.Sprite(mat);
+        sprite.scale.set(scale * 1.45, scale * 0.72, 1);
+        sprite.renderOrder = 25;
+        return sprite;
+    }
+
+    /* =========================================================================
+       4. CÁC HÀM DỰNG HÌNH HỌC ORBITAL 3D (LATHEGEOMETRY & ĐÁM MÂY BÁN TRONG SUỐT)
+       ========================================================================= */
+
+    /**
+     * Dựng 1 thùy orbital p chuẩn hình giọt nước bằng LatheGeometry
+     */
+    function createPOrbitalLobeGeometry(length = 1.65, maxRadius = 0.74, segments = 44) {
+        const points = [];
+        const steps = 36;
+        for (let i = 0; i <= steps; i++) {
+            const u = (i / steps) * Math.PI;
+            const t = (1 - Math.cos(u)) * 0.5;
+            const y = t * length;
+            const r = maxRadius * Math.sin(u) * Math.pow(Math.max(t, 0.0001), 0.36);
+            points.push(new THREE.Vector2(Math.max(0.0005, r), y));
+        }
+        const geo = new THREE.LatheGeometry(points, segments);
+        geo.computeVertexNormals();
+        return geo;
+    }
+
+    /**
+     * Tạo vật liệu đám mây orbital bán trong suốt (depthWrite: false, tránh lỗi che khuất)
+     */
+    function createCloudMaterial(colorHex, opacity = 0.55, emissiveIntensity = 0.22) {
+        return new THREE.MeshPhysicalMaterial({
+            color: colorHex,
+            emissive: colorHex,
+            emissiveIntensity: emissiveIntensity,
+            roughness: 0.28,
+            metalness: 0.05,
+            clearcoat: 0.35,
+            clearcoatRoughness: 0.25,
+            transparent: true,
+            opacity: opacity,
+            depthWrite: false,
+            side: THREE.DoubleSide
+        });
+    }
+
+    /**
+     * Dựng Orbital p đầy đủ gồm 2 thùy đối xứng hình số 8 nổi
+     */
+    function createPOrbitalGroup(length, maxRadius, colorHex, axis = 'y', opacity = 0.52, renderOrder = 6) {
+        const group = new THREE.Group();
+        const geoPos = createPOrbitalLobeGeometry(length, maxRadius);
+        const geoNeg = createPOrbitalLobeGeometry(length, maxRadius);
+        geoNeg.rotateZ(Math.PI);
+
+        const matPos = createCloudMaterial(colorHex, opacity, 0.24);
+        const matNeg = createCloudMaterial(colorHex, opacity * 0.92, 0.16);
+
+        const lobePos = new THREE.Mesh(geoPos, matPos);
+        const lobeNeg = new THREE.Mesh(geoNeg, matNeg);
+        lobePos.renderOrder = renderOrder;
+        lobeNeg.renderOrder = renderOrder;
+        group.add(lobePos, lobeNeg);
+
+        if (axis === 'x') {
+            group.rotation.z = -Math.PI / 2;
+        } else if (axis === 'z') {
+            group.rotation.x = Math.PI / 2;
+        }
+
+        group.userData = { lobePos, lobeNeg, matPos, matNeg };
+        return group;
+    }
+
+    /**
+     * Dựng Hạt nhân nguyên tử (quả cầu sáng mang dấu + và nhãn nguyên tố)
+     */
+    function createNucleus(symbol, colorHex = COLORS.nucleusH, radius = 0.22, showPlus = true) {
+        const group = new THREE.Group();
+        const geo = new THREE.SphereGeometry(radius, 28, 28);
+        const mat = new THREE.MeshStandardMaterial({
+            color: colorHex,
+            emissive: colorHex,
+            emissiveIntensity: 0.32,
+            roughness: 0.25,
+            metalness: 0.2
+        });
+        const sphere = new THREE.Mesh(geo, mat);
+        sphere.renderOrder = 2;
+        group.add(sphere);
+
+        const labelText = showPlus ? `${symbol} (+)` : symbol;
+        const sprite = createLabelSprite(labelText, 'rgba(11, 16, 32, 0.84)', '#ffffff', '#64748b', 0.62);
+        sprite.position.set(0, radius + 0.32, 0);
+        group.add(sprite);
+
+        group.userData = { sphere, mat, sprite, baseColor: new THREE.Color(colorHex) };
+        return group;
+    }
+
+    /**
+     * Dựng thanh trục liên kết mảnh nối hai điểm 3D
+     */
+    function createBondStick(p1, p2, radius = 0.045, colorHex = COLORS.bondRod) {
+        const dir = new THREE.Vector3().subVectors(p2, p1);
+        const len = dir.length();
+        const geo = new THREE.CylinderGeometry(radius, radius, len, 16);
+        const mat = new THREE.MeshStandardMaterial({
+            color: colorHex,
+            roughness: 0.4,
+            metalness: 0.35
+        });
+        const mesh = new THREE.Mesh(geo, mat);
+        mesh.position.copy(p1).add(p2).multiplyScalar(0.5);
+        mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.clone().normalize());
+        mesh.renderOrder = 2;
+        return mesh;
+    }
+
+    /**
+     * Dựng đám mây liên kết σ đối xứng quay dọc trục nối p1 và p2
+     */
+    function createSigmaCloudBetween(p1, p2, radius = 0.48, opacity = 0.58, renderOrder = 5) {
+        const dir = new THREE.Vector3().subVectors(p2, p1);
+        const len = dir.length();
+        const geo = new THREE.SphereGeometry(1, 40, 28);
+        const pos = geo.attributes.position;
+        const halfSpan = len * 0.5 + radius * 0.68;
+        for (let i = 0; i < pos.count; i++) {
+            const x = pos.getX(i);
+            const y = pos.getY(i);
+            const z = pos.getZ(i);
+            const swell = 1.0 + 0.14 * (1 - y * y);
+            pos.setXYZ(i, x * radius * swell, y * halfSpan, z * radius * swell);
+        }
+        geo.computeVertexNormals();
+
+        const mat = createCloudMaterial(COLORS.sigma, opacity, 0.25);
+        const mesh = new THREE.Mesh(geo, mat);
+        mesh.position.copy(p1).add(p2).multiplyScalar(0.5);
+        mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.clone().normalize());
+        mesh.renderOrder = renderOrder;
+        return mesh;
+    }
+
+    /**
+     * Dựng 1 thùy vòm cung (hình hạt đậu) của liên kết π nằm song song trục Ox
+     */
+    function createPiArchLobeGeometry(spanLength = 2.4, archHeight = 1.16, radiusY = 0.37, radiusZ = 0.42, signY = 1) {
+        const geo = new THREE.SphereGeometry(1, 40, 24);
+        const pos = geo.attributes.position;
+        const halfX = spanLength * 0.5 + 0.52;
+        for (let i = 0; i < pos.count; i++) {
+            const x = pos.getX(i);
+            const y = pos.getY(i);
+            const z = pos.getZ(i);
+            const arch = archHeight + 0.16 * (1 - x * x) - 0.12 * (x * x);
+            const newX = x * halfX;
+            const newY = signY * arch + y * radiusY * (0.85 + 0.15 * (1 - x * x));
+            const newZ = z * radiusZ;
+            pos.setXYZ(i, newX, newY, newZ);
+        }
+        geo.computeVertexNormals();
+        return geo;
+    }
+
+    /**
+     * Dựng MỘT liên kết π thống nhất: 2 thùy trên & dưới nằm trong CÙNG 1 THREE.Group duy nhất
+     * plane: 'Oxy' (thùy dọc +-Y) hoặc 'Oxz' (xoay đúng 90° quanh trục Ox -> thùy dọc +-Z)
+     */
+    function createUnifiedPiBondGroup(spanLength, colorHex, plane = 'Oxy', opacity = 0.55, renderOrder = 10) {
+        const piGroup = new THREE.Group();
+        const sharedMat = createCloudMaterial(colorHex, opacity, 0.24);
+
+        const topGeo = createPiArchLobeGeometry(spanLength, 1.16, 0.37, 0.42, 1);
+        const botGeo = createPiArchLobeGeometry(spanLength, 1.16, 0.37, 0.42, -1);
+
+        const topMesh = new THREE.Mesh(topGeo, sharedMat);
+        const botMesh = new THREE.Mesh(botGeo, sharedMat);
+        topMesh.renderOrder = renderOrder;
+        botMesh.renderOrder = renderOrder;
+        piGroup.add(topMesh, botMesh);
+
+        if (plane === 'Oxz') {
+            piGroup.rotation.x = Math.PI / 2;
+        }
+
+        piGroup.userData = { material: sharedMat, topMesh, botMesh, baseColor: new THREE.Color(colorHex) };
+        return piGroup;
+    }
+
+    /**
+     * Dựng đám mây hạt vàng kim (THREE.Points) phát sáng tại vùng giao thoa xen phủ
+     */
+    function createOverlapPointsCloud(count = 240, mode = 'axial') {
+        const positions = new Float32Array(count * 3);
+        for (let i = 0; i < count; i++) {
+            const u = Math.random();
+            const v = Math.random();
+            const theta = u * 2 * Math.PI;
+            const phi = Math.acos(2 * v - 1);
+            const r = Math.cbrt(Math.random());
+
+            if (mode === 'axial') {
+                positions[i * 3] = r * Math.sin(phi) * Math.cos(theta) * 0.95;
+                positions[i * 3 + 1] = r * Math.sin(phi) * Math.sin(theta) * 0.55;
+                positions[i * 3 + 2] = r * Math.cos(phi) * 0.55;
+            } else {
+                const sign = i % 2 === 0 ? 1 : -1;
+                positions[i * 3] = (Math.random() - 0.5) * 2.1;
+                positions[i * 3 + 1] = sign * (1.12 + (Math.random() - 0.5) * 0.45);
+                positions[i * 3 + 2] = (Math.random() - 0.5) * 0.55;
+            }
+        }
+
+        const geo = new THREE.BufferGeometry();
+        geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+
+        const mat = new THREE.PointsMaterial({
+            color: COLORS.gold,
+            size: 0.24,
+            map: softParticleTex,
+            transparent: true,
+            opacity: 0.0,
+            blending: THREE.AdditiveBlending,
+            depthWrite: false
+        });
+
+        const pts = new THREE.Points(geo, mat);
+        pts.renderOrder = 8;
+        return pts;
+    }
+
+    /* =========================================================================
+       5. HỆ TRỤC OXYZ & HAI MẶT PHẲNG THAM CHIẾU OXY / OXZ VUÔNG GÓC 90°
+       ========================================================================= */
+    function buildAxesAndPlanes() {
+        axesHelperGroup = new THREE.Group();
+        const axisLen = 4.6;
+
+        function makeAxis(dirVec, colorHex, labelText, labelOffset) {
+            const g = new THREE.Group();
+            const arrowPos = new THREE.ArrowHelper(dirVec, new THREE.Vector3(0, 0, 0), axisLen, colorHex, 0.34, 0.16);
+            g.add(arrowPos);
+
+            const negPts = [new THREE.Vector3(0, 0, 0), dirVec.clone().multiplyScalar(-axisLen * 0.85)];
+            const negGeo = new THREE.BufferGeometry().setFromPoints(negPts);
+            const negMat = new THREE.LineDashedMaterial({ color: colorHex, dashSize: 0.2, gapSize: 0.14, transparent: true, opacity: 0.45 });
+            const negLine = new THREE.Line(negGeo, negMat);
+            negLine.computeLineDistances();
+            g.add(negLine);
+
+            const lbl = createLabelSprite(labelText, 'none', `#${colorHex.toString(16).padStart(6, '0')}`, 'transparent', 0.65);
+            lbl.position.copy(dirVec).multiplyScalar(axisLen + 0.42).add(labelOffset);
+            g.add(lbl);
+            return g;
+        }
+
+        axesHelperGroup.add(makeAxis(new THREE.Vector3(1, 0, 0), 0xff5964, 'X', new THREE.Vector3(0, 0.1, 0)));
+        axesHelperGroup.add(makeAxis(new THREE.Vector3(0, 1, 0), 0x38e54d, 'Y', new THREE.Vector3(0.15, 0, 0)));
+        axesHelperGroup.add(makeAxis(new THREE.Vector3(0, 0, 1), 0x4ea8de, 'Z', new THREE.Vector3(0, 0.15, 0)));
+        scene.add(axesHelperGroup);
+
+        planesHelperGroup = new THREE.Group();
+        const planeW = 7.4, planeH = 4.6;
+
+        // Mặt phẳng Oxy (z = 0, màu cam mờ của π₁)
+        const oxyGeo = new THREE.PlaneGeometry(planeW, planeH, 12, 8);
+        const oxyMat = new THREE.MeshBasicMaterial({
+            color: COLORS.pi1,
+            transparent: true,
+            opacity: 0.11,
+            side: THREE.DoubleSide,
+            depthWrite: false
+        });
+        const oxyMesh = new THREE.Mesh(oxyGeo, oxyMat);
+        oxyMesh.renderOrder = 1;
+        const oxyWire = new THREE.LineSegments(
+            new THREE.EdgesGeometry(oxyGeo),
+            new THREE.LineBasicMaterial({ color: COLORS.pi1, transparent: true, opacity: 0.45 })
+        );
+        const oxyGrid = new THREE.GridHelper(planeH, 8, COLORS.pi1, COLORS.pi1);
+        oxyGrid.rotation.x = Math.PI / 2;
+        oxyGrid.scale.set(planeW / planeH, 1, 1);
+        oxyGrid.material.transparent = true;
+        oxyGrid.material.opacity = 0.18;
+
+        const oxyLbl = createLabelSprite('Mp Oxy (π₁)', 'rgba(255, 107, 74, 0.25)', '#ffb39f', '#ff6b4a', 0.72);
+        oxyLbl.position.set(planeW * 0.42, planeH * 0.44, 0);
+
+        // Mặt phẳng Oxz (y = 0, màu tím mờ của π₂, vuông góc 90° với Oxy)
+        const oxzGeo = new THREE.PlaneGeometry(planeW, planeH, 12, 8);
+        const oxzMat = new THREE.MeshBasicMaterial({
+            color: COLORS.pi2,
+            transparent: true,
+            opacity: 0.11,
+            side: THREE.DoubleSide,
+            depthWrite: false
+        });
+        const oxzMesh = new THREE.Mesh(oxzGeo, oxzMat);
+        oxzMesh.rotation.x = -Math.PI / 2;
+        oxzMesh.renderOrder = 1;
+        const oxzWire = new THREE.LineSegments(
+            new THREE.EdgesGeometry(oxzGeo),
+            new THREE.LineBasicMaterial({ color: COLORS.pi2, transparent: true, opacity: 0.45 })
+        );
+        oxzWire.rotation.x = -Math.PI / 2;
+        const oxzGrid = new THREE.GridHelper(planeH, 8, COLORS.pi2, COLORS.pi2);
+        oxzGrid.scale.set(planeW / planeH, 1, 1);
+        oxzGrid.material.transparent = true;
+        oxzGrid.material.opacity = 0.18;
+
+        const oxzLbl = createLabelSprite('Mp Oxz (π₂)', 'rgba(192, 132, 252, 0.25)', '#e9d5ff', '#c084fc', 0.72);
+        oxzLbl.position.set(planeW * 0.42, 0, planeH * 0.44);
+
+        planesHelperGroup.add(oxyMesh, oxyWire, oxyGrid, oxyLbl, oxzMesh, oxzWire, oxzGrid, oxzLbl);
+        planesHelperGroup.visible = state.showPlanes;
+        scene.add(planesHelperGroup);
+    }
+
+    function clearGroup(group) {
+        while (group.children.length > 0) {
+            group.remove(group.children[0]);
+        }
+    }
+
+    /* =========================================================================
+       6. XÂY DỰNG CẢNH 3D THẺ 1: XEN PHỦ ORBITAL THEO KHOẢNG CÁCH (d)
+       ========================================================================= */
+    function buildTab1Scene() {
+        clearGroup(tab1Root);
+        t1Refs = {};
+
+        const type = state.overlapType;
+        const leftGroup = new THREE.Group();
+        const rightGroup = new THREE.Group();
+        tab1Root.add(leftGroup, rightGroup);
+
+        let nucLeft, nucRight, orbLeft, orbRight;
+        let bondCloud = null;
+        let overlapPts = null;
+        let contactDist = 3.8;
+        let eqDist = 2.2;
+
+        if (type === 'ss') {
+            contactDist = 3.4;
+            eqDist = 1.95;
+            nucLeft = createNucleus('H', COLORS.nucleusH, 0.20);
+            nucRight = createNucleus('H', COLORS.nucleusH, 0.20);
+            leftGroup.add(nucLeft);
+            rightGroup.add(nucRight);
+
+            const sGeo = new THREE.SphereGeometry(1.18, 40, 32);
+            orbLeft = new THREE.Mesh(sGeo, createCloudMaterial(COLORS.sigma, 0.46, 0.2));
+            orbRight = new THREE.Mesh(sGeo, createCloudMaterial(COLORS.sigma, 0.46, 0.2));
+            orbLeft.renderOrder = 5;
+            orbRight.renderOrder = 5;
+            leftGroup.add(orbLeft);
+            rightGroup.add(orbRight);
+
+            bondCloud = createSigmaCloudBetween(new THREE.Vector3(-eqDist / 2, 0, 0), new THREE.Vector3(eqDist / 2, 0, 0), 0.92, 0.0, 6);
+            tab1Root.add(bondCloud);
+            overlapPts = createOverlapPointsCloud(240, 'axial');
+            tab1Root.add(overlapPts);
+        } else if (type === 'sp') {
+            const isHCl = state.spVariant === 'HCl';
+            const pLen = isHCl ? 1.95 : 1.55;
+            const pRad = isHCl ? 0.84 : 0.68;
+            contactDist = isHCl ? 4.0 : 3.6;
+            eqDist = isHCl ? 2.45 : 2.10;
+
+            nucLeft = createNucleus('H', COLORS.nucleusH, 0.19);
+            nucRight = createNucleus(isHCl ? 'Cl' : 'F', isHCl ? COLORS.nucleusCl : COLORS.nucleusF, isHCl ? 0.26 : 0.23);
+            leftGroup.add(nucLeft);
+            rightGroup.add(nucRight);
+
+            orbLeft = new THREE.Mesh(new THREE.SphereGeometry(1.05, 40, 32), createCloudMaterial(COLORS.sigma, 0.46, 0.2));
+            orbLeft.renderOrder = 5;
+            leftGroup.add(orbLeft);
+
+            orbRight = createPOrbitalGroup(pLen, pRad, 0x38bdf8, 'x', 0.48, 6);
+            rightGroup.add(orbRight);
+
+            bondCloud = createSigmaCloudBetween(new THREE.Vector3(-eqDist / 2, 0, 0), new THREE.Vector3(eqDist / 2, 0, 0), isHCl ? 0.78 : 0.68, 0.0, 7);
+            tab1Root.add(bondCloud);
+            overlapPts = createOverlapPointsCloud(260, 'axial');
+            tab1Root.add(overlapPts);
+        } else if (type === 'ppAxial') {
+            contactDist = 4.4;
+            eqDist = 2.60;
+            nucLeft = createNucleus('Cl', COLORS.nucleusCl, 0.25);
+            nucRight = createNucleus('Cl', COLORS.nucleusCl, 0.25);
+            leftGroup.add(nucLeft);
+            rightGroup.add(nucRight);
+
+            orbLeft = createPOrbitalGroup(1.88, 0.80, COLORS.sigma, 'x', 0.46, 5);
+            orbRight = createPOrbitalGroup(1.88, 0.80, COLORS.sigma, 'x', 0.46, 5);
+            leftGroup.add(orbLeft);
+            rightGroup.add(orbRight);
+
+            bondCloud = createSigmaCloudBetween(new THREE.Vector3(-eqDist / 2, 0, 0), new THREE.Vector3(eqDist / 2, 0, 0), 0.72, 0.0, 7);
+            tab1Root.add(bondCloud);
+            overlapPts = createOverlapPointsCloud(280, 'axial');
+            tab1Root.add(overlapPts);
+        } else if (type === 'ppLateral') {
+            contactDist = 3.8;
+            eqDist = 2.15;
+            nucLeft = createNucleus('C', COLORS.nucleusC, 0.23);
+            nucRight = createNucleus('C', COLORS.nucleusC, 0.23);
+            leftGroup.add(nucLeft);
+            rightGroup.add(nucRight);
+
+            const axisRef = createBondStick(new THREE.Vector3(-eqDist / 2, 0, 0), new THREE.Vector3(eqDist / 2, 0, 0), 0.035, 0x64748b);
+            tab1Root.add(axisRef);
+            t1Refs.axisRef = axisRef;
+
+            orbLeft = createPOrbitalGroup(1.85, 0.82, COLORS.pi1, 'y', 0.45, 5);
+            orbRight = createPOrbitalGroup(1.85, 0.82, COLORS.pi1, 'y', 0.45, 5);
+            leftGroup.add(orbLeft);
+            rightGroup.add(orbRight);
+
+            bondCloud = createUnifiedPiBondGroup(eqDist, COLORS.pi1, 'Oxy', 0.0, 10);
+            tab1Root.add(bondCloud);
+            overlapPts = createOverlapPointsCloud(300, 'lateral');
+            tab1Root.add(overlapPts);
+        }
+
+        state.eqDistance = eqDist;
+        t1Refs = { ...t1Refs, leftGroup, rightGroup, nucLeft, nucRight, orbLeft, orbRight, bondCloud, overlapPts, contactDist, eqDist, type };
+        updateTab1Physics();
+    }
+
+    function updateTab1Physics() {
+        if (!t1Refs.leftGroup) return;
+        const { leftGroup, rightGroup, nucLeft, nucRight, orbLeft, orbRight, bondCloud, overlapPts, contactDist, eqDist, type } = t1Refs;
+        const d = state.distance;
+        const halfD = d * 0.5;
+
+        let overlapFactor = 0;
+        let repulsionFactor = 0;
+        if (d >= contactDist) {
+            overlapFactor = 0;
+        } else if (d >= eqDist) {
+            overlapFactor = (contactDist - d) / (contactDist - eqDist);
+        } else {
+            overlapFactor = 1;
+            repulsionFactor = Math.min(1, (eqDist - d) / (eqDist - 1.15));
+        }
+
+        const pct = Math.round(overlapFactor * 100);
+        const shakeX = repulsionFactor > 0.04 ? Math.sin(state.clockTime * 48) * 0.06 * repulsionFactor : 0;
+        const shakeY = repulsionFactor > 0.04 ? Math.cos(state.clockTime * 54) * 0.045 * repulsionFactor : 0;
+
+        leftGroup.position.set(-halfD + shakeX, shakeY, 0);
+        rightGroup.position.set(halfD - shakeX, -shakeY, 0);
+
+        const dangerCol = new THREE.Color(COLORS.danger);
+        [nucLeft, nucRight].forEach(nuc => {
+            const u = nuc.userData;
+            u.mat.color.copy(u.baseColor).lerp(dangerCol, repulsionFactor * 0.9);
+            u.mat.emissive.copy(u.baseColor).lerp(dangerCol, repulsionFactor * 0.95);
+            u.mat.emissiveIntensity = 0.32 + repulsionFactor * 1.1;
+        });
+
+        if (type === 'ppAxial') {
+            const outerShrink = 1.0 - 0.28 * overlapFactor;
+            orbLeft.userData.lobeNeg.scale.set(outerShrink, outerShrink, outerShrink);
+            orbRight.userData.lobePos.scale.set(outerShrink, outerShrink, outerShrink);
+            const fadeOrb = 0.48 - 0.16 * overlapFactor;
+            orbLeft.userData.matPos.opacity = fadeOrb;
+            orbLeft.userData.matNeg.opacity = fadeOrb;
+            orbRight.userData.matPos.opacity = fadeOrb;
+            orbRight.userData.matNeg.opacity = fadeOrb;
+        } else if (type === 'sp') {
+            const outerShrink = 1.0 - 0.22 * overlapFactor;
+            orbRight.userData.lobePos.scale.set(outerShrink, outerShrink, outerShrink);
+            orbLeft.material.opacity = 0.46 - 0.15 * overlapFactor;
+            orbRight.userData.matPos.opacity = 0.46 - 0.14 * overlapFactor;
+            orbRight.userData.matNeg.opacity = 0.46 - 0.14 * overlapFactor;
+        } else if (type === 'ss') {
+            orbLeft.material.opacity = 0.46 - 0.22 * overlapFactor;
+            orbRight.material.opacity = 0.46 - 0.22 * overlapFactor;
+        } else if (type === 'ppLateral') {
+            const fadeP = 0.48 - 0.26 * overlapFactor;
+            orbLeft.userData.matPos.opacity = fadeP;
+            orbLeft.userData.matNeg.opacity = fadeP;
+            orbRight.userData.matPos.opacity = fadeP;
+            orbRight.userData.matNeg.opacity = fadeP;
+            if (t1Refs.axisRef) {
+                t1Refs.axisRef.scale.set(1, d / eqDist, 1);
+            }
+        }
+
+        if (bondCloud) {
+            if (type === 'ppLateral') {
+                const mat = bondCloud.userData.material;
+                const flashBoost = state.piFlashActive ? (0.35 + 0.35 * Math.sin(state.clockTime * 10)) : 0;
+                const baseOp = Math.pow(overlapFactor, 1.4) * 0.62;
+                mat.opacity = Math.min(0.92, baseOp + (overlapFactor > 0.2 ? flashBoost * 0.25 : 0));
+                mat.emissiveIntensity = 0.24 + (state.piFlashActive ? 0.65 * (0.5 + 0.5 * Math.sin(state.clockTime * 10)) : 0);
+                bondCloud.scale.set(Math.max(0.65, d / eqDist), 1, 1);
+            } else {
+                bondCloud.material.opacity = Math.pow(overlapFactor, 1.5) * 0.56;
+                bondCloud.scale.set(1, Math.max(0.65, d / eqDist), 1);
+            }
+        }
+
+        if (overlapPts) {
+            overlapPts.material.opacity = Math.pow(overlapFactor, 1.3) * 0.92;
+            overlapPts.rotation.x = state.clockTime * 0.25;
+        }
+        if (state.last3DTab === 'tab1') {
+            overlapPointLight.intensity = overlapFactor * 2.2;
+        }
+
+        if (state.last3DTab === 'tab1') {
+            const distReadout = document.getElementById('distReadout');
+            const pctEl = document.getElementById('overlapPctVal');
+            const meterFill = document.getElementById('overlapMeterFill');
+            const statusBox = document.getElementById('overlapStatusBox');
+            const hudAlert = document.getElementById('hudAlert');
+
+            pctEl.textContent = `${pct}%`;
+            meterFill.style.width = `${pct}%`;
+
+            const bondLabel = type === 'ppLateral' ? 'π' : 'σ';
+            if (repulsionFactor > 0.08) {
+                distReadout.textContent = `d = ${d.toFixed(2)} (< d₀)`;
+                meterFill.style.background = 'linear-gradient(90deg, #f43f5e, #fb7185)';
+                statusBox.className = 'status-box danger';
+                statusBox.innerHTML = '<strong>Quá gần!</strong> Hai hạt nhân mang điện dương đẩy nhau mạnh – Hệ kém bền.';
+                hudAlert.className = 'hud-alert visible danger';
+                hudAlert.textContent = '⚠️ Khoảng cách nhỏ hơn d₀: Hai hạt nhân mang điện dương đẩy nhau mạnh – Hệ kém bền!';
+            } else if (overlapFactor < 0.08) {
+                distReadout.textContent = `d = ${d.toFixed(2)} (Tách rời)`;
+                meterFill.style.background = 'linear-gradient(90deg, #475569, #64748b)';
+                statusBox.className = 'status-box';
+                statusBox.textContent = 'Chưa có sự xen phủ – Hai nguyên tử còn độc lập.';
+                if (type === 'ppLateral') {
+                    hudAlert.className = 'hud-alert visible';
+                    hudAlert.textContent = 'Lưu ý: Cả hai vùng đám mây phía trên và phía dưới trục liên kết thuộc về CÙNG MỘT (1) liên kết π duy nhất!';
+                } else {
+                    hudAlert.className = 'hud-alert';
+                }
+            } else if (overlapFactor >= 0.85) {
+                distReadout.textContent = `d ≈ d₀ = ${eqDist.toFixed(2)}`;
+                meterFill.style.background = type === 'ppLateral'
+                    ? 'linear-gradient(90deg, #ff6b4a, #ffd166)'
+                    : 'linear-gradient(90deg, #00d4ff, #10b981)';
+                statusBox.className = 'status-box ok';
+                statusBox.innerHTML = `<strong>Xen phủ tối ưu!</strong> Hình thành 1 liên kết <strong>${bondLabel}</strong> bền vững tại khoảng cách cân bằng d₀.`;
+                if (type === 'ppLateral') {
+                    hudAlert.className = 'hud-alert visible';
+                    hudAlert.textContent = '★ Khẳng định: Cả hai vùng đám mây phía trên và phía dưới trục Ox là CÙNG MỘT (1) liên kết π duy nhất!';
+                } else {
+                    hudAlert.className = 'hud-alert';
+                }
+            } else {
+                distReadout.textContent = `d = ${d.toFixed(2)} (Tiếp xúc)`;
+                meterFill.style.background = 'linear-gradient(90deg, #00d4ff, #ffd166)';
+                statusBox.className = 'status-box warn';
+                statusBox.innerHTML = `Hai orbital đang bắt đầu xen phủ ${type === 'ppLateral' ? 'bên' : 'trục'} (${pct}%). Tiếp tục kéo về d₀ để xen phủ cực đại!`;
+                if (type === 'ppLateral') {
+                    hudAlert.className = 'hud-alert visible';
+                    hudAlert.textContent = '★ Hai vùng đám mây trên – dưới cùng hình thành đồng thời tạo thành 1 liên kết π duy nhất.';
+                } else {
+                    hudAlert.className = 'hud-alert';
+                }
+            }
+        }
+    }
+
+    /* =========================================================================
+       7. XÂY DỰNG CẢNH 3D THẺ 2: MỔ XẺ PHÂN TỬ CÓ LIÊN KẾT BỘI
+       ========================================================================= */
+    const MOL_META = {
+        O2: {
+            title: 'Phân tử Oxygen (O₂ – 1σ + 1π)',
+            sub: 'Trục liên kết dọc Ox • 1 đám mây σ và 1 đám mây π₁ trên mặt phẳng Oxy.',
+            formula: 'O=O',
+            sigmaCount: 1,
+            piCount: 1,
+            hasPi2: false,
+            desc: 'Hai nguyên tử Oxygen nằm đối xứng trên trục Ox. Liên kết đôi gồm 1 liên kết σ đối xứng dọc trục Ox và 1 liên kết π₁ (2 thùy trên – dưới thuộc mặt phẳng đứng Oxy).'
+        },
+        N2: {
+            title: 'Phân tử Nitrogen (N₂ – 1σ + 2π)',
+            sub: 'Hình 12.11 • 1σ dọc Ox + π₁ (mặt phẳng Oxy) vuông góc 90° với π₂ (mặt phẳng Oxz).',
+            formula: 'N≡N',
+            sigmaCount: 1,
+            piCount: 2,
+            hasPi2: true,
+            desc: 'Hai nguyên tử Nitrogen đặt đối xứng trên trục Ox. Liên kết ba gồm 1 liên kết σ dọc Ox cùng 2 liên kết π nằm trên hai mặt phẳng Oxy và Oxz vuông góc nhau đúng 90°. Bấm "Nhìn dọc trục liên kết (Chiếu trục Ox)" để quan sát thiết diện chữ thập vuông góc!'
+        },
+        C2H4: {
+            title: 'Phân tử Ethene (C₂H₄ – 5σ + 1π)',
+            sub: 'Cấu trúc phẳng góc 120° trong mặt phẳng ngang Oxz • Đám mây π₁ vuông góc trên – dưới (Oxy).',
+            formula: 'H₂C=CH₂',
+            sigmaCount: 5,
+            piCount: 1,
+            hasPi2: false,
+            desc: 'Cả 6 nguyên tử (2 C và 4 H) nằm trong mặt phẳng ngang Oxz với góc liên kết 120°, tạo khung 5 liên kết σ (1 C–C và 4 C–H). Liên kết π₁ duy nhất nằm vuông góc phía trên và phía dưới mặt phẳng phân tử (thuộc mặt phẳng đứng Oxy).'
+        },
+        C2H2: {
+            title: 'Phân tử Ethyne (C₂H₂ – 3σ + 2π)',
+            sub: 'Cấu trúc thẳng hàng 180° dọc trục Ox • 3σ dọc Ox + π₁ (Oxy) vuông góc 90° với π₂ (Oxz).',
+            formula: 'H–C≡C–H',
+            sigmaCount: 3,
+            piCount: 2,
+            hasPi2: true,
+            desc: 'Bốn nguyên tử H–C–C–H xếp thẳng hàng 180° dọc trục Ox, tạo khung 3 liên kết σ (1 C–C ở giữa và 2 C–H ở hai đầu). Giữa hai nguyên tử C có 2 liên kết π vuông góc nhau 90° (π₁ trên Oxy, π₂ trên Oxz).'
+        }
+    };
+
+    function buildTab2Scene() {
+        clearGroup(tab2Root);
+        const molKey = state.molecule;
+        const meta = MOL_META[molKey];
+
+        const frameGroup = new THREE.Group();
+        const sigmaGroup = new THREE.Group();
+        const pi1Group = new THREE.Group();
+        const pi2Group = new THREE.Group();
+        tab2Root.add(frameGroup, sigmaGroup, pi1Group, pi2Group);
+
+        const sigmaMats = [];
+        let pi1Mat = null;
+        let pi2Mat = null;
+
+        if (molKey === 'O2' || molKey === 'N2') {
+            const sym = molKey === 'O2' ? 'O' : 'N';
+            const nucCol = molKey === 'O2' ? COLORS.nucleusO : COLORS.nucleusN;
+            const d = molKey === 'O2' ? 2.25 : 2.15;
+            const pL = new THREE.Vector3(-d / 2, 0, 0);
+            const pR = new THREE.Vector3(d / 2, 0, 0);
+
+            const nL = createNucleus(sym, nucCol, 0.25, false); nL.position.copy(pL);
+            const nR = createNucleus(sym, nucCol, 0.25, false); nR.position.copy(pR);
+            frameGroup.add(nL, nR, createBondStick(pL, pR, 0.05));
+
+            const sMesh = createSigmaCloudBetween(pL, pR, 0.48, state.layers.sigmaOp, 5);
+            sigmaMats.push(sMesh.material);
+            sigmaGroup.add(sMesh);
+
+            const pi1 = createUnifiedPiBondGroup(d, COLORS.pi1, 'Oxy', state.layers.pi1Op, 10);
+            pi1Mat = pi1.userData.material;
+            pi1Group.add(pi1);
+
+            if (molKey === 'N2') {
+                const pi2 = createUnifiedPiBondGroup(d, COLORS.pi2, 'Oxz', state.layers.pi2Op, 12);
+                pi2Mat = pi2.userData.material;
+                pi2Group.add(pi2);
+            }
+        } else if (molKey === 'C2H4') {
+            const dCC = 2.30;
+            const dCH = 1.65;
+            const pC1 = new THREE.Vector3(-dCC / 2, 0, 0);
+            const pC2 = new THREE.Vector3(dCC / 2, 0, 0);
+
+            const dxH = dCH * Math.cos(Math.PI / 3);
+            const dzH = dCH * Math.sin(Math.PI / 3);
+            const pH1 = new THREE.Vector3(pC1.x - dxH, 0, dzH);
+            const pH2 = new THREE.Vector3(pC1.x - dxH, 0, -dzH);
+            const pH3 = new THREE.Vector3(pC2.x + dxH, 0, dzH);
+            const pH4 = new THREE.Vector3(pC2.x + dxH, 0, -dzH);
+
+            const nC1 = createNucleus('C', COLORS.nucleusC, 0.25, false); nC1.position.copy(pC1);
+            const nC2 = createNucleus('C', COLORS.nucleusC, 0.25, false); nC2.position.copy(pC2);
+            frameGroup.add(nC1, nC2, createBondStick(pC1, pC2, 0.05));
+
+            [[pC1, pH1], [pC1, pH2], [pC2, pH3], [pC2, pH4]].forEach(([pc, ph]) => {
+                const nH = createNucleus('H', COLORS.nucleusH, 0.18, false);
+                nH.position.copy(ph);
+                frameGroup.add(nH, createBondStick(pc, ph, 0.04));
+            });
+
+            const sCC = createSigmaCloudBetween(pC1, pC2, 0.45, state.layers.sigmaOp, 5);
+            sigmaMats.push(sCC.material);
+            sigmaGroup.add(sCC);
+
+            [[pC1, pH1], [pC1, pH2], [pC2, pH3], [pC2, pH4]].forEach(([pc, ph]) => {
+                const sCH = createSigmaCloudBetween(pc, ph, 0.34, state.layers.sigmaOp, 5);
+                sigmaMats.push(sCH.material);
+                sigmaGroup.add(sCH);
+            });
+
+            const pi1 = createUnifiedPiBondGroup(dCC, COLORS.pi1, 'Oxy', state.layers.pi1Op, 10);
+            pi1Mat = pi1.userData.material;
+            pi1Group.add(pi1);
+        } else if (molKey === 'C2H2') {
+            const dCC = 2.15;
+            const dCH = 1.65;
+            const pC1 = new THREE.Vector3(-dCC / 2, 0, 0);
+            const pC2 = new THREE.Vector3(dCC / 2, 0, 0);
+            const pH1 = new THREE.Vector3(pC1.x - dCH, 0, 0);
+            const pH2 = new THREE.Vector3(pC2.x + dCH, 0, 0);
+
+            const nC1 = createNucleus('C', COLORS.nucleusC, 0.25, false); nC1.position.copy(pC1);
+            const nC2 = createNucleus('C', COLORS.nucleusC, 0.25, false); nC2.position.copy(pC2);
+            const nH1 = createNucleus('H', COLORS.nucleusH, 0.18, false); nH1.position.copy(pH1);
+            const nH2 = createNucleus('H', COLORS.nucleusH, 0.18, false); nH2.position.copy(pH2);
+
+            frameGroup.add(
+                nC1, nC2, nH1, nH2,
+                createBondStick(pH1, pC1, 0.042),
+                createBondStick(pC1, pC2, 0.052),
+                createBondStick(pC2, pH2, 0.042)
+            );
+
+            [[pC1, pC2, 0.45], [pH1, pC1, 0.35], [pC2, pH2, 0.35]].forEach(([a, b, rad]) => {
+                const sM = createSigmaCloudBetween(a, b, rad, state.layers.sigmaOp, 5);
+                sigmaMats.push(sM.material);
+                sigmaGroup.add(sM);
+            });
+
+            const pi1 = createUnifiedPiBondGroup(dCC, COLORS.pi1, 'Oxy', state.layers.pi1Op, 10);
+            pi1Mat = pi1.userData.material;
+            pi1Group.add(pi1);
+
+            const pi2 = createUnifiedPiBondGroup(dCC, COLORS.pi2, 'Oxz', state.layers.pi2Op, 12);
+            pi2Mat = pi2.userData.material;
+            pi2Group.add(pi2);
+        }
+
+        t2Refs = { frameGroup, sigmaGroup, pi1Group, pi2Group, sigmaMats, pi1Mat, pi2Mat, meta };
+        applyTab2Layers();
+        updateTab2SidebarMeta();
+    }
+
+    function applyTab2Layers() {
+        if (!t2Refs.frameGroup) return;
+        const { frameGroup, sigmaGroup, pi1Group, pi2Group, sigmaMats, pi1Mat, pi2Mat, meta } = t2Refs;
+        frameGroup.visible = state.layers.frame;
+        sigmaGroup.visible = state.layers.sigma;
+        pi1Group.visible = state.layers.pi1;
+        pi2Group.visible = meta.hasPi2 && state.layers.pi2;
+
+        sigmaMats.forEach(m => { m.opacity = state.layers.sigmaOp; });
+        if (pi1Mat) pi1Mat.opacity = state.layers.pi1Op;
+        if (pi2Mat) pi2Mat.opacity = state.layers.pi2Op;
+    }
+
+    function updateTab2SidebarMeta() {
+        const meta = MOL_META[state.molecule];
+        document.getElementById('lyrSigmaLabel').textContent = `Lớp liên kết σ (Xanh lơ – ${meta.sigmaCount}σ)`;
+        document.getElementById('lyrPi2Wrap').classList.toggle('disabled', !meta.hasPi2);
+        document.getElementById('molFormulaBox').textContent = meta.formula;
+        document.getElementById('molSigmaCount').textContent = `${meta.sigmaCount}σ`;
+        document.getElementById('molPiCount').textContent = `${meta.piCount}π`;
+        document.getElementById('molSpatialDesc').textContent = meta.desc;
+    }
+
+    /* =========================================================================
+       8. XÂY DỰNG CẢNH 3D THẺ 3: XOAY TỰ DO (σ) VS. CẢN TRỞ QUAY (π)
+       ========================================================================= */
+    function buildTab3Scene() {
+        clearGroup(tab3Root);
+        t3Refs = {};
+
+        const isDouble = state.rotMode === 'sigmaPi';
+        const dCC = 2.35;
+        const pL = new THREE.Vector3(-dCC / 2, 0, 0);
+        const pR = new THREE.Vector3(dCC / 2, 0, 0);
+
+        const leftFixedGroup = new THREE.Group();
+        const rightRotGroup = new THREE.Group();
+        leftFixedGroup.position.copy(pL);
+        rightRotGroup.position.copy(pR);
+        tab3Root.add(leftFixedGroup, rightRotGroup);
+
+        tab3Root.add(createBondStick(pL, pR, 0.055));
+        const sigmaCloud = createSigmaCloudBetween(pL, pR, 0.52, 0.56, 5);
+        tab3Root.add(sigmaCloud);
+
+        leftFixedGroup.add(createNucleus('C₁', COLORS.nucleusC, 0.25, false));
+        rightRotGroup.add(createNucleus('C₂', COLORS.nucleusC, 0.25, false));
+
+        if (!isDouble) {
+            const hDist = 1.45;
+            const coneAngle = 109.5 * Math.PI / 180;
+            const dx = -Math.cos(coneAngle) * hDist;
+            const rPerp = Math.sin(coneAngle) * hDist;
+
+            for (let i = 0; i < 3; i++) {
+                const phi = (i * 2 * Math.PI) / 3;
+                const posL = new THREE.Vector3(-dx, rPerp * Math.cos(phi), rPerp * Math.sin(phi));
+                const colL = i === 0 ? COLORS.gold : COLORS.nucleusH;
+                const nHL = createNucleus(i === 0 ? 'H*' : 'H', colL, 0.17, false);
+                nHL.position.copy(posL);
+                leftFixedGroup.add(nHL, createBondStick(new THREE.Vector3(0, 0, 0), posL, 0.038, colL));
+
+                const posR = new THREE.Vector3(dx, rPerp * Math.cos(phi), rPerp * Math.sin(phi));
+                const colR = i === 0 ? COLORS.gold : COLORS.nucleusH;
+                const nHR = createNucleus(i === 0 ? 'H*' : 'H', colR, 0.17, false);
+                nHR.position.copy(posR);
+                rightRotGroup.add(nHR, createBondStick(new THREE.Vector3(0, 0, 0), posR, 0.038, colR));
+            }
+            t3Refs = { rightRotGroup, isDouble: false, sigmaCloud };
+        } else {
+            const dCH = 1.55;
+            const dxH = dCH * Math.cos(Math.PI / 3);
+            const dzH = dCH * Math.sin(Math.PI / 3);
+
+            [dzH, -dzH].forEach((zv, idx) => {
+                const pos = new THREE.Vector3(-dxH, 0, zv);
+                const col = idx === 0 ? COLORS.gold : COLORS.nucleusH;
+                const nH = createNucleus(idx === 0 ? 'H*' : 'H', col, 0.17, false);
+                nH.position.copy(pos);
+                leftFixedGroup.add(nH, createBondStick(new THREE.Vector3(0, 0, 0), pos, 0.04, col));
+            });
+
+            [dzH, -dzH].forEach((zv, idx) => {
+                const pos = new THREE.Vector3(dxH, 0, zv);
+                const col = idx === 0 ? COLORS.gold : COLORS.nucleusH;
+                const nH = createNucleus(idx === 0 ? 'H*' : 'H', col, 0.17, false);
+                nH.position.copy(pos);
+                rightRotGroup.add(nH, createBondStick(new THREE.Vector3(0, 0, 0), pos, 0.04, col));
+            });
+
+            const pOrbLeft = createPOrbitalGroup(1.80, 0.62, COLORS.pi1, 'y', 0.42, 7);
+            const pOrbRight = createPOrbitalGroup(1.80, 0.62, COLORS.pi1, 'y', 0.42, 7);
+            leftFixedGroup.add(pOrbLeft);
+            rightRotGroup.add(pOrbRight);
+
+            const piBridge = createUnifiedPiBondGroup(dCC, COLORS.pi1, 'Oxy', 0.58, 10);
+            tab3Root.add(piBridge);
+
+            const piPts = createOverlapPointsCloud(220, 'lateral');
+            tab3Root.add(piPts);
+
+            t3Refs = { rightRotGroup, isDouble: true, sigmaCloud, pOrbLeft, pOrbRight, piBridge, piPts };
+        }
+
+        updateTab3Rotation();
+    }
+
+    function updateTab3Rotation() {
+        if (!t3Refs.rightRotGroup) return;
+        const deg = state.rotAngleDeg;
+        const rad = (deg * Math.PI) / 180;
+        t3Refs.rightRotGroup.rotation.x = rad;
+
+        const angleEl = document.getElementById('rotAngleVal');
+        const labelEl = document.getElementById('rotMetricLabel');
+        const strengthEl = document.getElementById('rotStrengthVal');
+        const fillEl = document.getElementById('rotMeterFill');
+        const boxEl = document.getElementById('rotConclusionBox');
+        const hudAlert = document.getElementById('hudAlert');
+
+        angleEl.textContent = `θ = ${Math.round(deg)}°`;
+
+        if (!t3Refs.isDouble) {
+            labelEl.textContent = 'Độ bền xen phủ liên kết σ';
+            strengthEl.textContent = '100%';
+            fillEl.style.width = '100%';
+            fillEl.style.background = 'linear-gradient(90deg, #00d4ff, #10b981)';
+            boxEl.className = 'status-box ok';
+            boxEl.innerHTML = '<strong>Xoay tự do (100% bền vững):</strong> Liên kết σ có tính đối xứng quay quanh trục liên kết → Các nguyên tử quay tự do mà không làm đứt liên kết!';
+            if (state.last3DTab === 'tab3') hudAlert.className = 'hud-alert';
+        } else {
+            const overlapRatio = Math.abs(Math.cos(rad));
+            const pct = Math.round(overlapRatio * 100);
+
+            const piBridge = t3Refs.piBridge;
+            piBridge.visible = overlapRatio > 0.03;
+            piBridge.userData.material.opacity = overlapRatio * 0.62;
+            piBridge.scale.set(1, Math.max(0.15, overlapRatio), Math.max(0.25, overlapRatio));
+            const effSign = Math.cos(rad) >= 0 ? 1 : -1;
+            piBridge.rotation.x = Math.atan2(Math.sin(rad) * effSign, Math.abs(Math.cos(rad))) * 0.5;
+
+            t3Refs.piPts.material.opacity = overlapRatio * 0.85;
+            if (state.last3DTab === 'tab3') overlapPointLight.intensity = overlapRatio * 1.8;
+
+            const pOp = 0.25 + (1 - overlapRatio) * 0.42;
+            [t3Refs.pOrbLeft, t3Refs.pOrbRight].forEach(pOrb => {
+                pOrb.userData.matPos.opacity = pOp;
+                pOrb.userData.matNeg.opacity = pOp;
+            });
+
+            labelEl.textContent = 'Mức độ xen phủ π theo |cos(θ)|';
+            strengthEl.textContent = `${pct}%`;
+            fillEl.style.width = `${pct}%`;
+
+            if (pct <= 12) {
+                fillEl.style.background = 'linear-gradient(90deg, #f43f5e, #fb7185)';
+                boxEl.className = 'status-box danger';
+                boxEl.innerHTML = '<strong>ĐỨT LIÊN KẾT π (0%):</strong> Xoay làm mất tính song song của hai orbital p, phá vỡ sự xen phủ bên (đứt liên kết π) → Liên kết bội bị cản trở quay!';
+                if (state.last3DTab === 'tab3') {
+                    hudAlert.className = 'hud-alert visible danger';
+                    hudAlert.textContent = `⚠️ Góc xoay θ = ${Math.round(deg)}°: Hai orbital p vuông góc nhau → Liên kết π bị phá vỡ hoàn toàn (0%)!`;
+                }
+            } else if (pct < 92) {
+                fillEl.style.background = 'linear-gradient(90deg, #ff6b4a, #f59e0b)';
+                boxEl.className = 'status-box danger';
+                boxEl.innerHTML = `<strong>Xen phủ bên suy yếu mạnh (${pct}%):</strong> Xoay làm mất tính song song của hai orbital p, phá vỡ sự xen phủ bên → Liên kết bội bị cản trở quay!`;
+                if (state.last3DTab === 'tab3') {
+                    hudAlert.className = 'hud-alert visible';
+                    hudAlert.textContent = `Đang vặn chéo liên kết π (θ = ${Math.round(deg)}°) → Mức độ xen phủ giảm còn ${pct}%!`;
+                }
+            } else {
+                fillEl.style.background = 'linear-gradient(90deg, #ff6b4a, #10b981)';
+                boxEl.className = 'status-box ok';
+                boxEl.innerHTML = '<strong>Cấu trúc phẳng (θ ≈ 0° / 180°):</strong> Hai orbital p song song cực đại (100%). Kéo thanh trượt tiến tới 90° để quan sát sự đứt gãy liên kết π!';
+                if (state.last3DTab === 'tab3') hudAlert.className = 'hud-alert';
+            }
+        }
+    }
+
+    /* =========================================================================
+       9. QUẢN LÝ CHUYỂN 4 THẺ, HUD & CHUYỂN GÓC NHÌN MÁY QUAY MƯỢT MÀ
+       ========================================================================= */
+    function updateHudInfo() {
+        const kicker = document.getElementById('hudKicker');
+        const title = document.getElementById('hudTitle');
+        const sub = document.getElementById('hudSubtitle');
+        const viewTab = state.last3DTab;
+
+        if (viewTab === 'tab1') {
+            kicker.textContent = state.activeTab === 'tab4'
+                ? 'Đang xem Thẻ 1 (Song song Hướng dẫn)'
+                : 'Thẻ 1 • Xen phủ Orbital theo khoảng cách hạt nhân';
+            const titles = {
+                ss: ['Xen phủ trục 1s – 1s (Phân tử H₂)', 'Hình 12.7 – Hai orbital cầu 1s xen phủ dọc trục Ox tạo 1 liên kết σ.'],
+                sp: state.spVariant === 'HF'
+                    ? ['Xen phủ trục 1s – 2p_z (Phân tử HF)', 'Hình 12.8 – Orbital cầu 1s xen phủ dọc trục với 1 thùy của 2p_z tạo 1 liên kết σ.']
+                    : ['Xen phủ trục 1s – 3p_z (Phân tử HCl)', 'Hình 12.8 – Orbital cầu 1s xen phủ dọc trục với 1 thùy của 3p_z (lớn hơn 2p_z) tạo 1 liên kết σ.'],
+                ppAxial: ['Xen phủ trục 3p_z – 3p_z (Phân tử Cl₂)', 'Hình 12.9 – Hai orbital 3p_z xen phủ đầu – đầu dọc trục Ox tạo 1 liên kết σ.'],
+                ppLateral: ['Xen phủ bên p_x – p_x song song (Liên kết π)', 'Hình 12.10 – Hai orbital p song song xen phủ bên tạo 2 vùng mây thuộc CÙNG 1 liên kết π.']
+            };
+            title.innerHTML = titles[state.overlapType][0].replace(/p_([xyz])/g, 'p<sub>$1</sub>');
+            sub.innerHTML = titles[state.overlapType][1].replace(/p_([xyz])/g, 'p<sub>$1</sub>');
+        } else if (viewTab === 'tab2') {
+            const meta = MOL_META[state.molecule];
+            kicker.textContent = state.activeTab === 'tab4'
+                ? 'Đang xem Thẻ 2 (Song song Hướng dẫn)'
+                : 'Thẻ 2 • Mổ xẻ không gian 3D phân tử có liên kết bội';
+            title.textContent = meta.title;
+            sub.textContent = meta.sub;
+            document.getElementById('hudAlert').className = 'hud-alert';
+        } else {
+            kicker.textContent = state.activeTab === 'tab4'
+                ? 'Đang xem Thẻ 3 (Song song Hướng dẫn)'
+                : 'Thẻ 3 • Thí nghiệm Xoay quanh trục liên kết Ox';
+            if (state.rotMode === 'sigmaOnly') {
+                title.textContent = 'Kiểm chứng xoay tự do: Chỉ có liên kết đơn σ';
+                sub.textContent = 'Đám mây σ đối xứng quay quanh trục liên kết → Xoay 360° không làm đứt liên kết.';
+            } else {
+                title.textContent = 'Kiểm chứng cản trở quay: Liên kết đôi σ + π (C₂H₄)';
+                sub.textContent = 'Xoay quanh trục Ox làm hai orbital p mất tính song song → Xen phủ giảm theo |cos(θ)|.';
+            }
+        }
+    }
+
+    function switchTab(tabId) {
+        state.activeTab = tabId;
+        if (tabId !== 'tab4') {
+            state.last3DTab = tabId;
+            state.isPlayingApproach = false;
+            state.isAutoSpinning = false;
+            document.getElementById('btnPlayApproach').textContent = '▶ Phát tiến lại gần';
+            document.getElementById('btnAutoSpin').textContent = '▶ Tự động xoay chậm';
+        }
+
+        document.querySelectorAll('.tab-btn').forEach(b => {
+            const on = b.dataset.tab === tabId;
+            b.classList.toggle('active', on);
+            b.setAttribute('aria-selected', String(on));
+        });
+        document.querySelectorAll('.tab-panel').forEach(p => {
+            p.classList.toggle('active', p.id === tabId);
+        });
+
+        const viewTab = state.last3DTab;
+        tab1Root.visible = viewTab === 'tab1';
+        tab2Root.visible = viewTab === 'tab2';
+        tab3Root.visible = viewTab === 'tab3';
+
+        if (viewTab === 'tab1') {
+            updateTab1Physics();
+        } else if (viewTab === 'tab2') {
+            overlapPointLight.intensity = 1.0;
+            applyTab2Layers();
+        } else {
+            updateTab3Rotation();
+        }
+        updateHudInfo();
+
+        // Cuộn thanh bên lên đầu khi chuyển thẻ
+        const sb = document.getElementById('sidebarScroll');
+        if (sb) sb.scrollTop = 0;
+    }
+
+    function setCameraPreset(presetName) {
+        document.querySelectorAll('.cam-btn').forEach(b => {
+            b.classList.toggle('active', b.dataset.cam === presetName);
+        });
+
+        const presets = {
+            iso: new THREE.Vector3(5.6, 3.6, 6.8),
+            axisX: new THREE.Vector3(9.2, 0.02, 0.02),
+            planeOxy: new THREE.Vector3(0.0, 0.0, 9.2),
+            planeOxz: new THREE.Vector3(0.0, 9.2, 0.02)
+        };
+
+        const endPos = presets[presetName] || presets.iso;
+        state.camAnim = {
+            startPos: camera.position.clone(),
+            endPos: endPos.clone(),
+            startTarget: controls.target.clone(),
+            endTarget: new THREE.Vector3(0, 0, 0),
+            progress: 0
+        };
+    }
+
+    function syncPlanesVisibility(val) {
+        state.showPlanes = val;
+        planesHelperGroup.visible = val;
+        document.getElementById('chkPlanes').checked = val;
+        document.getElementById('lyrPlanesChk').checked = val;
+    }
+
+    /* =========================================================================
+       10. PHẦN B (THẺ 3): 4 CÂU HỎI TRẮC NGHIỆM NHANH CÓ CHẤM ĐIỂM & GIẢI THÍCH
+       ========================================================================= */
+    const QUIZ_DATA = [
+        {
+            id: 1,
+            q: 'Câu 1: Trong Hình 12.10 (xen phủ bên hai orbital p song song), hai vùng đám mây xen phủ phía trên và phía dưới trục liên kết tương ứng với bao nhiêu liên kết π?',
+            opts: [
+                '2 liên kết π riêng biệt (một liên kết ở trên và một ở dưới).',
+                '1 liên kết π duy nhất có mật độ electron phân bố ở cả hai vùng trên và dưới trục liên kết.',
+                '1 liên kết σ ở giữa và 2 liên kết π ở hai bên.',
+                'Không tạo thành liên kết vì không xen phủ trên trục nối hai hạt nhân.'
+            ],
+            ans: 1,
+            exp: 'Sự xen phủ bên giữa hai orbital p song song tạo ra hai vùng mật độ electron nằm đối xứng phía trên và phía dưới mặt phẳng chứa trục liên kết, nhưng cả hai vùng đó chỉ thuộc về CÙNG MỘT (1) liên kết π duy nhất.'
+        },
+        {
+            id: 2,
+            q: 'Câu 2: Số liên kết σ và số liên kết π lần lượt trong các phân tử N₂, C₂H₄ và C₂H₂ là:',
+            opts: [
+                'N₂ (1σ, 2π); C₂H₄ (5σ, 1π); C₂H₂ (3σ, 2π).',
+                'N₂ (2σ, 1π); C₂H₄ (4σ, 2π); C₂H₂ (2σ, 3π).',
+                'N₂ (1σ, 2π); C₂H₄ (4σ, 1π); C₂H₂ (2σ, 2π).',
+                'N₂ (3σ, 0π); C₂H₄ (5σ, 1π); C₂H₂ (3σ, 2π).'
+            ],
+            ans: 0,
+            exp: 'Mỗi liên kết đơn gồm 1σ, liên kết đôi gồm 1σ + 1π, liên kết ba gồm 1σ + 2π. Do đó: N≡N có 1σ, 2π; H₂C=CH₂ có 4(C–H) + 1(C–C) = 5σ và 1π; H–C≡C–H có 2(C–H) + 1(C–C) = 3σ và 2π.'
+        },
+        {
+            id: 3,
+            q: 'Câu 3: Trong phân tử Nitrogen (N₂, Hình 12.11), hai mặt phẳng chứa hai đám mây liên kết π₁ và π₂ hợp với nhau một góc bằng bao nhiêu?',
+            opts: ['0° (cùng nằm trên một mặt phẳng)', '60°', '90° (vuông góc nhau)', '120°'],
+            ans: 2,
+            exp: 'Trong phân tử N₂ (trục liên kết dọc Ox), liên kết π₁ hình thành trên mặt phẳng Oxy còn liên kết π₂ hình thành trên mặt phẳng Oxz, nên hai mặt phẳng này vuông góc với nhau đúng 90°.'
+        },
+        {
+            id: 4,
+            q: 'Câu 4: Vì sao các nguyên tử liên kết với nhau bằng liên kết đơn có thể quay tự do quanh trục liên kết, trong khi liên kết đôi lại bị cản trở quay?',
+            opts: [
+                'Vì liên kết đơn yếu hơn liên kết đôi nên dễ bị kéo giãn khi quay.',
+                'Vì liên kết σ có tính đối xứng quay quanh trục liên kết nên không bị phá vỡ khi xoay; còn xoay liên kết đôi làm mất tính song song của hai orbital p, phá vỡ sự xen phủ bên (đứt liên kết π).',
+                'Vì nguyên tử Carbon trong liên kết đôi có khối lượng lớn hơn trong liên kết đơn.',
+                'Vì liên kết π có tính đối xứng cầu nên khóa cứng hai hạt nhân.'
+            ],
+            ans: 1,
+            exp: 'Đám mây xen phủ trục của liên kết σ đối xứng tròn quanh trục liên kết nên mức độ xen phủ luôn đạt 100% ở mọi góc xoay. Ngược lại, sự xen phủ bên của liên kết π giảm theo |cos(θ)| và bị đứt hoàn toàn tại góc 90°.'
+        }
+    ];
+
+    const quizAnswers = {};
+
+    function renderQuizUI(checked = false) {
+        const container = document.getElementById('quizContainer');
+        container.innerHTML = '';
+        const letters = ['A', 'B', 'C', 'D'];
+        let score = 0;
+
+        QUIZ_DATA.forEach(item => {
+            const chosen = quizAnswers[item.id];
+            const isCorrect = checked && chosen === item.ans;
+            if (isCorrect) score++;
+
+            const div = document.createElement('div');
+            div.className = `quiz-item ${checked ? (isCorrect ? 'q-ok' : 'q-err') : ''}`;
+
+            const optsHtml = item.opts.map((txt, idx) => {
+                let cls = 'quiz-opt';
+                if (checked) {
+                    if (idx === item.ans) cls += ' opt-correct';
+                    else if (idx === chosen && chosen !== item.ans) cls += ' opt-wrong';
+                }
+                return `
+                    <label class="${cls}">
+                        <input type="radio" name="q_${item.id}" value="${idx}" ${chosen === idx ? 'checked' : ''} ${checked ? 'disabled' : ''}>
+                        <span><strong>${letters[idx]}.</strong> ${txt}</span>
+                    </label>
+                `;
+            }).join('');
+
+            div.innerHTML = `
+                <div class="quiz-q">${item.q}</div>
+                <div class="quiz-opts">${optsHtml}</div>
+                <div class="quiz-exp ${checked ? `visible ${isCorrect ? 'ok' : 'err'}` : ''}">
+                    <strong>${isCorrect ? '✓ Chính xác!' : '✕ Chưa chính xác.'}</strong> ${item.exp}
+                </div>
+            `;
+
+            div.querySelectorAll('input[type="radio"]').forEach(inp => {
+                inp.addEventListener('change', () => {
+                    quizAnswers[item.id] = Number(inp.value);
+                });
+            });
+            container.appendChild(div);
+        });
+
+        const banner = document.getElementById('quizScoreBanner');
+        if (checked) {
+            banner.classList.add('visible');
+            banner.textContent = `Kết quả: ${score} / ${QUIZ_DATA.length} câu đúng! ${score === 4 ? 'Xuất sắc – Nắm vững bản chất không gian của liên kết σ và π!' : 'Hãy xem lại phần giải thích chi tiết ở từng câu nhé!'}`;
+        } else {
+            banner.classList.remove('visible');
+        }
+    }
+
+    /* =========================================================================
+       11. CÁC HÀM CHUYỂN NHANH TỪ THẺ 4 (KỊCH BẢN TRÌNH CHIẾU CHO GIÁO VIÊN)
+       ========================================================================= */
+    function runQuickScenario(actionId) {
+        if (actionId === 'demoSigma') {
+            state.overlapType = 'ss';
+            document.querySelectorAll('[data-overlap]').forEach(b => b.classList.toggle('active', b.dataset.overlap === 'ss'));
+            document.getElementById('spSubToggle').classList.remove('visible');
+            document.getElementById('piWarningBox').classList.remove('visible');
+            buildTab1Scene();
+            state.distance = 5.10;
+            document.getElementById('distanceSlider').value = '5.10';
+            switchTab('tab1');
+            syncPlanesVisibility(false);
+            setCameraPreset('iso');
+            state.isPlayingApproach = true;
+            state.approachDir = -1;
+            document.getElementById('btnPlayApproach').textContent = '⏸ Tạm dừng hoạt ảnh';
+        } else if (actionId === 'demoPi') {
+            state.overlapType = 'ppLateral';
+            document.querySelectorAll('[data-overlap]').forEach(b => b.classList.toggle('active', b.dataset.overlap === 'ppLateral'));
+            document.getElementById('spSubToggle').classList.remove('visible');
+            document.getElementById('piWarningBox').classList.add('visible');
+            buildTab1Scene();
+            state.distance = state.eqDistance;
+            document.getElementById('distanceSlider').value = state.distance.toFixed(2);
+            state.piFlashActive = true;
+            state.piFlashTimer = 3.5;
+            switchTab('tab1');
+            syncPlanesVisibility(false);
+            setCameraPreset('iso');
+        } else if (actionId === 'demoN2Ox') {
+            state.molecule = 'N2';
+            document.querySelectorAll('[data-mol]').forEach(b => b.classList.toggle('active', b.dataset.mol === 'N2'));
+            state.layers.frame = true;
+            state.layers.sigma = true;
+            state.layers.pi1 = true;
+            state.layers.pi2 = true;
+            document.getElementById('lyrFrameChk').checked = true;
+            document.getElementById('lyrSigmaChk').checked = true;
+            document.getElementById('lyrPi1Chk').checked = true;
+            document.getElementById('lyrPi2Chk').checked = true;
+            buildTab2Scene();
+            switchTab('tab2');
+            syncPlanesVisibility(true);
+            setCameraPreset('axisX');
+        } else if (actionId === 'demoRotC2H4') {
+            state.rotMode = 'sigmaPi';
+            document.querySelectorAll('[data-rotmode]').forEach(b => b.classList.toggle('active', b.dataset.rotmode === 'sigmaPi'));
+            state.rotAngleDeg = 0;
+            document.getElementById('rotSlider').value = '0';
+            buildTab3Scene();
+            switchTab('tab3');
+            syncPlanesVisibility(false);
+            setCameraPreset('iso');
+            state.isAutoSpinning = true;
+            document.getElementById('btnAutoSpin').textContent = '⏸ Dừng xoay';
+        }
+    }
+
+    /* =========================================================================
+       12. GẮN SỰ KIỆN TOÀN BỘ GIAO DIỆN
+       ========================================================================= */
+    function bindUIEvents() {
+        // Thanh tiêu đề trên cùng
+        document.getElementById('btnTopGuide').addEventListener('click', () => switchTab('tab4'));
+        document.getElementById('btnTopFullscreen').addEventListener('click', () => {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen?.().catch(() => {});
+            } else {
+                document.exitFullscreen?.().catch(() => {});
+            }
+        });
+
+        // Chuyển 4 thẻ chức năng
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+        });
+
+        // 4 nút góc nhìn máy quay nhanh
+        document.querySelectorAll('.cam-btn').forEach(btn => {
+            btn.addEventListener('click', () => setCameraPreset(btn.dataset.cam));
+        });
+
+        // 3 công tắc phụ trợ
+        document.getElementById('chkAxes').addEventListener('change', (e) => {
+            state.showAxes = e.target.checked;
+            axesHelperGroup.visible = state.showAxes;
+        });
+        document.getElementById('chkPlanes').addEventListener('change', (e) => syncPlanesVisibility(e.target.checked));
+        document.getElementById('lyrPlanesChk').addEventListener('change', (e) => syncPlanesVisibility(e.target.checked));
+        document.getElementById('chkAutoRotate').addEventListener('change', (e) => {
+            state.autoRotateCamera = e.target.checked;
+            controls.autoRotate = state.autoRotateCamera;
+        });
+
+        // --- THẺ 1 ---
+        document.querySelectorAll('[data-overlap]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                state.overlapType = btn.dataset.overlap;
+                state.isPlayingApproach = false;
+                document.getElementById('btnPlayApproach').textContent = '▶ Phát tiến lại gần';
+
+                document.querySelectorAll('[data-overlap]').forEach(b => b.classList.toggle('active', b === btn));
+                document.getElementById('spSubToggle').classList.toggle('visible', state.overlapType === 'sp');
+                document.getElementById('piWarningBox').classList.toggle('visible', state.overlapType === 'ppLateral');
+
+                buildTab1Scene();
+                state.distance = state.eqDistance;
+                document.getElementById('distanceSlider').value = state.distance.toFixed(2);
+                updateTab1Physics();
+                updateHudInfo();
+            });
+        });
+
+        document.querySelectorAll('[data-sp]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                state.spVariant = btn.dataset.sp;
+                document.querySelectorAll('[data-sp]').forEach(b => b.classList.toggle('active', b === btn));
+                buildTab1Scene();
+                state.distance = state.eqDistance;
+                document.getElementById('distanceSlider').value = state.distance.toFixed(2);
+                updateTab1Physics();
+                updateHudInfo();
+            });
+        });
+
+        const distSlider = document.getElementById('distanceSlider');
+        distSlider.addEventListener('input', () => {
+            state.isPlayingApproach = false;
+            document.getElementById('btnPlayApproach').textContent = '▶ Phát tiến lại gần';
+            state.distance = parseFloat(distSlider.value);
+            updateTab1Physics();
+        });
+
+        document.getElementById('btnPlayApproach').addEventListener('click', () => {
+            state.isPlayingApproach = !state.isPlayingApproach;
+            const btn = document.getElementById('btnPlayApproach');
+            if (state.isPlayingApproach) {
+                if (state.distance <= state.eqDistance + 0.15) {
+                    state.distance = 5.20;
+                    distSlider.value = '5.20';
+                }
+                state.approachDir = -1;
+                btn.textContent = '⏸ Tạm dừng hoạt ảnh';
+            } else {
+                btn.textContent = '▶ Phát tiến lại gần';
+            }
+        });
+
+        document.getElementById('btnResetEq').addEventListener('click', () => {
+            state.isPlayingApproach = false;
+            document.getElementById('btnPlayApproach').textContent = '▶ Phát tiến lại gần';
+            state.distance = state.eqDistance;
+            distSlider.value = state.distance.toFixed(2);
+            updateTab1Physics();
+        });
+
+        const btnHighlightPi = document.getElementById('btnHighlightPi');
+        btnHighlightPi.addEventListener('mouseenter', () => { state.piFlashActive = true; });
+        btnHighlightPi.addEventListener('mouseleave', () => { if (state.piFlashTimer <= 0) state.piFlashActive = false; });
+        btnHighlightPi.addEventListener('click', () => {
+            state.piFlashActive = true;
+            state.piFlashTimer = 3.2;
+            if (state.distance > state.eqDistance + 0.4) {
+                state.distance = state.eqDistance;
+                distSlider.value = state.distance.toFixed(2);
+                updateTab1Physics();
+            }
+        });
+
+        // --- THẺ 2 ---
+        document.querySelectorAll('[data-mol]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                state.molecule = btn.dataset.mol;
+                document.querySelectorAll('[data-mol]').forEach(b => b.classList.toggle('active', b === btn));
+                buildTab2Scene();
+                updateHudInfo();
+            });
+        });
+
+        document.getElementById('lyrFrameChk').addEventListener('change', (e) => { state.layers.frame = e.target.checked; applyTab2Layers(); });
+        document.getElementById('lyrSigmaChk').addEventListener('change', (e) => { state.layers.sigma = e.target.checked; applyTab2Layers(); });
+        document.getElementById('lyrPi1Chk').addEventListener('change', (e) => { state.layers.pi1 = e.target.checked; applyTab2Layers(); });
+        document.getElementById('lyrPi2Chk').addEventListener('change', (e) => { state.layers.pi2 = e.target.checked; applyTab2Layers(); });
+
+        document.getElementById('lyrSigmaOp').addEventListener('input', (e) => {
+            state.layers.sigmaOp = parseFloat(e.target.value);
+            document.getElementById('lyrSigmaOpVal').textContent = `${Math.round(state.layers.sigmaOp * 100)}%`;
+            applyTab2Layers();
+        });
+        document.getElementById('lyrPi1Op').addEventListener('input', (e) => {
+            state.layers.pi1Op = parseFloat(e.target.value);
+            document.getElementById('lyrPi1OpVal').textContent = `${Math.round(state.layers.pi1Op * 100)}%`;
+            applyTab2Layers();
+        });
+        document.getElementById('lyrPi2Op').addEventListener('input', (e) => {
+            state.layers.pi2Op = parseFloat(e.target.value);
+            document.getElementById('lyrPi2OpVal').textContent = `${Math.round(state.layers.pi2Op * 100)}%`;
+            applyTab2Layers();
+        });
+
+        // --- THẺ 3 ---
+        document.querySelectorAll('[data-rotmode]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                state.rotMode = btn.dataset.rotmode;
+                document.querySelectorAll('[data-rotmode]').forEach(b => b.classList.toggle('active', b === btn));
+                buildTab3Scene();
+                updateHudInfo();
+            });
+        });
+
+        const rotSlider = document.getElementById('rotSlider');
+        rotSlider.addEventListener('input', () => {
+            state.isAutoSpinning = false;
+            document.getElementById('btnAutoSpin').textContent = '▶ Tự động xoay chậm';
+            state.rotAngleDeg = parseFloat(rotSlider.value);
+            updateTab3Rotation();
+        });
+
+        document.getElementById('btnAutoSpin').addEventListener('click', () => {
+            state.isAutoSpinning = !state.isAutoSpinning;
+            document.getElementById('btnAutoSpin').textContent = state.isAutoSpinning ? '⏸ Dừng xoay' : '▶ Tự động xoay chậm';
+        });
+
+        document.getElementById('btnResetAngle').addEventListener('click', () => {
+            state.isAutoSpinning = false;
+            document.getElementById('btnAutoSpin').textContent = '▶ Tự động xoay chậm';
+            state.rotAngleDeg = 0;
+            rotSlider.value = '0';
+            updateTab3Rotation();
+        });
+
+        document.getElementById('btnCheckQuiz').addEventListener('click', () => renderQuizUI(true));
+        document.getElementById('btnResetQuiz').addEventListener('click', () => {
+            Object.keys(quizAnswers).forEach(k => delete quizAnswers[k]);
+            renderQuizUI(false);
+        });
+
+        // --- THẺ 4: MỤC LỤC CUỘN NHANH & CÁC NÚT ĐIỀU HƯỚNG THỰC HÀNH NHANH ---
+        document.querySelectorAll('.toc-chip').forEach(chip => {
+            chip.addEventListener('click', () => {
+                const target = document.getElementById(chip.dataset.scroll);
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            });
+        });
+
+        document.querySelectorAll('[data-quick]').forEach(btn => {
+            btn.addEventListener('click', () => runQuickScenario(btn.dataset.quick));
+        });
+
+        document.getElementById('btnGuideResetCam').addEventListener('click', () => {
+            setCameraPreset('iso');
+        });
+    }
+
+    /* =========================================================================
+       13. KHỞI TẠO WEBGL, TỰ CO GIÃN THEO CỬA SỔ & VÒNG LẶP 60FPS
+       ========================================================================= */
+    function handleResize() {
+        const container = document.getElementById('webgl-container');
+        if (!container || !renderer || !camera) return;
+        const w = Math.max(1, container.clientWidth);
+        const h = Math.max(1, container.clientHeight);
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+        renderer.setSize(w, h);
+    }
+
+    function initApp() {
+        const container = document.getElementById('webgl-container');
+        scene = new THREE.Scene();
+        scene.background = new THREE.Color(COLORS.bg);
+
+        const w = Math.max(1, container.clientWidth);
+        const h = Math.max(1, container.clientHeight);
+        camera = new THREE.PerspectiveCamera(42, w / h, 0.1, 120);
+        camera.position.set(5.6, 3.6, 6.8);
+
+        renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        renderer.setSize(w, h);
+        container.appendChild(renderer.domElement);
+
+        controls = new OrbitControls(camera, renderer.domElement);
+        controls.enableDamping = true;
+        controls.dampingFactor = 0.065;
+        controls.minDistance = 3.2;
+        controls.maxDistance = 22;
+        controls.autoRotateSpeed = 1.1;
+        controls.addEventListener('start', () => { state.camAnim = null; });
+
+        // Hệ thống ánh sáng 3 điểm + PointLight vàng kim tại vùng xen phủ
+        scene.add(new THREE.AmbientLight(0xdbeafe, 0.74));
+
+        const dirLight1 = new THREE.DirectionalLight(0xffffff, 1.05);
+        dirLight1.position.set(8, 12, 10);
+        scene.add(dirLight1);
+
+        const dirLight2 = new THREE.DirectionalLight(0x7dd3fc, 0.58);
+        dirLight2.position.set(-10, -8, -8);
+        scene.add(dirLight2);
+
+        overlapPointLight = new THREE.PointLight(COLORS.gold, 1.5, 7);
+        overlapPointLight.position.set(0, 0, 0);
+        scene.add(overlapPointLight);
+
+        softParticleTex = createSoftGlowTexture();
+        buildAxesAndPlanes();
+
+        tab1Root = new THREE.Group();
+        tab2Root = new THREE.Group();
+        tab3Root = new THREE.Group();
+        tab2Root.visible = false;
+        tab3Root.visible = false;
+        scene.add(tab1Root, tab2Root, tab3Root);
+
+        buildTab1Scene();
+        buildTab2Scene();
+        buildTab3Scene();
+        renderQuizUI(false);
+        bindUIEvents();
+        updateHudInfo();
+
+        window.addEventListener('resize', handleResize);
+        if (typeof ResizeObserver !== 'undefined') {
+            new ResizeObserver(handleResize).observe(container);
+        }
+
+        let lastTime = performance.now();
+        function animate(now) {
+            requestAnimationFrame(animate);
+            const dt = Math.min(0.05, (now - lastTime) / 1000);
+            lastTime = now;
+            state.clockTime += dt;
+
+            if (state.camAnim) {
+                state.camAnim.progress = Math.min(1, state.camAnim.progress + dt * 2.4);
+                const t = 1 - Math.pow(1 - state.camAnim.progress, 3);
+                camera.position.lerpVectors(state.camAnim.startPos, state.camAnim.endPos, t);
+                controls.target.lerpVectors(state.camAnim.startTarget, state.camAnim.endTarget, t);
+                if (state.camAnim.progress >= 1) state.camAnim = null;
+            }
+
+            if (state.last3DTab === 'tab1') {
+                if (state.isPlayingApproach) {
+                    state.distance += state.approachDir * dt * 1.15;
+                    if (state.distance <= state.eqDistance) {
+                        state.distance = state.eqDistance;
+                        state.isPlayingApproach = false;
+                        document.getElementById('btnPlayApproach').textContent = '▶ Phát tiến lại gần';
+                    }
+                    document.getElementById('distanceSlider').value = state.distance.toFixed(2);
+                }
+
+                if (state.piFlashTimer > 0) {
+                    state.piFlashTimer -= dt;
+                    if (state.piFlashTimer <= 0) {
+                        state.piFlashActive = false;
+                    }
+                }
+                updateTab1Physics();
+            }
+
+            if (state.last3DTab === 'tab3' && state.isAutoSpinning) {
+                state.rotAngleDeg = (state.rotAngleDeg + dt * 36) % 360;
+                document.getElementById('rotSlider').value = String(Math.round(state.rotAngleDeg));
+                updateTab3Rotation();
+            }
+
+            controls.update();
+            renderer.render(scene, camera);
+        }
+        requestAnimationFrame(animate);
+    }
+
+    window.onload = initApp;
+</script>
+</body>
+</html>

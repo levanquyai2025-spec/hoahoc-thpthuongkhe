@@ -1,0 +1,1075 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mô hình hiện đại - Đám mây electron</title>
+
+<style>
+*{
+    box-sizing:border-box;
+    margin:0;
+    padding:0;
+}
+
+html,body{
+    width:100%;
+    height:100%;
+    overflow:hidden;
+    font-family:"Segoe UI",Arial,sans-serif;
+    background:#020611;
+    color:white;
+}
+
+body{
+    position:relative;
+}
+
+/* ================= CANVAS ================= */
+
+#space{
+    position:absolute;
+    inset:0;
+    width:100%;
+    height:100%;
+    display:block;
+}
+
+/* ================= TITLE ================= */
+
+.title{
+    position:absolute;
+    top:24px;
+    left:30px;
+    z-index:10;
+    max-width:650px;
+    padding:16px 22px;
+    border-left:4px solid #ff4b4b;
+    background:rgba(5,12,28,.72);
+    backdrop-filter:blur(8px);
+    border-radius:0 14px 14px 0;
+    box-shadow:0 8px 30px rgba(0,0,0,.35);
+}
+
+.title h1{
+    font-size:clamp(20px,2.1vw,32px);
+    letter-spacing:.3px;
+}
+
+.title h1 span{
+    color:#ff6b6b;
+}
+
+.title p{
+    margin-top:5px;
+    color:#b9c9e8;
+    font-size:clamp(12px,1.1vw,16px);
+}
+
+/* ================= INFO ================= */
+
+.info{
+    position:absolute;
+    top:25px;
+    right:25px;
+    width:275px;
+    z-index:10;
+    padding:17px;
+    border-radius:16px;
+    background:rgba(7,16,35,.72);
+    border:1px solid rgba(130,180,255,.18);
+    backdrop-filter:blur(10px);
+    box-shadow:0 10px 30px rgba(0,0,0,.35);
+}
+
+.info-title{
+    color:#72d7ff;
+    font-size:14px;
+    font-weight:700;
+    text-transform:uppercase;
+    letter-spacing:1px;
+    margin-bottom:9px;
+}
+
+.info p{
+    color:#dce8ff;
+    font-size:14px;
+    line-height:1.5;
+}
+
+/* ================= LABELS ================= */
+
+.label{
+    position:absolute;
+    z-index:8;
+    pointer-events:none;
+    opacity:0;
+    transition:opacity .5s ease;
+}
+
+.label.show{
+    opacity:1;
+}
+
+.label .box{
+    padding:10px 15px;
+    border-radius:12px;
+    background:rgba(3,10,24,.8);
+    border:1px solid rgba(110,210,255,.45);
+    backdrop-filter:blur(6px);
+    box-shadow:0 5px 20px rgba(0,0,0,.35);
+    white-space:nowrap;
+}
+
+.label strong{
+    display:block;
+    color:#71dbff;
+    font-size:14px;
+}
+
+.label small{
+    display:block;
+    margin-top:3px;
+    color:#d7e5ff;
+    font-size:12px;
+}
+
+/* ================= CONTROLS ================= */
+
+.controls{
+    position:absolute;
+    left:50%;
+    bottom:22px;
+    transform:translateX(-50%);
+    z-index:20;
+
+    display:flex;
+    align-items:center;
+    gap:10px;
+    flex-wrap:wrap;
+    justify-content:center;
+
+    padding:12px 16px;
+    border-radius:18px;
+    background:rgba(5,12,28,.82);
+    border:1px solid rgba(120,180,255,.2);
+    backdrop-filter:blur(12px);
+    box-shadow:0 10px 35px rgba(0,0,0,.4);
+}
+
+button{
+    border:none;
+    border-radius:10px;
+    padding:10px 15px;
+    color:white;
+    background:#142744;
+    cursor:pointer;
+    font-weight:600;
+    transition:.2s;
+}
+
+button:hover{
+    background:#203d67;
+    transform:translateY(-1px);
+}
+
+button.active{
+    background:#b92e39;
+    box-shadow:0 0 15px rgba(255,70,70,.25);
+}
+
+.slider-group{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    color:#bcd0ee;
+    font-size:13px;
+}
+
+input[type="range"]{
+    width:115px;
+    accent-color:#67d9ff;
+}
+
+/* ================= BADGE ================= */
+
+.badge{
+    position:absolute;
+    left:50%;
+    top:50%;
+    transform:translate(-50%,120px);
+    z-index:8;
+    padding:8px 16px;
+    border-radius:30px;
+    background:rgba(255,60,60,.12);
+    border:1px solid rgba(255,100,100,.35);
+    color:#ffd3d3;
+    font-size:13px;
+    pointer-events:none;
+    transition:.5s;
+}
+
+.badge.hidden{
+    opacity:0;
+}
+
+/* ================= RESPONSIVE ================= */
+
+@media(max-width:800px){
+
+    .info{
+        top:auto;
+        bottom:90px;
+        right:12px;
+        width:235px;
+    }
+
+    .title{
+        top:12px;
+        left:12px;
+        padding:12px 15px;
+    }
+
+    .controls{
+        bottom:10px;
+        width:94%;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="space"></canvas>
+
+<!-- TITLE -->
+
+<div class="title">
+    <h1>⚛ Mô hình hiện đại – <span>Đám mây electron</span></h1>
+    <p>Orbital nguyên tử (AO) • Hóa học 10 – Kết nối tri thức</p>
+</div>
+
+<!-- INFO -->
+
+<div class="info">
+    <div class="info-title">Mô hình hiện đại</div>
+    <p>
+        Electron không chuyển động trên một quỹ đạo xác định.
+        Đám mây biểu diễn <b>xác suất tìm thấy electron</b>
+        trong không gian xung quanh hạt nhân.
+    </p>
+</div>
+
+<!-- LABELS -->
+
+<div id="labelOrbit" class="label">
+    <div class="box">
+        <strong>Không có quỹ đạo xác định</strong>
+        <small>Không thể xác định đồng thời vị trí và đường đi của electron.</small>
+    </div>
+</div>
+
+<div id="labelCloud" class="label">
+    <div class="box">
+        <strong>Đám mây electron</strong>
+        <small>Mật độ điểm càng lớn → xác suất tìm thấy electron càng cao.</small>
+    </div>
+</div>
+
+<div id="labelAO" class="label">
+    <div class="box">
+        <strong>Orbital nguyên tử (AO)</strong>
+        <small>Vùng không gian quanh hạt nhân có xác suất tìm thấy electron lớn.</small>
+    </div>
+</div>
+
+<div id="badge90" class="badge">
+    Vùng biểu diễn khoảng <b>90% xác suất</b> tìm thấy electron
+</div>
+
+<!-- CONTROLS -->
+
+<div class="controls">
+
+    <button id="toggleCloud" class="active">
+        ☁ Đám mây electron
+    </button>
+
+    <button id="toggleAO">
+        ◯ AO s – hình cầu
+    </button>
+
+    <button id="toggle90">
+        ◎ Hiện vùng 90%
+    </button>
+
+    <button id="toggleLabels">
+        💡 Chú thích
+    </button>
+
+    <button id="pause">
+        ⏸ Tạm dừng
+    </button>
+
+    <button id="reset">
+        ↺ Khởi động lại
+    </button>
+
+    <div class="slider-group">
+        Mật độ
+        <input id="density" type="range" min="0.35" max="1.4" value="1">
+    </div>
+
+</div>
+
+<script>
+
+/* ============================================================
+   MÔ PHỎNG ĐÁM MÂY ELECTRON – AO s
+   Không sử dụng thư viện bên ngoài
+============================================================ */
+
+const canvas = document.getElementById("space");
+const ctx = canvas.getContext("2d");
+
+let W = 0;
+let H = 0;
+let DPR = Math.min(window.devicePixelRatio || 1,2);
+
+let particles = [];
+let stars = [];
+
+let running = true;
+let showCloud = true;
+let showAO = false;
+let show90 = false;
+let showLabels = false;
+
+let densityFactor = 1;
+
+
+/* ============================================================
+   RESIZE
+============================================================ */
+
+function resize(){
+
+    W = window.innerWidth;
+    H = window.innerHeight;
+
+    canvas.width = W * DPR;
+    canvas.height = H * DPR;
+
+    canvas.style.width = W + "px";
+    canvas.style.height = H + "px";
+
+    ctx.setTransform(DPR,0,0,DPR,0,0);
+
+    createStars();
+    createParticles();
+}
+
+window.addEventListener("resize",resize);
+
+
+/* ============================================================
+   SAO NỀN
+============================================================ */
+
+function createStars(){
+
+    stars = [];
+
+    const number = Math.min(
+        500,
+        Math.floor(W * H / 4500)
+    );
+
+    for(let i=0;i<number;i++){
+
+        stars.push({
+            x:Math.random()*W,
+            y:Math.random()*H,
+            r:Math.random()*1.5+.2,
+            a:Math.random()*.6+.2,
+            phase:Math.random()*Math.PI*2
+        });
+    }
+}
+
+
+/* ============================================================
+   PHÂN BỐ XÁC SUẤT
+============================================================ */
+
+/*
+   Ta dùng phân bố gần giống hàm xác suất xuyên tâm của
+   orbital s: điểm tập trung mạnh ở vùng gần hạt nhân
+   và thưa dần khi ra xa.
+
+   Rmax được xem là ranh giới trực quan của vùng ~90%.
+*/
+
+function randomRadius(){
+
+    const maxR = Math.min(W,H) * .31;
+
+    /*
+       Phân bố gamma-like:
+       - rất nhiều điểm ở gần tâm
+       - giảm dần khi ra xa
+       - giới hạn trong vùng mô phỏng ~90%
+    */
+
+    let u = Math.random();
+
+    let r = -Math.log(
+        Math.max(0.0001,1-u)
+    );
+
+    r *= maxR / 3.2;
+
+    /*
+       Một số điểm được phép xuất hiện ở vùng xa
+       nhưng thưa hơn rõ rệt.
+    */
+
+    if(r > maxR){
+        r = maxR * (0.78 + Math.random()*.22);
+    }
+
+    return r;
+}
+
+
+/* ============================================================
+   TẠO ELECTRON CLOUD
+============================================================ */
+
+function createParticles(){
+
+    particles = [];
+
+    const baseCount = 620;
+
+    for(let i=0;i<baseCount;i++){
+
+        const angle =
+            Math.random()*Math.PI*2;
+
+        const radius =
+            randomRadius();
+
+        particles.push({
+
+            radius:radius,
+
+            angle:angle,
+
+            /* dao động nhỏ tạo chuyển động hỗn độn */
+
+            drift:
+                (Math.random()-.5)*0.35,
+
+            speed:
+                (.25 + Math.random()*.9),
+
+            phase:
+                Math.random()*Math.PI*2,
+
+            size:
+                .55 + Math.random()*1.65,
+
+            alpha:
+                .10 + Math.random()*.75,
+
+            twinkle:
+                .8 + Math.random()*2.8
+        });
+    }
+}
+
+
+/* ============================================================
+   NÚT ĐIỀU KHIỂN
+============================================================ */
+
+document.getElementById("toggleCloud")
+.addEventListener("click",function(){
+
+    showCloud = !showCloud;
+
+    this.classList.toggle("active",showCloud);
+
+});
+
+
+document.getElementById("toggleAO")
+.addEventListener("click",function(){
+
+    showAO = !showAO;
+
+    this.classList.toggle("active",showAO);
+
+});
+
+
+document.getElementById("toggle90")
+.addEventListener("click",function(){
+
+    show90 = !show90;
+
+    this.classList.toggle("active",show90);
+
+});
+
+
+document.getElementById("toggleLabels")
+.addEventListener("click",function(){
+
+    showLabels = !showLabels;
+
+    document
+        .getElementById("labelOrbit")
+        .classList.toggle("show",showLabels);
+
+    document
+        .getElementById("labelCloud")
+        .classList.toggle("show",showLabels);
+
+    document
+        .getElementById("labelAO")
+        .classList.toggle("show",showLabels);
+
+});
+
+
+document.getElementById("pause")
+.addEventListener("click",function(){
+
+    running = !running;
+
+    this.textContent =
+        running
+        ? "⏸ Tạm dừng"
+        : "▶ Tiếp tục";
+
+});
+
+
+document.getElementById("reset")
+.addEventListener("click",function(){
+
+    createParticles();
+
+});
+
+
+document.getElementById("density")
+.addEventListener("input",function(){
+
+    densityFactor = Number(this.value);
+
+});
+
+
+/* ============================================================
+   VẼ NỀN
+============================================================ */
+
+function drawBackground(){
+
+    const gradient =
+        ctx.createRadialGradient(
+            W/2,H/2,0,
+            W/2,H/2,
+            Math.max(W,H)*.75
+        );
+
+    gradient.addColorStop(0,"#07162d");
+    gradient.addColorStop(.45,"#030b1c");
+    gradient.addColorStop(1,"#01040b");
+
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0,0,W,H);
+
+    /* sao */
+
+    for(const s of stars){
+
+        const twinkle =
+            s.a +
+            Math.sin(time*.001*s.phase)*.15;
+
+        ctx.beginPath();
+
+        ctx.arc(
+            s.x,
+            s.y,
+            s.r,
+            0,
+            Math.PI*2
+        );
+
+        ctx.fillStyle =
+            `rgba(180,220,255,${Math.max(.05,twinkle)})`;
+
+        ctx.fill();
+    }
+}
+
+
+/* ============================================================
+   VÙNG 90%
+============================================================ */
+
+function draw90Region(){
+
+    if(!show90) return;
+
+    const cx = W/2;
+    const cy = H/2;
+
+    const radius =
+        Math.min(W,H)*.31;
+
+    const g =
+        ctx.createRadialGradient(
+            cx,cy,0,
+            cx,cy,radius
+        );
+
+    g.addColorStop(
+        0,
+        "rgba(255,60,60,.08)"
+    );
+
+    g.addColorStop(
+        .75,
+        "rgba(255,80,80,.025)"
+    );
+
+    g.addColorStop(
+        1,
+        "rgba(255,80,80,.08)"
+    );
+
+    ctx.beginPath();
+
+    ctx.arc(
+        cx,
+        cy,
+        radius,
+        0,
+        Math.PI*2
+    );
+
+    ctx.fillStyle = g;
+    ctx.fill();
+
+    ctx.setLineDash([6,8]);
+
+    ctx.strokeStyle =
+        "rgba(255,100,100,.35)";
+
+    ctx.lineWidth = 1.2;
+
+    ctx.stroke();
+
+    ctx.setLineDash([]);
+
+    document
+        .getElementById("badge90")
+        .classList.remove("hidden");
+
+}
+
+
+/* ============================================================
+   VẼ HÌNH CẦU AO s
+============================================================ */
+
+function drawAO(){
+
+    if(!showAO) return;
+
+    const cx = W/2;
+    const cy = H/2;
+
+    const radius =
+        Math.min(W,H)*.31;
+
+    /* nhiều lớp mờ */
+
+    for(let i=5;i>=1;i--){
+
+        const r =
+            radius*(i/5);
+
+        const alpha =
+            .012*i;
+
+        ctx.beginPath();
+
+        ctx.arc(
+            cx,
+            cy,
+            r,
+            0,
+            Math.PI*2
+        );
+
+        ctx.fillStyle =
+            `rgba(80,190,255,${alpha})`;
+
+        ctx.fill();
+    }
+
+    /* đường viền rất mờ */
+
+    ctx.beginPath();
+
+    ctx.arc(
+        cx,
+        cy,
+        radius,
+        0,
+        Math.PI*2
+    );
+
+    ctx.strokeStyle =
+        "rgba(90,210,255,.16)";
+
+    ctx.lineWidth = 2;
+
+    ctx.stroke();
+
+}
+
+
+/* ============================================================
+   HẠT NHÂN
+============================================================ */
+
+function drawNucleus(){
+
+    const cx = W/2;
+    const cy = H/2;
+
+    const core =
+        Math.min(W,H)*.035;
+
+    /* glow ngoài */
+
+    const glow =
+        ctx.createRadialGradient(
+            cx,cy,0,
+            cx,cy,core*5
+        );
+
+    glow.addColorStop(
+        0,
+        "rgba(255,60,45,.95)"
+    );
+
+    glow.addColorStop(
+        .25,
+        "rgba(255,40,35,.55)"
+    );
+
+    glow.addColorStop(
+        1,
+        "rgba(255,30,20,0)"
+    );
+
+    ctx.beginPath();
+
+    ctx.arc(
+        cx,
+        cy,
+        core*5,
+        0,
+        Math.PI*2
+    );
+
+    ctx.fillStyle = glow;
+    ctx.fill();
+
+
+    /* hạt nhân */
+
+    const nucleus =
+        ctx.createRadialGradient(
+            cx-core*.3,
+            cy-core*.3,
+            0,
+            cx,
+            cy,
+            core
+        );
+
+    nucleus.addColorStop(
+        0,
+        "#fff2e8"
+    );
+
+    nucleus.addColorStop(
+        .25,
+        "#ff9c78"
+    );
+
+    nucleus.addColorStop(
+        .7,
+        "#ff3b2f"
+    );
+
+    nucleus.addColorStop(
+        1,
+        "#8d0905"
+    );
+
+    ctx.beginPath();
+
+    ctx.arc(
+        cx,
+        cy,
+        core,
+        0,
+        Math.PI*2
+    );
+
+    ctx.fillStyle = nucleus;
+    ctx.fill();
+
+
+    /* các nucleon */
+
+    for(let i=0;i<9;i++){
+
+        const a =
+            i/9*Math.PI*2 +
+            Math.sin(time*.001+i)*.15;
+
+        const rr =
+            core*.45*Math.sin(i*2.1);
+
+        const x =
+            cx + Math.cos(a)*rr;
+
+        const y =
+            cy + Math.sin(a)*rr;
+
+        ctx.beginPath();
+
+        ctx.arc(
+            x,
+            y,
+            core*.17,
+            0,
+            Math.PI*2
+        );
+
+        ctx.fillStyle =
+            i%2===0
+            ? "#ffb09a"
+            : "#ffd4c8";
+
+        ctx.fill();
+    }
+}
+
+
+/* ============================================================
+   ELECTRON CLOUD
+============================================================ */
+
+function drawParticles(){
+
+    if(!showCloud) return;
+
+    const cx = W/2;
+    const cy = H/2;
+
+    for(const p of particles){
+
+        if(running){
+
+            /*
+              chuyển động hỗn độn:
+              radius thay đổi nhẹ,
+              góc thay đổi không đều.
+            */
+
+            p.angle +=
+                0.0015 *
+                p.speed *
+                densityFactor;
+
+            p.phase +=
+                0.018 *
+                p.speed;
+        }
+
+        const radialWave =
+            Math.sin(
+                p.phase +
+                p.angle*3
+            ) * 4;
+
+        const r =
+            p.radius +
+            radialWave;
+
+        const x =
+            cx +
+            Math.cos(p.angle)*r;
+
+        const y =
+            cy +
+            Math.sin(p.angle)*r;
+
+        const twinkle =
+            .35 +
+            .65 *
+            Math.abs(
+                Math.sin(
+                    p.phase*p.twinkle
+                )
+            );
+
+        const alpha =
+            Math.min(
+                1,
+                p.alpha *
+                twinkle *
+                densityFactor
+            );
+
+        const size =
+            p.size *
+            (.7 + twinkle*.6);
+
+        /* glow */
+
+        ctx.beginPath();
+
+        ctx.arc(
+            x,
+            y,
+            size*3.2,
+            0,
+            Math.PI*2
+        );
+
+        ctx.fillStyle =
+            `rgba(70,200,255,${alpha*.08})`;
+
+        ctx.fill();
+
+
+        /* electron probability point */
+
+        ctx.beginPath();
+
+        ctx.arc(
+            x,
+            y,
+            size,
+            0,
+            Math.PI*2
+        );
+
+        ctx.fillStyle =
+            `rgba(150,225,255,${alpha})`;
+
+        ctx.fill();
+    }
+}
+
+
+/* ============================================================
+   VỊ TRÍ NHÃN
+============================================================ */
+
+function updateLabels(){
+
+    const cx = W/2;
+    const cy = H/2;
+
+    const radius =
+        Math.min(W,H)*.31;
+
+    const labelOrbit =
+        document.getElementById("labelOrbit");
+
+    const labelCloud =
+        document.getElementById("labelCloud");
+
+    const labelAO =
+        document.getElementById("labelAO");
+
+    labelOrbit.style.left =
+        (cx + radius*.48) + "px";
+
+    labelOrbit.style.top =
+        (cy - radius*.65) + "px";
+
+    labelCloud.style.left =
+        (cx - radius*1.05) + "px";
+
+    labelCloud.style.top =
+        (cy + radius*.4) + "px";
+
+    labelAO.style.left =
+        (cx + radius*.55) + "px";
+
+    labelAO.style.top =
+        (cy + radius*.55) + "px";
+
+}
+
+
+/* ============================================================
+   ANIMATION
+============================================================ */
+
+let time = 0;
+
+function animate(timestamp){
+
+    if(running){
+        time += 16;
+    }
+
+    drawBackground();
+
+    draw90Region();
+
+    drawAO();
+
+    drawParticles();
+
+    drawNucleus();
+
+    updateLabels();
+
+    requestAnimationFrame(animate);
+}
+
+
+/* ============================================================
+   KHỞI TẠO
+============================================================ */
+
+resize();
+
+document
+    .getElementById("badge90")
+    .classList.add("hidden");
+
+requestAnimationFrame(animate);
+
+</script>
+
+</body>
+</html>

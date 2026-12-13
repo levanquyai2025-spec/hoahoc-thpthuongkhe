@@ -1,0 +1,1625 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mô Phỏng Tương Tác: Độ Âm Điện &amp; Thí Nghiệm Bài 6 – Bài 7 (Hóa Học 10)</title>
+    <style>
+        :root {
+            --bg-dark: #0b1120;
+            --panel-bg: #1e293b;
+            --card-inner: #0f172a;
+            --text-light: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent: #38bdf8;
+            --border-color: #334155;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-light);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Thanh tiêu đề */
+        header {
+            background: rgba(15, 23, 42, 0.96);
+            padding: 14px 28px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+            position: sticky;
+            top: 0;
+            z-index: 60;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 18px;
+            color: var(--accent);
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+        }
+
+        .main-tabs {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            background: var(--panel-bg);
+            color: #cbd5e1;
+            border: 1px solid var(--border-color);
+            padding: 9px 18px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.25s ease;
+        }
+
+        .tab-btn:hover {
+            border-color: var(--accent);
+            color: #ffffff;
+        }
+
+        .tab-btn.active {
+            background: var(--accent);
+            color: #0f172a;
+            border-color: var(--accent);
+            box-shadow: 0 0 14px rgba(56, 189, 248, 0.45);
+        }
+
+        /* Vùng nội dung chính */
+        .tab-content {
+            display: none;
+            flex: 1;
+            padding: 20px 24px 36px;
+        }
+
+        .tab-content.active {
+            display: flex;
+            flex-direction: column;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ================= CHẾ ĐỘ 1: BẢN ĐỒ NHIỆT ĐỘ ÂM ĐIỆN (BẢNG 6.2) ================= */
+        .heatmap-header {
+            text-align: center;
+            margin-bottom: 14px;
+        }
+
+        .heatmap-header h2 {
+            margin: 0 0 6px;
+            color: var(--accent);
+            font-size: 22px;
+        }
+
+        .heatmap-header p {
+            margin: 0;
+            color: var(--text-muted);
+            font-size: 14px;
+        }
+
+        .heatmap-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            overflow-x: auto;
+            padding: 12px 0 28px;
+        }
+
+        .pt-grid {
+            display: grid;
+            grid-template-columns: 78px repeat(8, 86px);
+            gap: 7px;
+            margin-top: 12px;
+        }
+
+        .pt-header-cell {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 13px;
+            color: var(--accent);
+            background: rgba(30, 41, 59, 0.75);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 8px 4px;
+        }
+
+        .element-cell {
+            height: 68px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            border-radius: 8px;
+            cursor: pointer;
+            position: relative;
+            color: #ffffff;
+            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .element-cell:hover {
+            transform: scale(1.08);
+            z-index: 25;
+            box-shadow: 0 0 18px rgba(255, 255, 255, 0.55);
+        }
+
+        .element-z {
+            position: absolute;
+            top: 4px;
+            left: 7px;
+            font-size: 10px;
+            opacity: 0.92;
+            font-weight: 600;
+        }
+
+        .element-sym {
+            font-size: 20px;
+            font-weight: 700;
+            margin-top: 4px;
+        }
+
+        .element-en {
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .tooltip {
+            position: absolute;
+            bottom: 76px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(15, 23, 42, 0.98);
+            border: 1px solid var(--accent);
+            padding: 10px 13px;
+            border-radius: 8px;
+            width: max-content;
+            min-width: 210px;
+            display: none;
+            pointer-events: none;
+            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.7);
+            z-index: 120;
+            text-align: left;
+            font-size: 13px;
+            line-height: 1.55;
+            text-shadow: none;
+        }
+
+        .element-cell:hover .tooltip {
+            display: block;
+        }
+
+        .tt-title {
+            color: var(--accent);
+            font-weight: 700;
+            font-size: 14px;
+            margin-bottom: 4px;
+        }
+
+        .legend-bar {
+            margin-top: 26px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            font-size: 14px;
+            color: #e2e8f0;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .gradient-bar {
+            width: 320px;
+            height: 18px;
+            background: linear-gradient(to right, #2563eb, #10b981, #f59e0b, #ef4444);
+            border-radius: 999px;
+            border: 1px solid rgba(255, 255, 255, 0.65);
+        }
+
+        /* ================= CHẾ ĐỘ 2: BÀN THÍ NGHIỆM ẢO ================= */
+        .exp-nav {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            justify-content: center;
+            margin-bottom: 20px;
+            max-width: 1280px;
+            width: 100%;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .exp-nav-btn {
+            background: var(--panel-bg);
+            color: #cbd5e1;
+            border: 1px solid var(--border-color);
+            padding: 10px 15px;
+            border-radius: 8px;
+            font-size: 13.5px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .exp-nav-btn:hover {
+            border-color: var(--accent);
+            color: #ffffff;
+        }
+
+        .exp-nav-btn.active {
+            background: linear-gradient(135deg, #0284c7, #0ea5e9);
+            color: #ffffff;
+            border-color: #38bdf8;
+            box-shadow: 0 4px 12px rgba(14, 165, 233, 0.35);
+        }
+
+        .exp-badge {
+            display: inline-block;
+            font-size: 11px;
+            padding: 2px 6px;
+            border-radius: 4px;
+            background: rgba(15, 23, 42, 0.45);
+            margin-right: 6px;
+            font-weight: 700;
+        }
+
+        .exp-panel {
+            display: none;
+            max-width: 1220px;
+            width: 100%;
+            margin: 0 auto;
+            background: var(--panel-bg);
+            border-radius: 16px;
+            padding: 22px 26px 26px;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+        }
+
+        .exp-panel.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .exp-title {
+            margin: 0 0 8px 0;
+            color: var(--accent);
+            font-size: 20px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 12px;
+        }
+
+        .exp-layout {
+            display: grid;
+            grid-template-columns: 1.2fr 1fr;
+            gap: 24px;
+            margin-top: 16px;
+            align-items: start;
+        }
+
+        @media (max-width: 960px) {
+            .exp-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Cột trái: Thao tác & Sân khấu mô phỏng */
+        .lab-left {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .procedure-box {
+            background: rgba(15, 23, 42, 0.72);
+            border: 1px solid rgba(71, 85, 105, 0.6);
+            border-radius: 10px;
+            padding: 12px 15px;
+            font-size: 13.5px;
+            line-height: 1.55;
+            color: #cbd5e1;
+        }
+
+        .procedure-box strong {
+            color: #e2e8f0;
+        }
+
+        .procedure-note {
+            margin-top: 6px;
+            color: #fcd34d;
+            font-size: 13px;
+        }
+
+        .chemical-shelf {
+            display: flex;
+            gap: 9px;
+            flex-wrap: wrap;
+        }
+
+        .btn-chem {
+            background: #334155;
+            color: #f8fafc;
+            border: 1px solid #475569;
+            padding: 9px 14px;
+            border-radius: 7px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 13.5px;
+            transition: all 0.2s ease;
+        }
+
+        .btn-chem:hover:not(:disabled) {
+            background: #475569;
+            border-color: var(--accent);
+            transform: translateY(-1px);
+        }
+
+        .btn-chem:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+
+        .btn-primary {
+            background: #0284c7;
+            border-color: #38bdf8;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: #0369a1;
+        }
+
+        .btn-litmus {
+            background: #6d28d9;
+            border-color: #8b5cf6;
+        }
+
+        .btn-litmus:hover:not(:disabled) {
+            background: #7c3aed;
+        }
+
+        .btn-reset {
+            background: #b91c1c;
+            border-color: #dc2626;
+        }
+
+        .btn-reset:hover:not(:disabled) {
+            background: #dc2626;
+        }
+
+        /* Sân khấu dụng cụ thí nghiệm */
+        .stage {
+            width: 100%;
+            min-height: 265px;
+            background: radial-gradient(circle at center, rgba(30, 41, 59, 0.92), rgba(15, 23, 42, 0.98));
+            border: 1px solid rgba(71, 85, 105, 0.7);
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-end;
+            padding: 46px 16px 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stage-status {
+            position: absolute;
+            top: 10px;
+            left: 12px;
+            right: 12px;
+            font-size: 13px;
+            color: #e2e8f0;
+            background: rgba(15, 23, 42, 0.85);
+            padding: 6px 11px;
+            border-radius: 6px;
+            border: 1px solid rgba(71, 85, 105, 0.55);
+            text-align: center;
+        }
+
+        .vessels-row {
+            display: flex;
+            gap: 38px;
+            align-items: flex-end;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .vessel-unit {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+        }
+
+        .beaker-rim {
+            width: 130px;
+            height: 7px;
+            border: 2.5px solid rgba(226, 232, 240, 0.6);
+            border-radius: 6px;
+            margin-bottom: -2px;
+        }
+
+        .beaker {
+            width: 118px;
+            height: 142px;
+            border: 3px solid rgba(226, 232, 240, 0.55);
+            border-top: none;
+            border-radius: 0 0 16px 16px;
+            position: relative;
+            background: rgba(255, 255, 255, 0.04);
+            overflow: hidden;
+        }
+
+        .tube-rim {
+            width: 62px;
+            height: 6px;
+            border: 2.5px solid rgba(226, 232, 240, 0.6);
+            border-radius: 6px;
+            margin-bottom: -2px;
+        }
+
+        .tube {
+            width: 54px;
+            height: 162px;
+            border: 2.5px solid rgba(226, 232, 240, 0.55);
+            border-top: none;
+            border-radius: 0 0 27px 27px;
+            position: relative;
+            background: rgba(255, 255, 255, 0.04);
+            overflow: hidden;
+        }
+
+        .vessel-tag {
+            margin-top: 9px;
+            font-size: 13px;
+            color: #e2e8f0;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        /* Chất lỏng và hiệu ứng hoá học */
+        .liquid {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 58%;
+            background: rgba(148, 163, 184, 0.22);
+            transition: background 1.4s ease, height 0.5s ease;
+        }
+
+        .liquid-slow {
+            transition: background 3s ease;
+        }
+
+        .liquid-iodine {
+            transition: background 2.2s ease;
+        }
+
+        /* Mẩu Na và dây Mg */
+        .na-piece {
+            position: absolute;
+            width: 15px;
+            height: 15px;
+            background: radial-gradient(circle at 35% 35%, #ffffff, #94a3b8);
+            border-radius: 50%;
+            box-shadow: 0 0 8px rgba(255, 255, 255, 0.6);
+            bottom: 56%;
+            left: 50%;
+            transform: translateX(-50%);
+            display: none;
+            z-index: 5;
+        }
+
+        .mg-ribbon {
+            position: absolute;
+            width: 48px;
+            height: 6px;
+            background: linear-gradient(90deg, #94a3b8, #e2e8f0, #cbd5e1);
+            border-radius: 3px;
+            bottom: 5px;
+            left: 50%;
+            transform: translateX(-50%) rotate(-7deg);
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
+            display: none;
+            z-index: 4;
+        }
+
+        /* Bột oxide trong TN3 */
+        .oxide-powder {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            bottom: 0;
+            width: 70px;
+            height: 0px;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 50% 50% 8px 8px;
+            opacity: 0;
+            z-index: 3;
+        }
+
+        /* Dải giấy quỳ tím */
+        .litmus-strip {
+            position: absolute;
+            top: -100px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 18px;
+            height: 100px;
+            border-radius: 3px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+            transition: top 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+            z-index: 6;
+            border: 1px solid rgba(255, 255, 255, 0.4);
+        }
+
+        .litmus-top {
+            flex: 1;
+            background-color: #a78bfa;
+        }
+
+        .litmus-bottom {
+            flex: 1.2;
+            background-color: #a78bfa;
+            transition: background-color 1.2s ease;
+        }
+
+        .litmus-strip.dipped {
+            top: 26px;
+        }
+
+        /* Kết tủa keo trắng Al(OH)3 */
+        .precipitate {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 44%;
+            background: rgba(248, 250, 252, 0.92);
+            filter: blur(1.5px);
+            border-radius: 10px 10px 0 0;
+            transition: height 1.4s ease, opacity 1.4s ease;
+            opacity: 1;
+        }
+
+        /* Giọt dung dịch nhỏ xuống */
+        .drop {
+            position: absolute;
+            top: -12px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 9px;
+            height: 13px;
+            background: rgba(186, 230, 253, 0.95);
+            border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+            z-index: 8;
+            animation: dropFall 0.55s ease-in forwards;
+        }
+
+        .drop-cl2 {
+            background: rgba(217, 249, 157, 0.92); /* Nước chlorine màu vàng lục nhạt */
+        }
+
+        @keyframes dropFall {
+            0% { top: -8px; opacity: 1; }
+            85% { opacity: 1; }
+            100% { top: 82px; opacity: 0; }
+        }
+
+        /* Bọt khí */
+        .bubble {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.88);
+            border-radius: 50%;
+            animation: rise 1s ease-in forwards;
+            pointer-events: none;
+            z-index: 6;
+        }
+
+        @keyframes rise {
+            0% { transform: translateY(0) scale(0.9); opacity: 0.92; }
+            100% { transform: translateY(-88px) scale(1.4); opacity: 0; }
+        }
+
+        @keyframes runAround {
+            0% { left: 22%; bottom: 56%; }
+            25% { left: 76%; bottom: 58%; }
+            50% { left: 45%; bottom: 55%; }
+            75% { left: 80%; bottom: 57%; }
+            100% { left: 22%; bottom: 56%; }
+        }
+
+        /* Cột phải: Nhiệm vụ học sinh & Đáp án của giáo viên */
+        .lab-right {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .student-task {
+            background: rgba(56, 189, 248, 0.1);
+            border-left: 4px solid var(--accent);
+            border-radius: 8px;
+            padding: 14px 16px;
+            font-size: 14.5px;
+            line-height: 1.65;
+            color: #f1f5f9;
+        }
+
+        .student-task h4 {
+            margin: 0 0 8px 0;
+            color: var(--accent);
+            font-size: 15px;
+            text-transform: uppercase;
+        }
+
+        .student-task ol, .student-task ul {
+            margin: 6px 0 0 0;
+            padding-left: 20px;
+        }
+
+        .student-task li {
+            margin-bottom: 5px;
+        }
+
+        .answer-controls {
+            display: flex;
+            justify-content: flex-start;
+        }
+
+        .btn-answer {
+            background: linear-gradient(135deg, #059669, #10b981);
+            color: #ffffff;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 3px 10px rgba(16, 185, 129, 0.32);
+        }
+
+        .btn-answer:hover {
+            filter: brightness(1.1);
+            transform: translateY(-1px);
+        }
+
+        .answer-box {
+            display: none;
+            background: var(--card-inner);
+            border: 1px solid #166534;
+            border-radius: 10px;
+            padding: 15px 16px;
+            font-size: 14px;
+            line-height: 1.65;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .answer-box.visible {
+            display: block;
+        }
+
+        .ans-section {
+            margin-bottom: 11px;
+        }
+
+        .ans-section:last-child {
+            margin-bottom: 0;
+        }
+
+        .ans-label {
+            color: var(--warning);
+            font-weight: 700;
+            display: block;
+            margin-bottom: 3px;
+        }
+
+        .ans-eq {
+            display: block;
+            margin-top: 5px;
+            background: #020617;
+            color: #4ade80;
+            font-family: 'Consolas', 'Courier New', monospace;
+            padding: 8px 11px;
+            border-radius: 6px;
+            border: 1px solid #14532d;
+            font-size: 14px;
+            line-height: 1.65;
+        }
+
+        .ans-conclusion {
+            color: #86efac;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Mô Phỏng Độ Âm Điện &amp; Thí Nghiệm Bài 6 – Bài 7 (Hóa Học 10)</h1>
+        <div class="main-tabs">
+            <button class="tab-btn active" onclick="switchMainTab('heatmap', this)">1. Bản đồ nhiệt Độ âm điện (Bảng 6.2)</button>
+            <button class="tab-btn" onclick="switchMainTab('lab', this)">2. Bàn thí nghiệm ảo (5 thí nghiệm)</button>
+        </div>
+    </header>
+
+    <!-- ================= CHẾ ĐỘ 1: BẢN ĐỒ NHIỆT ĐỘ ÂM ĐIỆN ================= -->
+    <div id="heatmap" class="tab-content active">
+        <div class="heatmap-header">
+            <h2>Giá Trị Độ Âm Điện Tương Đối Theo L. C. Pauling (Bảng 6.2 – Bài 6)</h2>
+            <p>Di chuyển con trỏ chuột vào từng ô nguyên tố nhóm A (chu kì 1 đến 6) để xem giá trị độ âm điện (&chi;) và đặc trưng tính kim loại – phi kim.</p>
+        </div>
+
+        <div class="heatmap-container">
+            <div class="pt-grid" id="pt-grid"></div>
+
+            <div class="legend-bar">
+                <span>Kim loại điển hình (0,79)</span>
+                <div class="gradient-bar"></div>
+                <span>Phi kim mạnh nhất (3,98)</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= CHẾ ĐỘ 2: BÀN THÍ NGHIỆM ẢO ================= -->
+    <div id="lab" class="tab-content">
+        <div class="exp-nav">
+            <button class="exp-nav-btn active" onclick="switchExp('exp1', this)">
+                <span class="exp-badge">Bài 6 – TN 1</span>Na &amp; Mg tác dụng với nước
+            </button>
+            <button class="exp-nav-btn" onclick="switchExp('exp2', this)">
+                <span class="exp-badge">Bài 6 – TN 2</span>Nước Cl<sub>2</sub> + dung dịch KI
+            </button>
+            <button class="exp-nav-btn" onclick="switchExp('exp3', this)">
+                <span class="exp-badge">Bài 7 – TN 1</span>Oxide (Na<sub>2</sub>O, MgO, P<sub>2</sub>O<sub>5</sub>) + H<sub>2</sub>O
+            </button>
+            <button class="exp-nav-btn" onclick="switchExp('exp4', this)">
+                <span class="exp-badge">Bài 7 – TN 2</span>Dung dịch Na<sub>2</sub>CO<sub>3</sub> + HNO<sub>3</sub>
+            </button>
+            <button class="exp-nav-btn" onclick="switchExp('exp5', this)">
+                <span class="exp-badge">Mở rộng</span>Tính lưỡng tính của Al(OH)<sub>3</sub>
+            </button>
+        </div>
+
+        <!-- ========== THÍ NGHIỆM 1 (BÀI 6): Na VÀ Mg VỚI NƯỚC ========== -->
+        <section id="exp1" class="exp-panel active">
+            <h2 class="exp-title">Bài 6 – Thí nghiệm 1: So sánh tính kim loại của sodium và magnesium</h2>
+            <div class="exp-layout">
+                <div class="lab-left">
+                    <div class="procedure-box">
+                        <strong>Chuẩn bị:</strong> Kim loại Na; dây Mg; dung dịch phenolphthalein; nước; 2 cốc thuỷ tinh.<br>
+                        <strong>Tiến hành:</strong> Lấy hai cốc thuỷ tinh, mỗi cốc chứa khoảng 200 mL nước, nhỏ tiếp vài giọt dung dịch phenolphthalein. Cho một mẩu nhỏ Na vào cốc (1), một dây Mg vào cốc (2).
+                        <div class="procedure-note">⚠️ Lưu ý: Chỉ sử dụng kim loại kiềm với lượng nhỏ; cần làm sạch bề mặt dây Mg trước khi cho vào cốc (2).</div>
+                    </div>
+
+                    <div class="chemical-shelf">
+                        <button class="btn-chem btn-primary" onclick="runExp1Na()">+ Cho mẩu nhỏ Na vào cốc (1)</button>
+                        <button class="btn-chem btn-primary" onclick="runExp1Mg()">+ Cho dây Mg vào cốc (2)</button>
+                        <button class="btn-chem" onclick="runExp1Both()">▶ Tiến hành cả 2 cốc</button>
+                        <button class="btn-chem btn-reset" onclick="resetExp1()">Làm lại</button>
+                    </div>
+
+                    <div class="stage">
+                        <div class="stage-status" id="status1">Hai cốc thuỷ tinh chứa sẵn 200 mL nước có nhỏ vài giọt phenolphthalein (không màu)</div>
+                        <div class="vessels-row">
+                            <div class="vessel-unit">
+                                <div class="beaker-rim"></div>
+                                <div class="beaker" id="beaker1-na">
+                                    <div class="liquid" id="liquid1-na"></div>
+                                    <div class="na-piece" id="piece-na"></div>
+                                </div>
+                                <div class="vessel-tag">Cốc (1): H<sub>2</sub>O + phenolphthalein</div>
+                            </div>
+
+                            <div class="vessel-unit">
+                                <div class="beaker-rim"></div>
+                                <div class="beaker" id="beaker1-mg">
+                                    <div class="liquid" id="liquid1-mg"></div>
+                                    <div class="mg-ribbon" id="ribbon-mg"></div>
+                                </div>
+                                <div class="vessel-tag">Cốc (2): H<sub>2</sub>O + phenolphthalein</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="lab-right">
+                    <div class="student-task">
+                        <h4>Nhiệm vụ học sinh (SGK Hóa học 10 – Bài 6)</h4>
+                        Quan sát hiện tượng và thực hiện các yêu cầu sau:
+                        <ol>
+                            <li>Nêu hiện tượng quan sát được ở cốc (1) và cốc (2).</li>
+                            <li>Viết phương trình hoá học của các phản ứng.</li>
+                            <li>So sánh mức độ phản ứng của sodium và magnesium với nước.</li>
+                        </ol>
+                    </div>
+
+                    <div class="answer-controls">
+                        <button class="btn-answer" id="btnAns1" onclick="toggleAnswer(1)">👁️ Hiện đáp án (GV)</button>
+                    </div>
+
+                    <div class="answer-box" id="ans1">
+                        <div class="ans-section">
+                            <span class="ans-label">1. Hiện tượng quan sát được:</span>
+                            • <strong>Cốc (1) (cho Na):</strong> Mẩu nhỏ Na nóng chảy thành giọt tròn, chạy nhanh trên mặt nước, sủi bọt khí không màu (H<sub>2</sub>) mãnh liệt và tan hết; dung dịch chuyển sang màu hồng đậm ngay lập tức.<br>
+                            • <strong>Cốc (2) (cho Mg):</strong> Ban đầu nước không có màu, bọt khí thoát ra rất chậm, li ti bám trên bề mặt dây Mg; sau một thời gian khá lâu, dung dịch mới chuyển sang màu hồng nhạt.
+                        </div>
+                        <div class="ans-section">
+                            <span class="ans-label">2. Phương trình hoá học:</span>
+                            <span class="ans-eq">2Na(s) + 2H<sub>2</sub>O(l) &rarr; 2NaOH(aq) + H<sub>2</sub>(g)&uarr;<br>Mg(s) + 2H<sub>2</sub>O(l) &rarr; Mg(OH)<sub>2</sub>(s) + H<sub>2</sub>(g)&uarr; <em>(rất chậm ở nhiệt độ thường)</em></span>
+                        </div>
+                        <div class="ans-section ans-conclusion">
+                            3. So sánh: Sodium phản ứng với nước mãnh liệt hơn nhiều so với magnesium &rArr; Tính kim loại của sodium (Na) mạnh hơn tính kim loại của magnesium (Mg).
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========== THÍ NGHIỆM 2 (BÀI 6): NƯỚC Cl2 + DUNG DỊCH KI ========== -->
+        <section id="exp2" class="exp-panel">
+            <h2 class="exp-title">Bài 6 – Thí nghiệm 2: So sánh tính phi kim của chlorine và iodine</h2>
+            <div class="exp-layout">
+                <div class="lab-left">
+                    <div class="procedure-box">
+                        <strong>Chuẩn bị:</strong> Nước chlorine (dung dịch Cl<sub>2</sub>); dung dịch potassium iodide (KI) không màu; ống nghiệm.<br>
+                        <strong>Tiến hành:</strong> Nhỏ từ từ nước chlorine vào ống nghiệm chứa dung dịch potassium iodide (KI) và quan sát sự biến đổi màu sắc của dung dịch.
+                    </div>
+
+                    <div class="chemical-shelf">
+                        <button class="btn-chem btn-primary" onclick="runExp2()">+ Nhỏ nước chlorine (Cl<sub>2</sub>) vào ống nghiệm</button>
+                        <button class="btn-chem btn-reset" onclick="resetExp2()">Làm lại</button>
+                    </div>
+
+                    <div class="stage">
+                        <div class="stage-status" id="status2">Ống nghiệm chứa sẵn dung dịch potassium iodide (KI) không màu</div>
+                        <div class="vessels-row">
+                            <div class="vessel-unit">
+                                <div class="tube-rim"></div>
+                                <div class="tube" id="tube-ki">
+                                    <div class="liquid liquid-iodine" id="liquid-ki" style="height: 52%;"></div>
+                                </div>
+                                <div class="vessel-tag">Dung dịch potassium iodide (KI)</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="lab-right">
+                    <div class="student-task">
+                        <h4>Nhiệm vụ học sinh (SGK Hóa học 10 – Bài 6)</h4>
+                        Quan sát phản ứng của nước chlorine với dung dịch potassium iodide và thực hiện yêu cầu sau:
+                        <ol>
+                            <li>Nêu hiện tượng quan sát được trong ống nghiệm.</li>
+                            <li>Viết phương trình hoá học của phản ứng xảy ra.</li>
+                            <li>So sánh tính phi kim của chlorine và iodine.</li>
+                        </ol>
+                    </div>
+
+                    <div class="answer-controls">
+                        <button class="btn-answer" id="btnAns2" onclick="toggleAnswer(2)">👁️ Hiện đáp án (GV)</button>
+                    </div>
+
+                    <div class="answer-box" id="ans2">
+                        <div class="ans-section">
+                            <span class="ans-label">1. Hiện tượng quan sát được:</span>
+                            Dung dịch potassium iodide (KI) từ không màu chuyển dần sang màu vàng nâu (nâu đỏ) do có đơn chất iodine (I<sub>2</sub>) sinh ra trong dung dịch.
+                        </div>
+                        <div class="ans-section">
+                            <span class="ans-label">2. Phương trình hoá học:</span>
+                            <span class="ans-eq">Cl<sub>2</sub>(aq) + 2KI(aq) &rarr; 2KCl(aq) + I<sub>2</sub>(s)</span>
+                        </div>
+                        <div class="ans-section ans-conclusion">
+                            3. So sánh tính phi kim: Chlorine đẩy được iodine ra khỏi dung dịch muối potassium iodide &rArr; Tính phi kim của chlorine mạnh hơn tính phi kim của iodine (trong nhóm VIIA, theo chiều tăng dần điện tích hạt nhân, tính phi kim giảm dần).
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========== THÍ NGHIỆM 3 (BÀI 7): Na2O, MgO, P2O5 + H2O + QUỲ TÍM ========== -->
+        <section id="exp3" class="exp-panel">
+            <h2 class="exp-title">Bài 7 – Thí nghiệm 1: Phản ứng của oxide (Na<sub>2</sub>O, MgO, P<sub>2</sub>O<sub>5</sub>) với nước</h2>
+            <div class="exp-layout">
+                <div class="lab-left">
+                    <div class="procedure-box">
+                        <strong>Chuẩn bị:</strong> Các oxide Na<sub>2</sub>O, MgO, P<sub>2</sub>O<sub>5</sub>; nước cất; giấy quỳ tím; 3 cốc thuỷ tinh.<br>
+                        <strong>Tiến hành:</strong> Cho lần lượt các oxide Na<sub>2</sub>O, MgO, P<sub>2</sub>O<sub>5</sub> vào nước, quan sát độ tan, sau đó nhúng giấy quỳ tím vào dung dịch sau phản ứng.
+                    </div>
+
+                    <div class="chemical-shelf">
+                        <button class="btn-chem btn-primary" onclick="addOxide('na2o')">+ Cho Na<sub>2</sub>O</button>
+                        <button class="btn-chem btn-primary" onclick="addOxide('mgo')">+ Cho MgO</button>
+                        <button class="btn-chem btn-primary" onclick="addOxide('p2o5')">+ Cho P<sub>2</sub>O<sub>5</sub></button>
+                        <button class="btn-chem" onclick="addAllOxides()">▶ Cho cả 3 oxide</button>
+                        <button class="btn-chem btn-litmus" id="btnDipLitmus" onclick="dipAllLitmus()" disabled>📄 Nhúng giấy quỳ tím</button>
+                        <button class="btn-chem btn-reset" onclick="resetExp3()">Làm lại</button>
+                    </div>
+
+                    <div class="stage">
+                        <div class="stage-status" id="status3">Ba cốc chứa sẵn nước cất (H<sub>2</sub>O)</div>
+                        <div class="vessels-row" style="gap: 22px;">
+                            <div class="vessel-unit">
+                                <div class="beaker-rim"></div>
+                                <div class="beaker" id="b3-na2o">
+                                    <div class="litmus-strip" id="litmus-na2o">
+                                        <div class="litmus-top"></div>
+                                        <div class="litmus-bottom" id="lb-na2o"></div>
+                                    </div>
+                                    <div class="liquid" id="liq-na2o"></div>
+                                    <div class="oxide-powder" id="pow-na2o"></div>
+                                </div>
+                                <div class="vessel-tag">Cốc 1: Na<sub>2</sub>O + H<sub>2</sub>O</div>
+                            </div>
+
+                            <div class="vessel-unit">
+                                <div class="beaker-rim"></div>
+                                <div class="beaker" id="b3-mgo">
+                                    <div class="litmus-strip" id="litmus-mgo">
+                                        <div class="litmus-top"></div>
+                                        <div class="litmus-bottom" id="lb-mgo"></div>
+                                    </div>
+                                    <div class="liquid" id="liq-mgo"></div>
+                                    <div class="oxide-powder" id="pow-mgo"></div>
+                                </div>
+                                <div class="vessel-tag">Cốc 2: MgO + H<sub>2</sub>O</div>
+                            </div>
+
+                            <div class="vessel-unit">
+                                <div class="beaker-rim"></div>
+                                <div class="beaker" id="b3-p2o5">
+                                    <div class="litmus-strip" id="litmus-p2o5">
+                                        <div class="litmus-top"></div>
+                                        <div class="litmus-bottom" id="lb-p2o5"></div>
+                                    </div>
+                                    <div class="liquid" id="liq-p2o5"></div>
+                                    <div class="oxide-powder" id="pow-p2o5"></div>
+                                </div>
+                                <div class="vessel-tag">Cốc 3: P<sub>2</sub>O<sub>5</sub> + H<sub>2</sub>O</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="lab-right">
+                    <div class="student-task">
+                        <h4>Nhiệm vụ học sinh (SGK Hóa học 10 – Bài 7)</h4>
+                        Quan sát hiện tượng và thực hiện các yêu cầu sau:
+                        <ol>
+                            <li>Nêu hiện tượng quan sát được (độ tan của từng oxide và sự đổi màu của giấy quỳ tím) ở ba cốc.</li>
+                            <li>Viết phương trình hoá học của các phản ứng xảy ra trong thí nghiệm trên.</li>
+                            <li>So sánh tính acid – base của các oxide và hydroxide tương ứng.</li>
+                        </ol>
+                    </div>
+
+                    <div class="answer-controls">
+                        <button class="btn-answer" id="btnAns3" onclick="toggleAnswer(3)">👁️ Hiện đáp án (GV)</button>
+                    </div>
+
+                    <div class="answer-box" id="ans3">
+                        <div class="ans-section">
+                            <span class="ans-label">1. Hiện tượng quan sát được:</span>
+                            • <strong>Na<sub>2</sub>O:</strong> Tan hoàn toàn trong nước. Quỳ tím chuyển màu <strong>xanh đậm</strong>.<br>
+                            • <strong>MgO:</strong> Tan một phần trong nước. Quỳ tím chuyển màu <strong>xanh nhạt</strong>.<br>
+                            • <strong>P<sub>2</sub>O<sub>5</sub>:</strong> Tan hoàn toàn trong nước. Quỳ tím chuyển màu <strong>đỏ</strong>.
+                        </div>
+                        <div class="ans-section">
+                            <span class="ans-label">2. Phương trình hoá học:</span>
+                            <span class="ans-eq">Na<sub>2</sub>O(s) + H<sub>2</sub>O(l) &rarr; 2NaOH(aq)<br>MgO(s) + H<sub>2</sub>O(l) &rarr; Mg(OH)<sub>2</sub>(s)<br>P<sub>2</sub>O<sub>5</sub>(s) + 3H<sub>2</sub>O(l) &rarr; 2H<sub>3</sub>PO<sub>4</sub>(aq)</span>
+                        </div>
+                        <div class="ans-section ans-conclusion">
+                            3. So sánh tính acid – base:<br>
+                            • <strong>Các oxide:</strong> Tính base giảm dần, tính acid tăng dần theo chiều Na<sub>2</sub>O (basic oxide mạnh) &rarr; MgO (basic oxide yếu hơn) &rarr; P<sub>2</sub>O<sub>5</sub> (acidic oxide).<br>
+                            • <strong>Các hydroxide tương ứng:</strong> Tính base giảm dần, tính acid tăng dần theo chiều NaOH (base mạnh) &rarr; Mg(OH)<sub>2</sub> (base yếu) &rarr; H<sub>3</sub>PO<sub>4</sub> (acid trung bình).
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========== THÍ NGHIỆM 4 (BÀI 7): Na2CO3 + HNO3 ========== -->
+        <section id="exp4" class="exp-panel">
+            <h2 class="exp-title">Bài 7 – Thí nghiệm 2: Phản ứng của muối với dung dịch acid</h2>
+            <div class="exp-layout">
+                <div class="lab-left">
+                    <div class="procedure-box">
+                        <strong>Chuẩn bị:</strong> Dung dịch Na<sub>2</sub>CO<sub>3</sub>; dung dịch HNO<sub>3</sub> loãng; ống nghiệm.<br>
+                        <strong>Tiến hành:</strong> Thêm từng giọt dung dịch Na<sub>2</sub>CO<sub>3</sub> vào ống nghiệm chứa dung dịch HNO<sub>3</sub> loãng.
+                    </div>
+
+                    <div class="chemical-shelf">
+                        <button class="btn-chem btn-primary" onclick="runExp4()">+ Thêm từng giọt dung dịch Na<sub>2</sub>CO<sub>3</sub></button>
+                        <button class="btn-chem btn-reset" onclick="resetExp4()">Làm lại</button>
+                    </div>
+
+                    <div class="stage">
+                        <div class="stage-status" id="status4">Ống nghiệm chứa sẵn dung dịch HNO<sub>3</sub> loãng không màu</div>
+                        <div class="vessels-row">
+                            <div class="vessel-unit">
+                                <div class="tube-rim"></div>
+                                <div class="tube" id="tube-hno3">
+                                    <div class="liquid" id="liquid-hno3" style="height: 54%;"></div>
+                                </div>
+                                <div class="vessel-tag">Dung dịch HNO<sub>3</sub> loãng</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="lab-right">
+                    <div class="student-task">
+                        <h4>Nhiệm vụ học sinh (SGK Hóa học 10 – Bài 7)</h4>
+                        Quan sát hiện tượng và thực hiện yêu cầu sau:
+                        <ol>
+                            <li>Nêu hiện tượng quan sát được trong ống nghiệm.</li>
+                            <li>a) Viết phương trình hoá học của phản ứng.</li>
+                            <li>b) Hãy so sánh độ mạnh, yếu giữa hai acid sau: HNO<sub>3</sub> và H<sub>2</sub>CO<sub>3</sub>.</li>
+                        </ol>
+                    </div>
+
+                    <div class="answer-controls">
+                        <button class="btn-answer" id="btnAns4" onclick="toggleAnswer(4)">👁️ Hiện đáp án (GV)</button>
+                    </div>
+
+                    <div class="answer-box" id="ans4">
+                        <div class="ans-section">
+                            <span class="ans-label">1. Hiện tượng quan sát được:</span>
+                            Ngay khi nhỏ từng giọt dung dịch Na<sub>2</sub>CO<sub>3</sub> vào ống nghiệm chứa dung dịch HNO<sub>3</sub> loãng, xuất hiện sủi bọt khí không màu (CO<sub>2</sub>) thoát ra mạnh mẽ.
+                        </div>
+                        <div class="ans-section">
+                            <span class="ans-label">2. a) Phương trình hoá học:</span>
+                            <span class="ans-eq">Na<sub>2</sub>CO<sub>3</sub>(aq) + 2HNO<sub>3</sub>(aq) &rarr; 2NaNO<sub>3</sub>(aq) + CO<sub>2</sub>(g)&uarr; + H<sub>2</sub>O(l)</span>
+                        </div>
+                        <div class="ans-section ans-conclusion">
+                            3. b) So sánh độ mạnh, yếu: Dung dịch HNO<sub>3</sub> đẩy được acid H<sub>2</sub>CO<sub>3</sub> (kém bền, phân huỷ thành CO<sub>2</sub> và H<sub>2</sub>O) ra khỏi muối Na<sub>2</sub>CO<sub>3</sub> &rArr; HNO<sub>3</sub> là acid mạnh hơn H<sub>2</sub>CO<sub>3</sub>.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========== THÍ NGHIỆM 5 (MỞ RỘNG BẢNG 7.2): TÍNH LƯỠNG TÍNH CỦA Al(OH)3 ========== -->
+        <section id="exp5" class="exp-panel">
+            <h2 class="exp-title">Thí nghiệm mở rộng (Bảng 7.2 – Bài 7): Khảo sát tính lưỡng tính của Al(OH)<sub>3</sub></h2>
+            <div class="exp-layout">
+                <div class="lab-left">
+                    <div class="procedure-box">
+                        <strong>Chuẩn bị:</strong> Hai ống nghiệm chứa sẵn kết tủa keo trắng Al(OH)<sub>3</sub>; dung dịch HCl; dung dịch NaOH.<br>
+                        <strong>Tiến hành:</strong> Nhỏ dung dịch HCl vào ống nghiệm (1) và nhỏ dung dịch NaOH vào ống nghiệm (2).
+                    </div>
+
+                    <div class="chemical-shelf">
+                        <button class="btn-chem btn-primary" onclick="runExp5('hcl')">+ Nhỏ dd HCl vào ống (1)</button>
+                        <button class="btn-chem btn-primary" onclick="runExp5('naoh')">+ Nhỏ dd NaOH vào ống (2)</button>
+                        <button class="btn-chem btn-reset" onclick="resetExp5()">Tạo lại kết tủa</button>
+                    </div>
+
+                    <div class="stage">
+                        <div class="stage-status" id="status5">Hai ống nghiệm chứa sẵn kết tủa keo trắng Al(OH)<sub>3</sub></div>
+                        <div class="vessels-row">
+                            <div class="vessel-unit">
+                                <div class="tube-rim"></div>
+                                <div class="tube" id="tube5-1">
+                                    <div class="liquid"></div>
+                                    <div class="precipitate" id="ppt5-1"></div>
+                                </div>
+                                <div class="vessel-tag">Ống (1): Al(OH)<sub>3</sub></div>
+                            </div>
+
+                            <div class="vessel-unit">
+                                <div class="tube-rim"></div>
+                                <div class="tube" id="tube5-2">
+                                    <div class="liquid"></div>
+                                    <div class="precipitate" id="ppt5-2"></div>
+                                </div>
+                                <div class="vessel-tag">Ống (2): Al(OH)<sub>3</sub></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="lab-right">
+                    <div class="student-task">
+                        <h4>Nhiệm vụ học sinh (Củng cố Bảng 7.2 – Bài 7)</h4>
+                        Quan sát hiện tượng ở hai ống nghiệm và thực hiện các yêu cầu sau:
+                        <ol>
+                            <li>Nêu hiện tượng quan sát được ở ống nghiệm (1) và ống nghiệm (2).</li>
+                            <li>Viết phương trình hoá học của các phản ứng xảy ra.</li>
+                            <li>Rút ra kết luận về tính chất acid – base của Al(OH)<sub>3</sub>.</li>
+                        </ol>
+                    </div>
+
+                    <div class="answer-controls">
+                        <button class="btn-answer" id="btnAns5" onclick="toggleAnswer(5)">👁️ Hiện đáp án (GV)</button>
+                    </div>
+
+                    <div class="answer-box" id="ans5">
+                        <div class="ans-section">
+                            <span class="ans-label">1. Hiện tượng quan sát được:</span>
+                            Ở cả hai ống nghiệm, kết tủa keo trắng Al(OH)<sub>3</sub> đều tan dần, thu được dung dịch trong suốt.
+                        </div>
+                        <div class="ans-section">
+                            <span class="ans-label">2. Phương trình hoá học:</span>
+                            <span class="ans-eq">Ống (1): Al(OH)<sub>3</sub>(s) + 3HCl(aq) &rarr; AlCl<sub>3</sub>(aq) + 3H<sub>2</sub>O(l)<br>Ống (2): Al(OH)<sub>3</sub>(s) + NaOH(aq) &rarr; Na[Al(OH)<sub>4</sub>](aq)</span>
+                        </div>
+                        <div class="ans-section ans-conclusion">
+                            3. Kết luận: Al(OH)<sub>3</sub> vừa tác dụng với dung dịch acid mạnh, vừa tác dụng với dung dịch base mạnh &rArr; Al(OH)<sub>3</sub> là hydroxide lưỡng tính (trung gian giữa tính base và tính acid trong chu kì 3).
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        /* ================= CHUYỂN THẺ CHÍNH & CHUYỂN THÍ NGHIỆM ================= */
+        function switchMainTab(tabId, btnEl) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            btnEl.classList.add('active');
+        }
+
+        function switchExp(expId, btnEl) {
+            document.querySelectorAll('.exp-panel').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.exp-nav-btn').forEach(el => el.classList.remove('active'));
+            document.getElementById(expId).classList.add('active');
+            btnEl.classList.add('active');
+        }
+
+        /* ================= ẨN / HIỆN ĐÁP ÁN (CHỈ KHI GV NHẤN) ================= */
+        function toggleAnswer(num) {
+            const box = document.getElementById('ans' + num);
+            const btn = document.getElementById('btnAns' + num);
+            const isVisible = box.classList.toggle('visible');
+            btn.innerHTML = isVisible ? '🙈 Ẩn đáp án' : '👁️ Hiện đáp án (GV)';
+        }
+
+        function hideAnswer(num) {
+            const box = document.getElementById('ans' + num);
+            const btn = document.getElementById('btnAns' + num);
+            box.classList.remove('visible');
+            btn.innerHTML = '👁️ Hiện đáp án (GV)';
+        }
+
+        /* ================= CHẾ ĐỘ 1: BẢN ĐỒ NHIỆT ĐỘ ÂM ĐIỆN (BẢNG 6.2) ================= */
+        const groupHeaders = ['Chu kì', 'IA', 'IIA', 'IIIA', 'IVA', 'VA', 'VIA', 'VIIA', 'VIIIA'];
+        const ptData = [
+            // Chu kì 1
+            { z: 1, sym: 'H', name: 'Hydrogen', en: 2.20, col: 2, row: 2, type: 'Phi kim' },
+            { z: 2, sym: 'He', name: 'Helium', en: 0, col: 9, row: 2, type: 'Khí hiếm' },
+            // Chu kì 2
+            { z: 3, sym: 'Li', name: 'Lithium', en: 0.98, col: 2, row: 3, type: 'Kim loại điển hình' },
+            { z: 4, sym: 'Be', name: 'Beryllium', en: 1.57, col: 3, row: 3, type: 'Kim loại' },
+            { z: 5, sym: 'B', name: 'Boron', en: 2.04, col: 4, row: 3, type: 'Phi kim yếu / Á kim' },
+            { z: 6, sym: 'C', name: 'Carbon', en: 2.55, col: 5, row: 3, type: 'Phi kim' },
+            { z: 7, sym: 'N', name: 'Nitrogen', en: 3.04, col: 6, row: 3, type: 'Phi kim mạnh' },
+            { z: 8, sym: 'O', name: 'Oxygen', en: 3.44, col: 7, row: 3, type: 'Phi kim rất mạnh' },
+            { z: 9, sym: 'F', name: 'Fluorine', en: 3.98, col: 8, row: 3, type: 'Phi kim mạnh nhất' },
+            { z: 10, sym: 'Ne', name: 'Neon', en: 0, col: 9, row: 3, type: 'Khí hiếm' },
+            // Chu kì 3
+            { z: 11, sym: 'Na', name: 'Sodium', en: 0.93, col: 2, row: 4, type: 'Kim loại điển hình' },
+            { z: 12, sym: 'Mg', name: 'Magnesium', en: 1.31, col: 3, row: 4, type: 'Kim loại mạnh' },
+            { z: 13, sym: 'Al', name: 'Aluminium', en: 1.61, col: 4, row: 4, type: 'Kim loại hoạt động' },
+            { z: 14, sym: 'Si', name: 'Silicon', en: 1.90, col: 5, row: 4, type: 'Phi kim rất yếu' },
+            { z: 15, sym: 'P', name: 'Phosphorus', en: 2.19, col: 6, row: 4, type: 'Phi kim yếu' },
+            { z: 16, sym: 'S', name: 'Sulfur', en: 2.58, col: 7, row: 4, type: 'Phi kim trung bình' },
+            { z: 17, sym: 'Cl', name: 'Chlorine', en: 3.16, col: 8, row: 4, type: 'Phi kim điển hình' },
+            { z: 18, sym: 'Ar', name: 'Argon', en: 0, col: 9, row: 4, type: 'Khí hiếm' },
+            // Chu kì 4
+            { z: 19, sym: 'K', name: 'Potassium', en: 0.82, col: 2, row: 5, type: 'Kim loại điển hình' },
+            { z: 20, sym: 'Ca', name: 'Calcium', en: 1.00, col: 3, row: 5, type: 'Kim loại mạnh' },
+            { z: 31, sym: 'Ga', name: 'Gallium', en: 1.81, col: 4, row: 5, type: 'Kim loại' },
+            { z: 32, sym: 'Ge', name: 'Germanium', en: 2.01, col: 5, row: 5, type: 'Á kim' },
+            { z: 33, sym: 'As', name: 'Arsenic', en: 2.18, col: 6, row: 5, type: 'Á kim' },
+            { z: 34, sym: 'Se', name: 'Selenium', en: 2.55, col: 7, row: 5, type: 'Phi kim' },
+            { z: 35, sym: 'Br', name: 'Bromine', en: 2.96, col: 8, row: 5, type: 'Phi kim mạnh' },
+            { z: 36, sym: 'Kr', name: 'Krypton', en: 0, col: 9, row: 5, type: 'Khí hiếm' },
+            // Chu kì 5
+            { z: 37, sym: 'Rb', name: 'Rubidium', en: 0.82, col: 2, row: 6, type: 'Kim loại điển hình' },
+            { z: 38, sym: 'Sr', name: 'Strontium', en: 0.95, col: 3, row: 6, type: 'Kim loại mạnh' },
+            { z: 49, sym: 'In', name: 'Indium', en: 1.78, col: 4, row: 6, type: 'Kim loại' },
+            { z: 50, sym: 'Sn', name: 'Tin', en: 1.96, col: 5, row: 6, type: 'Kim loại' },
+            { z: 51, sym: 'Sb', name: 'Antimony', en: 2.05, col: 6, row: 6, type: 'Á kim' },
+            { z: 52, sym: 'Te', name: 'Tellurium', en: 2.10, col: 7, row: 6, type: 'Á kim' },
+            { z: 53, sym: 'I', name: 'Iodine', en: 2.66, col: 8, row: 6, type: 'Phi kim' },
+            { z: 54, sym: 'Xe', name: 'Xenon', en: 0, col: 9, row: 6, type: 'Khí hiếm' },
+            // Chu kì 6
+            { z: 55, sym: 'Cs', name: 'Caesium', en: 0.79, col: 2, row: 7, type: 'Kim loại mạnh nhất (nhóm IA bền)' },
+            { z: 56, sym: 'Ba', name: 'Barium', en: 0.89, col: 3, row: 7, type: 'Kim loại mạnh' },
+            { z: 81, sym: 'Tl', name: 'Thallium', en: 1.62, col: 4, row: 7, type: 'Kim loại' },
+            { z: 82, sym: 'Pb', name: 'Lead', en: 2.33, col: 5, row: 7, type: 'Kim loại' },
+            { z: 83, sym: 'Bi', name: 'Bismuth', en: 2.02, col: 6, row: 7, type: 'Kim loại' },
+            { z: 84, sym: 'Po', name: 'Polonium', en: 2.00, col: 7, row: 7, type: 'Kim loại / Á kim' },
+            { z: 85, sym: 'At', name: 'Astatine', en: 2.20, col: 8, row: 7, type: 'Phi kim / Á kim' },
+            { z: 86, sym: 'Rn', name: 'Radon', en: 0, col: 9, row: 7, type: 'Khí hiếm' }
+        ];
+
+        function getHeatmapColor(en) {
+            if (en === 0) return '#475569';
+            let percent = (en - 0.79) / (3.98 - 0.79);
+            percent = Math.max(0, Math.min(1, percent));
+            const hue = (1 - percent) * 230;
+            return `hsl(${hue}, 82%, 44%)`;
+        }
+
+        function buildHeatmap() {
+            const ptGrid = document.getElementById('pt-grid');
+            // Hàng tiêu đề nhóm
+            groupHeaders.forEach((h, idx) => {
+                const hd = document.createElement('div');
+                hd.className = 'pt-header-cell';
+                hd.style.gridColumn = idx + 1;
+                hd.style.gridRow = 1;
+                hd.textContent = h;
+                ptGrid.appendChild(hd);
+            });
+
+            // Cột tiêu đề chu kì 1–6
+            for (let p = 1; p <= 6; p++) {
+                const ph = document.createElement('div');
+                ph.className = 'pt-header-cell';
+                ph.style.gridColumn = 1;
+                ph.style.gridRow = p + 1;
+                ph.textContent = 'CK ' + p;
+                ptGrid.appendChild(ph);
+            }
+
+            // Các ô nguyên tố
+            ptData.forEach(el => {
+                const cell = document.createElement('div');
+                cell.className = 'element-cell';
+                cell.style.gridColumn = el.col;
+                cell.style.gridRow = el.row;
+                cell.style.backgroundColor = getHeatmapColor(el.en);
+
+                const enText = el.en > 0 ? el.en.toFixed(2).replace('.', ',') : '—';
+                cell.innerHTML = `
+                    <span class="element-z">${el.z}</span>
+                    <div class="element-sym">${el.sym}</div>
+                    <div class="element-en">${enText}</div>
+                    <div class="tooltip">
+                        <div class="tt-title">${el.name} (${el.sym}, Z = ${el.z})</div>
+                        <div>Độ âm điện Pauling (&chi;): <strong>${el.en > 0 ? enText : 'Không đo'}</strong></div>
+                        <div>Đặc trưng: ${el.type}</div>
+                    </div>
+                `;
+                ptGrid.appendChild(cell);
+            });
+        }
+        buildHeatmap();
+
+        /* ================= TIỆN ÍCH HIỆU ỨNG BỌT KHÍ & GIỌT ================= */
+        function createBubbles(containerId, countPerTick, intervalMs, mode) {
+            const container = document.getElementById(containerId);
+            return setInterval(() => {
+                for (let i = 0; i < countPerTick; i++) {
+                    const b = document.createElement('div');
+                    b.className = 'bubble';
+                    if (mode === 'mg') {
+                        // Bọt khí li ti thoát rất chậm dọc theo bề mặt dây Mg nằm ở đáy cốc
+                        b.style.left = (32 + Math.random() * 36) + '%';
+                        b.style.bottom = '11px';
+                        b.style.width = '3px';
+                        b.style.height = '3px';
+                        b.style.animationDuration = (1.8 + Math.random() * 0.9) + 's';
+                    } else if (mode === 'na') {
+                        b.style.left = (16 + Math.random() * 68) + '%';
+                        b.style.bottom = '54%';
+                        const size = 3 + Math.random() * 4.5;
+                        b.style.width = size + 'px';
+                        b.style.height = size + 'px';
+                        b.style.animationDuration = (0.45 + Math.random() * 0.4) + 's';
+                    } else {
+                        // Bọt khí CO2 trong ống nghiệm
+                        b.style.left = (15 + Math.random() * 70) + '%';
+                        b.style.bottom = (8 + Math.random() * 40) + '%';
+                        const size = 3 + Math.random() * 4;
+                        b.style.width = size + 'px';
+                        b.style.height = size + 'px';
+                        b.style.animationDuration = (0.65 + Math.random() * 0.45) + 's';
+                    }
+                    container.appendChild(b);
+                    setTimeout(() => b.remove(), 2600);
+                }
+            }, intervalMs);
+        }
+
+        function spawnDrops(containerId, dropCount, extraClass = '') {
+            const container = document.getElementById(containerId);
+            for (let i = 0; i < dropCount; i++) {
+                setTimeout(() => {
+                    const d = document.createElement('div');
+                    d.className = 'drop ' + extraClass;
+                    container.appendChild(d);
+                    setTimeout(() => d.remove(), 650);
+                }, i * 220);
+            }
+        }
+
+        /* ================= THÍ NGHIỆM 1 (BÀI 6): Na VÀ Mg VỚI NƯỚC ================= */
+        let naInterval = null, mgInterval = null;
+        let naTimers = [], mgTimers = [];
+
+        function clearNa() {
+            if (naInterval) { clearInterval(naInterval); naInterval = null; }
+            naTimers.forEach(t => clearTimeout(t));
+            naTimers = [];
+            document.getElementById('liquid1-na').style.background = 'rgba(148, 163, 184, 0.22)';
+            const na = document.getElementById('piece-na');
+            na.style.display = 'none';
+            na.style.animation = 'none';
+            document.getElementById('beaker1-na').querySelectorAll('.bubble').forEach(b => b.remove());
+        }
+
+        function clearMg() {
+            if (mgInterval) { clearInterval(mgInterval); mgInterval = null; }
+            mgTimers.forEach(t => clearTimeout(t));
+            mgTimers = [];
+            const liq = document.getElementById('liquid1-mg');
+            liq.classList.remove('liquid-slow');
+            liq.style.background = 'rgba(148, 163, 184, 0.22)';
+            document.getElementById('ribbon-mg').style.display = 'none';
+            document.getElementById('beaker1-mg').querySelectorAll('.bubble').forEach(b => b.remove());
+        }
+
+        function resetExp1() {
+            clearNa();
+            clearMg();
+            document.getElementById('status1').innerHTML = 'Hai cốc thuỷ tinh chứa sẵn 200 mL nước có nhỏ vài giọt phenolphthalein (không màu)';
+            hideAnswer(1);
+        }
+
+        function runExp1Na() {
+            clearNa();
+            const na = document.getElementById('piece-na');
+            const liq = document.getElementById('liquid1-na');
+            na.style.display = 'block';
+            na.style.animation = 'runAround 0.52s infinite linear';
+            naInterval = createBubbles('beaker1-na', 6, 85, 'na');
+
+            document.getElementById('status1').innerHTML = 'Cốc (1): Đang cho mẩu nhỏ Na vào nước có phenolphthalein';
+
+            naTimers.push(setTimeout(() => {
+                liq.style.background = 'rgba(217, 70, 239, 0.8)'; // Hồng đậm tức thì
+            }, 350));
+
+            naTimers.push(setTimeout(() => {
+                na.style.display = 'none';
+                if (naInterval) { clearInterval(naInterval); naInterval = null; }
+            }, 2800));
+        }
+
+        function runExp1Mg() {
+            clearMg();
+            const mg = document.getElementById('ribbon-mg');
+            const liq = document.getElementById('liquid1-mg');
+            mg.style.display = 'block';
+            liq.classList.add('liquid-slow');
+            liq.style.background = 'rgba(148, 163, 184, 0.22)'; // Ban đầu hoàn toàn không màu
+
+            // Bọt khí thoát rất chậm bám trên bề mặt dây Mg
+            mgInterval = createBubbles('beaker1-mg', 1, 850, 'mg');
+            document.getElementById('status1').innerHTML = 'Cốc (2): Đã cho dây Mg đã làm sạch vào nước (quan sát kỹ bề mặt dây Mg sau vài giây)';
+
+            // Sau 4,5 giây mới bắt đầu chuyển rất từ từ sang hồng nhạt
+            mgTimers.push(setTimeout(() => {
+                liq.style.background = 'rgba(244, 114, 182, 0.30)';
+            }, 4500));
+        }
+
+        function runExp1Both() {
+            runExp1Na();
+            runExp1Mg();
+            document.getElementById('status1').innerHTML = 'Đang so sánh trực tiếp Cốc (1) chứa Na và Cốc (2) chứa dây Mg trong nước có phenolphthalein';
+        }
+
+        /* ================= THÍ NGHIỆM 2 (BÀI 6): NƯỚC Cl2 + KI ================= */
+        let exp2Timers = [];
+
+        function resetExp2() {
+            exp2Timers.forEach(t => clearTimeout(t));
+            exp2Timers = [];
+            const liq = document.getElementById('liquid-ki');
+            liq.style.background = 'rgba(148, 163, 184, 0.22)';
+            liq.style.height = '52%';
+            document.getElementById('tube-ki').querySelectorAll('.drop').forEach(d => d.remove());
+            document.getElementById('status2').innerHTML = 'Ống nghiệm chứa sẵn dung dịch potassium iodide (KI) không màu';
+            hideAnswer(2);
+        }
+
+        function runExp2() {
+            resetExp2();
+            document.getElementById('status2').innerHTML = 'Đang nhỏ nước chlorine (Cl<sub>2</sub>) vào ống nghiệm chứa dung dịch KI...';
+            spawnDrops('tube-ki', 4, 'drop-cl2');
+
+            const liq = document.getElementById('liquid-ki');
+            exp2Timers.push(setTimeout(() => {
+                liq.style.height = '58%';
+                liq.style.background = 'linear-gradient(to bottom, rgba(180, 83, 9, 0.85), rgba(217, 119, 6, 0.55))';
+            }, 450));
+
+            exp2Timers.push(setTimeout(() => {
+                // Chuyển sang màu vàng nâu / nâu đỏ đồng nhất (như Hình 6.5 SGK)
+                liq.style.background = 'linear-gradient(to bottom, rgba(154, 52, 18, 0.92), rgba(180, 83, 9, 0.90))';
+                document.getElementById('status2').innerHTML = 'Đã nhỏ nước chlorine vào dung dịch KI. Hãy quan sát màu dung dịch trong ống nghiệm!';
+            }, 1700));
+        }
+
+        /* ================= THÍ NGHIỆM 3 (BÀI 7): Na2O, MgO, P2O5 + H2O ================= */
+        let oxideState = { na2o: false, mgo: false, p2o5: false };
+        let exp3Timers = [];
+
+        function resetExp3() {
+            exp3Timers.forEach(t => clearTimeout(t));
+            exp3Timers = [];
+            oxideState = { na2o: false, mgo: false, p2o5: false };
+
+            ['na2o', 'mgo', 'p2o5'].forEach(key => {
+                const pow = document.getElementById('pow-' + key);
+                pow.style.transition = 'none';
+                pow.style.height = '0px';
+                pow.style.opacity = '0';
+
+                document.getElementById('liq-' + key).style.background = 'rgba(148, 163, 184, 0.22)';
+                document.getElementById('litmus-' + key).classList.remove('dipped');
+                document.getElementById('lb-' + key).style.backgroundColor = '#a78bfa';
+            });
+
+            document.getElementById('btnDipLitmus').disabled = true;
+            document.getElementById('status3').innerHTML = 'Ba cốc chứa sẵn nước cất (H<sub>2</sub>O)';
+            hideAnswer(3);
+        }
+
+        function addOxide(key) {
+            oxideState[key] = true;
+            const pow = document.getElementById('pow-' + key);
+            const liq = document.getElementById('liq-' + key);
+
+            // Reset dải quỳ nếu đã nhúng trước đó
+            document.getElementById('litmus-' + key).classList.remove('dipped');
+            document.getElementById('lb-' + key).style.backgroundColor = '#a78bfa';
+
+            // Đổ bột rắn trắng vào đáy cốc
+            pow.style.transition = 'none';
+            pow.style.height = '24px';
+            pow.style.opacity = '0.96';
+            void pow.offsetWidth;
+            pow.style.transition = 'height 1.8s ease, opacity 1.8s ease';
+
+            exp3Timers.push(setTimeout(() => {
+                if (key === 'na2o' || key === 'p2o5') {
+                    // Tan hoàn toàn
+                    pow.style.height = '0px';
+                    pow.style.opacity = '0';
+                } else {
+                    // MgO tan một phần
+                    pow.style.height = '14px';
+                    pow.style.opacity = '0.88';
+                    liq.style.background = 'rgba(226, 232, 240, 0.34)';
+                }
+            }, 250));
+
+            document.getElementById('btnDipLitmus').disabled = false;
+            document.getElementById('status3').innerHTML = 'Đã cho oxide vào nước. Quan sát độ tan rồi nhấn "Nhúng giấy quỳ tím" để thử dung dịch!';
+        }
+
+        function addAllOxides() {
+            addOxide('na2o');
+            addOxide('mgo');
+            addOxide('p2o5');
+        }
+
+        function dipAllLitmus() {
+            const colors = {
+                na2o: '#1d4ed8', // Xanh đậm
+                mgo: '#60a5fa',  // Xanh nhạt
+                p2o5: '#dc2626'  // Đỏ
+            };
+
+            ['na2o', 'mgo', 'p2o5'].forEach(key => {
+                if (oxideState[key]) {
+                    document.getElementById('litmus-' + key).classList.add('dipped');
+                    exp3Timers.push(setTimeout(() => {
+                        document.getElementById('lb-' + key).style.backgroundColor = colors[key];
+                    }, 480));
+                }
+            });
+
+            document.getElementById('status3').innerHTML = 'Đã nhúng giấy quỳ tím vào dung dịch sau phản ứng. Hãy so sánh màu giấy quỳ ở các cốc!';
+        }
+
+        /* ================= THÍ NGHIỆM 4 (BÀI 7): Na2CO3 + HNO3 ================= */
+        let exp4Interval = null;
+        let exp4Timers = [];
+
+        function resetExp4() {
+            if (exp4Interval) { clearInterval(exp4Interval); exp4Interval = null; }
+            exp4Timers.forEach(t => clearTimeout(t));
+            exp4Timers = [];
+            document.getElementById('tube-hno3').querySelectorAll('.bubble, .drop').forEach(el => el.remove());
+            document.getElementById('liquid-hno3').style.height = '54%';
+            document.getElementById('status4').innerHTML = 'Ống nghiệm chứa sẵn dung dịch HNO<sub>3</sub> loãng không màu';
+            hideAnswer(4);
+        }
+
+        function runExp4() {
+            resetExp4();
+            document.getElementById('status4').innerHTML = 'Đang thêm từng giọt dung dịch Na<sub>2</sub>CO<sub>3</sub> vào ống nghiệm chứa dung dịch HNO<sub>3</sub> loãng...';
+            spawnDrops('tube-hno3', 5);
+
+            exp4Timers.push(setTimeout(() => {
+                document.getElementById('liquid-hno3').style.height = '62%';
+                exp4Interval = createBubbles('tube-hno3', 5, 95, 'co2');
+            }, 350));
+
+            exp4Timers.push(setTimeout(() => {
+                if (exp4Interval) { clearInterval(exp4Interval); exp4Interval = null; }
+                document.getElementById('status4').innerHTML = 'Phản ứng hoàn tất. Hãy nêu hiện tượng, viết phương trình hoá học và so sánh hai acid!';
+            }, 3900));
+        }
+
+        /* ================= THÍ NGHIỆM 5 (MỞ RỘNG): TÍNH LƯỠNG TÍNH Al(OH)3 ================= */
+        function resetExp5() {
+            ['ppt5-1', 'ppt5-2'].forEach(id => {
+                const el = document.getElementById(id);
+                el.style.height = '44%';
+                el.style.opacity = '1';
+            });
+            document.getElementById('tube5-1').querySelectorAll('.drop').forEach(d => d.remove());
+            document.getElementById('tube5-2').querySelectorAll('.drop').forEach(d => d.remove());
+            document.getElementById('status5').innerHTML = 'Hai ống nghiệm chứa sẵn kết tủa keo trắng Al(OH)<sub>3</sub>';
+            hideAnswer(5);
+        }
+
+        function runExp5(type) {
+            if (type === 'hcl') {
+                spawnDrops('tube5-1', 3);
+                setTimeout(() => {
+                    document.getElementById('ppt5-1').style.height = '0%';
+                    document.getElementById('ppt5-1').style.opacity = '0';
+                }, 420);
+                document.getElementById('status5').innerHTML = 'Đã nhỏ dung dịch HCl vào ống nghiệm (1) chứa kết tủa Al(OH)<sub>3</sub>';
+            } else {
+                spawnDrops('tube5-2', 3);
+                setTimeout(() => {
+                    document.getElementById('ppt5-2').style.height = '0%';
+                    document.getElementById('ppt5-2').style.opacity = '0';
+                }, 420);
+                document.getElementById('status5').innerHTML = 'Đã nhỏ dung dịch NaOH vào ống nghiệm (2) chứa kết tủa Al(OH)<sub>3</sub>';
+            }
+        }
+    </script>
+</body>
+</html>

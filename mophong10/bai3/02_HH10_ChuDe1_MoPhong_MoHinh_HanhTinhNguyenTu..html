@@ -1,0 +1,1357 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mô hình hành tinh nguyên tử Rutherford - Bohr</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+html, body {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+}
+
+body {
+    overflow: hidden;
+    font-family: "Segoe UI", Arial, sans-serif;
+    background: #020611;
+    color: white;
+}
+
+/* =====================================================
+   KHUNG CHÍNH
+===================================================== */
+
+#app {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+    background:
+        radial-gradient(
+            circle at 50% 50%,
+            rgba(20, 55, 95, 0.35),
+            rgba(1, 5, 15, 0.95) 60%,
+            #01030a 100%
+        );
+}
+
+/* Canvas mô phỏng */
+
+#space {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+
+/* =====================================================
+   TIÊU ĐỀ
+===================================================== */
+
+.title {
+    position: absolute;
+    top: 22px;
+    left: 28px;
+    z-index: 10;
+
+    padding: 12px 20px;
+
+    border-radius: 16px;
+
+    background:
+        linear-gradient(
+            135deg,
+            rgba(10, 28, 53, .86),
+            rgba(4, 14, 29, .68)
+        );
+
+    border: 1px solid rgba(95, 190, 255, .28);
+
+    box-shadow:
+        0 10px 35px rgba(0,0,0,.35),
+        0 0 25px rgba(40,150,255,.08);
+
+    backdrop-filter: blur(8px);
+}
+
+.title h1 {
+    margin: 0;
+
+    font-size: clamp(22px, 2.5vw, 36px);
+
+    font-weight: 800;
+
+    letter-spacing: .5px;
+
+    color: #eaf9ff;
+
+    text-shadow:
+        0 0 12px rgba(70,200,255,.55);
+}
+
+.title p {
+    margin: 5px 0 0;
+
+    font-size: clamp(13px, 1.2vw, 17px);
+
+    color: #8fc7e9;
+}
+
+/* =====================================================
+   THÔNG TIN GÓC PHẢI
+===================================================== */
+
+.info {
+    position: absolute;
+
+    right: 25px;
+    top: 25px;
+
+    z-index: 10;
+
+    padding: 12px 16px;
+
+    border-radius: 14px;
+
+    background: rgba(3,15,30,.65);
+
+    border: 1px solid rgba(100,190,255,.18);
+
+    color: #a9d9f5;
+
+    font-size: 14px;
+
+    line-height: 1.5;
+
+    backdrop-filter: blur(7px);
+}
+
+/* =====================================================
+   CHÚ THÍCH HẠT NHÂN
+===================================================== */
+
+.nucleus-label {
+    position: absolute;
+
+    left: 50%;
+    top: 50%;
+
+    transform:
+        translate(-50%, 105px);
+
+    z-index: 10;
+
+    text-align: center;
+
+    font-size: 14px;
+
+    color: #ffdb7b;
+
+    text-shadow:
+        0 0 12px #ff9d00;
+
+    pointer-events: none;
+}
+
+/* =====================================================
+   THANH ĐIỀU KHIỂN
+===================================================== */
+
+.controls {
+    position: absolute;
+
+    left: 50%;
+    bottom: 25px;
+
+    transform: translateX(-50%);
+
+    z-index: 20;
+
+    display: flex;
+
+    gap: 10px;
+
+    align-items: center;
+
+    padding: 10px 14px;
+
+    border-radius: 18px;
+
+    background: rgba(3,13,27,.78);
+
+    border:
+        1px solid rgba(100,200,255,.2);
+
+    box-shadow:
+        0 10px 35px rgba(0,0,0,.45);
+
+    backdrop-filter: blur(10px);
+}
+
+button {
+    border: none;
+
+    padding: 9px 17px;
+
+    border-radius: 11px;
+
+    background:
+        linear-gradient(
+            135deg,
+            #53cfff,
+            #397cff
+        );
+
+    color: #02101f;
+
+    font-size: 15px;
+
+    font-weight: 800;
+
+    cursor: pointer;
+
+    transition: .2s;
+}
+
+button:hover {
+    transform: translateY(-2px);
+
+    box-shadow:
+        0 6px 20px rgba(55,180,255,.4);
+}
+
+button:active {
+    transform: scale(.96);
+}
+
+button.secondary {
+    background:
+        linear-gradient(
+            135deg,
+            #dbe8f0,
+            #91a9bb
+        );
+}
+
+.speed-label {
+    color: #9fc9e2;
+
+    font-size: 14px;
+
+    margin-left: 4px;
+}
+
+input[type="range"] {
+    width: 100px;
+
+    accent-color: #55cfff;
+
+    cursor: pointer;
+}
+
+/* =====================================================
+   GỢI Ý
+===================================================== */
+
+.hint {
+    position: absolute;
+
+    left: 50%;
+    top: 50%;
+
+    transform:
+        translate(-50%, 170px);
+
+    z-index: 5;
+
+    color: rgba(190,225,245,.7);
+
+    font-size: clamp(14px,1.3vw,18px);
+
+    text-align: center;
+
+    pointer-events: none;
+
+    opacity: .9;
+}
+
+.info { max-width: 310px; }
+.nucleus-label { transform: translate(-50%, calc(15px + 80px * var(--s, 1))); }
+.hint { top: auto; bottom: 102px; width: 92%; transform: translateX(-50%); }
+.controls { width: max-content; max-width: 96vw; flex-wrap: wrap; justify-content: center; }
+
+/* =====================================================
+   RESPONSIVE
+===================================================== */
+
+@media (max-width: 800px) {
+
+    .title {
+        left: 12px;
+        top: 12px;
+    }
+
+    .info {
+        display: none;
+    }
+
+    .controls {
+        bottom: 12px;
+
+    }
+
+    .hint { bottom: 135px; }
+}
+</style>
+</head>
+
+
+<body>
+
+<div id="app">
+
+    <!-- =================================================
+         CANVAS
+    ================================================== -->
+
+    <canvas id="space"></canvas>
+
+
+    <!-- =================================================
+         TIÊU ĐỀ
+    ================================================== -->
+
+    <div class="title">
+
+        <h1>
+            ⚛ Mô hình hành tinh nguyên tử
+            <span style="color:#58d9ff">
+                (Rutherford - Bohr)
+            </span>
+        </h1>
+
+        <p>
+            Mô phỏng trực quan sự chuyển động của electron quanh hạt nhân
+        </p>
+
+    </div>
+
+
+    <!-- =================================================
+         THÔNG TIN
+    ================================================== -->
+
+    <div class="info">
+
+        <strong style="color:#ffd66b">
+            ⚡ Mô phỏng trực quan
+        </strong>
+
+        <br>
+
+        Theo mô hình này, electron chuyển động quanh hạt nhân trên
+        những quỹ đạo tròn hay bầu dục xác định. Mô hình chưa giải thích
+        được nhiều tính chất của nguyên tử.
+
+    </div>
+
+
+    <!-- =================================================
+         NHÃN HẠT NHÂN
+    ================================================== -->
+
+    <div class="nucleus-label">
+
+        HẠT NHÂN
+
+        <br>
+
+        <span style="font-size:12px;color:#a9c7d8">
+            proton + neutron
+        </span>
+
+    </div>
+
+
+    <!-- =================================================
+         GỢI Ý
+    ================================================== -->
+
+    <div class="hint">
+
+        Quan sát sự chuyển động của các electron
+        quanh hạt nhân nguyên tử
+
+    </div>
+
+
+    <!-- =================================================
+         ĐIỀU KHIỂN
+    ================================================== -->
+
+    <div class="controls">
+
+        <button id="toggleBtn">
+            ⏸ Tạm dừng
+        </button>
+
+        <button
+            id="resetBtn"
+            class="secondary"
+        >
+            ↺ Khởi động lại
+        </button>
+
+        <span class="speed-label">
+            Tốc độ
+        </span>
+
+        <input
+            id="speed"
+            type="range"
+            min="0.2"
+            max="2.5"
+            step="0.1"
+            value="1"
+        >
+
+    </div>
+
+</div>
+
+
+<script>
+
+/* =====================================================
+   CANVAS
+===================================================== */
+
+const canvas =
+    document.getElementById("space");
+
+const ctx =
+    canvas.getContext("2d");
+
+let W = 0;
+let H = 0;
+
+let centerX = 0;
+let centerY = 0;
+let scale = 1;
+
+
+/* =====================================================
+   CẤU HÌNH
+===================================================== */
+
+let running = true;
+
+let speedMultiplier = 1;
+
+let time = 0;
+
+
+/* =====================================================
+   SAO NỀN
+===================================================== */
+
+const stars = [];
+
+
+/*
+   Tạo nhiều ngôi sao ngẫu nhiên
+*/
+
+function createStars() {
+
+    stars.length = 0;
+
+    const count =
+        Math.min(
+            420,
+            Math.floor(
+                (W * H) / 4500
+            )
+        );
+
+    for (
+        let i = 0;
+        i < count;
+        i++
+    ) {
+
+        stars.push({
+
+            x:
+                Math.random() * W,
+
+            y:
+                Math.random() * H,
+
+            radius:
+                Math.random() * 1.6 + .2,
+
+            alpha:
+                Math.random() * .65 + .15,
+
+            phase:
+                Math.random() * Math.PI * 2,
+
+            speed:
+                Math.random() * .015 + .005
+
+        });
+
+    }
+}
+
+
+/* =====================================================
+   QUỸ ĐẠO
+===================================================== */
+
+/*
+   Mỗi quỹ đạo có:
+
+   rx  = bán kính ngang
+   ry  = bán kính dọc
+   tilt = góc nghiêng
+   speed = tốc độ electron
+   phase = vị trí ban đầu
+*/
+
+const orbits = [
+
+    {
+        rx: 115,
+        ry: 58,
+        tilt: -0.25,
+        speed: 1.55,
+        phase: .3
+    },
+
+    {
+        rx: 160,
+        ry: 78,
+        tilt: 0.55,
+        speed: 1.15,
+        phase: 2
+    },
+
+    {
+        rx: 205,
+        ry: 105,
+        tilt: -0.75,
+        speed: .82,
+        phase: 4
+    },
+
+    {
+        rx: 255,
+        ry: 125,
+        tilt: 0.2,
+        speed: .63,
+        phase: 1.3
+    },
+
+    {
+        rx: 300,
+        ry: 155,
+        tilt: 1.0,
+        speed: .48,
+        phase: 3.1
+    },
+
+    {
+        rx: 350,
+        ry: 185,
+        tilt: -0.45,
+        speed: .37,
+        phase: 5
+    }
+
+];
+
+
+/* =====================================================
+   ELECTRON
+===================================================== */
+
+const electrons = [
+
+    {
+        orbit: 0,
+        offset: 0,
+        size: 5
+    },
+
+    {
+        orbit: 1,
+        offset: Math.PI,
+        size: 4.5
+    },
+
+    {
+        orbit: 2,
+        offset: 1.2,
+        size: 5
+    },
+
+    {
+        orbit: 2,
+        offset: 4.0,
+        size: 4.2
+    },
+
+    {
+        orbit: 3,
+        offset: 2.5,
+        size: 4.8
+    },
+
+    {
+        orbit: 4,
+        offset: .4,
+        size: 4.3
+    },
+
+    {
+        orbit: 4,
+        offset: 3.5,
+        size: 5
+    },
+
+    {
+        orbit: 5,
+        offset: 1.5,
+        size: 4.5
+    },
+
+    {
+        orbit: 5,
+        offset: 4.6,
+        size: 4.2
+    }
+
+];
+
+
+/* =====================================================
+   RESIZE
+===================================================== */
+
+function resize() {
+
+    const dpr =
+        window.devicePixelRatio || 1;
+
+    W =
+        window.innerWidth;
+
+    H =
+        window.innerHeight;
+
+    canvas.width =
+        W * dpr;
+
+    canvas.height =
+        H * dpr;
+
+    canvas.style.width =
+        W + "px";
+
+    canvas.style.height =
+        H + "px";
+
+    ctx.setTransform(
+        dpr,
+        0,
+        0,
+        dpr,
+        0,
+        0
+    );
+
+
+    centerX =
+        W / 2;
+
+    centerY =
+        H / 2 + 15;
+
+
+    scale = Math.min(1, W / 690, H / 820);
+    document.documentElement.style.setProperty("--s", scale);
+
+    createStars();
+
+}
+
+window.addEventListener(
+    "resize",
+    resize
+);
+
+resize();
+
+
+/* =====================================================
+   VẼ SAO
+===================================================== */
+
+function drawStars() {
+
+    for (
+        const star of stars
+    ) {
+
+        star.phase +=
+            star.speed;
+
+        const twinkle =
+            .5 +
+            Math.sin(star.phase) *
+            .5;
+
+        ctx.beginPath();
+
+        ctx.arc(
+            star.x,
+            star.y,
+            star.radius,
+            0,
+            Math.PI * 2
+        );
+
+        ctx.fillStyle =
+            `rgba(
+                180,
+                225,
+                255,
+                ${star.alpha * (.6 + twinkle * .4)}
+            )`;
+
+        ctx.fill();
+
+    }
+
+}
+
+
+/* =====================================================
+   VẼ QUỸ ĐẠO
+===================================================== */
+
+function drawOrbit(orbit) {
+
+    ctx.save();
+
+    ctx.translate(
+        centerX,
+        centerY
+    );
+
+    ctx.rotate(
+        orbit.tilt
+    );
+
+
+    /*
+       Gradient nhẹ cho quỹ đạo
+    */
+
+    const gradient =
+        ctx.createLinearGradient(
+            -orbit.rx,
+            0,
+            orbit.rx,
+            0
+        );
+
+    gradient.addColorStop(
+        0,
+        "rgba(55,180,255,.08)"
+    );
+
+    gradient.addColorStop(
+        .5,
+        "rgba(110,220,255,.42)"
+    );
+
+    gradient.addColorStop(
+        1,
+        "rgba(55,180,255,.08)"
+    );
+
+
+    ctx.beginPath();
+
+    ctx.ellipse(
+        0,
+        0,
+        orbit.rx,
+        orbit.ry,
+        0,
+        0,
+        Math.PI * 2
+    );
+
+    ctx.strokeStyle =
+        gradient;
+
+    ctx.lineWidth = 1.3;
+
+    ctx.shadowBlur = 8;
+
+    ctx.shadowColor =
+        "rgba(70,190,255,.25)";
+
+    ctx.stroke();
+
+    ctx.restore();
+
+}
+
+
+/* =====================================================
+   TÍNH VỊ TRÍ ELECTRON
+===================================================== */
+
+function getElectronPosition(
+    electron,
+    currentTime
+) {
+
+    const orbit =
+        orbits[
+            electron.orbit
+        ];
+
+    const angle =
+        currentTime *
+        orbit.speed *
+        .001
+        +
+        electron.offset;
+
+
+    /*
+       Tọa độ trên ellipse
+    */
+
+    let x =
+        orbit.rx *
+        Math.cos(angle);
+
+    let y =
+        orbit.ry *
+        Math.sin(angle);
+
+
+    /*
+       Xoay toàn bộ quỹ đạo
+    */
+
+    const cos =
+        Math.cos(orbit.tilt);
+
+    const sin =
+        Math.sin(orbit.tilt);
+
+    const rotatedX =
+        x * cos -
+        y * sin;
+
+    const rotatedY =
+        x * sin +
+        y * cos;
+
+
+    return {
+
+        x:
+            centerX +
+            rotatedX,
+
+        y:
+            centerY +
+            rotatedY
+
+    };
+
+}
+
+
+/* =====================================================
+   VẼ ELECTRON
+===================================================== */
+
+function drawElectron(
+    electron,
+    currentTime
+) {
+
+    const pos =
+        getElectronPosition(
+            electron,
+            currentTime
+        );
+
+
+    /*
+       Quầng sáng
+    */
+
+    const glow =
+        ctx.createRadialGradient(
+            pos.x,
+            pos.y,
+            0,
+            pos.x,
+            pos.y,
+            electron.size * 5
+        );
+
+    glow.addColorStop(
+        0,
+        "rgba(255,255,255,.95)"
+    );
+
+    glow.addColorStop(
+        .25,
+        "rgba(80,220,255,.9)"
+    );
+
+    glow.addColorStop(
+        1,
+        "rgba(30,160,255,0)"
+    );
+
+
+    ctx.beginPath();
+
+    ctx.arc(
+        pos.x,
+        pos.y,
+        electron.size * 5,
+        0,
+        Math.PI * 2
+    );
+
+    ctx.fillStyle =
+        glow;
+
+    ctx.fill();
+
+
+    /*
+       Hạt electron
+    */
+
+    ctx.beginPath();
+
+    ctx.arc(
+        pos.x,
+        pos.y,
+        electron.size,
+        0,
+        Math.PI * 2
+    );
+
+    ctx.fillStyle =
+        "#e9fbff";
+
+    ctx.shadowBlur = 18;
+
+    ctx.shadowColor =
+        "#35d8ff";
+
+    ctx.fill();
+
+    ctx.shadowBlur = 0;
+
+}
+
+
+/* =====================================================
+   VẼ HẠT NHÂN
+===================================================== */
+
+function drawNucleus() {
+
+    /*
+       Quầng sáng lớn
+    */
+
+    const glow =
+        ctx.createRadialGradient(
+            centerX,
+            centerY,
+            5,
+            centerX,
+            centerY,
+            105
+        );
+
+    glow.addColorStop(
+        0,
+        "rgba(255,255,210,1)"
+    );
+
+    glow.addColorStop(
+        .2,
+        "rgba(255,194,65,.95)"
+    );
+
+    glow.addColorStop(
+        .55,
+        "rgba(255,91,20,.45)"
+    );
+
+    glow.addColorStop(
+        1,
+        "rgba(255,60,0,0)"
+    );
+
+
+    ctx.beginPath();
+
+    ctx.arc(
+        centerX,
+        centerY,
+        105,
+        0,
+        Math.PI * 2
+    );
+
+    ctx.fillStyle =
+        glow;
+
+    ctx.fill();
+
+
+    /*
+       Hạt nhân
+    */
+
+    const nucleusGradient =
+        ctx.createRadialGradient(
+            centerX - 12,
+            centerY - 15,
+            5,
+            centerX,
+            centerY,
+            48
+        );
+
+    nucleusGradient.addColorStop(
+        0,
+        "#fffbd0"
+    );
+
+    nucleusGradient.addColorStop(
+        .35,
+        "#ffc34d"
+    );
+
+    nucleusGradient.addColorStop(
+        .75,
+        "#ff6b1a"
+    );
+
+    nucleusGradient.addColorStop(
+        1,
+        "#b82d0b"
+    );
+
+
+    ctx.beginPath();
+
+    ctx.arc(
+        centerX,
+        centerY,
+        47,
+        0,
+        Math.PI * 2
+    );
+
+    ctx.fillStyle =
+        nucleusGradient;
+
+    ctx.shadowBlur = 35;
+
+    ctx.shadowColor =
+        "#ff8a00";
+
+    ctx.fill();
+
+    ctx.shadowBlur = 0;
+
+
+    /*
+       Các chấm nhỏ tượng trưng
+       proton/neutron
+    */
+
+    const particles = 19; /* 9 proton (đỏ), 10 neutron (vàng), khớp 9 electron */
+
+    for (
+        let i = 0;
+        i < particles;
+        i++
+    ) {
+
+        const angle =
+            i * 2.399;
+
+        const radius =
+            9 +
+            (i % 5) * 6;
+
+        const x =
+            centerX +
+            Math.cos(angle) *
+            radius;
+
+        const y =
+            centerY +
+            Math.sin(angle) *
+            radius;
+
+
+        ctx.beginPath();
+
+        ctx.arc(
+            x,
+            y,
+            4.5,
+            0,
+            Math.PI * 2
+        );
+
+        ctx.fillStyle =
+            i % 2 === 0
+            ? "#fff0a0"
+            : "#ff7654";
+
+        ctx.shadowBlur = 8;
+
+        ctx.shadowColor =
+            ctx.fillStyle;
+
+        ctx.fill();
+
+        ctx.shadowBlur = 0;
+
+    }
+
+}
+
+
+/* =====================================================
+   HIỆU ỨNG ÁNH SÁNG TRUNG TÂM
+===================================================== */
+
+function drawCenterPulse(
+    currentTime
+) {
+
+    const pulse =
+        1 +
+        Math.sin(
+            currentTime * .002
+        ) * .08;
+
+    ctx.beginPath();
+
+    ctx.arc(
+        centerX,
+        centerY,
+        115 * pulse,
+        0,
+        Math.PI * 2
+    );
+
+    ctx.strokeStyle =
+        "rgba(255,174,50,.12)";
+
+    ctx.lineWidth = 2;
+
+    ctx.stroke();
+
+}
+
+
+/* =====================================================
+   ANIMATION LOOP
+===================================================== */
+
+let lastTime = null;
+
+function animate(timestamp) {
+
+    const dt = lastTime === null ? 16 : Math.min(timestamp - lastTime, 50);
+    lastTime = timestamp;
+
+    /*
+       Xóa màn hình
+    */
+
+    ctx.clearRect(
+        0,
+        0,
+        W,
+        H
+    );
+
+
+    /*
+       Nền sao
+    */
+
+    drawStars();
+
+
+    /*
+       Quỹ đạo
+    */
+
+    ctx.save();
+    ctx.translate(centerX, centerY);
+    ctx.scale(scale, scale);
+    ctx.translate(-centerX, -centerY);
+
+    orbits.forEach(
+        drawOrbit
+    );
+
+
+    /*
+       Electron
+    */
+
+    electrons.forEach(
+        electron =>
+            drawElectron(
+                electron,
+                time
+            )
+    );
+
+
+    /*
+       Hạt nhân
+    */
+
+    drawCenterPulse(
+        time
+    );
+
+    drawNucleus();
+
+    ctx.restore();
+
+
+    /*
+       Cập nhật thời gian
+    */
+
+    if(running){
+
+        time +=
+            dt *
+            speedMultiplier;
+
+    }
+
+
+    requestAnimationFrame(
+        animate
+    );
+
+}
+
+
+/* =====================================================
+   NÚT TẠM DỪNG / TIẾP TỤC
+===================================================== */
+
+const toggleBtn =
+    document.getElementById(
+        "toggleBtn"
+    );
+
+toggleBtn.addEventListener(
+    "click",
+    () => {
+
+        running =
+            !running;
+
+        toggleBtn.textContent =
+            running
+            ? "⏸ Tạm dừng"
+            : "▶ Tiếp tục";
+
+    }
+);
+
+
+/* =====================================================
+   KHỞI ĐỘNG LẠI
+===================================================== */
+
+document
+    .getElementById("resetBtn")
+    .addEventListener(
+        "click",
+        () => {
+
+            time = 0;
+
+            running = true;
+
+            toggleBtn.textContent =
+                "⏸ Tạm dừng";
+
+        }
+    );
+
+
+/* =====================================================
+   ĐIỀU CHỈNH TỐC ĐỘ
+===================================================== */
+
+document
+    .getElementById("speed")
+    .addEventListener(
+        "input",
+        function(){
+
+            speedMultiplier =
+                Number(
+                    this.value
+                );
+
+        }
+    );
+
+
+/* =====================================================
+   BẮT ĐẦU
+===================================================== */
+
+requestAnimationFrame(
+    animate
+);
+
+</script>
+
+</body>
+</html>

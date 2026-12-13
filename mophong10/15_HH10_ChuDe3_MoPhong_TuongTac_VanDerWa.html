@@ -1,0 +1,3638 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tương tác van der Waals: Lưỡng cực Tạm thời – Cảm ứng &amp; Quy luật Nhiệt độ sôi</title>
+    <style>
+        /* =====================================================================
+           1. HỆ THỐNG BIẾN MÀU GIAO DIỆN TỐI (MẶC ĐỊNH) & SÁNG (LIGHT MODE)
+           Đồng bộ hoàn toàn giữa CSS, khung vẽ HTML5 Canvas 2D và đồ thị SVG
+           ===================================================================== */
+        :root {
+            --bg-body: #0b1120;
+            --bg-header: rgba(11, 17, 32, 0.95);
+            --bg-panel: #111a2e;
+            --bg-card: #17233d;
+            --bg-card-alt: #0d1526;
+            --bg-hover: #213257;
+            --border-subtle: #263759;
+            --border-strong: #3c5485;
+
+            --text-primary: #f8fafc;
+            --text-secondary: #cbd5e1;
+            --text-muted: #94a3b8;
+
+            --accent: #38bdf8;
+            --accent-strong: #0284c7;
+            --accent-soft: rgba(56, 189, 248, 0.16);
+
+            --vdw-accent: #fbbf24;
+            --vdw-soft: rgba(251, 191, 36, 0.16);
+
+            --pos-color: #fb7185;
+            --pos-soft: rgba(251, 113, 133, 0.16);
+            --neg-color: #38bdf8;
+            --neg-soft: rgba(56, 189, 248, 0.16);
+
+            --success: #10b981;
+            --success-soft: rgba(16, 185, 129, 0.16);
+            --danger: #f43f5e;
+            --danger-soft: rgba(244, 63, 94, 0.16);
+            --purple: #c084fc;
+            --purple-soft: rgba(192, 132, 252, 0.16);
+
+            --canvas-bg: #0d1526;
+            --dock-bg: rgba(11, 17, 32, 0.94);
+            --shadow-card: 0 10px 28px rgba(0, 0, 0, 0.42);
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+        }
+
+        [data-theme="light"] {
+            --bg-body: #f1f5f9;
+            --bg-header: rgba(255, 255, 255, 0.96);
+            --bg-panel: #ffffff;
+            --bg-card: #f8fafc;
+            --bg-card-alt: #eef4fb;
+            --bg-hover: #e2ecf8;
+            --border-subtle: #cbd5e1;
+            --border-strong: #94a3b8;
+
+            --text-primary: #0f172a;
+            --text-secondary: #334155;
+            --text-muted: #64748b;
+
+            --accent: #0284c7;
+            --accent-strong: #0369a1;
+            --accent-soft: rgba(2, 132, 199, 0.12);
+
+            --vdw-accent: #c2410c;
+            --vdw-soft: rgba(194, 65, 12, 0.12);
+
+            --pos-color: #dc2626;
+            --pos-soft: rgba(220, 38, 38, 0.12);
+            --neg-color: #0369a1;
+            --neg-soft: rgba(3, 105, 161, 0.12);
+
+            --success: #059669;
+            --success-soft: rgba(5, 150, 105, 0.12);
+            --danger: #e11d48;
+            --danger-soft: rgba(225, 29, 72, 0.12);
+            --purple: #6d28d9;
+            --purple-soft: rgba(109, 40, 217, 0.12);
+
+            --canvas-bg: #f4f8fd;
+            --dock-bg: rgba(255, 255, 255, 0.96);
+            --shadow-card: 0 8px 24px rgba(15, 23, 42, 0.08);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html, body {
+            width: 100%;
+            min-height: 100vh;
+            background: var(--bg-body);
+            color: var(--text-primary);
+            font-family: 'Segoe UI', system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
+            line-height: 1.55;
+            overflow-x: hidden;
+            transition: background-color 0.25s ease, color 0.25s ease;
+        }
+
+        /* =====================================================================
+           2. THANH TIÊU ĐỀ (HEADER) & 5 THẺ CHỨC NĂNG
+           ===================================================================== */
+        .app-header {
+            position: sticky;
+            top: 0;
+            z-index: 80;
+            background: var(--bg-header);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border-subtle);
+            padding: 10px 18px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.14);
+        }
+
+        .header-inner {
+            max-width: 1460px;
+            margin: 0 auto;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .brand-logo {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, rgba(56, 189, 248, 0.22), rgba(251, 191, 36, 0.28));
+            border: 1.5px solid var(--accent);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 900;
+            font-size: 0.88rem;
+            color: var(--text-primary);
+            flex-shrink: 0;
+        }
+
+        .brand-title {
+            font-size: clamp(0.96rem, 1.4vw, 1.18rem);
+            font-weight: 800;
+            color: var(--text-primary);
+            line-height: 1.25;
+        }
+
+        .brand-sub {
+            font-size: 0.76rem;
+            color: var(--text-muted);
+        }
+
+        .nav-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .tab-btn {
+            appearance: none;
+            background: var(--bg-card);
+            color: var(--text-secondary);
+            border: 1px solid var(--border-subtle);
+            border-radius: 10px;
+            padding: 8px 13px;
+            font-size: 0.84rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.18s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .tab-btn:hover {
+            border-color: var(--accent);
+            color: var(--text-primary);
+            background: var(--bg-hover);
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(135deg, #0284c7, #2563eb);
+            border-color: #38bdf8;
+            color: #ffffff;
+            box-shadow: 0 3px 12px rgba(2, 132, 199, 0.35);
+        }
+
+        .tab-num {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.74rem;
+            font-weight: 800;
+        }
+
+        .header-tools {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .tool-btn {
+            appearance: none;
+            background: var(--bg-card);
+            color: var(--text-primary);
+            border: 1.5px solid var(--border-strong);
+            border-radius: 999px;
+            padding: 7px 13px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.18s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            white-space: nowrap;
+        }
+
+        .tool-btn:hover {
+            border-color: var(--accent);
+            background: var(--bg-hover);
+            transform: translateY(-1px);
+        }
+
+        /* =====================================================================
+           3. KHUNG CHUNG, PHÓNG TO TOÀN MÀN HÌNH 2 LỚP & THANH ĐIỀU KHIỂN NỔI
+           ===================================================================== */
+        .main-shell {
+            max-width: 1460px;
+            margin: 0 auto;
+            padding: 16px 18px 38px;
+        }
+
+        .tab-panel {
+            display: none;
+            animation: fadeUp 0.22s ease;
+        }
+
+        .tab-panel.active {
+            display: block;
+        }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .section-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        .panel-box {
+            background: var(--bg-panel);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-card);
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .panel-header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 11px 16px;
+            border-bottom: 1px solid var(--border-subtle);
+            background: var(--bg-card);
+            flex-shrink: 0;
+        }
+
+        .panel-heading {
+            font-size: 0.98rem;
+            font-weight: 800;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .fs-btn {
+            appearance: none;
+            background: var(--bg-panel);
+            color: var(--text-primary);
+            border: 1.5px solid var(--border-strong);
+            border-radius: 8px;
+            padding: 6px 12px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.16s ease;
+            white-space: nowrap;
+        }
+
+        .fs-btn:hover {
+            border-color: var(--accent);
+            background: var(--accent-soft);
+            color: var(--accent-strong);
+        }
+
+        :root:not([data-theme="light"]) .fs-btn:hover {
+            color: #e0f2fe;
+        }
+
+        /* Chế độ Phóng to toàn màn hình (Native + Dự phòng CSS khi trong iframe) */
+        .panel-box.pseudo-fullscreen,
+        .panel-box:fullscreen {
+            position: fixed !important;
+            inset: 0 !important;
+            z-index: 9999 !important;
+            width: 100vw !important;
+            height: 100vh !important;
+            max-width: none !important;
+            max-height: none !important;
+            border-radius: 0 !important;
+            border: none !important;
+            margin: 0 !important;
+            background: var(--bg-panel) !important;
+            overflow-y: auto !important;
+        }
+
+        .panel-box.is-fs .fs-btn {
+            background: var(--danger);
+            border-color: var(--danger);
+            color: #ffffff;
+        }
+
+        .panel-box.is-fs .fs-btn:hover {
+            filter: brightness(1.08);
+            color: #ffffff;
+        }
+
+        /* Thanh điều khiển nổi (Floating Control Dock) ở mép dưới khi đang phóng to */
+        .floating-dock-wrap {
+            display: none;
+            position: fixed;
+            bottom: 14px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 10020;
+            max-width: calc(100vw - 24px);
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .panel-box.is-fs .floating-dock-wrap {
+            display: flex;
+        }
+
+        .dock-toggle-pill {
+            appearance: none;
+            background: var(--dock-bg);
+            color: var(--text-primary);
+            border: 1px solid var(--border-strong);
+            border-radius: 999px;
+            padding: 4px 14px;
+            font-size: 0.76rem;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+        }
+
+        .floating-dock {
+            background: var(--dock-bg);
+            backdrop-filter: blur(12px);
+            border: 1.5px solid var(--border-strong);
+            border-radius: 14px;
+            padding: 10px 14px;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+        }
+
+        .floating-dock.collapsed {
+            display: none;
+        }
+
+        /* Nút bấm & Input chuẩn hóa */
+        .btn {
+            appearance: none;
+            background: var(--bg-card);
+            color: var(--text-primary);
+            border: 1.5px solid var(--border-strong);
+            border-radius: 9px;
+            padding: 8px 13px;
+            font-size: 0.84rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.16s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .btn:hover:not(:disabled) {
+            border-color: var(--accent);
+            background: var(--bg-hover);
+            transform: translateY(-1px);
+        }
+
+        .btn:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+
+        .btn.active,
+        .btn-primary {
+            background: linear-gradient(135deg, #0284c7, #2563eb);
+            border-color: #38bdf8;
+            color: #ffffff;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: linear-gradient(135deg, #0369a1, #1d4ed8);
+            color: #ffffff;
+        }
+
+        .btn-capture {
+            background: linear-gradient(135deg, #d97706, #f59e0b);
+            border-color: #fcd34d;
+            color: #0b1120;
+            font-weight: 800;
+        }
+
+        .btn-capture:hover:not(:disabled) {
+            background: linear-gradient(135deg, #b45309, #d97706);
+            color: #ffffff;
+        }
+
+        .btn-capture.frozen {
+            background: linear-gradient(135deg, #059669, #10b981);
+            border-color: #6ee7b7;
+            color: #ffffff;
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #059669, #10b981);
+            border-color: #34d399;
+            color: #ffffff;
+        }
+
+        .btn-danger-soft {
+            background: var(--danger-soft);
+            border-color: var(--danger);
+            color: var(--danger);
+        }
+
+        .val-badge {
+            background: var(--accent-soft);
+            border: 1px solid var(--accent);
+            color: var(--accent);
+            padding: 2px 10px;
+            border-radius: 999px;
+            font-size: 0.82rem;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+
+        .chk-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            font-size: 0.84rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .chk-label input {
+            accent-color: var(--accent);
+            width: 16px;
+            height: 16px;
+            cursor: pointer;
+        }
+
+        input[type="range"] {
+            accent-color: var(--accent);
+            cursor: pointer;
+        }
+
+        .canvas-stage {
+            position: relative;
+            width: 100%;
+            background: var(--canvas-bg);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            overflow: hidden;
+        }
+
+        .canvas-stage canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        /* =====================================================================
+           4. THẺ 1: CƠ CHẾ LƯỠNG CỰC TẠM THỜI – CẢM ỨNG (68% / 32%)
+           ===================================================================== */
+        .t1-grid {
+            display: grid;
+            grid-template-columns: 2.1fr 1fr;
+            gap: 16px;
+            align-items: start;
+        }
+
+        .t1-canvas-wrap {
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            flex: 1;
+        }
+
+        .t1-stage {
+            height: 495px;
+        }
+
+        .panel-box.is-fs .t1-stage {
+            height: calc(100vh - 150px);
+            min-height: 440px;
+        }
+
+        .t1-stage-overlay {
+            position: absolute;
+            top: 10px;
+            left: 12px;
+            right: 12px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            pointer-events: none;
+            z-index: 5;
+        }
+
+        .stage-pill {
+            background: var(--dock-bg);
+            border: 1px solid var(--border-subtle);
+            border-radius: 999px;
+            padding: 5px 12px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22);
+        }
+
+        .t1-sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .card-pad {
+            padding: 13px 15px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .pair-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 7px;
+        }
+
+        .pair-btn {
+            appearance: none;
+            background: var(--bg-card-alt);
+            color: var(--text-secondary);
+            border: 1.5px solid var(--border-subtle);
+            border-radius: 9px;
+            padding: 8px 6px;
+            font-size: 0.84rem;
+            font-weight: 800;
+            cursor: pointer;
+            transition: all 0.16s ease;
+            text-align: center;
+        }
+
+        .pair-btn small {
+            display: block;
+            font-size: 0.72rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        .pair-btn:hover {
+            border-color: var(--accent);
+            color: var(--text-primary);
+            background: var(--bg-hover);
+        }
+
+        .pair-btn.active {
+            border-color: var(--accent);
+            background: var(--accent-soft);
+            color: var(--text-primary);
+        }
+
+        .step-row-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 6px;
+        }
+
+        .step-row-3 .btn {
+            padding: 7px 6px;
+            font-size: 0.77rem;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .slider-block {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .slider-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.84rem;
+            font-weight: 700;
+        }
+
+        .meter-track {
+            width: 100%;
+            height: 11px;
+            background: var(--bg-card-alt);
+            border: 1px solid var(--border-subtle);
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        .meter-fill {
+            height: 100%;
+            width: 50%;
+            border-radius: 999px;
+            background: linear-gradient(90deg, var(--accent), var(--vdw-accent));
+            transition: width 0.15s ease;
+        }
+
+        .explain-box {
+            background: var(--bg-card-alt);
+            border: 1px solid var(--border-subtle);
+            border-left: 4px solid var(--accent);
+            border-radius: 10px;
+            padding: 11px 13px;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            line-height: 1.58;
+        }
+
+        .explain-box strong {
+            color: var(--text-primary);
+        }
+
+        .explain-box.vdw-highlight {
+            border-left-color: var(--vdw-accent);
+            background: var(--vdw-soft);
+            color: var(--text-primary);
+        }
+
+        /* =====================================================================
+           5. THẺ 2: KHỐI LƯỢNG PHÂN TỬ & SỐ ELECTRON (2A BUỒNG ĐÔI + 2B ĐỒ THỊ)
+           ===================================================================== */
+        .t2a-body {
+            padding: 14px 16px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            flex: 1;
+        }
+
+        .toolbar-strip {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            background: var(--bg-card-alt);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            padding: 10px 14px;
+        }
+
+        .dual-chamber-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+            flex: 1;
+        }
+
+        .chamber-card {
+            background: var(--bg-card-alt);
+            border: 1.5px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            padding: 11px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .chamber-head {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .state-badge {
+            padding: 3px 10px;
+            border-radius: 999px;
+            font-size: 0.77rem;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+
+        .state-badge.gas {
+            background: var(--accent-soft);
+            border: 1px solid var(--accent);
+            color: var(--accent);
+        }
+
+        .state-badge.liquid {
+            background: var(--vdw-soft);
+            border: 1px solid var(--vdw-accent);
+            color: var(--vdw-accent);
+        }
+
+        .state-badge.solid {
+            background: var(--purple-soft);
+            border: 1px solid var(--purple);
+            color: var(--purple);
+        }
+
+        .t2-canvas-stage {
+            height: 330px;
+        }
+
+        .panel-box.is-fs .t2-canvas-stage {
+            height: calc(100vh - 280px);
+            min-height: 360px;
+        }
+
+        /* Khu vực 2B: Đồ thị SVG Khí hiếm & Halogen */
+        .t2b-body {
+            padding: 14px 16px 16px;
+            display: grid;
+            grid-template-columns: 1.65fr 1fr;
+            gap: 16px;
+            align-items: stretch;
+        }
+
+        .svg-chart-wrap {
+            background: var(--bg-card-alt);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        #t2ChartSvg {
+            width: 100%;
+            height: auto;
+            min-height: 340px;
+            display: block;
+            user-select: none;
+        }
+
+        .detail-inspector {
+            background: var(--bg-card-alt);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .detail-stat-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .mini-stat {
+            background: var(--bg-panel);
+            border: 1px solid var(--border-subtle);
+            border-radius: 9px;
+            padding: 8px 10px;
+            text-align: center;
+        }
+
+        .mini-stat .lbl {
+            font-size: 0.74rem;
+            color: var(--text-muted);
+        }
+
+        .mini-stat .val {
+            font-size: 0.98rem;
+            font-weight: 800;
+            color: var(--text-primary);
+            margin-top: 2px;
+        }
+
+        /* =====================================================================
+           6. THẺ 3: ALKANE (3A CHIỀU DÀI MẠCH + 3B 3 ĐỒNG PHÂN C₅H₁₂)
+           ===================================================================== */
+        .t3a-body {
+            padding: 14px 16px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .t3a-grid {
+            display: grid;
+            grid-template-columns: 1.4fr 1fr;
+            gap: 16px;
+            align-items: stretch;
+        }
+
+        .t3a-canvas-stage {
+            height: 340px;
+        }
+
+        .panel-box.is-fs .t3a-canvas-stage {
+            height: 440px;
+        }
+
+        .t3b-body {
+            padding: 14px 16px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .isomer-grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 14px;
+        }
+
+        .isomer-card {
+            background: var(--bg-card-alt);
+            border: 1.5px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            transition: border-color 0.25s ease;
+        }
+
+        .isomer-card.vaporized {
+            border-color: var(--danger);
+        }
+
+        .isomer-canvas-stage {
+            height: 245px;
+        }
+
+        .panel-box.is-fs .isomer-canvas-stage {
+            height: 330px;
+        }
+
+        .conclusion-banner {
+            background: var(--success-soft);
+            border-left: 4px solid var(--success);
+            border-radius: 10px;
+            padding: 12px 15px;
+            font-size: 0.9rem;
+            color: var(--text-primary);
+            line-height: 1.58;
+        }
+
+        /* =====================================================================
+           7. THẺ 4: KIỂM TRA NHANH 6 CÂU HỎI TƯƠNG TÁC
+           ===================================================================== */
+        .t4-body {
+            padding: 16px 18px 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .quiz-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 13px;
+        }
+
+        .quiz-card {
+            background: var(--bg-card-alt);
+            border: 1.5px solid var(--border-subtle);
+            border-radius: 12px;
+            padding: 15px 16px;
+            transition: border-color 0.2s ease;
+        }
+
+        .quiz-card.ok { border-color: var(--success); }
+        .quiz-card.err { border-color: var(--danger); }
+
+        .quiz-q-title {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 10px;
+        }
+
+        .q-tag {
+            display: inline-block;
+            background: var(--accent-soft);
+            color: var(--accent);
+            border: 1px solid var(--accent);
+            border-radius: 6px;
+            padding: 1px 8px;
+            font-size: 0.78rem;
+            font-weight: 800;
+            margin-right: 8px;
+        }
+
+        .quiz-opts {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 9px;
+        }
+
+        .quiz-opt-btn {
+            appearance: none;
+            text-align: left;
+            background: var(--bg-panel);
+            color: var(--text-secondary);
+            border: 1.5px solid var(--border-subtle);
+            border-radius: 9px;
+            padding: 10px 13px;
+            font-size: 0.89rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.16s ease;
+        }
+
+        .quiz-opt-btn:hover:not(:disabled) {
+            border-color: var(--accent);
+            color: var(--text-primary);
+            background: var(--bg-hover);
+        }
+
+        .quiz-opt-btn.opt-ok {
+            border-color: var(--success);
+            background: var(--success-soft);
+            color: var(--text-primary);
+        }
+
+        .quiz-opt-btn.opt-err {
+            border-color: var(--danger);
+            background: var(--danger-soft);
+            color: var(--text-primary);
+        }
+
+        .quiz-explain {
+            display: none;
+            margin-top: 10px;
+            padding: 10px 13px;
+            border-radius: 9px;
+            font-size: 0.86rem;
+            line-height: 1.56;
+        }
+
+        .quiz-explain.visible { display: block; }
+        .quiz-explain.ok { background: var(--success-soft); border-left: 4px solid var(--success); color: var(--text-primary); }
+        .quiz-explain.err { background: var(--danger-soft); border-left: 4px solid var(--danger); color: var(--text-primary); }
+
+        .quiz-summary {
+            display: none;
+            padding: 15px;
+            border-radius: 12px;
+            background: var(--success-soft);
+            border: 1.5px solid var(--success);
+            text-align: center;
+            font-weight: 800;
+        }
+
+        .quiz-summary.visible { display: block; }
+
+        /* =====================================================================
+           8. THẺ 5: HƯỚNG DẪN SỬ DỤNG CHI TIẾT
+           ===================================================================== */
+        .guide-toc {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+            background: var(--bg-panel);
+            border: 1px solid var(--border-subtle);
+            border-radius: 12px;
+            padding: 12px 15px;
+        }
+
+        .toc-btn {
+            appearance: none;
+            background: var(--bg-card);
+            color: var(--text-primary);
+            border: 1px solid var(--border-strong);
+            border-radius: 999px;
+            padding: 6px 13px;
+            font-size: 0.83rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.16s ease;
+        }
+
+        .toc-btn:hover {
+            border-color: var(--accent);
+            background: var(--accent-soft);
+            color: var(--accent);
+        }
+
+        .guide-card {
+            background: var(--bg-panel);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
+            padding: 18px 20px;
+            box-shadow: var(--shadow-card);
+            scroll-margin-top: 84px;
+        }
+
+        .guide-title {
+            font-size: 1.04rem;
+            font-weight: 800;
+            color: var(--accent);
+            margin-bottom: 12px;
+        }
+
+        .guide-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.87rem;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .guide-table th, .guide-table td {
+            border: 1px solid var(--border-subtle);
+            padding: 10px 12px;
+            text-align: left;
+            vertical-align: top;
+        }
+
+        .guide-table th {
+            background: var(--bg-card);
+            color: var(--text-primary);
+            font-weight: 800;
+        }
+
+        .guide-table td {
+            background: var(--bg-card-alt);
+            color: var(--text-secondary);
+        }
+
+        .scenario-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(265px, 1fr));
+            gap: 12px;
+        }
+
+        .scenario-card {
+            background: var(--bg-card-alt);
+            border: 1px solid var(--border-subtle);
+            border-left: 4px solid var(--accent);
+            border-radius: 11px;
+            padding: 13px 14px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 10px;
+            font-size: 0.86rem;
+            color: var(--text-secondary);
+        }
+
+        .scenario-card h4 {
+            color: var(--text-primary);
+            font-size: 0.92rem;
+            margin-bottom: 4px;
+        }
+
+        .legend-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 10px;
+        }
+
+        .legend-item {
+            background: var(--bg-card-alt);
+            border: 1px solid var(--border-subtle);
+            border-radius: 10px;
+            padding: 10px 12px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.85rem;
+        }
+
+        .swatch {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .kbd {
+            display: inline-block;
+            background: var(--bg-card);
+            border: 1.5px solid var(--border-strong);
+            border-radius: 6px;
+            padding: 2px 8px;
+            font-family: Consolas, monospace;
+            font-size: 0.84rem;
+            font-weight: 800;
+            color: var(--accent);
+        }
+
+        /* =====================================================================
+           9. ĐÁP ỨNG ĐA THIẾT BỊ (MOBILE, TABLET, MÁY CHIẾU)
+           ===================================================================== */
+        @media (max-width: 1080px) {
+            .t1-grid,
+            .dual-chamber-grid,
+            .t2b-body,
+            .t3a-grid,
+            .isomer-grid-3 {
+                grid-template-columns: 1fr;
+            }
+            .t1-stage { height: 400px; }
+        }
+
+        @media (max-width: 680px) {
+            .main-shell { padding: 10px 10px 28px; }
+            .pair-grid { grid-template-columns: repeat(2, 1fr); }
+            .step-row-3 { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ===================================================================
+         THANH TIÊU ĐỀ TOÀN CỤC (HEADER)
+         =================================================================== -->
+    <header class="app-header">
+        <div class="header-inner">
+            <div class="brand">
+                <div class="brand-logo" aria-hidden="true">vdW</div>
+                <div>
+                    <h1 class="brand-title">Tương tác van der Waals: Lưỡng cực Tạm thời – Cảm ứng &amp; Quy luật Nhiệt độ sôi</h1>
+                    <p class="brand-sub">Hóa học THPT (GDPT 2018) – SGK Hóa học 10 Kết nối tri thức (Trang 66–67, Hình 13.4, 13.5, Bảng 13.1) &amp; Mở rộng Alkane</p>
+                </div>
+            </div>
+
+            <nav class="nav-tabs" role="tablist" aria-label="Điều hướng 5 thẻ chức năng">
+                <button class="tab-btn active" type="button" role="tab" aria-selected="true" data-tab="tab1">
+                    <span class="tab-num">1</span> Cơ chế Lưỡng cực
+                </button>
+                <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="tab2">
+                    <span class="tab-num">2</span> Số e &amp; M (F₂ – I₂)
+                </button>
+                <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="tab3">
+                    <span class="tab-num">3</span> Mạch Alkane &amp; Đồng phân
+                </button>
+                <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="tab4">
+                    <span class="tab-num">4</span> Kiểm tra (6 câu)
+                </button>
+                <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="tab5">
+                    <span class="tab-num">5</span> Hướng dẫn sử dụng
+                </button>
+            </nav>
+
+            <div class="header-tools">
+                <button id="btnThemeToggle" class="tool-btn" type="button" title="Chuyển chế độ Sáng / Tối (Phím T)">🌙 Tối</button>
+                <button id="btnAppFullscreen" class="tool-btn" type="button" title="Toàn màn hình ứng dụng">⛶ Toàn màn hình</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="main-shell">
+
+        <!-- ===============================================================
+             THẺ 1: CƠ CHẾ LƯỠNG CỰC TẠM THỜI – LƯỠNG CỰC CẢM ỨNG
+             =============================================================== -->
+        <section id="tab1" class="tab-panel active" role="tabpanel">
+            <div class="t1-grid">
+                <!-- Khung trái 68%: Buồng Canvas 60fps -->
+                <div id="panel-t1" class="panel-box">
+                    <div class="panel-header">
+                        <div class="panel-heading">Buồng Mô phỏng Cơ chế Lưỡng cực Tạm thời – Lưỡng cực Cảm ứng (Hình 13.4, 13.5)</div>
+                        <button class="fs-btn" type="button" data-fs-target="panel-t1">⛶ Phóng to toàn màn hình</button>
+                    </div>
+
+                    <div class="t1-canvas-wrap">
+                        <div class="canvas-stage t1-stage" id="t1CanvasBox">
+                            <div class="t1-stage-overlay">
+                                <span id="t1PairPill" class="stage-pill">Cặp hạt: I₂ – I₂ (106 electron / phân tử)</span>
+                                <span id="t1ModePill" class="stage-pill">Chế độ: Chuyển động liên tục</span>
+                            </div>
+                            <canvas id="t1Canvas"></canvas>
+                        </div>
+
+                        <div id="t1StageNote" class="explain-box">
+                            <strong>Quan sát chuyển động liên tục:</strong> Các electron chuyển động không ngừng trong đám mây. Hãy bấm nút <strong>"📸 Chụp khoảnh khắc (Space)"</strong> để đóng băng đúng thời điểm xuất hiện lưỡng cực tạm thời và quan sát sóng cảm ứng lan sang hạt bên cạnh!
+                        </div>
+                    </div>
+
+                    <!-- Thanh điều khiển nổi (Floating Dock) cho Thẻ 1 -->
+                    <div class="floating-dock-wrap">
+                        <button class="dock-toggle-pill" type="button" data-toggle-dock="dock-t1">▼ Ẩn / Hiện thanh điều khiển nổi</button>
+                        <div id="dock-t1" class="floating-dock">
+                            <select id="dockT1PairSelect" class="btn" aria-label="Chọn cặp hạt">
+                                <option value="He">He–He (2e)</option>
+                                <option value="Ne">Ne–Ne (10e)</option>
+                                <option value="F2">F₂–F₂ (18e)</option>
+                                <option value="Cl2">Cl₂–Cl₂ (34e)</option>
+                                <option value="Br2">Br₂–Br₂ (70e)</option>
+                                <option value="I2" selected>I₂–I₂ (106e)</option>
+                            </select>
+                            <button id="dockBtnCapture" class="btn btn-capture" type="button">📸 Chụp khoảnh khắc (Space)</button>
+                            <button class="btn" type="button" data-t1-step="1">B1: Trung hòa</button>
+                            <button class="btn" type="button" data-t1-step="2">B2: Tạm thời</button>
+                            <button class="btn" type="button" data-t1-step="3">B3: Cảm ứng &amp; Hút</button>
+                            <div style="display:flex;align-items:center;gap:6px;">
+                                <span style="font-size:0.8rem;font-weight:700;">Khoảng cách r:</span>
+                                <input type="range" id="dockDistSlider" min="1.0" max="2.6" step="0.05" value="1.25" style="width:110px;">
+                            </div>
+                            <button class="btn" type="button" data-dock-theme>☀️ / 🌙</button>
+                            <button class="btn btn-danger-soft" type="button" data-dock-exit>✕ Thu nhỏ</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Cột phải 32%: Bảng điều khiển & Phân tích thời gian thực -->
+                <div class="t1-sidebar">
+                    <div class="panel-box">
+                        <div class="panel-header">
+                            <div class="panel-heading">Chọn cặp nguyên tử / phân tử không phân cực</div>
+                        </div>
+                        <div class="card-pad">
+                            <div class="pair-grid" id="t1PairGrid">
+                                <button class="pair-btn" type="button" data-t1-pair="He">He–He<small>2e • M=4</small></button>
+                                <button class="pair-btn" type="button" data-t1-pair="Ne">Ne–Ne<small>10e • M=20</small></button>
+                                <button class="pair-btn" type="button" data-t1-pair="F2">F₂–F₂<small>18e • M=38</small></button>
+                                <button class="pair-btn" type="button" data-t1-pair="Cl2">Cl₂–Cl₂<small>34e • M=71</small></button>
+                                <button class="pair-btn" type="button" data-t1-pair="Br2">Br₂–Br₂<small>70e • M=160</small></button>
+                                <button class="pair-btn active" type="button" data-t1-pair="I2">I₂–I₂<small>106e • M=254</small></button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="panel-box">
+                        <div class="panel-header">
+                            <div class="panel-heading">Điều khiển Chụp khoảnh khắc &amp; Xem chậm 3 bước</div>
+                        </div>
+                        <div class="card-pad">
+                            <button id="btnCaptureMoment" class="btn btn-capture" type="button" style="width:100%;padding:11px;">
+                                📸 Chụp khoảnh khắc (Đóng băng khung hình – Space)
+                            </button>
+
+                            <div style="font-size:0.8rem;font-weight:700;color:var(--text-muted);margin-top:2px;">Hoặc phân tích chậm từng bước trên lớp:</div>
+                            <div class="step-row-3">
+                                <button class="btn" type="button" data-t1-step="1">Bước 1<small>Trung hòa</small></button>
+                                <button class="btn" type="button" data-t1-step="2">Bước 2<small>Lưỡng cực tạm</small></button>
+                                <button class="btn" type="button" data-t1-step="3">Bước 3<small>Cảm ứng &amp; Hút</small></button>
+                            </div>
+
+                            <div class="slider-block" style="margin-top:4px;">
+                                <div class="slider-head">
+                                    <span>Khoảng cách giữa hai hạt (r)</span>
+                                    <span id="t1DistVal" class="val-badge">r = 1,25 (Rất gần)</span>
+                                </div>
+                                <input type="range" id="t1DistSlider" min="1.0" max="2.6" step="0.05" value="1.25">
+                                <div class="slider-head" style="margin-top:4px;">
+                                    <span style="font-size:0.8rem;">Cường độ tương tác van der Waals (tầm ngắn ~ 1/r⁶):</span>
+                                    <span id="t1ForcePct" class="val-badge">88%</span>
+                                </div>
+                                <div class="meter-track"><div id="t1ForceFill" class="meter-fill" style="width:88%;"></div></div>
+                            </div>
+
+                            <div class="slider-block">
+                                <div class="slider-head">
+                                    <span>Tốc độ chuyển động electron</span>
+                                    <span id="t1SpeedVal" class="val-badge">1,0×</span>
+                                </div>
+                                <input type="range" id="t1SpeedSlider" min="0.2" max="2.0" step="0.1" value="1.0">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="panel-box">
+                        <div class="panel-header">
+                            <div class="panel-heading">Phân tích độ dễ biến dạng đám mây electron</div>
+                        </div>
+                        <div class="card-pad">
+                            <div id="t1DeformInfo" class="explain-box"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===============================================================
+             THẺ 2: KHỐI LƯỢNG PHÂN TỬ & SỐ ELECTRON (2A BUỒNG ĐÔI + 2B ĐỒ THỊ)
+             =============================================================== -->
+        <section id="tab2" class="tab-panel" role="tabpanel">
+            <div class="section-stack">
+
+                <!-- KHU VỰC 2A: BUỒNG ĐỐI SÁNH TRỰC TIẾP F₂ (18e) VS I₂ (106e) -->
+                <div id="panel-t2a" class="panel-box">
+                    <div class="panel-header">
+                        <div class="panel-heading">Khu vực 2A: Buồng đối sánh trực tiếp theo Số Electron &amp; Nhiệt độ (Mặc định F₂ vs I₂)</div>
+                        <button class="fs-btn" type="button" data-fs-target="panel-t2a">⛶ Phóng to toàn màn hình</button>
+                    </div>
+
+                    <div class="t2a-body">
+                        <div class="toolbar-strip">
+                            <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
+                                <strong style="font-size:0.82rem;margin-right:2px;">Cặp đối sánh:</strong>
+                                <button class="btn active" type="button" data-cmp-pair="F2_I2">F₂ vs I₂</button>
+                                <button class="btn" type="button" data-cmp-pair="F2_Br2">F₂ vs Br₂</button>
+                                <button class="btn" type="button" data-cmp-pair="Cl2_I2">Cl₂ vs I₂</button>
+                                <button class="btn" type="button" data-cmp-pair="He_Xe">He vs Xe</button>
+                            </div>
+
+                            <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+                                <strong style="font-size:0.82rem;">Nhiệt độ chung:</strong>
+                                <input type="range" id="t2TempSlider" min="-220" max="200" step="1" value="25" style="width:165px;">
+                                <span id="t2TempBadge" class="val-badge">25 °C</span>
+                                <button class="btn active" type="button" data-t2-temp="25">25 °C (Thường)</button>
+                                <button class="btn" type="button" data-t2-temp="-100">−100 °C</button>
+                                <button class="btn" type="button" data-t2-temp="150">+150 °C</button>
+                            </div>
+
+                            <label class="chk-label">
+                                <input type="checkbox" id="chkT2Forces" checked>
+                                <span>Hiện tia tương tác van der Waals &amp; lưỡng cực δ⁺/δ⁻</span>
+                            </label>
+                        </div>
+
+                        <div class="dual-chamber-grid">
+                            <!-- Buồng Trái -->
+                            <div class="chamber-card">
+                                <div class="chamber-head">
+                                    <div>
+                                        <strong id="t2LeftTitle" style="font-size:0.96rem;">Buồng trái: F₂ (Fluorine) – 18e, M = 38</strong>
+                                        <div id="t2LeftMeta" style="font-size:0.79rem;color:var(--text-muted);">t_nc = −219,6 °C | t_s = −188,1 °C</div>
+                                    </div>
+                                    <span id="t2LeftStateBadge" class="state-badge gas">CHẤT KHÍ ở 25 °C</span>
+                                </div>
+                                <div class="canvas-stage t2-canvas-stage" id="t2LeftBox">
+                                    <canvas id="t2LeftCanvas"></canvas>
+                                </div>
+                                <div id="t2LeftDesc" style="font-size:0.82rem;color:var(--text-secondary);"></div>
+                            </div>
+
+                            <!-- Buồng Phải -->
+                            <div class="chamber-card">
+                                <div class="chamber-head">
+                                    <div>
+                                        <strong id="t2RightTitle" style="font-size:0.96rem;">Buồng phải: I₂ (Iodine) – 106e, M = 254</strong>
+                                        <div id="t2RightMeta" style="font-size:0.79rem;color:var(--text-muted);">t_nc = 113,7 °C | t_s = 184,3 °C</div>
+                                    </div>
+                                    <span id="t2RightStateBadge" class="state-badge solid">CHẤT RẮN ở 25 °C</span>
+                                </div>
+                                <div class="canvas-stage t2-canvas-stage" id="t2RightBox">
+                                    <canvas id="t2RightCanvas"></canvas>
+                                </div>
+                                <div id="t2RightDesc" style="font-size:0.82rem;color:var(--text-secondary);"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Floating Dock cho 2A -->
+                    <div class="floating-dock-wrap">
+                        <button class="dock-toggle-pill" type="button" data-toggle-dock="dock-t2a">▼ Ẩn / Hiện thanh điều khiển nổi</button>
+                        <div id="dock-t2a" class="floating-dock">
+                            <button class="btn active" type="button" data-cmp-pair="F2_I2">F₂ vs I₂</button>
+                            <button class="btn" type="button" data-cmp-pair="F2_Br2">F₂ vs Br₂</button>
+                            <button class="btn" type="button" data-cmp-pair="Cl2_I2">Cl₂ vs I₂</button>
+                            <button class="btn" type="button" data-cmp-pair="He_Xe">He vs Xe</button>
+                            <div style="display:flex;align-items:center;gap:6px;">
+                                <input type="range" id="dockT2TempSlider" min="-220" max="200" step="1" value="25" style="width:130px;">
+                                <span id="dockT2TempBadge" class="val-badge">25 °C</span>
+                            </div>
+                            <button class="btn" type="button" data-t2-temp="25">25 °C</button>
+                            <button class="btn" type="button" data-t2-temp="150">+150 °C</button>
+                            <label class="chk-label"><input type="checkbox" id="dockChkT2Forces" checked><span>Tia vdW</span></label>
+                            <button class="btn" type="button" data-dock-theme>☀️ / 🌙</button>
+                            <button class="btn btn-danger-soft" type="button" data-dock-exit>✕ Thu nhỏ</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- KHU VỰC 2B: ĐỒ THỊ ĐỘNG SVG KHÍ HIẾM & HALOGEN -->
+                <div id="panel-t2b" class="panel-box">
+                    <div class="panel-header">
+                        <div class="panel-heading">Khu vực 2B: Đồ thị Nhiệt độ nóng chảy (t_nc) &amp; Nhiệt độ sôi (t_s) theo Số Electron / Khối lượng phân tử</div>
+                        <button class="fs-btn" type="button" data-fs-target="panel-t2b">⛶ Phóng to toàn màn hình</button>
+                    </div>
+
+                    <div class="t2b-body">
+                        <div class="svg-chart-wrap">
+                            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;">
+                                <div style="display:flex;gap:7px;flex-wrap:wrap;">
+                                    <button class="btn active" type="button" data-chart-series="halogen">Dãy Halogen (F₂ → I₂)</button>
+                                    <button class="btn" type="button" data-chart-series="noble">Dãy Khí hiếm (He → Rn – Bảng 13.1)</button>
+                                </div>
+                                <span style="font-size:0.8rem;color:var(--text-muted);">Bấm vào từng điểm chất trên đồ thị để xem chi tiết</span>
+                            </div>
+
+                            <svg id="t2ChartSvg" viewBox="0 0 700 390" role="img" aria-label="Đồ thị nhiệt độ nóng chảy và nhiệt độ sôi"></svg>
+                        </div>
+
+                        <div class="detail-inspector">
+                            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                                <h3 id="t2DetTitle" style="font-size:1.05rem;font-weight:800;">Iodine (I₂)</h3>
+                                <span id="t2DetState" class="state-badge solid">Chất rắn ở 25 °C</span>
+                            </div>
+
+                            <div class="detail-stat-grid">
+                                <div class="mini-stat"><div class="lbl">Số electron</div><div id="t2DetE" class="val">106e</div></div>
+                                <div class="mini-stat"><div class="lbl">Phân tử khối (M)</div><div id="t2DetM" class="val">254</div></div>
+                                <div class="mini-stat"><div class="lbl">Nhiệt độ nóng chảy</div><div id="t2DetTnc" class="val">113,7 °C</div></div>
+                                <div class="mini-stat"><div class="lbl">Nhiệt độ sôi</div><div id="t2DetTs" class="val">184,3 °C</div></div>
+                            </div>
+
+                            <!-- Hình vẽ SVG so sánh tỷ lệ đám mây electron -->
+                            <div style="background:var(--bg-panel);border:1px solid var(--border-subtle);border-radius:10px;padding:10px;text-align:center;">
+                                <div style="font-size:0.77rem;font-weight:700;color:var(--text-muted);margin-bottom:4px;">So sánh kích thước đám mây electron trong dãy</div>
+                                <svg id="t2CloudCompareSvg" viewBox="0 0 320 110" width="100%" height="106"></svg>
+                            </div>
+
+                            <div id="t2DetExplain" class="explain-box"></div>
+                        </div>
+                    </div>
+
+                    <!-- Floating Dock cho 2B -->
+                    <div class="floating-dock-wrap">
+                        <button class="dock-toggle-pill" type="button" data-toggle-dock="dock-t2b">▼ Ẩn / Hiện thanh điều khiển nổi</button>
+                        <div id="dock-t2b" class="floating-dock">
+                            <button class="btn active" type="button" data-chart-series="halogen">Dãy Halogen (F₂ → I₂)</button>
+                            <button class="btn" type="button" data-chart-series="noble">Dãy Khí hiếm (He → Rn)</button>
+                            <button class="btn" type="button" data-dock-theme>☀️ / 🌙</button>
+                            <button class="btn btn-danger-soft" type="button" data-dock-exit>✕ Thu nhỏ</button>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ===============================================================
+             THẺ 3: CHIỀU DÀI MẠCH & DIỆN TÍCH TIẾP XÚC (ALKANE)
+             =============================================================== -->
+        <section id="tab3" class="tab-panel" role="tabpanel">
+            <div class="section-stack">
+
+                <!-- KHU VỰC 3A: DÃY ALKANE MẠCH KHÔNG NHÁNH (CH₄ → C₆H₁₄) -->
+                <div id="panel-t3a" class="panel-box">
+                    <div class="panel-header">
+                        <div class="panel-heading">Khu vực 3A: Ảnh hưởng của Chiều dài Mạch Carbon (Dãy Alkane mạch không nhánh CH₄ → C₆H₁₄)</div>
+                        <button class="fs-btn" type="button" data-fs-target="panel-t3a">⛶ Phóng to toàn màn hình</button>
+                    </div>
+
+                    <div class="t3a-body">
+                        <div class="toolbar-strip">
+                            <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;">
+                                <strong style="font-size:0.86rem;">Số nguyên tử Carbon (n = 1 → 6):</strong>
+                                <input type="range" id="alkaneSlider" min="1" max="6" step="1" value="5" style="width:180px;">
+                                <span id="alkaneBadge" class="val-badge">n = 5: C₅H₁₂ (pentane)</span>
+                            </div>
+                            <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;">
+                                <span id="alkaneMetaStrip" style="font-size:0.84rem;font-weight:700;color:var(--text-secondary);">42e | M = 72 | t_s = 36,1 °C (Lỏng ở 25 °C)</span>
+                            </div>
+                        </div>
+
+                        <div class="t3a-grid">
+                            <!-- Canvas vẽ 2 mạch alkane ziczac song song -->
+                            <div style="display:flex;flex-direction:column;gap:10px;">
+                                <div class="canvas-stage t3a-canvas-stage" id="t3aCanvasBox">
+                                    <canvas id="t3aCanvas"></canvas>
+                                </div>
+                                <div style="background:var(--bg-card-alt);border:1px solid var(--border-subtle);border-radius:10px;padding:10px 13px;">
+                                    <div class="slider-head" style="margin-bottom:5px;">
+                                        <span>Tổng cường độ tương tác van der Waals dọc thân mạch:</span>
+                                        <span id="t3aStrengthVal" class="val-badge">83% (5–6 cặp tia hút)</span>
+                                    </div>
+                                    <div class="meter-track"><div id="t3aStrengthFill" class="meter-fill" style="width:83%;"></div></div>
+                                </div>
+                            </div>
+
+                            <!-- Biểu đồ cột SVG nhiệt độ sôi đồng bộ -->
+                            <div class="svg-chart-wrap">
+                                <div style="font-size:0.86rem;font-weight:800;color:var(--text-primary);text-align:center;">
+                                    Biểu đồ Nhiệt độ sôi dãy Alkane (CH₄ → C₆H₁₄) &amp; Mốc 25 °C
+                                </div>
+                                <svg id="t3aBarSvg" viewBox="0 0 460 325" role="img" aria-label="Biểu đồ cột nhiệt độ sôi alkane"></svg>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Floating Dock cho 3A -->
+                    <div class="floating-dock-wrap">
+                        <button class="dock-toggle-pill" type="button" data-toggle-dock="dock-t3a">▼ Ẩn / Hiện thanh điều khiển nổi</button>
+                        <div id="dock-t3a" class="floating-dock">
+                            <strong style="font-size:0.82rem;">Số C (n):</strong>
+                            <input type="range" id="dockAlkaneSlider" min="1" max="6" step="1" value="5" style="width:140px;">
+                            <span id="dockAlkaneBadge" class="val-badge">C₅H₁₂ (pentane)</span>
+                            <button class="btn" type="button" data-dock-theme>☀️ / 🌙</button>
+                            <button class="btn btn-danger-soft" type="button" data-dock-exit>✕ Thu nhỏ</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- KHU VỰC 3B: ĐỐI SÁNH 3 ĐỒNG PHÂN C₅H₁₂ (CÙNG M=72, CÙNG 42e) -->
+                <div id="panel-t3b" class="panel-box">
+                    <div class="panel-header">
+                        <div class="panel-heading">Khu vực 3B: Đối sánh 3 Đồng phân C₅H₁₂ (Cùng M = 72, cùng 42e – Chứng minh ảnh hưởng của Diện tích Tiếp xúc)</div>
+                        <button class="fs-btn" type="button" data-fs-target="panel-t3b">⛶ Phóng to toàn màn hình</button>
+                    </div>
+
+                    <div class="t3b-body">
+                        <div class="toolbar-strip">
+                            <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;">
+                                <strong style="font-size:0.85rem;">Cấp nhiệt / Kéo tách (0 °C → 40 °C):</strong>
+                                <input type="range" id="isoTempSlider" min="0" max="40" step="0.5" value="0" style="width:185px;">
+                                <span id="isoTempBadge" class="val-badge">0,0 °C</span>
+                            </div>
+                            <div style="display:flex;flex-wrap:wrap;gap:8px;">
+                                <button id="btnIsoHeat" class="btn btn-success" type="button">▶ Cấp nhiệt / Kéo tách đồng thời cả 3 đồng phân</button>
+                                <button id="btnIsoReset" class="btn" type="button">Đặt lại 0 °C</button>
+                            </div>
+                        </div>
+
+                        <div class="isomer-grid-3">
+                            <!-- Đồng phân 1: Pentane -->
+                            <div id="isoCard0" class="isomer-card">
+                                <div class="chamber-head">
+                                    <div>
+                                        <strong style="font-size:0.95rem;">1. Pentane (Mạch thẳng)</strong>
+                                        <div style="font-size:0.78rem;color:var(--text-muted);">CH₃–CH₂–CH₂–CH₂–CH₃ • t_s = <strong>36,1 °C</strong></div>
+                                    </div>
+                                    <span id="isoBadge0" class="state-badge liquid">Đang liên kết (6 tia hút)</span>
+                                </div>
+                                <div class="canvas-stage isomer-canvas-stage" id="isoBox0">
+                                    <canvas id="isoCanvas0"></canvas>
+                                </div>
+                                <div style="font-size:0.8rem;color:var(--text-secondary);">Mạch thẳng dài nhất → <strong>diện tích tiếp xúc rộng nhất</strong> → 6 tia hút van der Waals bền chặt nhất.</div>
+                            </div>
+
+                            <!-- Đồng phân 2: 2-methylbutane -->
+                            <div id="isoCard1" class="isomer-card">
+                                <div class="chamber-head">
+                                    <div>
+                                        <strong style="font-size:0.95rem;">2. 2-methylbutane (1 nhánh)</strong>
+                                        <div style="font-size:0.78rem;color:var(--text-muted);">CH₃–CH(CH₃)–CH₂–CH₃ • t_s = <strong>27,8 °C</strong></div>
+                                    </div>
+                                    <span id="isoBadge1" class="state-badge liquid">Đang liên kết (4 tia hút)</span>
+                                </div>
+                                <div class="canvas-stage isomer-canvas-stage" id="isoBox1">
+                                    <canvas id="isoCanvas1"></canvas>
+                                </div>
+                                <div style="font-size:0.8rem;color:var(--text-secondary);">Nhánh –CH₃ làm cồng kềnh cản trở áp sát → <strong>diện tích tiếp xúc trung bình</strong> (4 tia hút).</div>
+                            </div>
+
+                            <!-- Đồng phân 3: 2,2-dimethylpropane -->
+                            <div id="isoCard2" class="isomer-card">
+                                <div class="chamber-head">
+                                    <div>
+                                        <strong style="font-size:0.95rem;">3. 2,2-dimethylpropane (Cầu gọn)</strong>
+                                        <div style="font-size:0.78rem;color:var(--text-muted);">C(CH₃)₄ • t_s = <strong>9,5 °C</strong></div>
+                                    </div>
+                                    <span id="isoBadge2" class="state-badge liquid">Đang liên kết (2 tia yếu)</span>
+                                </div>
+                                <div class="canvas-stage isomer-canvas-stage" id="isoBox2">
+                                    <canvas id="isoCanvas2"></canvas>
+                                </div>
+                                <div style="font-size:0.8rem;color:var(--text-secondary);">Hình dạng gần cầu → chỉ tiếp xúc điểm hẹp → <strong>tương tác yếu nhất</strong>, tách bay hơi đầu tiên (&gt; 9,5 °C).</div>
+                            </div>
+                        </div>
+
+                        <div class="conclusion-banner">
+                            <strong>Kết luận sư phạm cốt lõi:</strong> Cùng khối lượng phân tử (<strong>M = 72</strong>) và cùng số electron (<strong>42e</strong>), phân tử có chiều dài mạch lớn hơn, ít phân nhánh hơn sẽ có <strong>diện tích tiếp xúc lớn hơn</strong> → tương tác van der Waals mạnh hơn → nhiệt độ sôi cao hơn: <strong>pentane (36,1 °C) &gt; 2-methylbutane (27,8 °C) &gt; 2,2-dimethylpropane (9,5 °C)</strong>.
+                        </div>
+                    </div>
+
+                    <!-- Floating Dock cho 3B -->
+                    <div class="floating-dock-wrap">
+                        <button class="dock-toggle-pill" type="button" data-toggle-dock="dock-t3b">▼ Ẩn / Hiện thanh điều khiển nổi</button>
+                        <div id="dock-t3b" class="floating-dock">
+                            <input type="range" id="dockIsoTempSlider" min="0" max="40" step="0.5" value="0" style="width:140px;">
+                            <span id="dockIsoTempBadge" class="val-badge">0,0 °C</span>
+                            <button id="dockBtnIsoHeat" class="btn btn-success" type="button">▶ Cấp nhiệt tách</button>
+                            <button id="dockBtnIsoReset" class="btn" type="button">0 °C</button>
+                            <button class="btn" type="button" data-dock-theme>☀️ / 🌙</button>
+                            <button class="btn btn-danger-soft" type="button" data-dock-exit>✕ Thu nhỏ</button>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ===============================================================
+             THẺ 4: KIỂM TRA NHANH HIỂU BÀI (6 CÂU HỎI TƯƠNG TÁC)
+             =============================================================== -->
+        <section id="tab4" class="tab-panel" role="tabpanel">
+            <div id="panel-t4" class="panel-box">
+                <div class="panel-header">
+                    <div class="panel-heading">Kiểm tra nhanh Hiểu bài – Tương tác van der Waals (6 câu hỏi trọng tâm)</div>
+                    <button class="fs-btn" type="button" data-fs-target="panel-t4">⛶ Phóng to toàn màn hình</button>
+                </div>
+
+                <div class="t4-body">
+                    <div class="toolbar-strip">
+                        <div><strong>Chọn trực tiếp đáp án đúng nhất cho mỗi câu</strong> để xem kết quả và giải thích khoa học tức thời.</div>
+                        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                            <span id="quizProgressBadge" class="val-badge">Đã làm: 0 / 6</span>
+                            <span id="quizScoreBadge" class="val-badge" style="border-color:var(--success);color:var(--success);background:var(--success-soft);">Điểm: 0 / 6</span>
+                            <button id="btnQuizReset" class="btn btn-danger-soft" type="button">Làm lại</button>
+                        </div>
+                    </div>
+
+                    <div id="quizGrid" class="quiz-grid"></div>
+                    <div id="quizSummaryBox" class="quiz-summary"></div>
+                </div>
+
+                <!-- Floating Dock cho Thẻ 4 -->
+                <div class="floating-dock-wrap">
+                    <button class="dock-toggle-pill" type="button" data-toggle-dock="dock-t4">▼ Ẩn / Hiện thanh điều khiển nổi</button>
+                    <div id="dock-t4" class="floating-dock">
+                        <span id="dockQuizScore" class="val-badge">Điểm: 0 / 6</span>
+                        <button id="dockBtnQuizReset" class="btn btn-danger-soft" type="button">Làm lại 6 câu</button>
+                        <button class="btn" type="button" data-dock-theme>☀️ / 🌙</button>
+                        <button class="btn btn-danger-soft" type="button" data-dock-exit>✕ Thu nhỏ</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===============================================================
+             THẺ 5: HƯỚNG DẪN SỬ DỤNG CHI TIẾT
+             =============================================================== -->
+        <section id="tab5" class="tab-panel" role="tabpanel">
+            <div class="section-stack">
+                <div class="guide-toc" aria-label="Mục lục hướng dẫn sử dụng">
+                    <strong style="font-size:0.86rem;">Mục lục nhanh:</strong>
+                    <button class="toc-btn" type="button" data-scroll-to="g1">1. Bản đồ 4 khu vực học tập</button>
+                    <button class="toc-btn" type="button" data-scroll-to="g2">2. Kịch bản giảng dạy 5–7 phút (GV)</button>
+                    <button class="toc-btn" type="button" data-scroll-to="g3">3. Hướng dẫn &amp; Bảng màu (HS)</button>
+                    <button class="toc-btn" type="button" data-scroll-to="g4">4. Phím tắt &amp; Mẹo Sáng / Tối</button>
+                </div>
+
+                <!-- Khối 1 -->
+                <section id="g1" class="guide-card">
+                    <h2 class="guide-title">1. Bản đồ 4 khu vực học tập (SGK Hóa học 10 trang 66–67 &amp; Mở rộng Alkane)</h2>
+                    <div style="overflow-x:auto;">
+                        <table class="guide-table">
+                            <thead>
+                                <tr>
+                                    <th style="width:22%;">Thẻ chức năng</th>
+                                    <th style="width:45%;">Mục tiêu kiến thức &amp; Năng lực</th>
+                                    <th style="width:33%;">Tham chiếu SGK (GDPT 2018)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>Thẻ 1: Cơ chế Lưỡng cực</strong></td>
+                                    <td>Hình dung trực tiếp quá trình chuyển động electron tạo <em>lưỡng cực tạm thời</em>, lan truyền tạo <em>lưỡng cực cảm ứng</em> và sinh ra <em>tương tác hút van der Waals</em> (lực tầm ngắn).</td>
+                                    <td>SGK Hóa học 10 – Mục III, Hình 13.4 &amp; Hình 13.5 (Trang 66).</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Thẻ 2: Số e &amp; M (F₂ – I₂)</strong></td>
+                                    <td>Chứng minh tương tác van der Waals tăng theo số electron và khối lượng phân tử; giải thích trạng thái khí – lỏng – rắn của halogen ở 25 °C và quy luật dãy khí hiếm.</td>
+                                    <td>SGK Hóa học 10 – Bảng 13.1 (Trang 66–67) &amp; Quy luật nhóm VIIA.</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Thẻ 3: Mạch Alkane &amp; Đồng phân</strong></td>
+                                    <td>Khảo sát sự tăng nhiệt độ sôi theo chiều dài mạch (CH₄ → C₆H₁₄) và cô lập ảnh hưởng của diện tích tiếp xúc qua 3 đồng phân cùng C₅H₁₂ (M = 72, 42e).</td>
+                                    <td>Mở rộng liên kết Hóa học 10 – Hóa học 11 (Chương Hydrocarbon – Alkane).</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Thẻ 4: Kiểm tra nhanh</strong></td>
+                                    <td>Đánh giá mức độ nắm vững bản chất, quy luật số liệu và kỹ năng giải thích hiện tượng qua 6 câu trắc nghiệm phản hồi tức thời.</td>
+                                    <td>Câu hỏi củng cố, luyện tập &amp; vận dụng cuối bài.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- Khối 2 -->
+                <section id="g2" class="guide-card">
+                    <h2 class="guide-title">2. Kịch bản gợi ý cho Giáo viên trình chiếu trên lớp (5–7 phút)</h2>
+                    <div class="scenario-grid">
+                        <div class="scenario-card">
+                            <div>
+                                <h4>Phút 1–2 (Thẻ 1): Chụp khoảnh khắc lưỡng cực trên I₂–I₂</h4>
+                                Bấm Phóng to toàn màn hình buồng <strong>I₂–I₂ (106e)</strong>, cho chạy chuyển động rồi nhấn phím <span class="kbd">Space</span> (Chụp khoảnh khắc) để học sinh tận mắt thấy lưỡng cực tạm thời → sóng trường điện → lưỡng cực cảm ứng → lực hút van der Waals.
+                            </div>
+                            <button class="btn btn-primary" type="button" data-launch="t1_i2">▶ Mở nhanh: Buồng I₂–I₂ &amp; Chụp khoảnh khắc</button>
+                        </div>
+
+                        <div class="scenario-card">
+                            <div>
+                                <h4>Phút 3–4 (Thẻ 2): Đối sánh song song F₂ (18e) và I₂ (106e) ở 25 °C</h4>
+                                Chiếu buồng đôi tại <strong>25 °C</strong> để học sinh tự đối chiếu chất khí F₂ bay hỗn loạn với tinh thể rắn I₂ đan chặt tia hút, sau đó chuyển xuống đồ thị chỉ vạch mốc ngang <strong>25 °C</strong>.
+                            </div>
+                            <button class="btn btn-primary" type="button" data-launch="t2_f2i2">▶ Mở nhanh: Buồng đôi F₂ vs I₂ ở 25 °C</button>
+                        </div>
+
+                        <div class="scenario-card">
+                            <div>
+                                <h4>Phút 5–6 (Thẻ 3): Kéo dài mạch &amp; Cấp nhiệt tách 3 đồng phân C₅H₁₂</h4>
+                                Kéo thanh trượt <code>CH₄ → C₆H₁₄</code>, rồi bấm <strong>"Cấp nhiệt đồng thời cả 3 đồng phân C₅H₁₂"</strong> để cả lớp quan sát 2,2-dimethylpropane tách rời đầu tiên (&gt; 9,5 °C) còn pentane bám chặt nhất (&gt; 36,1 °C).
+                            </div>
+                            <button class="btn btn-success" type="button" data-launch="t3_iso">▶ Mở nhanh: Thí nghiệm cấp nhiệt 3 đồng phân C₅H₁₂</button>
+                        </div>
+
+                        <div class="scenario-card">
+                            <div>
+                                <h4>Phút 7 (Thẻ 4): Tổ chức hỏi đáp nhanh 6 câu trắc nghiệm</h4>
+                                Mở Thẻ 4 và bấm Phóng to toàn màn hình để gọi học sinh trả lời nhanh, kiểm chứng ngay đáp án và giải thích chuẩn học thuật.
+                            </div>
+                            <button class="btn btn-capture" type="button" data-launch="t4_quiz">▶ Mở nhanh: 6 câu hỏi kiểm tra nhanh</button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Khối 3 -->
+                <section id="g3" class="guide-card">
+                    <h2 class="guide-title">3. Hướng dẫn thao tác &amp; Bảng quy ước màu sắc kí hiệu cho Học sinh</h2>
+                    <div class="legend-grid">
+                        <div class="legend-item">
+                            <span class="swatch" style="background:linear-gradient(135deg,#0284c7,#38bdf8);"></span>
+                            <div><strong>Vùng xanh lam (δ⁻)</strong><br><span style="color:var(--text-muted);font-size:0.8rem;">Đầu giàu mật độ electron tạm thời (điện tích âm phần).</span></div>
+                        </div>
+                        <div class="legend-item">
+                            <span class="swatch" style="background:linear-gradient(135deg,#dc2626,#fb7185);"></span>
+                            <div><strong>Vùng đỏ cam (δ⁺)</strong><br><span style="color:var(--text-muted);font-size:0.8rem;">Đầu thiếu mật độ electron, lộ hạt nhân (điện tích dương phần).</span></div>
+                        </div>
+                        <div class="legend-item">
+                            <span class="swatch" style="background:linear-gradient(135deg,#c2410c,#fbbf24);"></span>
+                            <div><strong>Tia nét đứt vàng hổ phách / cam cháy</strong><br><span style="color:var(--text-muted);font-size:0.8rem;">Tương tác hút van der Waals giữa đầu δ⁻ và δ⁺ trái dấu.</span></div>
+                        </div>
+                        <div class="legend-item">
+                            <span class="swatch" style="background:linear-gradient(135deg,#059669,#34d399);"></span>
+                            <div><strong>Dải sáng tiếp xúc (Thẻ 3)</strong><br><span style="color:var(--text-muted);font-size:0.8rem;">Biểu thị độ rộng vùng diện tích tiếp xúc giữa hai mạch alkane.</span></div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Khối 4 -->
+                <section id="g4" class="guide-card">
+                    <h2 class="guide-title">4. Bảng phím tắt điều khiển nhanh &amp; Mẹo chọn chế độ Sáng / Tối</h2>
+                    <div style="overflow-x:auto;">
+                        <table class="guide-table">
+                            <thead>
+                                <tr>
+                                    <th style="width:18%;">Phím tắt</th>
+                                    <th style="width:32%;">Chức năng</th>
+                                    <th style="width:50%;">Mẹo sử dụng hiệu quả trên lớp học</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><span class="kbd">T</span></td>
+                                    <td>Đổi tức thời <strong>Chế độ Sáng / Tối</strong></td>
+                                    <td>Dùng <strong>Chế độ Sáng (☀️)</strong> khi mở đèn phòng học hoặc dạy trên bảng tương tác; dùng <strong>Chế độ Tối (🌙)</strong> khi tắt đèn chiếu máy chiếu để nổi bật đám mây electron.</td>
+                                </tr>
+                                <tr>
+                                    <td><span class="kbd">F</span></td>
+                                    <td>Phóng to / Thu nhỏ toàn màn hình khu vực đang xem</td>
+                                    <td>Thanh điều khiển nổi tự động xuất hiện ở mép dưới màn hình để giáo viên điều chỉnh nhiệt độ, khoảng cách hoặc chụp khoảnh khắc mà không phải thoát toàn màn hình.</td>
+                                </tr>
+                                <tr>
+                                    <td><span class="kbd">Esc</span></td>
+                                    <td>Thoát chế độ phóng to toàn màn hình</td>
+                                    <td>Thoát mượt mà trên mọi trình duyệt và môi trường nhúng, giữ nguyên trạng thái đang mô phỏng.</td>
+                                </tr>
+                                <tr>
+                                    <td><span class="kbd">Space</span></td>
+                                    <td><strong>Chụp khoảnh khắc</strong> / Tiếp tục (Thẻ 1)</td>
+                                    <td>Đóng băng đúng khoảnh khắc hình thành lưỡng cực tạm thời trên Hạt A rồi kích hoạt sóng cảm ứng sang Hạt B sau 0,5 giây.</td>
+                                </tr>
+                                <tr>
+                                    <td><span class="kbd">1</span> – <span class="kbd">5</span></td>
+                                    <td>Chuyển nhanh giữa 5 Thẻ chức năng</td>
+                                    <td>Di chuyển liền mạch từ Cơ chế vi mô (1) → Số electron (2) → Alkane (3) → Kiểm tra (4) → Hướng dẫn (5).</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        (function () {
+            'use strict';
+
+            /* =================================================================
+               1. CƠ SỞ DỮ LIỆU HÓA HỌC KHÓA CỨNG (100% CHUẨN GDPT 2018 & IUPAC)
+               ================================================================= */
+            const NOBLE_GASES = [
+                { key: 'He', sym: 'He', name: 'Helium', e: 2, M: 4, tnc: -272.2, tncNote: '−272,2 °C (áp suất cao)', ts: -268.9, color: '#38bdf8', cloudScale: 0.30, explain: 'Chỉ có 2 electron xếp rất sát hạt nhân → đám mây electron nhỏ, cực khó biến dạng → tương tác van der Waals yếu nhất.' },
+                { key: 'Ne', sym: 'Ne', name: 'Neon', e: 10, M: 20, tnc: -248.6, tncNote: '−248,6 °C', ts: -246.1, color: '#60a5fa', cloudScale: 0.42, explain: 'Có 10 electron (2 lớp vỏ), kích thước lớn hơn He → tương tác van der Waals tăng nhẹ, t_s tăng lên −246,1 °C.' },
+                { key: 'Ar', sym: 'Ar', name: 'Argon', e: 18, M: 40, tnc: -189.4, tncNote: '−189,4 °C', ts: -185.9, color: '#818cf8', cloudScale: 0.56, explain: 'Có 18 electron (3 lớp vỏ), khối lượng nguyên tử tăng gấp đôi Ne → đám mây dễ biến dạng hơn, t_s = −185,9 °C.' },
+                { key: 'Kr', sym: 'Kr', name: 'Krypton', e: 36, M: 84, tnc: -157.4, tncNote: '−157,4 °C', ts: -153.2, color: '#a78bfa', cloudScale: 0.70, explain: 'Có 36 electron (4 lớp vỏ) → độ phân cực hóa đám mây electron tăng mạnh → t_s = −153,2 °C.' },
+                { key: 'Xe', sym: 'Xe', name: 'Xenon', e: 54, M: 131, tnc: -111.8, tncNote: '−111,8 °C', ts: -108.1, color: '#c084fc', cloudScale: 0.85, explain: 'Có 54 electron (5 lớp vỏ), đám mây rất lớn và xốp → dễ tạo lưỡng cực tạm thời mạnh → t_s = −108,1 °C.' },
+                { key: 'Rn', sym: 'Rn', name: 'Radon', e: 86, M: 222, tnc: -71.0, tncNote: '−71,0 °C', ts: -61.7, color: '#e879f9', cloudScale: 1.00, explain: 'Có 86 electron và M = 222 lớn nhất dãy khí hiếm → tương tác van der Waals mạnh nhất dãy → t_s cao nhất (−61,7 °C).' }
+            ];
+
+            const HALOGENS = [
+                { key: 'F2', sym: 'F₂', atomSym: 'F', name: 'Fluorine', e: 18, M: 38, tnc: -219.6, tncNote: '−219,6 °C', ts: -188.1, color: '#84cc16', vaporTint: 'rgba(163, 230, 53, 0.14)', cloudScale: 0.45, state25: 'Chất khí (vàng lục nhạt)', explain: 'Phân tử F₂ chỉ có 18 electron, bán kính nhỏ nên hạt nhân giữ chặt vỏ electron → ít biến dạng, tương tác van der Waals yếu → tồn tại ở thể khí (t_s = −188,1 °C).' },
+                { key: 'Cl2', sym: 'Cl₂', atomSym: 'Cl', name: 'Chlorine', e: 34, M: 71, tnc: -101.5, tncNote: '−101,5 °C', ts: -34.0, color: '#22c55e', vaporTint: 'rgba(34, 197, 94, 0.16)', cloudScale: 0.62, state25: 'Chất khí (vàng lục)', explain: 'Phân tử Cl₂ có 34 electron (M = 71), đám mây lớn hơn F₂ nên t_s tăng mạnh lên −34,0 °C, nhưng vẫn nhỏ hơn 25 °C nên là chất khí ở điều kiện thường.' },
+                { key: 'Br2', sym: 'Br₂', atomSym: 'Br', name: 'Bromine', e: 70, M: 160, tnc: -7.2, tncNote: '−7,2 °C', ts: 58.8, color: '#ea580c', vaporTint: 'rgba(234, 88, 12, 0.18)', cloudScale: 0.82, state25: 'Chất lỏng (đỏ nâu)', explain: 'Phân tử Br₂ có tới 70 electron (M = 160), đám mây lớn dễ biến dạng → tương tác van der Waals đủ mạnh kéo các phân tử lại thành thể lỏng ở 25 °C (t_nc = −7,2 °C < 25 °C < t_s = 58,8 °C).' },
+                { key: 'I2', sym: 'I₂', atomSym: 'I', name: 'Iodine', e: 106, M: 254, tnc: 113.7, tncNote: '113,7 °C', ts: 184.3, color: '#9333ea', vaporTint: 'rgba(168, 85, 247, 0.24)', cloudScale: 1.00, state25: 'Chất rắn (tinh thể đen tím)', explain: 'Phân tử I₂ có 106 electron và M = 254 rất lớn, đám mây cực kì xốp dễ bị phân cực hóa tạo lưỡng cực mạnh → kết tụ thành tinh thể rắn ở 25 °C (t_nc = 113,7 °C).' }
+            ];
+
+            // Bảng đầy đủ cho Buồng 1 & Buồng 2A
+            const SPECIES_MAP = {
+                He: { key: 'He', sym: 'He', atomSym: 'He', name: 'Helium', diatomic: false, e: 2, M: 4, tnc: -272.2, ts: -268.9, radius: 44, deformMax: 0.16, color: '#38bdf8', vaporTint: 'rgba(56,189,248,0.1)', desc: 'Nguyên tử He chỉ có 2 electron ở lớp 1s sát hạt nhân → đám mây rất nhỏ, cứng, biên độ biến dạng tạo lưỡng cực cực nhỏ.' },
+                Ne: { key: 'Ne', sym: 'Ne', atomSym: 'Ne', name: 'Neon', diatomic: false, e: 10, M: 20, tnc: -248.6, ts: -246.1, radius: 56, deformMax: 0.24, color: '#60a5fa', vaporTint: 'rgba(96,165,250,0.1)', desc: 'Nguyên tử Ne có 10 electron → đám mây lớn hơn He một chút, khả năng tạo lưỡng cực tạm thời vẫn khá nhỏ.' },
+                Xe: { key: 'Xe', sym: 'Xe', atomSym: 'Xe', name: 'Xenon', diatomic: false, e: 54, M: 131, tnc: -111.8, ts: -108.1, radius: 86, deformMax: 0.44, color: '#a855f7', vaporTint: 'rgba(168,85,247,0.15)', desc: 'Nguyên tử Xe có 54 electron (5 lớp vỏ) → đám mây lớn và xốp hơn nhiều so với He → dễ biến dạng tạo tương tác van der Waals mạnh hơn hẳn.' },
+                F2: { key: 'F2', sym: 'F₂', atomSym: 'F', name: 'Fluorine', diatomic: true, e: 18, M: 38, tnc: -219.6, ts: -188.1, radius: 66, deformMax: 0.28, color: '#84cc16', vaporTint: 'rgba(163,230,53,0.14)', desc: 'Phân tử F₂ có 18 electron, kích thước nhỏ, vỏ electron giữ chặt → ít biến dạng, tương tác van der Waals yếu.' },
+                Cl2: { key: 'Cl2', sym: 'Cl₂', atomSym: 'Cl', name: 'Chlorine', diatomic: true, e: 34, M: 71, tnc: -101.5, ts: -34.0, radius: 78, deformMax: 0.38, color: '#22c55e', vaporTint: 'rgba(34,197,94,0.16)', desc: 'Phân tử Cl₂ có 34 electron → đám mây lớn hơn F₂, dễ biến dạng hơn nên tương tác van der Waals mạnh hơn.' },
+                Br2: { key: 'Br2', sym: 'Br₂', atomSym: 'Br', name: 'Bromine', diatomic: true, e: 70, M: 160, tnc: -7.2, ts: 58.8, radius: 92, deformMax: 0.50, color: '#ea580c', vaporTint: 'rgba(234,88,12,0.18)', desc: 'Phân tử Br₂ có 70 electron → đám mây rộng và xốp, biến dạng rõ rệt tạo lực hút đủ mạnh giữ ở thể lỏng ở 25 °C.' },
+                I2: { key: 'I2', sym: 'I₂', atomSym: 'I', name: 'Iodine', diatomic: true, e: 106, M: 254, tnc: 113.7, ts: 184.3, radius: 108, deformMax: 0.64, color: '#9333ea', vaporTint: 'rgba(168,85,247,0.25)', desc: 'Phân tử I₂ có tới 106 electron (M = 254) → đám mây electron khổng lồ, rất xốp và dễ bị phân cực hóa nhất → tạo lưỡng cực mạnh, kết tụ thành tinh thể rắn ở 25 °C.' }
+            };
+
+            const ALKANES = [
+                { n: 1, formula: 'CH₄', name: 'methane', e: 10, M: 16, ts: -161.5, state25: 'Khí', lines: 1 },
+                { n: 2, formula: 'C₂H₆', name: 'ethane', e: 18, M: 30, ts: -88.6, state25: 'Khí', lines: 2 },
+                { n: 3, formula: 'C₃H₈', name: 'propane', e: 26, M: 44, ts: -42.1, state25: 'Khí', lines: 3 },
+                { n: 4, formula: 'C₄H₁₀', name: 'butane', e: 34, M: 58, ts: -0.5, state25: 'Khí', lines: 4 },
+                { n: 5, formula: 'C₅H₁₂', name: 'pentane', e: 42, M: 72, ts: 36.1, state25: 'Lỏng', lines: 5 },
+                { n: 6, formula: 'C₆H₁₄', name: 'hexane', e: 50, M: 86, ts: 68.7, state25: 'Lỏng', lines: 6 }
+            ];
+
+            const ISOMERS_C5 = [
+                { id: 0, name: 'pentane', formula: 'CH₃–CH₂–CH₂–CH₂–CH₃', ts: 36.1, ties: 6, shape: 'straight' },
+                { id: 1, name: '2-methylbutane', formula: 'CH₃–CH(CH₃)–CH₂–CH₃', ts: 27.8, ties: 4, shape: 'branched' },
+                { id: 2, name: '2,2-dimethylpropane', formula: 'C(CH₃)₄', ts: 9.5, ties: 2, shape: 'sphere' }
+            ];
+
+            const QUIZ_QUESTIONS = [
+                {
+                    id: 1,
+                    q: 'Bản chất hình thành tương tác van der Waals giữa các nguyên tử khí hiếm hoặc các phân tử không phân cực (như F₂, I₂, CH₄) là gì?',
+                    opts: [
+                        'Do sự chuyển hẳn electron từ phân tử này sang phân tử kia tạo ion trái dấu.',
+                        'Do electron chuyển động không ngừng làm xuất hiện lưỡng cực tạm thời ở một hạt, từ đó cảm ứng tạo lưỡng cực cảm ứng ở hạt bên cạnh và sinh ra lực hút tĩnh điện yếu giữa các đầu trái dấu (δ⁻ và δ⁺).',
+                        'Do hai phân tử góp chung một cặp electron hóa trị bền vững.',
+                        'Do hạt nhân của hai phân tử hút trực tiếp lẫn nhau.'
+                    ],
+                    ans: 1,
+                    exp: 'Chuyển động không ngừng của electron tạo phân bố mật độ bất đối xứng tức thời (lưỡng cực tạm thời), làm biến dạng đám mây electron của hạt lân cận thành lưỡng cực cảm ứng và tạo ra tương tác hút van der Waals.'
+                },
+                {
+                    id: 2,
+                    q: 'Trong dãy khí hiếm từ Helium đến Radon (He → Ne → Ar → Kr → Xe → Rn, Bảng 13.1), cường độ tương tác van der Waals và nhiệt độ sôi biến đổi như thế nào?',
+                    opts: [
+                        'Giảm dần vì bán kính nguyên tử tăng làm các nguyên tử đẩy nhau.',
+                        'Không thay đổi vì tất cả đều là khí hiếm có lớp vỏ bão hòa.',
+                        'Tăng dần vì số electron (2e → 86e) và khối lượng nguyên tử (4 → 222) tăng, làm đám mây electron lớn và dễ biến dạng hơn.',
+                        'Tăng đến Argon rồi giảm dần về Radon.'
+                    ],
+                    ans: 2,
+                    exp: 'Từ He đến Rn, số electron và khối lượng phân tử tăng mạnh khiến đám mây electron càng dễ bị phân cực hóa → tương tác van der Waals tăng dần → nhiệt độ sôi tăng từ −268,9 °C (He) lên −61,7 °C (Rn).'
+                },
+                {
+                    id: 3,
+                    q: 'Vì sao ở điều kiện thường (25 °C), F₂ và Cl₂ là chất khí, Br₂ là chất lỏng còn I₂ là chất rắn dạng tinh thể?',
+                    opts: [
+                        'Vì từ F₂ đến I₂, độ âm điện tăng dần nên liên kết giữa các phân tử mạnh dần.',
+                        'Vì I₂ có liên kết hydrogen còn F₂ và Cl₂ không có liên kết hydrogen.',
+                        'Vì từ F₂ (18e, M = 38) đến I₂ (106e, M = 254), số electron và khối lượng phân tử tăng mạnh, đám mây electron ngày càng lớn và dễ biến dạng làm tương tác van der Waals tăng mạnh.',
+                        'Vì liên kết cộng hóa trị trong phân tử I₂ bền hơn trong phân tử F₂.'
+                    ],
+                    ans: 2,
+                    exp: 'Cả 4 halogen đều là phân tử không phân cực. Số electron tăng đột biến từ 18e (F₂) lên 106e (I₂) khiến tương tác van der Waals tăng rất mạnh, chuyển trạng thái tập hợp ở 25 °C từ khí (F₂, Cl₂) sang lỏng (Br₂) và rắn (I₂).'
+                },
+                {
+                    id: 4,
+                    q: 'Nguyên nhân chính khiến nhiệt độ sôi của dãy alkane mạch không nhánh tăng đều từ CH₄ (−161,5 °C) đến C₆H₁₄ (68,7 °C) là:',
+                    opts: [
+                        'Chiều dài mạch carbon, số electron (10e → 50e) và khối lượng phân tử (16 → 86) đều tăng làm tương tác van der Waals tăng dần.',
+                        'Các alkane mạch dài hình thành nhiều liên kết hydrogen với nhau hơn.',
+                        'Liên kết C–H trở thành liên kết ion khi mạch carbon dài ra.',
+                        'Các alkane mạch dài có khối lượng riêng nhỏ hơn alkane mạch ngắn.'
+                    ],
+                    ans: 0,
+                    exp: 'Khi tăng số nguyên tử C trong mạch không nhánh, cả khối lượng phân tử, số electron và chiều dài vùng tiếp xúc đều tăng → tổng cường độ tương tác van der Waals tăng mạnh → nhiệt độ sôi tăng dần.'
+                },
+                {
+                    id: 5,
+                    q: 'Thứ tự giảm dần nhiệt độ sôi của 3 đồng phân cùng công thức C₅H₁₂ (M = 72, 42e) và nguyên nhân cốt lõi là:',
+                    opts: [
+                        '2,2-dimethylpropane (9,5 °C) > 2-methylbutane (27,8 °C) > pentane (36,1 °C) do hình cầu xếp đặc hơn.',
+                        'pentane (36,1 °C) > 2-methylbutane (27,8 °C) > 2,2-dimethylpropane (9,5 °C) do phân tử càng ít phân nhánh có chiều dài mạch và diện tích tiếp xúc bề mặt càng lớn.',
+                        'Ba đồng phân có nhiệt độ sôi bằng nhau vì có cùng khối lượng phân tử M = 72.',
+                        '2-methylbutane có nhiệt độ sôi cao nhất vì có 1 nhánh ở giữa.'
+                    ],
+                    ans: 1,
+                    exp: 'Cùng M = 72 và 42e nhưng pentane mạch thẳng có diện tích tiếp xúc lớn nhất (tương tác van der Waals mạnh nhất, 36,1 °C), còn 2,2-dimethylpropane gần dạng hình cầu chỉ tiếp xúc điểm nên yếu nhất (9,5 °C).'
+                },
+                {
+                    id: 6,
+                    q: 'Khi kéo tăng khoảng cách (r) giữa hai phân tử không phân cực ra xa nhau, cường độ tương tác van der Waals biến đổi như thế nào?',
+                    opts: [
+                        'Giữ nguyên không đổi vì số electron trên mỗi phân tử không thay đổi.',
+                        'Tăng tỉ lệ thuận với khoảng cách r.',
+                        'Giảm đột ngột rất nhanh về gần 0 (tỉ lệ nghịch với lũy thừa bậc cao 1/r⁶) vì đây là lực tương tác tầm ngắn.',
+                        'Chuyển thành lực đẩy hạt nhân cực mạnh.'
+                    ],
+                    ans: 2,
+                    exp: 'Tương tác van der Waals là lực tầm ngắn, năng lượng tương tác tỉ lệ nghịch với r⁶ (1/r⁶). Chỉ cần tăng khoảng cách giữa hai phân tử lên một chút, lực hút đã suy giảm đột ngột về gần bằng 0.'
+                }
+            ];
+
+            /* =================================================================
+               2. TRẠNG THÁI ỨNG DỤNG & BẢNG MÀU ĐỒNG BỘ SÁNG / TỐI CHO CANVAS/SVG
+               ================================================================= */
+            const state = {
+                activeTab: 'tab1',
+                isLight: false,
+                // Thẻ 1
+                t1Pair: 'I2',
+                t1Mode: 'continuous', // 'continuous' | 'captured' | 'step1' | 'step2' | 'step3'
+                t1CaptureTime: 0,     // Thời gian đã trôi sau khi bấm Chụp khoảnh khắc (s)
+                t1Dist: 1.25,         // 1.0 .. 2.6
+                t1Speed: 1.0,         // 0.2 .. 2.0
+                // Thẻ 2A & 2B
+                t2Pair: 'F2_I2',
+                t2Temp: 25,
+                t2ShowForces: true,
+                t2Series: 'halogen',  // 'halogen' | 'noble'
+                t2SelectedKey: 'I2',
+                // Thẻ 3A & 3B
+                t3AlkaneN: 5,
+                t3IsoTemp: 0,
+                t3IsoAnimating: false,
+                // Thẻ 4
+                quizAnswers: {}
+            };
+
+            function fmtVN(num, decimals = 1) {
+                const s = Number(num).toFixed(decimals).replace('.', ',');
+                return num < 0 ? '−' + s.slice(1) : s;
+            }
+
+            // Hàm đồng bộ bảng màu tương phản cao cho MỌI HTML5 Canvas & SVG ở cả 2 chế độ
+            function getThemePalette() {
+                if (state.isLight) {
+                    return {
+                        canvasBg: '#f4f8fd',
+                        gridLine: '#cbd5e1',
+                        axisLine: '#334155',
+                        textMain: '#0f172a',
+                        textMuted: '#475569',
+                        cloudFillNeutral: 'rgba(14, 116, 144, 0.14)',
+                        cloudStrokeNeutral: '#0369a1',
+                        negColor: '#0369a1',
+                        negCloud: 'rgba(2, 132, 199, 0.30)',
+                        posColor: '#dc2626',
+                        posCloud: 'rgba(220, 38, 38, 0.22)',
+                        electronDot: '#0369a1',
+                        nucleusFill: '#dc2626',
+                        nucleusStroke: '#7f1d1d',
+                        // Tương phản mạnh trên nền sáng (cam cháy đậm / tím đậm – tuyệt đối không vàng nhạt)
+                        vdwLine: '#c2410c',
+                        vdwSecondary: '#6d28d9',
+                        waveStroke: 'rgba(194, 65, 12, 0.72)',
+                        contactZone: 'rgba(5, 150, 105, 0.18)',
+                        contactBorder: '#059669',
+                        carbonFill: '#334155',
+                        carbonStroke: '#0f172a',
+                        hydrogenFill: '#ffffff',
+                        hydrogenStroke: '#334155',
+                        badgeBg: 'rgba(255, 255, 255, 0.94)',
+                        ref25Color: '#059669',
+                        tncLine: '#0284c7',
+                        tsLine: '#c2410c'
+                    };
+                }
+                return {
+                    canvasBg: '#0d1526',
+                    gridLine: '#233252',
+                    axisLine: '#94a3b8',
+                    textMain: '#f8fafc',
+                    textMuted: '#94a3b8',
+                    cloudFillNeutral: 'rgba(56, 189, 248, 0.16)',
+                    cloudStrokeNeutral: '#38bdf8',
+                    negColor: '#38bdf8',
+                    negCloud: 'rgba(56, 189, 248, 0.36)',
+                    posColor: '#fb7185',
+                    posCloud: 'rgba(244, 63, 94, 0.28)',
+                    electronDot: '#7dd3fc',
+                    nucleusFill: '#f43f5e',
+                    nucleusStroke: '#ffe4e6',
+                    vdwLine: '#fbbf24',
+                    vdwSecondary: '#c084fc',
+                    waveStroke: 'rgba(251, 191, 36, 0.78)',
+                    contactZone: 'rgba(16, 185, 129, 0.20)',
+                    contactBorder: '#34d399',
+                    carbonFill: '#475569',
+                    carbonStroke: '#e2e8f0',
+                    hydrogenFill: '#f1f5f9',
+                    hydrogenStroke: '#64748b',
+                    badgeBg: 'rgba(11, 17, 32, 0.88)',
+                    ref25Color: '#34d399',
+                    tncLine: '#38bdf8',
+                    tsLine: '#fbbf24'
+                };
+            }
+
+            /* =================================================================
+               3. HẠ TẦNG GIAO DIỆN SÁNG/TỐI, PHÓNG TO 2 LỚP & RESIZEOBSERVER CANVAS
+               ================================================================= */
+            function applyTheme(isLight, save = true) {
+                state.isLight = isLight;
+                if (isLight) document.documentElement.setAttribute('data-theme', 'light');
+                else document.documentElement.removeAttribute('data-theme');
+
+                const btn = document.getElementById('btnThemeToggle');
+                if (btn) btn.textContent = isLight ? '☀️ Sáng' : '🌙 Tối';
+
+                if (save) {
+                    try { localStorage.setItem('vdw_theme_pref', isLight ? 'light' : 'dark'); } catch (_) {}
+                }
+
+                renderT2ChartSvg();
+                renderT2CloudCompareSvg();
+                renderT3aBarSvg();
+            }
+
+            function syncCanvasSize(canvas) {
+                if (!canvas || !canvas.parentElement) return;
+                const rect = canvas.parentElement.getBoundingClientRect();
+                const w = Math.max(10, Math.floor(rect.width));
+                const h = Math.max(10, Math.floor(rect.height));
+                const dpr = Math.min(window.devicePixelRatio || 1, 2);
+                if (canvas._w !== w || canvas._h !== h || canvas._dpr !== dpr) {
+                    canvas.width = Math.round(w * dpr);
+                    canvas.height = Math.round(h * dpr);
+                    canvas._w = w;
+                    canvas._h = h;
+                    canvas._dpr = dpr;
+                }
+            }
+
+            function syncAllCanvases() {
+                document.querySelectorAll('.canvas-stage canvas').forEach(syncCanvasSize);
+            }
+
+            function updateFullscreenUI() {
+                document.querySelectorAll('.panel-box').forEach(panel => {
+                    const isFs = (document.fullscreenElement === panel) || panel.classList.contains('pseudo-fullscreen');
+                    panel.classList.toggle('is-fs', isFs);
+                    const btn = panel.querySelector('.fs-btn');
+                    if (btn) btn.textContent = isFs ? '✕ Thu nhỏ (Esc)' : '⛶ Phóng to toàn màn hình';
+                });
+                setTimeout(syncAllCanvases, 45);
+                setTimeout(syncAllCanvases, 160);
+            }
+
+            async function exitAnyFullscreen() {
+                document.querySelectorAll('.panel-box.pseudo-fullscreen').forEach(p => p.classList.remove('pseudo-fullscreen'));
+                if (document.fullscreenElement) {
+                    try { await document.exitFullscreen(); } catch (_) {}
+                }
+                updateFullscreenUI();
+            }
+
+            async function togglePanelFullscreen(panelEl) {
+                if (!panelEl) return;
+                const active = (document.fullscreenElement === panelEl) || panelEl.classList.contains('pseudo-fullscreen');
+                if (active) {
+                    await exitAnyFullscreen();
+                    return;
+                }
+                document.querySelectorAll('.panel-box.pseudo-fullscreen').forEach(p => p.classList.remove('pseudo-fullscreen'));
+                if (panelEl.requestFullscreen) {
+                    try {
+                        await panelEl.requestFullscreen();
+                        updateFullscreenUI();
+                        return;
+                    } catch (_) {
+                        // Tự động dùng lớp dự phòng nếu môi trường nhúng/iframe chặn Fullscreen API
+                    }
+                }
+                panelEl.classList.add('pseudo-fullscreen');
+                updateFullscreenUI();
+            }
+
+            /* =================================================================
+               4. THẺ 1: MÔ PHỎNG LƯỠNG CỰC TẠM THỜI – CẢM ỨNG (60FPS CANVAS)
+               ================================================================= */
+            const t1ElectronsA = [];
+            const t1ElectronsB = [];
+            let t1Clock = 0;
+
+            function initT1Electrons() {
+                t1ElectronsA.length = 0;
+                t1ElectronsB.length = 0;
+                const sp = SPECIES_MAP[state.t1Pair];
+                const count = sp.e;
+                for (let i = 0; i < count; i++) {
+                    const makeE = () => ({
+                        ang: Math.random() * Math.PI * 2,
+                        rFrac: 0.22 + 0.72 * Math.sqrt(Math.random()),
+                        speed: (0.8 + Math.random() * 1.9) * (Math.random() < 0.5 ? 1 : -1),
+                        wobblePhase: Math.random() * Math.PI * 2
+                    });
+                    t1ElectronsA.push(makeE());
+                    t1ElectronsB.push(makeE());
+                }
+                updateT1Labels();
+            }
+
+            function calcT1ForcePct() {
+                // Tương tác van der Waals tỉ lệ nghịch bậc cao (1/r^6) & tỉ lệ độ dễ biến dạng
+                const sp = SPECIES_MAP[state.t1Pair];
+                const baseFactor = Math.min(1, 0.25 + sp.deformMax * 1.25);
+                const distRatio = 1.15 / state.t1Dist;
+                const raw = baseFactor * Math.pow(distRatio, 6);
+                return Math.max(1, Math.min(100, Math.round(raw * 100)));
+            }
+
+            function updateT1Labels() {
+                const sp = SPECIES_MAP[state.t1Pair];
+                document.getElementById('t1PairPill').textContent = `Cặp hạt: ${sp.sym} – ${sp.sym} (${sp.e} electron / hạt)`;
+                document.getElementById('dockT1PairSelect').value = state.t1Pair;
+
+                document.querySelectorAll('[data-t1-pair]').forEach(b => {
+                    b.classList.toggle('active', b.dataset.t1Pair === state.t1Pair);
+                });
+
+                const distDesc = state.t1Dist <= 1.3 ? 'Rất gần' : (state.t1Dist <= 1.8 ? 'Trung bình' : 'Xa');
+                document.getElementById('t1DistVal').textContent = `r = ${fmtVN(state.t1Dist, 2)} (${distDesc})`;
+                document.getElementById('t1DistSlider').value = String(state.t1Dist);
+                document.getElementById('dockDistSlider').value = String(state.t1Dist);
+
+                const fPct = calcT1ForcePct();
+                document.getElementById('t1ForcePct').textContent = `${fPct}%`;
+                document.getElementById('t1ForceFill').style.width = `${fPct}%`;
+
+                document.getElementById('t1SpeedVal').textContent = `${fmtVN(state.t1Speed, 1)}×`;
+                document.getElementById('t1DeformInfo').innerHTML = `<strong>${sp.name} (${sp.sym} – ${sp.e}e, M = ${sp.M}):</strong> ${sp.desc}`;
+
+                // Nút Chụp khoảnh khắc & Bước 1-3
+                const isFrozen = state.t1Mode === 'captured';
+                const capTxt = isFrozen ? '▶ Tiếp tục chuyển động (Space)' : '📸 Chụp khoảnh khắc (Space)';
+                const btnMain = document.getElementById('btnCaptureMoment');
+                const btnDock = document.getElementById('dockBtnCapture');
+                btnMain.textContent = isFrozen ? '▶ Tiếp tục chuyển động (Space)' : '📸 Chụp khoảnh khắc (Đóng băng khung hình – Space)';
+                btnMain.classList.toggle('frozen', isFrozen);
+                btnDock.textContent = capTxt;
+                btnDock.classList.toggle('frozen', isFrozen);
+
+                document.querySelectorAll('[data-t1-step]').forEach(b => {
+                    const stepId = 'step' + b.dataset.t1Step;
+                    b.classList.toggle('active', state.t1Mode === stepId);
+                });
+
+                const modePill = document.getElementById('t1ModePill');
+                const noteBox = document.getElementById('t1StageNote');
+                if (state.t1Mode === 'continuous') {
+                    modePill.textContent = 'Chế độ: Chuyển động liên tục';
+                    noteBox.className = 'explain-box';
+                    noteBox.innerHTML = '<strong>Chuyển động liên tục:</strong> Các electron bay nhanh ngẫu nhiên trong đám mây. Về trung bình thời gian, hai hạt đối xứng không phân cực; thi thoảng xuất hiện nhịp lệch nhẹ và lực hút thoáng qua. Bấm <strong>Chụp khoảnh khắc (Space)</strong> để đóng băng đúng lúc xuất hiện lưỡng cực!';
+                } else if (state.t1Mode === 'step1') {
+                    modePill.textContent = 'Bước 1 / 3: Trạng thái trung hòa đối xứng';
+                    noteBox.className = 'explain-box';
+                    noteBox.innerHTML = '<strong>Bước 1 – Trung hòa:</strong> Phân bố mật độ electron trung bình quanh hai hạt A và B hoàn toàn đối xứng, không phân cực và chưa có lực hút tĩnh điện.';
+                } else if (state.t1Mode === 'step2') {
+                    modePill.textContent = 'Bước 2 / 3: Xuất hiện Lưỡng cực tạm thời trên Hạt A';
+                    noteBox.className = 'explain-box vdw-highlight';
+                    noteBox.innerHTML = '<strong>Bước 2 – Lưỡng cực tạm thời:</strong> Tại một thời điểm tức thời, electron trên Hạt A dồn lệch sang phải tạo đầu giàu electron (<strong>δ⁻</strong>, xanh lam) và đầu trái thiếu electron lộ hạt nhân (<strong>δ⁺</strong>, đỏ cam).';
+                } else if (state.t1Mode === 'step3' || state.t1Mode === 'captured') {
+                    modePill.textContent = state.t1Mode === 'captured' ? '📸 Đã chụp khoảnh khắc (Đóng băng)' : 'Bước 3 / 3: Lan truyền cảm ứng & Tương tác hút';
+                    noteBox.className = 'explain-box vdw-highlight';
+                    noteBox.innerHTML = `<strong>Bước 3 – Cảm ứng &amp; Tương tác van der Waals:</strong> Đầu <strong>δ⁻</strong> của Hạt A đẩy đám mây electron trên Hạt B lệch sang phải, tạo <strong>Lưỡng cực cảm ứng</strong> (đầu trái <strong>δ⁺</strong>, đầu phải <strong>δ⁻</strong>) → hai đầu trái dấu hút nhau tạo <strong>tương tác van der Waals</strong> (cường độ tại r = ${fmtVN(state.t1Dist, 2)}: <strong>${fPct}%</strong>)!`;
+                }
+            }
+
+            function drawPearCloud(ctx, cx, cy, rx, ry, skew, pal, dipoleStrength) {
+                // Vẽ đường bao đám mây biến dạng hình quả lê mượt mà theo góc theta
+                ctx.beginPath();
+                const steps = 64;
+                for (let i = 0; i <= steps; i++) {
+                    const th = (i / steps) * Math.PI * 2;
+                    const cosT = Math.cos(th);
+                    const sinT = Math.sin(th);
+                    // skew > 0: phình to đầu phải (giàu e, δ⁻), thu gọn đầu trái (thiếu e, δ⁺)
+                    const stretchX = 1 + skew * 0.34 * cosT;
+                    const bulbY = 1 + skew * 0.24 * cosT;
+                    const px = cx + skew * rx * 0.26 + cosT * rx * stretchX;
+                    const py = cy + sinT * ry * bulbY;
+                    if (i === 0) ctx.moveTo(px, py);
+                    else ctx.lineTo(px, py);
+                }
+                ctx.closePath();
+
+                if (dipoleStrength > 0.12) {
+                    const grad = ctx.createLinearGradient(cx - rx * 1.1, cy, cx + rx * 1.3, cy);
+                    grad.addColorStop(0, pal.posCloud);
+                    grad.addColorStop(0.42, pal.cloudFillNeutral);
+                    grad.addColorStop(1, pal.negCloud);
+                    ctx.fillStyle = grad;
+                } else {
+                    ctx.fillStyle = pal.cloudFillNeutral;
+                }
+                ctx.fill();
+
+                ctx.strokeStyle = dipoleStrength > 0.15 ? pal.negColor : pal.cloudStrokeNeutral;
+                ctx.lineWidth = dipoleStrength > 0.15 ? 2.4 : 1.6;
+                ctx.stroke();
+            }
+
+            function drawT1Frame(dt) {
+                const canvas = document.getElementById('t1Canvas');
+                if (!canvas || state.activeTab !== 'tab1') return;
+                syncCanvasSize(canvas);
+                const w = canvas._w, h = canvas._h, dpr = canvas._dpr;
+                if (w < 20 || h < 20) return;
+
+                const ctx = canvas.getContext('2d');
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                const pal = getThemePalette();
+                const sp = SPECIES_MAP[state.t1Pair];
+
+                t1Clock += dt * state.t1Speed;
+
+                // Nền buồng mô phỏng
+                ctx.fillStyle = pal.canvasBg;
+                ctx.fillRect(0, 0, w, h);
+
+                // Lưới tọa độ mờ tinh tế
+                ctx.strokeStyle = pal.gridLine;
+                ctx.lineWidth = 0.6;
+                ctx.globalAlpha = 0.26;
+                for (let gx = 40; gx < w; gx += 44) {
+                    ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, h); ctx.stroke();
+                }
+                for (let gy = 40; gy < h; gy += 44) {
+                    ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(w, gy); ctx.stroke();
+                }
+                ctx.globalAlpha = 1;
+
+                // Tính kích thước đáp ứng theo chiều rộng canvas
+                const scaleFactor = Math.min(1.08, Math.max(0.62, w / 820));
+                const baseR = sp.radius * scaleFactor;
+                const rx = sp.diatomic ? baseR * 1.15 : baseR;
+                const ry = sp.diatomic ? baseR * 0.88 : baseR;
+
+                // Tính độ mạnh lưỡng cực A, sóng lan truyền, lưỡng cực cảm ứng B & độ nhích lại gần
+                let dipA = 0, dipB = 0, waveProg = 0, attractNudge = 0, showForceLines = false;
+                const forceFactor = calcT1ForcePct() / 100;
+
+                if (state.t1Mode === 'continuous') {
+                    // Cập nhật electron bay nhanh
+                    t1ElectronsA.forEach(e => { e.ang += dt * state.t1Speed * e.speed * 2.4; });
+                    t1ElectronsB.forEach(e => { e.ang += dt * state.t1Speed * e.speed * 2.4; });
+
+                    // Nhịp dao động lưỡng cực thoáng qua (mạnh hơn nhiều ở Br₂, I₂)
+                    const pulse = Math.sin(t1Clock * 1.85);
+                    if (pulse > 0.45) {
+                        const p = (pulse - 0.45) / 0.55;
+                        dipA = p * sp.deformMax * 0.72;
+                        dipB = dipA * forceFactor * 0.85;
+                        showForceLines = dipB > 0.14 && forceFactor > 0.15;
+                        attractNudge = showForceLines ? 7 * forceFactor * p : 0;
+                    }
+                } else if (state.t1Mode === 'captured') {
+                    state.t1CaptureTime += dt;
+                    dipA = sp.deformMax * 1.05;
+                    // Sau độ trễ 0,5 giây sóng điện trường lan truyền tới Hạt B kích hoạt lưỡng cực cảm ứng
+                    if (state.t1CaptureTime < 0.5) {
+                        waveProg = state.t1CaptureTime / 0.5;
+                        dipB = 0;
+                    } else {
+                        waveProg = 1;
+                        const settle = Math.min(1, (state.t1CaptureTime - 0.5) / 0.35);
+                        dipB = sp.deformMax * 0.98 * settle * Math.max(0.32, forceFactor);
+                        showForceLines = settle > 0.25 && forceFactor > 0.08;
+                        attractNudge = showForceLines ? 14 * settle * forceFactor : 0;
+                    }
+                } else if (state.t1Mode === 'step1') {
+                    t1ElectronsA.forEach(e => { e.ang += dt * 0.35 * e.speed; });
+                    t1ElectronsB.forEach(e => { e.ang += dt * 0.35 * e.speed; });
+                } else if (state.t1Mode === 'step2') {
+                    dipA = sp.deformMax * 1.05;
+                    waveProg = (t1Clock * 0.55) % 1;
+                } else if (state.t1Mode === 'step3') {
+                    dipA = sp.deformMax * 1.05;
+                    dipB = sp.deformMax * 0.98 * Math.max(0.35, forceFactor);
+                    showForceLines = forceFactor > 0.08;
+                    attractNudge = showForceLines ? 14 * forceFactor : 0;
+                }
+
+                // Tọa độ tâm hai hạt dựa trên thanh trượt khoảng cách r
+                const minGap = rx * 2 + 42 * scaleFactor;
+                const maxGap = Math.min(w * 0.68, rx * 2 + 230 * scaleFactor);
+                const tDist = (state.t1Dist - 1.0) / 1.6;
+                const centerDist = minGap + (maxGap - minGap) * tDist - attractNudge * 2;
+
+                const cy = h * 0.52;
+                const ax = w / 2 - centerDist / 2;
+                const bx = w / 2 + centerDist / 2;
+
+                // Vẽ hiệu ứng sóng trường điện lan truyền từ Hạt A sang Hạt B
+                if (waveProg > 0 && waveProg < 1) {
+                    const startX = ax + rx * 0.95;
+                    const spanX = (bx - rx * 0.8) - startX;
+                    for (let k = 0; k < 3; k++) {
+                        const p = (waveProg - k * 0.16);
+                        if (p <= 0 || p >= 1) continue;
+                        const wx = startX + spanX * p;
+                        ctx.save();
+                        ctx.strokeStyle = pal.waveStroke;
+                        ctx.lineWidth = 3 * (1 - p * 0.5);
+                        ctx.beginPath();
+                        ctx.arc(wx - 22, cy, 34 + p * 26, -0.65, 0.65);
+                        ctx.stroke();
+                        ctx.restore();
+                    }
+                }
+
+                // Vẽ chuỗi nét đứt & mũi tên Tương tác hút van der Waals giữa đầu δ⁻ (A) và δ⁺ (B)
+                if (showForceLines) {
+                    const x1 = ax + rx * (1 + dipA * 0.52) + 4;
+                    const x2 = bx - rx * (1 - dipB * 0.12) - 4;
+                    if (x2 > x1 + 12) {
+                        const lineYs = [-24, 0, 24];
+                        ctx.save();
+                        ctx.strokeStyle = pal.vdwLine;
+                        ctx.lineWidth = Math.max(1.8, 3.4 * forceFactor);
+                        ctx.setLineDash([7, 5]);
+                        lineYs.forEach(dy => {
+                            ctx.beginPath();
+                            ctx.moveTo(x1, cy + dy);
+                            ctx.lineTo(x2, cy + dy);
+                            ctx.stroke();
+                        });
+                        ctx.setLineDash([]);
+
+                        // Hai đầu mũi tên hút hướng vào tâm đoạn nối
+                        const mx = (x1 + x2) / 2;
+                        ctx.fillStyle = pal.vdwLine;
+                        // Mũi tên phải
+                        ctx.beginPath();
+                        ctx.moveTo(x2 - 3, cy); ctx.lineTo(x2 - 12, cy - 6); ctx.lineTo(x2 - 12, cy + 6); ctx.closePath(); ctx.fill();
+                        // Mũi tên trái
+                        ctx.beginPath();
+                        ctx.moveTo(x1 + 3, cy); ctx.lineTo(x1 + 12, cy - 6); ctx.lineTo(x1 + 12, cy + 6); ctx.closePath(); ctx.fill();
+
+                        // Nhãn nổi bật "Tương tác hút van der Waals"
+                        const lblW = 194, lblH = 26;
+                        ctx.fillStyle = pal.badgeBg;
+                        ctx.strokeStyle = pal.vdwLine;
+                        ctx.lineWidth = 1.6;
+                        ctx.beginPath();
+                        ctx.roundRect(mx - lblW / 2, cy - ry - 44, lblW, lblH, 13);
+                        ctx.fill();
+                        ctx.stroke();
+                        ctx.fillStyle = pal.vdwLine;
+                        ctx.font = 'bold 11.5px "Segoe UI", sans-serif';
+                        ctx.textAlign = 'center';
+                        ctx.textBaseline = 'middle';
+                        ctx.fillText('Tương tác hút van der Waals', mx, cy - ry - 31);
+                        ctx.restore();
+                    }
+                }
+
+                // Hàm vẽ 1 hạt hoàn chỉnh (đám mây, chấm electron, hạt nhân, nhãn δ⁺/δ⁻ và thẻ trạng thái)
+                function drawParticle(cx, electrons, dip, tagTitle, isParticleA) {
+                    drawPearCloud(ctx, cx, cy, rx, ry, dip, pal, dip);
+
+                    // Vẽ các chấm electron thực theo số electron của chất (dồn lệch sang phải khi dip > 0)
+                    ctx.fillStyle = pal.electronDot;
+                    const dotR = sp.e >= 70 ? 2.4 : (sp.e >= 18 ? 3.1 : 4.1);
+                    electrons.forEach(e => {
+                        const baseEx = Math.cos(e.ang) * rx * 0.84 * e.rFrac;
+                        const baseEy = Math.sin(e.ang) * ry * 0.84 * e.rFrac;
+                        // Khi có lưỡng cực (dip > 0), dồn mật độ electron mạnh về cực phải (+X)
+                        const shiftX = dip * rx * (0.58 + 0.25 * (1 - Math.abs(Math.sin(e.ang))));
+                        const compressLeft = baseEx < 0 ? (1 - dip * 0.45) : (1 + dip * 0.22);
+                        const px = cx + baseEx * compressLeft + shiftX;
+                        const py = cy + baseEy * (1 + dip * 0.12 * (baseEx > 0 ? 1 : -1));
+                        ctx.beginPath();
+                        ctx.arc(px, py, dotR, 0, Math.PI * 2);
+                        ctx.fill();
+                    });
+
+                    // Vẽ hạt nhân (1 hạt cho He/Ne, 2 hạt liên kết cho F₂/Cl₂/Br₂/I₂)
+                    const nucR = sp.diatomic ? Math.max(10, baseR * 0.17) : Math.max(12, baseR * 0.24);
+                    if (sp.diatomic) {
+                        const sep = nucR * 1.45;
+                        ctx.strokeStyle = pal.textMuted;
+                        ctx.lineWidth = 4;
+                        ctx.beginPath();
+                        ctx.moveTo(cx - sep, cy); ctx.lineTo(cx + sep, cy);
+                        ctx.stroke();
+
+                        [cx - sep, cx + sep].forEach(nx => {
+                            ctx.beginPath();
+                            ctx.arc(nx, cy, nucR, 0, Math.PI * 2);
+                            ctx.fillStyle = pal.nucleusFill;
+                            ctx.fill();
+                            ctx.strokeStyle = pal.nucleusStroke;
+                            ctx.lineWidth = 1.6;
+                            ctx.stroke();
+                            ctx.fillStyle = '#ffffff';
+                            ctx.font = `bold ${Math.round(nucR * 0.95)}px "Segoe UI", sans-serif`;
+                            ctx.textAlign = 'center';
+                            ctx.textBaseline = 'middle';
+                            ctx.fillText(sp.atomSym, nx, cy + 0.5);
+                        });
+                    } else {
+                        ctx.beginPath();
+                        ctx.arc(cx, cy, nucR, 0, Math.PI * 2);
+                        ctx.fillStyle = pal.nucleusFill;
+                        ctx.fill();
+                        ctx.strokeStyle = pal.nucleusStroke;
+                        ctx.lineWidth = 1.8;
+                        ctx.stroke();
+                        ctx.fillStyle = '#ffffff';
+                        ctx.font = `bold ${Math.round(nucR * 0.9)}px "Segoe UI", sans-serif`;
+                        ctx.textAlign = 'center';
+                        ctx.textBaseline = 'middle';
+                        ctx.fillText(sp.sym, cx, cy + 0.5);
+                    }
+
+                    // Nhãn δ⁺ (trái) và δ⁻ (phải) khi xuất hiện lưỡng cực
+                    if (dip > 0.14) {
+                        const drawPoleBadge = (px, py, text, col) => {
+                            ctx.fillStyle = col;
+                            ctx.beginPath();
+                            ctx.arc(px, py, 16, 0, Math.PI * 2);
+                            ctx.fill();
+                            ctx.strokeStyle = '#ffffff';
+                            ctx.lineWidth = 1.8;
+                            ctx.stroke();
+                            ctx.fillStyle = '#ffffff';
+                            ctx.font = 'bold 13px "Segoe UI", sans-serif';
+                            ctx.textAlign = 'center';
+                            ctx.textBaseline = 'middle';
+                            ctx.fillText(text, px, py + 0.5);
+                        };
+                        drawPoleBadge(cx - rx * 0.85, cy - ry * 0.72, 'δ⁺', pal.posColor);
+                        drawPoleBadge(cx + rx * 0.98, cy - ry * 0.72, 'δ⁻', pal.negColor);
+                    }
+
+                    // Thẻ tên phía dưới mỗi hạt
+                    const lblY = cy + ry + 34;
+                    ctx.fillStyle = pal.textMain;
+                    ctx.font = 'bold 13.5px "Segoe UI", sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(isParticleA ? `Hạt A (${sp.sym})` : `Hạt B (${sp.sym})`, cx, lblY);
+
+                    if (tagTitle) {
+                        const tw = 158;
+                        ctx.fillStyle = pal.badgeBg;
+                        ctx.strokeStyle = isParticleA ? pal.posColor : pal.negColor;
+                        ctx.lineWidth = 1.6;
+                        ctx.beginPath();
+                        ctx.roundRect(cx - tw / 2, lblY + 10, tw, 24, 12);
+                        ctx.fill();
+                        ctx.stroke();
+                        ctx.fillStyle = isParticleA ? pal.posColor : pal.negColor;
+                        ctx.font = 'bold 11.5px "Segoe UI", sans-serif';
+                        ctx.fillText(tagTitle, cx, lblY + 23);
+                    }
+                }
+
+                const tagA = dipA > 0.14 ? 'Lưỡng cực tạm thời' : '';
+                const tagB = dipB > 0.12 ? 'Lưỡng cực cảm ứng' : '';
+                drawParticle(ax, t1ElectronsA, dipA, tagA, true);
+                drawParticle(bx, t1ElectronsB, dipB, tagB, false);
+            }
+
+            function triggerCaptureToggle() {
+                if (state.t1Mode === 'captured') {
+                    state.t1Mode = 'continuous';
+                } else {
+                    state.t1Mode = 'captured';
+                    state.t1CaptureTime = 0;
+                }
+                updateT1Labels();
+            }
+
+            /* =================================================================
+               5. THẺ 2A: BUỒNG ĐỐI SÁNH TRỰC TIẾP HAI CHẤT THEO NHIỆT ĐỘ
+               ================================================================= */
+            const t2Chambers = { left: [], right: [] };
+
+            function getT2PairKeys() {
+                const map = { F2_I2: ['F2', 'I2'], F2_Br2: ['F2', 'Br2'], Cl2_I2: ['Cl2', 'I2'], He_Xe: ['He', 'Xe'] };
+                return map[state.t2Pair] || ['F2', 'I2'];
+            }
+
+            function initT2ChamberMols(side, key) {
+                const arr = t2Chambers[side];
+                arr.length = 0;
+                const count = 15; // 5 cột × 3 hàng gọn đẹp cho lưới tinh thể rắn
+                for (let i = 0; i < count; i++) {
+                    const col = i % 5;
+                    const row = Math.floor(i / 5);
+                    const gx = 0.22 + col * 0.14 + (row % 2 === 1 ? 0.04 : 0);
+                    const gy = 0.42 + row * 0.19;
+                    arr.push({
+                        gx, gy,
+                        x: gx, y: gy,
+                        vx: (Math.random() - 0.5) * 0.55,
+                        vy: (Math.random() - 0.5) * 0.55,
+                        ang: (Math.random() - 0.5) * 0.4,
+                        vAng: (Math.random() - 0.5) * 2.2,
+                        phase: Math.random() * Math.PI * 2
+                    });
+                }
+            }
+
+            function getPhysicalState(sp, T) {
+                if (T < sp.tnc) return { code: 'solid', label: `CHẤT RẮN (Tinh thể) ở ${fmtVN(T, 0)} °C` };
+                if (T < sp.ts) return { code: 'liquid', label: `CHẤT LỎNG ở ${fmtVN(T, 0)} °C` };
+                return { code: 'gas', label: `CHẤT KHÍ ở ${fmtVN(T, 0)} °C` };
+            }
+
+            function updateT2AHeaders() {
+                const [kL, kR] = getT2PairKeys();
+                const spL = SPECIES_MAP[kL], spR = SPECIES_MAP[kR];
+                const T = state.t2Temp;
+
+                document.getElementById('t2TempSlider').value = String(T);
+                document.getElementById('dockT2TempSlider').value = String(T);
+                document.getElementById('t2TempBadge').textContent = `${fmtVN(T, 0)} °C`;
+                document.getElementById('dockT2TempBadge').textContent = `${fmtVN(T, 0)} °C`;
+
+                document.querySelectorAll('[data-t2-temp]').forEach(b => {
+                    b.classList.toggle('active', Number(b.dataset.t2Temp) === T);
+                });
+                document.querySelectorAll('[data-cmp-pair]').forEach(b => {
+                    b.classList.toggle('active', b.dataset.cmpPair === state.t2Pair);
+                });
+
+                const stL = getPhysicalState(spL, T);
+                const stR = getPhysicalState(spR, T);
+
+                document.getElementById('t2LeftTitle').textContent = `Buồng trái: ${spL.sym} (${spL.name}) – ${spL.e}e, M = ${spL.M}`;
+                document.getElementById('t2LeftMeta').textContent = `t_nc = ${fmtVN(spL.tnc, 1)} °C | t_s = ${fmtVN(spL.ts, 1)} °C`;
+                const bL = document.getElementById('t2LeftStateBadge');
+                bL.textContent = stL.label;
+                bL.className = `state-badge ${stL.code}`;
+                document.getElementById('t2LeftDesc').textContent = spL.desc;
+
+                document.getElementById('t2RightTitle').textContent = `Buồng phải: ${spR.sym} (${spR.name}) – ${spR.e}e, M = ${spR.M}`;
+                document.getElementById('t2RightMeta').textContent = `t_nc = ${fmtVN(spR.tnc, 1)} °C | t_s = ${fmtVN(spR.ts, 1)} °C`;
+                const bR = document.getElementById('t2RightStateBadge');
+                bR.textContent = stR.label;
+                bR.className = `state-badge ${stR.code}`;
+                document.getElementById('t2RightDesc').textContent = spR.desc;
+            }
+
+            function drawOneT2Chamber(canvasId, side, spKey, dt) {
+                const canvas = document.getElementById(canvasId);
+                if (!canvas) return;
+                syncCanvasSize(canvas);
+                const w = canvas._w, h = canvas._h, dpr = canvas._dpr;
+                if (w < 20 || h < 20) return;
+
+                const ctx = canvas.getContext('2d');
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                const pal = getThemePalette();
+                const sp = SPECIES_MAP[spKey];
+                const st = getPhysicalState(sp, state.t2Temp);
+                const mols = t2Chambers[side];
+
+                // Nền buồng + sắc hơi đặc trưng khi bay hơi (ví dụ hơi tím cho I₂ > 184,3 °C)
+                ctx.fillStyle = pal.canvasBg;
+                ctx.fillRect(0, 0, w, h);
+                if (st.code === 'gas' && sp.vaporTint) {
+                    ctx.fillStyle = sp.vaporTint;
+                    ctx.fillRect(0, 0, w, h);
+                }
+
+                // Tỷ lệ bán kính trực quan phân biệt rõ F₂ (nhỏ) vs I₂ (lớn xốp)
+                const molR = (10 + (sp.radius - 40) * 0.24) * Math.min(1.15, Math.max(0.75, w / 460));
+                const tempNorm = (state.t2Temp + 220) / 420; // 0..1
+
+                // Cập nhật vật lý theo trạng thái rắn / lỏng / khí
+                mols.forEach((m, idx) => {
+                    m.phase += dt * (3 + tempNorm * 6);
+                    if (st.code === 'solid') {
+                        // Khối tinh thể trật tự dao động tại chỗ quanh nút lưới
+                        const vibAmp = 0.004 + 0.008 * Math.max(0, (state.t2Temp - (sp.tnc - 140)) / 140);
+                        const tx = m.gx + Math.sin(m.phase * 2.1 + idx) * vibAmp;
+                        const ty = m.gy + Math.cos(m.phase * 2.4 + idx * 1.2) * vibAmp;
+                        m.x += (tx - m.x) * 0.16;
+                        m.y += (ty - m.y) * 0.16;
+                        m.ang += (0.28 - m.ang) * 0.12;
+                    } else if (st.code === 'liquid') {
+                        // Chất lỏng tụ ở nửa dưới buồng, trượt linh hoạt lên nhau
+                        const spd = 0.28 + tempNorm * 0.35;
+                        m.x += m.vx * dt * spd;
+                        m.y += m.vy * dt * spd + 0.04 * dt;
+                        m.ang += m.vAng * dt * 0.55;
+                        if (m.x < 0.09) { m.x = 0.09; m.vx = Math.abs(m.vx); }
+                        if (m.x > 0.91) { m.x = 0.91; m.vx = -Math.abs(m.vx); }
+                        if (m.y < 0.42) { m.y = 0.42; m.vy = Math.abs(m.vy) * 0.8; }
+                        if (m.y > 0.90) { m.y = 0.90; m.vy = -Math.abs(m.vy) * 0.85; }
+                    } else {
+                        // Chất khí bay tự do hỗn loạn tốc độ cao khắp buồng
+                        const spd = 0.95 + tempNorm * 1.55;
+                        m.x += m.vx * dt * spd;
+                        m.y += m.vy * dt * spd;
+                        m.ang += m.vAng * dt * 1.6;
+                        if (m.x < 0.08) { m.x = 0.08; m.vx = Math.abs(m.vx); }
+                        if (m.x > 0.92) { m.x = 0.92; m.vx = -Math.abs(m.vx); }
+                        if (m.y < 0.10) { m.y = 0.10; m.vy = Math.abs(m.vy); }
+                        if (m.y > 0.90) { m.y = 0.90; m.vy = -Math.abs(m.vy); }
+                    }
+                });
+
+                // Vẽ tia tương tác van der Waals giữa các phân tử gần nhau
+                if (state.t2ShowForces && st.code !== 'gas') {
+                    const maxLinkDist = st.code === 'solid' ? (w * 0.22) : (w * 0.19);
+                    ctx.save();
+                    ctx.strokeStyle = pal.vdwLine;
+                    ctx.lineWidth = st.code === 'solid' ? 2.1 : 1.5;
+                    ctx.setLineDash([5, 4]);
+                    for (let i = 0; i < mols.length; i++) {
+                        const ax = mols[i].x * w, ay = mols[i].y * h;
+                        for (let j = i + 1; j < mols.length; j++) {
+                            const bx = mols[j].x * w, by = mols[j].y * h;
+                            const dist = Math.hypot(bx - ax, by - ay);
+                            if (dist < maxLinkDist && dist > molR * 1.3) {
+                                ctx.globalAlpha = st.code === 'solid' ? 0.85 : 0.55;
+                                ctx.beginPath();
+                                ctx.moveTo(ax, ay);
+                                ctx.lineTo(bx, by);
+                                ctx.stroke();
+                            }
+                        }
+                    }
+                    ctx.restore();
+                }
+
+                // Vẽ từng phân tử với đám mây electron tỉ lệ số electron và lưỡng cực δ⁺/δ⁻
+                mols.forEach((m, idx) => {
+                    const px = m.x * w, py = m.y * h;
+                    ctx.save();
+                    ctx.translate(px, py);
+                    ctx.rotate(m.ang);
+
+                    const wobble = state.t2ShowForces ? Math.sin(m.phase) * sp.deformMax * 0.35 : 0;
+                    // Bao đám mây electron xốp
+                    ctx.beginPath();
+                    ctx.ellipse(wobble * 4, 0, molR * (sp.diatomic ? 1.48 : 1.15), molR * 1.0, 0, 0, Math.PI * 2);
+                    ctx.fillStyle = sp.color + (state.isLight ? '30' : '38');
+                    ctx.fill();
+                    ctx.strokeStyle = sp.color;
+                    ctx.lineWidth = 1.4;
+                    ctx.stroke();
+
+                    // Lõi hạt nhân
+                    if (sp.diatomic) {
+                        const sep = molR * 0.45;
+                        [-sep, sep].forEach(ox => {
+                            ctx.beginPath();
+                            ctx.arc(ox, 0, molR * 0.46, 0, Math.PI * 2);
+                            ctx.fillStyle = sp.color;
+                            ctx.fill();
+                            ctx.strokeStyle = '#ffffff';
+                            ctx.lineWidth = 1.1;
+                            ctx.stroke();
+                        });
+                    } else {
+                        ctx.beginPath();
+                        ctx.arc(0, 0, molR * 0.52, 0, Math.PI * 2);
+                        ctx.fillStyle = sp.color;
+                        ctx.fill();
+                        ctx.strokeStyle = '#ffffff';
+                        ctx.lineWidth = 1.1;
+                        ctx.stroke();
+                    }
+
+                    // Hiện dấu δ⁺ / δ⁻ nhẹ trên các phân tử có đám mây lớn khi đang bật lực hút
+                    if (state.t2ShowForces && sp.e >= 34 && idx % 2 === 0 && st.code !== 'gas') {
+                        ctx.font = 'bold 9.5px "Segoe UI", sans-serif';
+                        ctx.textAlign = 'center';
+                        ctx.fillStyle = pal.posColor;
+                        ctx.fillText('δ⁺', -molR * 1.15, -molR * 0.65);
+                        ctx.fillStyle = pal.negColor;
+                        ctx.fillText('δ⁻', molR * 1.15, -molR * 0.65);
+                    }
+                    ctx.restore();
+                });
+
+                // Nhãn chú thích đặc biệt khi I₂ thăng hoa/hóa hơi tím
+                if (spKey === 'I2' && st.code === 'gas') {
+                    ctx.fillStyle = pal.badgeBg;
+                    ctx.strokeStyle = pal.vdwSecondary;
+                    ctx.lineWidth = 1.4;
+                    ctx.beginPath();
+                    ctx.roundRect(10, 10, 212, 26, 8);
+                    ctx.fill();
+                    ctx.stroke();
+                    ctx.fillStyle = pal.vdwSecondary;
+                    ctx.font = 'bold 11.5px "Segoe UI", sans-serif';
+                    ctx.textAlign = 'left';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText('Hơi Iodine màu tím (> 184,3 °C)', 18, 23);
+                }
+            }
+
+            /* =================================================================
+               6. THẺ 2B: ĐỒ THỊ SVG NHIỆT ĐỘ NÓNG CHẢY & NHIỆT ĐỘ SÔI
+               ================================================================= */
+            function renderT2ChartSvg() {
+                const svg = document.getElementById('t2ChartSvg');
+                if (!svg) return;
+                const pal = getThemePalette();
+                const list = state.t2Series === 'halogen' ? HALOGENS : NOBLE_GASES;
+
+                const W = 700, H = 390;
+                const padL = 74, padR = 30, padT = 34, padB = 64;
+                const plotW = W - padL - padR;
+                const plotH = H - padT - padB;
+
+                const minY = state.t2Series === 'halogen' ? -240 : -285;
+                const maxY = state.t2Series === 'halogen' ? 210 : 50;
+                const mapY = (v) => padT + ((maxY - v) / (maxY - minY)) * plotH;
+                const mapX = (i) => padL + ((i + 0.5) / list.length) * plotW;
+
+                // Lưới ngang
+                const ticks = state.t2Series === 'halogen'
+                    ? [-200, -150, -100, -50, 0, 50, 100, 150, 200]
+                    : [-250, -200, -150, -100, -50, 0, 25];
+
+                let gridHtml = '';
+                ticks.forEach(tk => {
+                    const y = mapY(tk);
+                    gridHtml += `
+                        <line x1="${padL}" y1="${y.toFixed(1)}" x2="${W - padR}" y2="${y.toFixed(1)}"
+                              stroke="${pal.gridLine}" stroke-width="${tk === 0 ? 1.5 : 1}" opacity="0.7"/>
+                        <text x="${padL - 9}" y="${(y + 4).toFixed(1)}" text-anchor="end" fill="${pal.textMuted}" font-size="11" font-weight="600">${fmtVN(tk, 0)}°</text>
+                    `;
+                });
+
+                // Đường chuẩn ngang nét đứt xanh lá tại 25 °C (Điều kiện thường)
+                const y25 = mapY(25);
+                const ref25Html = `
+                    <line x1="${padL}" y1="${y25.toFixed(1)}" x2="${W - padR}" y2="${y25.toFixed(1)}"
+                          stroke="${pal.ref25Color}" stroke-width="2.2" stroke-dasharray="7 4"/>
+                    <rect x="${W - padR - 172}" y="${(y25 - 23).toFixed(1)}" width="168" height="20" rx="6"
+                          fill="${pal.badgeBg}" stroke="${pal.ref25Color}" stroke-width="1.2"/>
+                    <text x="${W - padR - 88}" y="${(y25 - 10).toFixed(1)}" text-anchor="middle"
+                          fill="${pal.ref25Color}" font-size="10.5" font-weight="800">25 °C (Điều kiện thường)</text>
+                `;
+
+                // Đường gấp khúc t_nc và t_s
+                const ptsTnc = list.map((d, i) => `${mapX(i).toFixed(1)},${mapY(d.tnc).toFixed(1)}`).join(' ');
+                const ptsTs = list.map((d, i) => `${mapX(i).toFixed(1)},${mapY(d.ts).toFixed(1)}`).join(' ');
+
+                // Các điểm tương tác
+                let nodesHtml = '';
+                list.forEach((d, i) => {
+                    const cx = mapX(i);
+                    const yNc = mapY(d.tnc);
+                    const yS = mapY(d.ts);
+                    const isSel = state.t2SelectedKey === d.key;
+
+                    nodesHtml += `
+                        <text x="${cx.toFixed(1)}" y="${H - padB + 21}" text-anchor="middle" fill="${pal.textMain}" font-size="13.5" font-weight="800">${d.sym}</text>
+                        <text x="${cx.toFixed(1)}" y="${H - padB + 38}" text-anchor="middle" fill="${pal.textMuted}" font-size="10.5">${d.e}e • M=${d.M}</text>
+
+                        <g class="t2-pt" data-pt-key="${d.key}" style="cursor:pointer;">
+                            <line x1="${cx.toFixed(1)}" y1="${yNc.toFixed(1)}" x2="${cx.toFixed(1)}" y2="${yS.toFixed(1)}"
+                                  stroke="${pal.textMuted}" stroke-width="${isSel ? 2.5 : 1.2}" stroke-dasharray="3 3" opacity="0.6"/>
+                            ${isSel ? `<circle cx="${cx.toFixed(1)}" cy="${yS.toFixed(1)}" r="14" fill="${pal.tsLine}" opacity="0.22"/>` : ''}
+                            <circle cx="${cx.toFixed(1)}" cy="${yNc.toFixed(1)}" r="${isSel ? 7 : 5.5}" fill="${pal.tncLine}" stroke="#ffffff" stroke-width="1.8"/>
+                            <circle cx="${cx.toFixed(1)}" cy="${yS.toFixed(1)}" r="${isSel ? 8.5 : 6.5}" fill="${pal.tsLine}" stroke="#ffffff" stroke-width="2"/>
+                            <text x="${cx.toFixed(1)}" y="${(yS - 13).toFixed(1)}" text-anchor="middle" fill="${pal.tsLine}" font-size="11" font-weight="800">${fmtVN(d.ts, 1)}°</text>
+                        </g>
+                    `;
+                });
+
+                // Chú giải 2 đường góc trên trái
+                const legendHtml = `
+                    <circle cx="${padL + 16}" cy="16" r="5.5" fill="${pal.tsLine}"/>
+                    <text x="${padL + 27}" y="20" fill="${pal.textMain}" font-size="11.5" font-weight="700">Nhiệt độ sôi (t_s)</text>
+                    <circle cx="${padL + 158}" cy="16" r="5.5" fill="${pal.tncLine}"/>
+                    <text x="${padL + 169}" y="20" fill="${pal.textMain}" font-size="11.5" font-weight="700">Nhiệt độ nóng chảy (t_nc)</text>
+                `;
+
+                svg.innerHTML = `
+                    ${gridHtml}
+                    ${ref25Html}
+                    <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${H - padB}" stroke="${pal.axisLine}" stroke-width="2"/>
+                    <line x1="${padL}" y1="${H - padB}" x2="${W - padR}" y2="${H - padB}" stroke="${pal.axisLine}" stroke-width="2"/>
+                    <text x="18" y="${padT + plotH / 2}" text-anchor="middle" fill="${pal.textMain}" font-size="12" font-weight="800"
+                          transform="rotate(-90 18 ${padT + plotH / 2})">Nhiệt độ (°C)</text>
+                    <polyline points="${ptsTnc}" fill="none" stroke="${pal.tncLine}" stroke-width="2.6"/>
+                    <polyline points="${ptsTs}" fill="none" stroke="${pal.tsLine}" stroke-width="3.2"/>
+                    ${nodesHtml}
+                    ${legendHtml}
+                `;
+
+                svg.querySelectorAll('.t2-pt').forEach(el => {
+                    el.addEventListener('click', () => {
+                        state.t2SelectedKey = el.getAttribute('data-pt-key');
+                        renderT2ChartSvg();
+                        updateT2DetailCard();
+                    });
+                });
+            }
+
+            function renderT2CloudCompareSvg() {
+                const svg = document.getElementById('t2CloudCompareSvg');
+                if (!svg) return;
+                const pal = getThemePalette();
+                const list = state.t2Series === 'halogen' ? HALOGENS : NOBLE_GASES;
+                const W = 320, H = 110;
+
+                let html = '';
+                list.forEach((d, i) => {
+                    const cx = ((i + 0.5) / list.length) * (W - 18) + 9;
+                    const r = 8 + d.cloudScale * (list.length === 4 ? 22 : 16);
+                    const isSel = d.key === state.t2SelectedKey;
+                    html += `
+                        <g style="cursor:pointer;" data-cloud-key="${d.key}">
+                            <circle cx="${cx.toFixed(1)}" cy="48" r="${r.toFixed(1)}"
+                                    fill="${d.color}${isSel ? '55' : '26'}"
+                                    stroke="${isSel ? pal.vdwLine : d.color}"
+                                    stroke-width="${isSel ? 2.8 : 1.4}"/>
+                            <text x="${cx.toFixed(1)}" y="52" text-anchor="middle" fill="${pal.textMain}" font-size="10.5" font-weight="800">${d.sym}</text>
+                            <text x="${cx.toFixed(1)}" y="96" text-anchor="middle" fill="${isSel ? pal.vdwLine : pal.textMuted}" font-size="9.5" font-weight="700">${d.e}e</text>
+                        </g>
+                    `;
+                });
+                svg.innerHTML = html;
+                svg.querySelectorAll('[data-cloud-key]').forEach(g => {
+                    g.addEventListener('click', () => {
+                        state.t2SelectedKey = g.getAttribute('data-cloud-key');
+                        renderT2ChartSvg();
+                        updateT2DetailCard();
+                    });
+                });
+            }
+
+            function updateT2DetailCard() {
+                const list = state.t2Series === 'halogen' ? HALOGENS : NOBLE_GASES;
+                let d = list.find(item => item.key === state.t2SelectedKey);
+                if (!d) {
+                    d = list[list.length - 1];
+                    state.t2SelectedKey = d.key;
+                }
+                const st = getPhysicalState(d, 25);
+
+                document.getElementById('t2DetTitle').textContent = `${d.name} (${d.sym})`;
+                const stBadge = document.getElementById('t2DetState');
+                stBadge.textContent = d.state25 || st.label;
+                stBadge.className = `state-badge ${st.code}`;
+                document.getElementById('t2DetE').textContent = `${d.e}e`;
+                document.getElementById('t2DetM').textContent = String(d.M);
+                document.getElementById('t2DetTnc').textContent = d.tncNote;
+                document.getElementById('t2DetTs').textContent = `${fmtVN(d.ts, 1)} °C`;
+                document.getElementById('t2DetExplain').innerHTML = `<strong>Giải thích:</strong> ${d.explain}`;
+                renderT2CloudCompareSvg();
+            }
+
+            /* =================================================================
+               7. THẺ 3A: DÃY ALKANE MẠCH KHÔNG NHÁNH (CH₄ → C₆H₁₄)
+               ================================================================= */
+            function updateT3aUI() {
+                const a = ALKANES[state.t3AlkaneN - 1];
+                document.getElementById('alkaneSlider').value = String(a.n);
+                document.getElementById('dockAlkaneSlider').value = String(a.n);
+                document.getElementById('alkaneBadge').textContent = `n = ${a.n}: ${a.formula} (${a.name})`;
+                document.getElementById('dockAlkaneBadge').textContent = `${a.formula} (${a.name})`;
+                document.getElementById('alkaneMetaStrip').textContent =
+                    `${a.e}e | M = ${a.M} | t_s = ${fmtVN(a.ts, 1)} °C (${a.state25} ở 25 °C)`;
+
+                const pct = Math.round((a.n / 6) * 100);
+                document.getElementById('t3aStrengthVal').textContent = `${pct}% (${a.lines} cụm tia hút dọc mạch)`;
+                document.getElementById('t3aStrengthFill').style.width = `${pct}%`;
+                renderT3aBarSvg();
+            }
+
+            function drawT3aCanvas() {
+                const canvas = document.getElementById('t3aCanvas');
+                if (!canvas || state.activeTab !== 'tab3') return;
+                syncCanvasSize(canvas);
+                const w = canvas._w, h = canvas._h, dpr = canvas._dpr;
+                if (w < 20 || h < 20) return;
+
+                const ctx = canvas.getContext('2d');
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                const pal = getThemePalette();
+                const a = ALKANES[state.t3AlkaneN - 1];
+
+                ctx.fillStyle = pal.canvasBg;
+                ctx.fillRect(0, 0, w, h);
+
+                const n = a.n;
+                const stepX = Math.min(76, (w - 130) / Math.max(n, 2));
+                const totalW = (n - 1) * stepX;
+                const startX = w / 2 - totalW / 2;
+                const yTop = h * 0.30;
+                const yBot = h * 0.72;
+                const zig = 15;
+
+                // Vùng tiếp xúc phát sáng giữa hai mạch alkane
+                const bandPad = 36;
+                ctx.fillStyle = pal.contactZone;
+                ctx.strokeStyle = pal.contactBorder;
+                ctx.lineWidth = 1.4;
+                ctx.setLineDash([5, 4]);
+                ctx.beginPath();
+                ctx.roundRect(startX - bandPad, yTop + 26, totalW + bandPad * 2, (yBot - yTop) - 52, 16);
+                ctx.fill();
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                // Các tia tương tác van der Waals nối song song dọc hai thân mạch
+                ctx.save();
+                ctx.strokeStyle = pal.vdwLine;
+                ctx.lineWidth = 2.6;
+                ctx.setLineDash([6, 5]);
+                for (let i = 0; i < n; i++) {
+                    const cx = startX + i * stepX;
+                    const wave = Math.sin(t1Clock * 2.5 + i) * 3;
+                    ctx.beginPath();
+                    ctx.moveTo(cx, yTop + 24 + wave);
+                    ctx.lineTo(cx, yBot - 24 - wave);
+                    ctx.stroke();
+                }
+                ctx.restore();
+
+                // Hàm vẽ 1 mạch alkane ziczac (có đám mây electron mờ bao bọc + C + H)
+                function drawAlkaneChain(baseY, isTop) {
+                    const pts = [];
+                    for (let i = 0; i < n; i++) {
+                        const cx = startX + i * stepX;
+                        const cy = baseY + (n === 1 ? 0 : (i % 2 === 0 ? -zig : zig) * 0.55);
+                        pts.push({ x: cx, y: cy });
+                    }
+
+                    // Lớp đám mây electron bao bọc thân mạch
+                    ctx.save();
+                    ctx.lineCap = 'round';
+                    ctx.lineJoin = 'round';
+                    ctx.strokeStyle = pal.cloudFillNeutral;
+                    ctx.lineWidth = 66;
+                    ctx.beginPath();
+                    pts.forEach((p, idx) => idx === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+                    if (n === 1) ctx.lineTo(pts[0].x + 0.1, pts[0].y);
+                    ctx.stroke();
+
+                    ctx.strokeStyle = pal.cloudStrokeNeutral;
+                    ctx.lineWidth = 1.4;
+                    ctx.beginPath();
+                    ctx.roundRect(startX - 36, baseY - 34, totalW + 72, 68, 34);
+                    ctx.stroke();
+                    ctx.restore();
+
+                    // Liên kết C–C
+                    if (n > 1) {
+                        ctx.strokeStyle = pal.carbonStroke;
+                        ctx.lineWidth = 4.5;
+                        ctx.beginPath();
+                        pts.forEach((p, idx) => idx === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+                        ctx.stroke();
+                    }
+
+                    // Vẽ nguyên tử H và C
+                    pts.forEach((p, i) => {
+                        const hOffsets = [];
+                        if (n === 1) {
+                            hOffsets.push([0, -24], [0, 24], [-24, 0], [24, 0]);
+                        } else {
+                            hOffsets.push([0, -23], [0, 23]);
+                            if (i === 0) hOffsets.push([-24, 0]);
+                            if (i === n - 1) hOffsets.push([24, 0]);
+                        }
+                        hOffsets.forEach(([ox, oy]) => {
+                            ctx.strokeStyle = pal.textMuted;
+                            ctx.lineWidth = 2;
+                            ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x + ox, p.y + oy); ctx.stroke();
+                            ctx.beginPath(); ctx.arc(p.x + ox, p.y + oy, 7, 0, Math.PI * 2);
+                            ctx.fillStyle = pal.hydrogenFill; ctx.fill();
+                            ctx.strokeStyle = pal.hydrogenStroke; ctx.lineWidth = 1.4; ctx.stroke();
+                        });
+
+                        ctx.beginPath(); ctx.arc(p.x, p.y, 13.5, 0, Math.PI * 2);
+                        ctx.fillStyle = pal.carbonFill; ctx.fill();
+                        ctx.strokeStyle = pal.carbonStroke; ctx.lineWidth = 1.8; ctx.stroke();
+                        ctx.fillStyle = '#ffffff';
+                        ctx.font = 'bold 11px "Segoe UI", sans-serif';
+                        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+                        ctx.fillText('C', p.x, p.y + 0.5);
+                    });
+
+                    ctx.fillStyle = pal.textMuted;
+                    ctx.font = 'bold 11.5px "Segoe UI", sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(`${a.formula} (${a.name})`, w / 2, isTop ? (baseY - 44) : (baseY + 52));
+                }
+
+                drawAlkaneChain(yTop, true);
+                drawAlkaneChain(yBot, false);
+
+                // Chú thích giữa vùng tiếp xúc
+                ctx.fillStyle = pal.vdwLine;
+                ctx.font = 'bold 11.5px "Segoe UI", sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText(`${a.lines} vùng tương tác van der Waals song song dọc thân mạch`, w / 2, (yTop + yBot) / 2 + 4);
+            }
+
+            function renderT3aBarSvg() {
+                const svg = document.getElementById('t3aBarSvg');
+                if (!svg) return;
+                const pal = getThemePalette();
+                const W = 460, H = 325;
+                const padL = 56, padR = 18, padT = 24, padB = 54;
+                const plotW = W - padL - padR, plotH = H - padT - padB;
+                const minY = -180, maxY = 90;
+                const mapY = (v) => padT + ((maxY - v) / (maxY - minY)) * plotH;
+                const y0 = mapY(0);
+                const y25 = mapY(25);
+
+                let grid = '';
+                [-150, -100, -50, 0, 50].forEach(tk => {
+                    const y = mapY(tk);
+                    grid += `
+                        <line x1="${padL}" y1="${y.toFixed(1)}" x2="${W - padR}" y2="${y.toFixed(1)}" stroke="${pal.gridLine}" stroke-width="${tk === 0 ? 1.6 : 1}"/>
+                        <text x="${padL - 7}" y="${(y + 4).toFixed(1)}" text-anchor="end" fill="${pal.textMuted}" font-size="10.5">${fmtVN(tk, 0)}°</text>
+                    `;
+                });
+
+                let bars = '';
+                const barSlot = plotW / ALKANES.length;
+                const barW = barSlot * 0.56;
+                ALKANES.forEach((a, i) => {
+                    const bx = padL + i * barSlot + (barSlot - barW) / 2;
+                    const yVal = mapY(a.ts);
+                    const rectY = Math.min(y0, yVal);
+                    const rectH = Math.max(3, Math.abs(yVal - y0));
+                    const isSel = a.n === state.t3AlkaneN;
+                    const fillCol = a.ts < 25 ? pal.tncLine : pal.tsLine;
+
+                    bars += `
+                        <g data-bar-n="${a.n}" style="cursor:pointer;">
+                            <rect x="${bx.toFixed(1)}" y="${rectY.toFixed(1)}" width="${barW.toFixed(1)}" height="${rectH.toFixed(1)}" rx="5"
+                                  fill="${fillCol}" opacity="${isSel ? 1 : 0.45}"
+                                  stroke="${isSel ? pal.textMain : 'none'}" stroke-width="${isSel ? 2 : 0}"/>
+                            <text x="${(bx + barW / 2).toFixed(1)}" y="${(a.ts >= 0 ? rectY - 6 : rectY + rectH + 13).toFixed(1)}"
+                                  text-anchor="middle" fill="${isSel ? pal.textMain : pal.textMuted}" font-size="10" font-weight="800">${fmtVN(a.ts, 1)}°</text>
+                            <text x="${(bx + barW / 2).toFixed(1)}" y="${H - padB + 18}" text-anchor="middle"
+                                  fill="${isSel ? pal.textMain : pal.textMuted}" font-size="11.5" font-weight="800">${a.formula}</text>
+                            <text x="${(bx + barW / 2).toFixed(1)}" y="${H - padB + 33}" text-anchor="middle"
+                                  fill="${pal.textMuted}" font-size="9.5">${a.state25}</text>
+                        </g>
+                    `;
+                });
+
+                svg.innerHTML = `
+                    ${grid}
+                    <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${H - padB}" stroke="${pal.axisLine}" stroke-width="1.8"/>
+                    <line x1="${padL}" y1="${y25.toFixed(1)}" x2="${W - padR}" y2="${y25.toFixed(1)}" stroke="${pal.ref25Color}" stroke-width="2" stroke-dasharray="6 4"/>
+                    <text x="${W - padR - 4}" y="${(y25 - 6).toFixed(1)}" text-anchor="end" fill="${pal.ref25Color}" font-size="10.5" font-weight="800">Mốc 25 °C (Khí / Lỏng)</text>
+                    ${bars}
+                `;
+
+                svg.querySelectorAll('[data-bar-n]').forEach(g => {
+                    g.addEventListener('click', () => {
+                        state.t3AlkaneN = Number(g.getAttribute('data-bar-n'));
+                        updateT3aUI();
+                    });
+                });
+            }
+
+            /* =================================================================
+               8. THẺ 3B: ĐỐI SÁNH 3 ĐỒNG PHÂN C₅H₁₂ & THÍ NGHIỆM CẤP NHIỆT TÁCH
+               ================================================================= */
+            function updateIsoTempUI() {
+                const T = state.t3IsoTemp;
+                document.getElementById('isoTempSlider').value = String(T);
+                document.getElementById('dockIsoTempSlider').value = String(T);
+                document.getElementById('isoTempBadge').textContent = `${fmtVN(T, 1)} °C`;
+                document.getElementById('dockIsoTempBadge').textContent = `${fmtVN(T, 1)} °C`;
+
+                ISOMERS_C5.forEach(iso => {
+                    const vap = T > iso.ts;
+                    const card = document.getElementById('isoCard' + iso.id);
+                    const badge = document.getElementById('isoBadge' + iso.id);
+                    card.classList.toggle('vaporized', vap);
+                    if (vap) {
+                        badge.textContent = `Đã tách rời – Bay hơi (> ${fmtVN(iso.ts, 1)} °C)`;
+                        badge.className = 'state-badge gas';
+                        badge.style.borderColor = 'var(--danger)';
+                        badge.style.color = 'var(--danger)';
+                        badge.style.background = 'var(--danger-soft)';
+                    } else {
+                        badge.textContent = `Đang liên kết (${iso.ties} tia hút)`;
+                        badge.className = 'state-badge liquid';
+                        badge.style.borderColor = '';
+                        badge.style.color = '';
+                        badge.style.background = '';
+                    }
+                });
+            }
+
+            function drawOneIsomerCanvas(iso, dt) {
+                const canvas = document.getElementById('isoCanvas' + iso.id);
+                if (!canvas || state.activeTab !== 'tab3') return;
+                syncCanvasSize(canvas);
+                const w = canvas._w, h = canvas._h, dpr = canvas._dpr;
+                if (w < 20 || h < 20) return;
+
+                const ctx = canvas.getContext('2d');
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                const pal = getThemePalette();
+
+                ctx.fillStyle = pal.canvasBg;
+                ctx.fillRect(0, 0, w, h);
+
+                const T = state.t3IsoTemp;
+                const vap = T > iso.ts;
+                // Khoảng tách khi vượt nhiệt độ sôi
+                const sepOffset = vap ? Math.min(44, 18 + (T - iso.ts) * 1.4) : 0;
+                const jitter = (vap ? 5.5 : (0.8 + (T / Math.max(iso.ts, 1)) * 3.2));
+                const jx = Math.sin(t1Clock * (vap ? 9 : 5) + iso.id * 2) * jitter;
+                const jy = Math.cos(t1Clock * (vap ? 10 : 5.5) + iso.id) * jitter * 0.7;
+
+                const yTop = h * 0.32 - sepOffset + jy;
+                const yBot = h * 0.68 + sepOffset - jy;
+                const cx = w / 2;
+
+                // Vùng tiếp xúc & tia van der Waals khi chưa bay hơi
+                if (!vap) {
+                    const zoneW = iso.shape === 'straight' ? (w * 0.72) : (iso.shape === 'branched' ? (w * 0.46) : (w * 0.19));
+                    ctx.fillStyle = pal.contactZone;
+                    ctx.strokeStyle = pal.contactBorder;
+                    ctx.lineWidth = 1.4;
+                    ctx.setLineDash([4, 3]);
+                    ctx.beginPath();
+                    ctx.roundRect(cx - zoneW / 2, h * 0.41, zoneW, h * 0.18, 10);
+                    ctx.fill();
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+
+                    // Vẽ đúng số tia hút (6 / 4 / 2)
+                    ctx.save();
+                    ctx.strokeStyle = pal.vdwLine;
+                    ctx.lineWidth = iso.shape === 'sphere' ? 1.8 : 2.5;
+                    ctx.setLineDash([5, 4]);
+                    for (let k = 0; k < iso.ties; k++) {
+                        const frac = iso.ties === 1 ? 0.5 : k / (iso.ties - 1);
+                        const lx = (cx - zoneW * 0.42) + frac * (zoneW * 0.84);
+                        ctx.beginPath();
+                        ctx.moveTo(lx, yTop + 18);
+                        ctx.lineTo(lx, yBot - 18);
+                        ctx.stroke();
+                    }
+                    ctx.restore();
+                } else {
+                    ctx.fillStyle = pal.posColor;
+                    ctx.font = 'bold 11.5px "Segoe UI", sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('Tương tác van der Waals đã bị phá vỡ!', cx, h * 0.50 + 4);
+                }
+
+                // Hàm vẽ 1 phân tử đồng phân C₅H₁₂
+                function drawIsoMolecule(mx, my, flipSign) {
+                    ctx.save();
+                    ctx.translate(mx, my);
+                    if (iso.shape === 'straight') {
+                        // Pentane: 5 C ziczac dài
+                        const dx = Math.min(34, w * 0.14);
+                        const pts = [-2, -1, 0, 1, 2].map((k, idx) => ({ x: k * dx, y: (idx % 2 === 0 ? -7 : 7) }));
+                        // Đám mây hình trụ dài
+                        ctx.fillStyle = pal.cloudFillNeutral;
+                        ctx.strokeStyle = pal.cloudStrokeNeutral;
+                        ctx.lineWidth = 1.4;
+                        ctx.beginPath();
+                        ctx.roundRect(-2 * dx - 22, -22, 4 * dx + 44, 44, 22);
+                        ctx.fill(); ctx.stroke();
+
+                        ctx.strokeStyle = pal.carbonStroke; ctx.lineWidth = 3.5;
+                        ctx.beginPath();
+                        pts.forEach((p, idx) => idx === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+                        ctx.stroke();
+
+                        pts.forEach(p => {
+                            ctx.beginPath(); ctx.arc(p.x, p.y, 9.5, 0, Math.PI * 2);
+                            ctx.fillStyle = pal.carbonFill; ctx.fill();
+                            ctx.strokeStyle = pal.carbonStroke; ctx.lineWidth = 1.4; ctx.stroke();
+                        });
+                    } else if (iso.shape === 'branched') {
+                        // 2-methylbutane: 4 C chính + 1 nhánh –CH₃
+                        const dx = Math.min(34, w * 0.13);
+                        const pts = [
+                            { x: -1.5 * dx, y: 5 * flipSign },
+                            { x: -0.5 * dx, y: -6 * flipSign },
+                            { x: 0.5 * dx, y: 5 * flipSign },
+                            { x: 1.5 * dx, y: -5 * flipSign },
+                            { x: -0.5 * dx, y: -27 * flipSign } // Nhánh methyl
+                        ];
+                        ctx.fillStyle = pal.cloudFillNeutral;
+                        ctx.strokeStyle = pal.cloudStrokeNeutral;
+                        ctx.lineWidth = 1.4;
+                        ctx.beginPath();
+                        ctx.ellipse(0, -6 * flipSign, 1.5 * dx + 26, 30, 0, 0, Math.PI * 2);
+                        ctx.fill(); ctx.stroke();
+
+                        ctx.strokeStyle = pal.carbonStroke; ctx.lineWidth = 3.5;
+                        ctx.beginPath();
+                        ctx.moveTo(pts[0].x, pts[0].y); ctx.lineTo(pts[1].x, pts[1].y);
+                        ctx.lineTo(pts[2].x, pts[2].y); ctx.lineTo(pts[3].x, pts[3].y);
+                        ctx.moveTo(pts[1].x, pts[1].y); ctx.lineTo(pts[4].x, pts[4].y);
+                        ctx.stroke();
+
+                        pts.forEach(p => {
+                            ctx.beginPath(); ctx.arc(p.x, p.y, 9.5, 0, Math.PI * 2);
+                            ctx.fillStyle = pal.carbonFill; ctx.fill();
+                            ctx.strokeStyle = pal.carbonStroke; ctx.lineWidth = 1.4; ctx.stroke();
+                        });
+                    } else {
+                        // 2,2-dimethylpropane: C trung tâm + 4 nhánh –CH₃ gọn hình cầu
+                        const d = 22;
+                        const pts = [{ x: 0, y: 0 }, { x: 0, y: -d }, { x: 0, y: d }, { x: -d, y: 0 }, { x: d, y: 0 }];
+                        ctx.fillStyle = pal.cloudFillNeutral;
+                        ctx.strokeStyle = pal.cloudStrokeNeutral;
+                        ctx.lineWidth = 1.5;
+                        ctx.beginPath();
+                        ctx.arc(0, 0, 36, 0, Math.PI * 2);
+                        ctx.fill(); ctx.stroke();
+
+                        ctx.strokeStyle = pal.carbonStroke; ctx.lineWidth = 3.4;
+                        for (let i = 1; i < pts.length; i++) {
+                            ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(pts[i].x, pts[i].y); ctx.stroke();
+                        }
+                        pts.forEach((p, idx) => {
+                            ctx.beginPath(); ctx.arc(p.x, p.y, idx === 0 ? 10 : 8.5, 0, Math.PI * 2);
+                            ctx.fillStyle = pal.carbonFill; ctx.fill();
+                            ctx.strokeStyle = pal.carbonStroke; ctx.lineWidth = 1.4; ctx.stroke();
+                        });
+                    }
+                    ctx.restore();
+                }
+
+                drawIsoMolecule(cx + jx, yTop, 1);
+                drawIsoMolecule(cx - jx, yBot, -1);
+            }
+
+            /* =================================================================
+               9. THẺ 4: KIỂM TRA NHANH 6 CÂU HỎI TƯƠNG TÁC
+               ================================================================= */
+            function renderQuiz() {
+                const grid = document.getElementById('quizGrid');
+                grid.innerHTML = '';
+                const letters = ['A', 'B', 'C', 'D'];
+                let done = 0, score = 0;
+
+                QUIZ_QUESTIONS.forEach((q, idx) => {
+                    const sel = state.quizAnswers[q.id];
+                    const isAns = sel !== undefined;
+                    const isOk = isAns && sel === q.ans;
+                    if (isAns) done++;
+                    if (isOk) score++;
+
+                    const card = document.createElement('div');
+                    card.className = `quiz-card ${isAns ? (isOk ? 'ok' : 'err') : ''}`;
+                    const optsHtml = q.opts.map((txt, oIdx) => {
+                        let cls = 'quiz-opt-btn';
+                        if (isAns) {
+                            if (oIdx === q.ans) cls += ' opt-ok';
+                            else if (oIdx === sel && sel !== q.ans) cls += ' opt-err';
+                        }
+                        return `
+                            <button type="button" class="${cls}" data-qid="${q.id}" data-oid="${oIdx}" ${isAns ? 'disabled' : ''}>
+                                <strong>${letters[oIdx]}.</strong> ${txt}
+                            </button>
+                        `;
+                    }).join('');
+
+                    card.innerHTML = `
+                        <div class="quiz-q-title"><span class="q-tag">Câu ${idx + 1}</span>${q.q}</div>
+                        <div class="quiz-opts">${optsHtml}</div>
+                        <div class="quiz-explain ${isAns ? `visible ${isOk ? 'ok' : 'err'}` : ''}">
+                            <strong>${isOk ? '✓ Chính xác!' : '✕ Chưa chính xác.'}</strong> ${q.exp}
+                        </div>
+                    `;
+                    grid.appendChild(card);
+                });
+
+                grid.querySelectorAll('.quiz-opt-btn:not(:disabled)').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        state.quizAnswers[Number(btn.dataset.qid)] = Number(btn.dataset.oid);
+                        renderQuiz();
+                    });
+                });
+
+                document.getElementById('quizProgressBadge').textContent = `Đã làm: ${done} / ${QUIZ_QUESTIONS.length}`;
+                document.getElementById('quizScoreBadge').textContent = `Điểm: ${score} / ${QUIZ_QUESTIONS.length}`;
+                document.getElementById('dockQuizScore').textContent = `Điểm: ${score} / ${QUIZ_QUESTIONS.length}`;
+
+                const sumBox = document.getElementById('quizSummaryBox');
+                if (done === QUIZ_QUESTIONS.length) {
+                    sumBox.classList.add('visible');
+                    sumBox.textContent = score === 6
+                        ? '🎉 Xuất sắc! Bạn đạt trọn vẹn 6 / 6 điểm – Làm chủ hoàn toàn kiến thức về tương tác van der Waals!'
+                        : `Hoàn thành: ${score} / 6 câu đúng. Hãy đọc kĩ phần giải thích ở các câu chưa đúng để nắm chắc quy luật nhé!`;
+                } else {
+                    sumBox.classList.remove('visible');
+                }
+            }
+
+            /* =================================================================
+               10. CHUYỂN THẺ, PHÍM TẮT (T, F, ESC, SPACE, 1–5) & GẮN SỰ KIỆN UI
+               ================================================================= */
+            function switchTab(tabId) {
+                state.activeTab = tabId;
+                document.querySelectorAll('.tab-btn').forEach(b => {
+                    const on = b.dataset.tab === tabId;
+                    b.classList.toggle('active', on);
+                    b.setAttribute('aria-selected', String(on));
+                });
+                document.querySelectorAll('.tab-panel').forEach(p => {
+                    p.classList.toggle('active', p.id === tabId);
+                });
+
+                setTimeout(() => {
+                    syncAllCanvases();
+                    if (tabId === 'tab2') {
+                        renderT2ChartSvg();
+                        renderT2CloudCompareSvg();
+                    } else if (tabId === 'tab3') {
+                        renderT3aBarSvg();
+                    }
+                }, 40);
+            }
+
+            function getPrimaryPanelForTab() {
+                const map = { tab1: 'panel-t1', tab2: 'panel-t2a', tab3: 'panel-t3b', tab4: 'panel-t4' };
+                return map[state.activeTab] || null;
+            }
+
+            function bindAllEvents() {
+                // 5 Thẻ chính
+                document.querySelectorAll('.tab-btn').forEach(b => {
+                    b.addEventListener('click', () => switchTab(b.dataset.tab));
+                });
+
+                // Sáng / Tối
+                document.getElementById('btnThemeToggle').addEventListener('click', () => applyTheme(!state.isLight));
+                document.querySelectorAll('[data-dock-theme]').forEach(b => {
+                    b.addEventListener('click', () => applyTheme(!state.isLight));
+                });
+
+                // Toàn màn hình ứng dụng
+                document.getElementById('btnAppFullscreen').addEventListener('click', async () => {
+                    if (!document.fullscreenElement) {
+                        try { await document.documentElement.requestFullscreen(); } catch (_) {}
+                    } else {
+                        try { await document.exitFullscreen(); } catch (_) {}
+                    }
+                });
+
+                // Phóng to từng khung độc lập
+                document.querySelectorAll('[data-fs-target]').forEach(b => {
+                    b.addEventListener('click', () => togglePanelFullscreen(document.getElementById(b.dataset.fsTarget)));
+                });
+                document.querySelectorAll('[data-dock-exit]').forEach(b => {
+                    b.addEventListener('click', exitAnyFullscreen);
+                });
+                document.querySelectorAll('[data-toggle-dock]').forEach(b => {
+                    b.addEventListener('click', () => {
+                        const d = document.getElementById(b.dataset.toggleDock);
+                        if (d) d.classList.toggle('collapsed');
+                    });
+                });
+                document.addEventListener('fullscreenchange', updateFullscreenUI);
+
+                // --- THẺ 1 ---
+                document.querySelectorAll('[data-t1-pair]').forEach(b => {
+                    b.addEventListener('click', () => {
+                        state.t1Pair = b.dataset.t1Pair;
+                        state.t1Mode = 'continuous';
+                        initT1Electrons();
+                    });
+                });
+                document.getElementById('dockT1PairSelect').addEventListener('change', (e) => {
+                    state.t1Pair = e.target.value;
+                    state.t1Mode = 'continuous';
+                    initT1Electrons();
+                });
+
+                document.getElementById('btnCaptureMoment').addEventListener('click', triggerCaptureToggle);
+                document.getElementById('dockBtnCapture').addEventListener('click', triggerCaptureToggle);
+
+                document.querySelectorAll('[data-t1-step]').forEach(b => {
+                    b.addEventListener('click', () => {
+                        state.t1Mode = 'step' + b.dataset.t1Step;
+                        updateT1Labels();
+                    });
+                });
+
+                const setT1Dist = (v) => { state.t1Dist = parseFloat(v); updateT1Labels(); };
+                document.getElementById('t1DistSlider').addEventListener('input', e => setT1Dist(e.target.value));
+                document.getElementById('dockDistSlider').addEventListener('input', e => setT1Dist(e.target.value));
+                document.getElementById('t1SpeedSlider').addEventListener('input', e => {
+                    state.t1Speed = parseFloat(e.target.value);
+                    updateT1Labels();
+                });
+
+                // --- THẺ 2A & 2B ---
+                document.querySelectorAll('[data-cmp-pair]').forEach(b => {
+                    b.addEventListener('click', () => {
+                        state.t2Pair = b.dataset.cmpPair;
+                        const [kL, kR] = getT2PairKeys();
+                        initT2ChamberMols('left', kL);
+                        initT2ChamberMols('right', kR);
+                        updateT2AHeaders();
+                    });
+                });
+
+                const setT2Temp = (v) => { state.t2Temp = Number(v); updateT2AHeaders(); };
+                document.getElementById('t2TempSlider').addEventListener('input', e => setT2Temp(e.target.value));
+                document.getElementById('dockT2TempSlider').addEventListener('input', e => setT2Temp(e.target.value));
+                document.querySelectorAll('[data-t2-temp]').forEach(b => {
+                    b.addEventListener('click', () => setT2Temp(b.dataset.t2Temp));
+                });
+
+                const syncT2ForceChk = (v) => {
+                    state.t2ShowForces = v;
+                    document.getElementById('chkT2Forces').checked = v;
+                    document.getElementById('dockChkT2Forces').checked = v;
+                };
+                document.getElementById('chkT2Forces').addEventListener('change', e => syncT2ForceChk(e.target.checked));
+                document.getElementById('dockChkT2Forces').addEventListener('change', e => syncT2ForceChk(e.target.checked));
+
+                document.querySelectorAll('[data-chart-series]').forEach(b => {
+                    b.addEventListener('click', () => {
+                        state.t2Series = b.dataset.chartSeries;
+                        document.querySelectorAll('[data-chart-series]').forEach(x => x.classList.toggle('active', x.dataset.chartSeries === state.t2Series));
+                        state.t2SelectedKey = state.t2Series === 'halogen' ? 'I2' : 'Rn';
+                        renderT2ChartSvg();
+                        updateT2DetailCard();
+                    });
+                });
+
+                // --- THẺ 3A & 3B ---
+                const setAlkane = (n) => { state.t3AlkaneN = Number(n); updateT3aUI(); };
+                document.getElementById('alkaneSlider').addEventListener('input', e => setAlkane(e.target.value));
+                document.getElementById('dockAlkaneSlider').addEventListener('input', e => setAlkane(e.target.value));
+
+                const setIsoT = (v) => { state.t3IsoAnimating = false; state.t3IsoTemp = parseFloat(v); updateIsoTempUI(); };
+                document.getElementById('isoTempSlider').addEventListener('input', e => setIsoT(e.target.value));
+                document.getElementById('dockIsoTempSlider').addEventListener('input', e => setIsoT(e.target.value));
+
+                const startIsoHeat = () => {
+                    if (state.t3IsoTemp >= 39.5) state.t3IsoTemp = 0;
+                    state.t3IsoAnimating = true;
+                };
+                const resetIsoHeat = () => { state.t3IsoAnimating = false; state.t3IsoTemp = 0; updateIsoTempUI(); };
+                document.getElementById('btnIsoHeat').addEventListener('click', startIsoHeat);
+                document.getElementById('dockBtnIsoHeat').addEventListener('click', startIsoHeat);
+                document.getElementById('btnIsoReset').addEventListener('click', resetIsoHeat);
+                document.getElementById('dockBtnIsoReset').addEventListener('click', resetIsoHeat);
+
+                // --- THẺ 4 ---
+                const resetQuiz = () => { state.quizAnswers = {}; renderQuiz(); };
+                document.getElementById('btnQuizReset').addEventListener('click', resetQuiz);
+                document.getElementById('dockBtnQuizReset').addEventListener('click', resetQuiz);
+
+                // --- THẺ 5 (MỤC LỤC & NÚT MỞ NHANH KỊCH BẢN) ---
+                document.querySelectorAll('[data-scroll-to]').forEach(b => {
+                    b.addEventListener('click', () => {
+                        const el = document.getElementById(b.dataset.scrollTo);
+                        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    });
+                });
+
+                document.querySelectorAll('[data-launch]').forEach(b => {
+                    b.addEventListener('click', () => {
+                        const act = b.dataset.launch;
+                        if (act === 't1_i2') {
+                            switchTab('tab1');
+                            state.t1Pair = 'I2';
+                            state.t1Dist = 1.25;
+                            initT1Electrons();
+                            state.t1Mode = 'captured';
+                            state.t1CaptureTime = 0;
+                            updateT1Labels();
+                        } else if (act === 't2_f2i2') {
+                            switchTab('tab2');
+                            state.t2Pair = 'F2_I2';
+                            state.t2Temp = 25;
+                            initT2ChamberMols('left', 'F2');
+                            initT2ChamberMols('right', 'I2');
+                            updateT2AHeaders();
+                        } else if (act === 't3_iso') {
+                            switchTab('tab3');
+                            state.t3IsoTemp = 0;
+                            updateIsoTempUI();
+                            state.t3IsoAnimating = true;
+                            const el = document.getElementById('panel-t3b');
+                            if (el) setTimeout(() => el.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80);
+                        } else if (act === 't4_quiz') {
+                            switchTab('tab4');
+                        }
+                    });
+                });
+
+                // --- PHÍM TẮT TOÀN CỤC (T, F, ESC, SPACE, 1–5) ---
+                window.addEventListener('keydown', (e) => {
+                    const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+                    if (tag === 'input' || tag === 'textarea' || tag === 'select') {
+                        if (e.key !== 'Escape') return;
+                    }
+                    const k = e.key.toLowerCase();
+                    if (k === 't') {
+                        applyTheme(!state.isLight);
+                    } else if (k === 'f') {
+                        const pid = getPrimaryPanelForTab();
+                        if (pid) togglePanelFullscreen(document.getElementById(pid));
+                    } else if (e.key === 'Escape') {
+                        exitAnyFullscreen();
+                    } else if (e.code === 'Space' && state.activeTab === 'tab1') {
+                        e.preventDefault();
+                        triggerCaptureToggle();
+                    } else if (['1', '2', '3', '4', '5'].includes(e.key)) {
+                        switchTab('tab' + e.key);
+                    }
+                });
+
+                // ResizeObserver bảo đảm mọi Canvas tự co giãn sắc nét 100%
+                if (typeof ResizeObserver !== 'undefined') {
+                    const ro = new ResizeObserver(syncAllCanvases);
+                    document.querySelectorAll('.canvas-stage').forEach(el => ro.observe(el));
+                }
+                window.addEventListener('resize', syncAllCanvases);
+            }
+
+            /* =================================================================
+               11. KHỞI TẠO & VÒNG LẶP ANIMATION 60FPS
+               ================================================================= */
+            window.onload = function () {
+                let savedLight = false;
+                try { savedLight = localStorage.getItem('vdw_theme_pref') === 'light'; } catch (_) {}
+
+                initT1Electrons();
+                initT2ChamberMols('left', 'F2');
+                initT2ChamberMols('right', 'I2');
+                bindAllEvents();
+
+                applyTheme(savedLight, false);
+                updateT2AHeaders();
+                updateT2DetailCard();
+                updateT3aUI();
+                updateIsoTempUI();
+                renderQuiz();
+                syncAllCanvases();
+
+                let lastTs = performance.now();
+                function animate(now) {
+                    requestAnimationFrame(animate);
+                    const dt = Math.min(0.05, (now - lastTs) / 1000);
+                    lastTs = now;
+
+                    if (state.activeTab === 'tab1') {
+                        drawT1Frame(dt);
+                    } else if (state.activeTab === 'tab2') {
+                        const [kL, kR] = getT2PairKeys();
+                        drawOneT2Chamber('t2LeftCanvas', 'left', kL, dt);
+                        drawOneT2Chamber('t2RightCanvas', 'right', kR, dt);
+                    } else if (state.activeTab === 'tab3') {
+                        t1Clock += dt;
+                        drawT3aCanvas();
+                        if (state.t3IsoAnimating) {
+                            state.t3IsoTemp = Math.min(40, state.t3IsoTemp + dt * 6.5);
+                            updateIsoTempUI();
+                            if (state.t3IsoTemp >= 40) state.t3IsoAnimating = false;
+                        }
+                        ISOMERS_C5.forEach(iso => drawOneIsomerCanvas(iso, dt));
+                    }
+                }
+                requestAnimationFrame(animate);
+            };
+        })();
+    </script>
+</body>
+</html>

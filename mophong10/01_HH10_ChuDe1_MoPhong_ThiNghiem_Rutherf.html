@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mô Phỏng Thí Nghiệm Bắn Phá Lá Vàng Rutherford</title>
+    <style>
+        :root {
+            --bg-color: #0d1117;
+            --panel-bg: #161b22;
+            --text-main: #c9d1d9;
+            --accent: #58a6ff;
+            --alpha-color: #fbbf24; /* Vàng cam */
+            --flash-color: #4ade80; /* Xanh lá */
+            --nucleus-color: #ff4a4a;
+            --border-color: #30363d;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* Header */
+        header {
+            text-align: center;
+            padding: 15px 0;
+            background-color: var(--panel-bg);
+            border-bottom: 1px solid var(--border-color);
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+            z-index: 10;
+        }
+        header h1 { margin: 0; font-size: 24px; color: #ffffff; text-transform: uppercase; letter-spacing: 1px;}
+        header p { margin: 5px 0 0 0; font-size: 14px; color: #8b949e; }
+
+        /* Main Workspace */
+        .workspace {
+            display: flex;
+            flex: 1;
+            padding: 15px;
+            gap: 15px;
+            height: calc(100vh - 250px);
+        }
+
+        .view-panel {
+            flex: 1;
+            background-color: var(--panel-bg);
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .view-title {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            background: rgba(13, 17, 23, 0.8);
+            padding: 5px 12px;
+            border-radius: 5px;
+            border-left: 3px solid var(--accent);
+            font-weight: bold;
+            font-size: 14px;
+            z-index: 5;
+            pointer-events: none;
+        }
+
+        canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        /* Controls Panel */
+        .controls-panel {
+            background-color: var(--panel-bg);
+            border-top: 1px solid var(--border-color);
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 30px;
+            height: 180px;
+        }
+
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            flex: 1;
+        }
+
+        .control-group h3 {
+            margin: 0;
+            font-size: 16px;
+            color: #ffffff;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 8px;
+        }
+
+        /* Buttons & Inputs */
+        button {
+            background-color: #238636;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            font-weight: bold;
+            font-size: 14px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        button:hover { background-color: #2ea043; }
+        button.paused { background-color: #da3633; }
+        button.paused:hover { background-color: #f85149; }
+
+        .slider-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 14px;
+        }
+        input[type="range"] { flex: 1; cursor: pointer; }
+
+        /* Radio Toggle */
+        .radio-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .radio-label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            padding: 8px;
+            border-radius: 6px;
+            transition: 0.2s;
+            background: rgba(255,255,255,0.05);
+        }
+        .radio-label:hover { background: rgba(255,255,255,0.1); }
+        input[type="radio"] { accent-color: var(--accent); transform: scale(1.2); }
+
+        /* Legend */
+        .legend {
+            flex: 2;
+            background: rgba(0,0,0,0.3);
+            padding: 15px;
+            border-radius: 8px;
+            font-size: 13.5px;
+            line-height: 1.5;
+            border-left: 4px solid #fbbf24;
+        }
+        .legend strong { color: #fbbf24; }
+        .highlight-green { color: var(--flash-color); font-weight: bold; }
+        .highlight-red { color: var(--nucleus-color); font-weight: bold; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Mô Phỏng Thí Nghiệm Rutherford</h1>
+        <p>Khám phá cấu trúc vi mô của nguyên tử thông qua sự tán xạ của hạt &alpha;</p>
+    </header>
+
+    <div class="workspace">
+        <!-- Panel 1: Vĩ mô -->
+        <div class="view-panel">
+            <div class="view-title">Góc nhìn Vĩ mô: Hiện tượng quan sát được</div>
+            <canvas id="canvas-macro"></canvas>
+        </div>
+
+        <!-- Panel 2: Vi mô -->
+        <div class="view-panel">
+            <div class="view-title">Góc nhìn Vi mô: Mức độ Nguyên tử</div>
+            <canvas id="canvas-micro"></canvas>
+        </div>
+    </div>
+
+    <div class="controls-panel">
+        <!-- Cụm điều khiển chạy/dừng -->
+        <div class="control-group" style="flex: 0.8;">
+            <h3>Điều khiển</h3>
+            <button id="btn-toggle" onclick="toggleSimulation()">Tạm dừng Thí nghiệm</button>
+            <div class="slider-container" style="margin-top: 5px;">
+                <span>Tốc độ bắn:</span>
+                <input type="range" id="speed-slider" min="1" max="10" value="5">
+            </div>
+        </div>
+
+        <!-- Cụm chọn mô hình -->
+        <div class="control-group">
+            <h3>Chọn Mô hình (Góc nhìn Vi mô)</h3>
+            <div class="radio-group">
+                <label class="radio-label">
+                    <input type="radio" name="model" value="thomson" onchange="switchModel(this.value)">
+                    Mô hình J.J. Thomson (Khối cầu đặc)
+                </label>
+                <label class="radio-label">
+                    <input type="radio" name="model" value="rutherford" checked onchange="switchModel(this.value)">
+                    Mô hình E. Rutherford (Nguyên tử rỗng)
+                </label>
+            </div>
+        </div>
+
+        <!-- Chú giải sư phạm -->
+        <div class="legend" id="legend-box">
+            <strong>Bản chất vật lý (Mô hình Rutherford):</strong><br>
+            - Đa số tia &alpha; <span style="color:#fff">đi thẳng</span>: Chứng tỏ nguyên tử phần lớn là <em>không gian rỗng</em>.<br>
+            - Một số tia &alpha; <span style="color:#fff">bị lệch hướng</span>: Do chịu <em>lực đẩy tĩnh điện Coulomb</em> khi đi gần hạt nhân (vì cả hai đều mang điện dương).<br>
+            - Rất ít tia &alpha; <span class="highlight-red">bị bật ngược</span>: Chứng tỏ hạt nhân có kích thước <em>rất nhỏ</em> nhưng tập trung khối lượng lớn.
+        </div>
+    </div>
+
+    <script>
+        /**
+         * HỆ THỐNG MÔ PHỎNG VẬT LÝ HTML5 CANVAS
+         * Viết riêng cho Thí nghiệm Rutherford
+         */
+
+        // Biến trạng thái toàn cục
+        let isRunning = true;
+        let currentModel = 'rutherford'; // 'thomson' hoặc 'rutherford'
+        let speedMultiplier = 5;
+
+        // Cấu hình Canvas Vĩ mô
+        const canvasMacro = document.getElementById('canvas-macro');
+        const ctxMacro = canvasMacro.getContext('2d');
+        // Cấu hình Canvas Vi mô
+        const canvasMicro = document.getElementById('canvas-micro');
+        const ctxMicro = canvasMicro.getContext('2d');
+
+        // Mảng chứa các đối tượng
+        let particlesMacro = [];
+        let particlesMicro = [];
+        let flashes = []; // Hiệu ứng chớp sáng trên màn huỳnh quang
+        let atoms = []; // Các nguyên tử vàng (Vi mô)
+
+        // Tọa độ tâm thí nghiệm vĩ mô
+        let cxMacro, cyMacro;
+        let macroRadius = 180; // Bán kính màn huỳnh quang
+
+        // Cập nhật kích thước Canvas khi load hoặc resize màn hình
+        function resizeCanvases() {
+            const panelMacro = canvasMacro.parentElement;
+            canvasMacro.width = panelMacro.clientWidth;
+            canvasMacro.height = panelMacro.clientHeight;
+            cxMacro = canvasMacro.width / 2;
+            cyMacro = canvasMacro.height / 2;
+
+            const panelMicro = canvasMicro.parentElement;
+            canvasMicro.width = panelMicro.clientWidth;
+            canvasMicro.height = panelMicro.clientHeight;
+            
+            initAtoms(); // Tính toán lại vị trí nguyên tử khi resize
+        }
+        window.addEventListener('resize', resizeCanvases);
+
+        // Khởi tạo các nguyên tử vàng (Vi mô)
+        function initAtoms() {
+            atoms = [];
+            const cx = canvasMicro.width / 2 + 50; // Dịch sang phải một chút
+            const h = canvasMicro.height;
+            // Xếp 3 nguyên tử theo chiều dọc tạo thành "lá vàng" mỏng
+            atoms.push({ x: cx, y: h * 0.2, radius: 90, nucleusRadius: 4 });
+            atoms.push({ x: cx, y: h * 0.5, radius: 90, nucleusRadius: 4 });
+            atoms.push({ x: cx, y: h * 0.8, radius: 90, nucleusRadius: 4 });
+        }
+
+        // LỚP ĐỐI TƯỢNG HẠT ALPHA (VĨ MÔ)
+        class ParticleMacro {
+            constructor() {
+                // Bắt đầu từ hộp chì bên trái
+                this.x = 50;
+                this.y = cyMacro + (Math.random() - 0.5) * 10;
+                
+                // Thuật toán phát xạ (tán xạ ngay tại tâm)
+                this.angle = 0; // Góc mặc định ban đầu hướng thẳng tới tâm
+                this.speed = 4;
+                this.scattered = false; // Đã chạm lá vàng chưa
+                this.active = true;
+                
+                // Trail (vệt sáng)
+                this.history = [];
+            }
+
+            update() {
+                if (!this.active) return;
+                
+                this.history.push({x: this.x, y: this.y});
+                if (this.history.length > 8) this.history.shift();
+
+                if (!this.scattered && this.x >= cxMacro) {
+                    this.scattered = true;
+                    // Xử lý tán xạ tại lá vàng tùy mô hình
+                    if (currentModel === 'thomson') {
+                        // Thomson: Gần như đi thẳng (lệch cực nhỏ)
+                        this.angle = (Math.random() - 0.5) * 0.05; 
+                    } else {
+                        // Rutherford: Xác suất tán xạ thực tế
+                        let rand = Math.random();
+                        if (rand < 0.85) {
+                            // 85% đi xuyên thẳng
+                            this.angle = (Math.random() - 0.5) * 0.05;
+                        } else if (rand < 0.98) {
+                            // 13% bị lệch (Coulomb) góc từ 5 -> 60 độ
+                            let sign = Math.random() < 0.5 ? 1 : -1;
+                            this.angle = sign * (0.1 + Math.random() * 1.0); 
+                        } else {
+                            // 2% va chạm trực diện, bật ngược hoặc lệch cực đại (90 - 180 độ)
+                            let sign = Math.random() < 0.5 ? 1 : -1;
+                            this.angle = sign * (1.5 + Math.random() * 1.6);
+                        }
+                    }
+                }
+
+                // Di chuyển
+                let currentAngle = this.scattered ? this.angle : 0;
+                this.x += Math.cos(currentAngle) * this.speed;
+                this.y += Math.sin(currentAngle) * this.speed;
+
+                // Kiểm tra va chạm với màn huỳnh quang
+                let distToCenter = Math.hypot(this.x - cxMacro, this.y - cyMacro);
+                if (distToCenter >= macroRadius - 5 && this.x > cxMacro - 50) { // Trừ khoảng hở phía sau hộp phát
+                    this.active = false;
+                    createFlash(this.x, this.y);
+                }
+                
+                // Xóa nếu bay ra ngoài hẳn
+                if (this.x < 0 || this.x > canvasMacro.width || this.y < 0 || this.y > canvasMacro.height) {
+                    this.active = false;
+                }
+            }
+
+            draw(ctx) {
+                if (!this.active) return;
+                
+                // Vẽ vệt
+                ctx.beginPath();
+                for (let i = 0; i < this.history.length; i++) {
+                    let pt = this.history[i];
+                    if (i === 0) ctx.moveTo(pt.x, pt.y);
+                    else ctx.lineTo(pt.x, pt.y);
+                }
+                ctx.strokeStyle = `rgba(251, 191, 36, 0.4)`;
+                ctx.lineWidth = 2;
+                ctx.stroke();
+
+                // Vẽ hạt
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, 2, 0, Math.PI * 2);
+                ctx.fillStyle = '#fbbf24';
+                ctx.fill();
+            }
+        }
+
+        // LỚP ĐỐI TƯỢNG HẠT ALPHA (VI MÔ - MÔ PHỎNG VẬT LÝ)
+        class ParticleMicro {
+            constructor() {
+                this.x = 0;
+                // Phát ngẫu nhiên trên toàn bộ trục Y
+                this.y = Math.random() * canvasMicro.height;
+                this.vx = 5;
+                this.vy = 0;
+                this.active = true;
+                this.history = [];
+            }
+
+            update() {
+                if (!this.active) return;
+                
+                this.history.push({x: this.x, y: this.y});
+                if (this.history.length > 12) this.history.shift();
+
+                if (currentModel === 'rutherford') {
+                    // Áp dụng lực đẩy Coulomb từ các hạt nhân
+                    let k = 150; // Hằng số lực ảo
+                    let maxForce = 1.5; // Giới hạn lực để tránh lỗi slingshot
+                    
+                    atoms.forEach(atom => {
+                        let dx = this.x - atom.x;
+                        let dy = this.y - atom.y;
+                        let distSq = dx*dx + dy*dy;
+                        let dist = Math.sqrt(distSq);
+
+                        // Chỉ tương tác khi vào gần vùng nguyên tử
+                        if (dist < atom.radius * 1.5) {
+                            if (dist < atom.nucleusRadius + 2) {
+                                // Va chạm hạt nhân trực diện -> Bật ngược (Mô phỏng đạn nảy)
+                                this.vx = -Math.abs(this.vx) * 0.8;
+                                this.vy = (Math.random() - 0.5) * 2;
+                                // Đẩy ra một chút để không bị dính vào trong
+                                this.x += this.vx * 2; 
+                                this.y += this.vy * 2;
+                            } else {
+                                // Lực tĩnh điện đẩy văng ra
+                                let force = k / distSq;
+                                if (force > maxForce) force = maxForce;
+                                
+                                this.vx += force * (dx / dist);
+                                this.vy += force * (dy / dist);
+                            }
+                        }
+                    });
+                    
+                    // Giới hạn vận tốc vi mô để không bay quá nhanh
+                    let speed = Math.hypot(this.vx, this.vy);
+                    if (speed > 6) {
+                        this.vx = (this.vx / speed) * 6;
+                        this.vy = (this.vy / speed) * 6;
+                    }
+
+                } else {
+                    // Thomson: Đi thẳng xuyên qua khối, nhiễu loạn siêu nhẹ
+                    this.vy += (Math.random() - 0.5) * 0.05;
+                }
+
+                this.x += this.vx;
+                this.y += this.vy;
+
+                // Xóa khi ra khỏi màn hình
+                if (this.x < -100 || this.x > canvasMicro.width + 50 || this.y < -50 || this.y > canvasMicro.height + 50) {
+                    this.active = false;
+                }
+            }
+
+            draw(ctx) {
+                if (!this.active) return;
+                
+                ctx.beginPath();
+                for (let i = 0; i < this.history.length; i++) {
+                    let pt = this.history[i];
+                    if (i === 0) ctx.moveTo(pt.x, pt.y);
+                    else ctx.lineTo(pt.x, pt.y);
+                }
+                ctx.strokeStyle = `rgba(251, 191, 36, 0.6)`;
+                ctx.lineWidth = 1.5;
+                ctx.stroke();
+
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, 2.5, 0, Math.PI * 2);
+                ctx.fillStyle = '#fbbf24';
+                ctx.shadowColor = '#fbbf24';
+                ctx.shadowBlur = 8;
+                ctx.fill();
+                ctx.shadowBlur = 0; // Reset
+            }
+        }
+
+        // Tạo hiệu ứng chớp sáng trên màn Vĩ mô
+        function createFlash(x, y) {
+            flashes.push({ x: x, y: y, life: 1.0 });
+        }
+
+        // VẼ MÔI TRƯỜNG VĨ MÔ
+        function drawMacroEnvironment() {
+            // Màn huỳnh quang (Vòng cung)
+            ctxMacro.beginPath();
+            // Vẽ gần tròn, chừa khoảng hở cho nguồn phát ở góc 180 độ (Math.PI)
+            ctxMacro.arc(cxMacro, cyMacro, macroRadius, Math.PI + 0.3, Math.PI - 0.3, false);
+            ctxMacro.strokeStyle = '#232b36'; // Màu nền màn
+            ctxMacro.lineWidth = 15;
+            ctxMacro.stroke();
+            
+            // Viền sáng nhẹ của màn
+            ctxMacro.strokeStyle = '#30363d';
+            ctxMacro.lineWidth = 2;
+            ctxMacro.stroke();
+
+            // Lá vàng cực mỏng ở giữa (dạng đường chỉ vàng thẳng đứng)
+            ctxMacro.beginPath();
+            ctxMacro.moveTo(cxMacro, cyMacro - 30);
+            ctxMacro.lineTo(cxMacro, cyMacro + 30);
+            ctxMacro.strokeStyle = '#fbbf24';
+            ctxMacro.lineWidth = 3;
+            ctxMacro.shadowColor = '#fbbf24';
+            ctxMacro.shadowBlur = 10;
+            ctxMacro.stroke();
+            ctxMacro.shadowBlur = 0;
+
+            // Hộp phát tia Alpha (hộp chì)
+            ctxMacro.fillStyle = '#484f58'; // Màu chì
+            ctxMacro.fillRect(20, cyMacro - 20, 60, 40);
+            // Kẽ hở bắn tia
+            ctxMacro.fillStyle = '#000000';
+            ctxMacro.fillRect(70, cyMacro - 4, 10, 8);
+        }
+
+        // VẼ MÔI TRƯỜNG VI MÔ (CÁC NGUYÊN TỬ)
+        function drawMicroEnvironment() {
+            atoms.forEach(atom => {
+                if (currentModel === 'thomson') {
+                    // Vẽ Mô hình mận nhồi hạt (Thomson)
+                    // Quả cầu điện dương
+                    let gradient = ctxMicro.createRadialGradient(atom.x, atom.y, 0, atom.x, atom.y, atom.radius);
+                    gradient.addColorStop(0, 'rgba(255, 116, 116, 0.2)');
+                    gradient.addColorStop(1, 'rgba(255, 116, 116, 0.05)');
+                    ctxMicro.beginPath();
+                    ctxMicro.arc(atom.x, atom.y, atom.radius, 0, Math.PI * 2);
+                    ctxMicro.fillStyle = gradient;
+                    ctxMicro.fill();
+                    
+                    // Rắc electron màu xanh
+                    ctxMicro.fillStyle = '#58a6ff';
+                    for (let i = 0; i < 15; i++) {
+                        // Tính vị trí ngẫu nhiên trong hình tròn
+                        let r = Math.random() * (atom.radius - 5);
+                        let a = Math.random() * Math.PI * 2;
+                        let ex = atom.x + r * Math.cos(a);
+                        let ey = atom.y + r * Math.sin(a);
+                        ctxMicro.beginPath();
+                        ctxMicro.arc(ex, ey, 3, 0, Math.PI * 2);
+                        ctxMicro.fill();
+                    }
+
+                } else {
+                    // Vẽ Mô hình hành tinh rỗng (Rutherford)
+                    // Ranh giới nguyên tử rỗng (nét đứt mờ)
+                    ctxMicro.beginPath();
+                    ctxMicro.arc(atom.x, atom.y, atom.radius, 0, Math.PI * 2);
+                    ctxMicro.strokeStyle = 'rgba(255, 255, 255, 0.1)';
+                    ctxMicro.setLineDash([5, 5]);
+                    ctxMicro.lineWidth = 1;
+                    ctxMicro.stroke();
+                    ctxMicro.setLineDash([]); // reset
+
+                    // Hạt nhân dương (rất nhỏ, sáng)
+                    ctxMicro.beginPath();
+                    ctxMicro.arc(atom.x, atom.y, atom.nucleusRadius, 0, Math.PI * 2);
+                    ctxMicro.fillStyle = '#ff4a4a';
+                    ctxMicro.shadowColor = '#ff4a4a';
+                    ctxMicro.shadowBlur = 15;
+                    ctxMicro.fill();
+                    ctxMicro.shadowBlur = 0;
+                    
+                    // Thêm dấu + báo hiệu điện dương
+                    ctxMicro.fillStyle = '#fff';
+                    ctxMicro.font = "8px Arial";
+                    ctxMicro.fillText("+", atom.x - 2.5, atom.y + 3);
+                }
+            });
+        }
+
+        // VÒNG LẶP HOẠT ẢNH CHÍNH (ANIMATION LOOP)
+        let frameCount = 0;
+        function animate() {
+            if (isRunning) {
+                // Làm sạch Canvas
+                ctxMacro.clearRect(0, 0, canvasMacro.width, canvasMacro.height);
+                ctxMicro.clearRect(0, 0, canvasMicro.width, canvasMicro.height);
+
+                // Vẽ nền tĩnh
+                drawMacroEnvironment();
+                drawMicroEnvironment();
+
+                // Sinh hạt mới theo tốc độ (slider)
+                // Speed = 1..10. Càng cao sinh càng nhanh.
+                let spawnRate = Math.max(1, 12 - speedMultiplier); 
+                if (frameCount % spawnRate === 0) {
+                    particlesMacro.push(new ParticleMacro());
+                    particlesMicro.push(new ParticleMicro());
+                }
+
+                // Cập nhật & Vẽ Vĩ mô
+                for (let i = particlesMacro.length - 1; i >= 0; i--) {
+                    let p = particlesMacro[i];
+                    p.update();
+                    p.draw(ctxMacro);
+                    if (!p.active) particlesMacro.splice(i, 1);
+                }
+
+                // Vẽ và mờ dần Chớp sáng (Flashes)
+                for (let i = flashes.length - 1; i >= 0; i--) {
+                    let f = flashes[i];
+                    ctxMacro.beginPath();
+                    ctxMacro.arc(f.x, f.y, 4 + (1 - f.life) * 5, 0, Math.PI * 2);
+                    ctxMacro.fillStyle = `rgba(74, 222, 128, ${f.life})`;
+                    ctxMacro.shadowColor = '#4ade80';
+                    ctxMacro.shadowBlur = 10 * f.life;
+                    ctxMacro.fill();
+                    ctxMacro.shadowBlur = 0;
+
+                    f.life -= 0.02; // Tốc độ mờ dần
+                    if (f.life <= 0) flashes.splice(i, 1);
+                }
+
+                // Cập nhật & Vẽ Vi mô
+                for (let i = particlesMicro.length - 1; i >= 0; i--) {
+                    let p = particlesMicro[i];
+                    p.update();
+                    p.draw(ctxMicro);
+                    if (!p.active) particlesMicro.splice(i, 1);
+                }
+
+                frameCount++;
+            }
+            requestAnimationFrame(animate);
+        }
+
+        // --- CÁC HÀM XỬ LÝ SỰ KIỆN TỪ GIAO DIỆN ---
+
+        function toggleSimulation() {
+            isRunning = !isRunning;
+            const btn = document.getElementById('btn-toggle');
+            if (isRunning) {
+                btn.innerText = "Tạm dừng Thí nghiệm";
+                btn.classList.remove('paused');
+            } else {
+                btn.innerText = "Tiếp tục Thí nghiệm";
+                btn.classList.add('paused');
+            }
+        }
+
+        document.getElementById('speed-slider').addEventListener('input', function(e) {
+            speedMultiplier = parseInt(e.target.value);
+        });
+
+        function switchModel(model) {
+            currentModel = model;
+            // Dọn dẹp hạt cũ trên màn hình để tránh nhiễu logic khi chuyển đổi
+            particlesMacro = [];
+            particlesMicro = [];
+            flashes = [];
+            
+            // Cập nhật text giải thích theo ngữ cảnh sư phạm
+            const legendBox = document.getElementById('legend-box');
+            if (model === 'thomson') {
+                legendBox.innerHTML = `
+                    <strong>Bản chất vật lý (Mô hình Thomson - Đã bị bác bỏ):</strong><br>
+                    - Nguyên tử là một khối cầu mang điện dương, các electron được "nhồi" đều bên trong (giống mận nhồi trong bánh).<br>
+                    - Lực đẩy tĩnh điện bị phân tán đều khắp khối cầu.<br>
+                    &rarr; <span class="highlight-green">Kết quả dự đoán:</span> Tia &alpha; mang năng lượng cao sẽ dễ dàng đi xuyên thẳng qua lá vàng mà không bị lệch hướng đáng kể.
+                `;
+                legendBox.style.borderLeftColor = "#58a6ff"; // Đổi màu viền cho biết đã sang mô hình khác
+            } else {
+                legendBox.innerHTML = `
+                    <strong>Bản chất vật lý (Mô hình Rutherford):</strong><br>
+                    - Đa số tia &alpha; <span style="color:#fff">đi thẳng</span>: Chứng tỏ nguyên tử phần lớn là <em>không gian rỗng</em>.<br>
+                    - Một số tia &alpha; <span style="color:#fff">bị lệch hướng</span>: Do chịu <em>lực đẩy tĩnh điện Coulomb</em> khi đi gần hạt nhân (vì cả hai điện dương).<br>
+                    - Rất ít tia &alpha; <span class="highlight-red">bị bật ngược</span>: Chứng tỏ hạt nhân có kích thước <em>rất nhỏ</em> nhưng tập trung toàn bộ khối lượng.
+                `;
+                legendBox.style.borderLeftColor = "#fbbf24";
+            }
+        }
+
+        // Khởi động
+        window.onload = () => {
+            resizeCanvases();
+            animate();
+        };
+
+    </script>
+</body>
+</html>

@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mô Phỏng Biến Đổi Tuần Hoàn R, IE1 & Độ Âm Điện</title>
+    <!-- Tích hợp Chart.js qua CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --bg-color: #0b1121;
+            --panel-bg: #1e293b;
+            --text-color: #f8fafc;
+            --accent: #38bdf8;
+            --danger: #ef4444;
+            --chart-r-color: #f59e0b;   /* Vàng cam cho Bán kính */
+            --chart-ie-color: #8b5cf6;  /* Tím cho Năng lượng Ion hóa */
+            --chart-en-color: #ec4899;  /* Hồng cho Độ âm điện */
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* Header */
+        header {
+            background-color: rgba(15, 23, 42, 0.9);
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #334155;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+            z-index: 10;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 22px;
+            color: var(--accent);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn-guide {
+            background-color: var(--accent);
+            color: #0f172a;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-guide:hover {
+            background-color: #0284c7;
+            color: white;
+            box-shadow: 0 0 10px var(--accent);
+        }
+
+        /* Main Split Screen */
+        .main-container {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        /* Left Panel - Vi mô */
+        .left-panel {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            border-right: 2px solid #334155;
+            position: relative;
+        }
+
+        #atomCanvas {
+            flex: 1;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at center, #1e293b 0%, #0b1121 100%);
+        }
+
+        .controls {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(15, 23, 42, 0.85);
+            backdrop-filter: blur(10px);
+            padding: 20px;
+            border-radius: 12px;
+            border: 1px solid #475569;
+            width: 80%;
+            max-width: 500px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+        }
+
+        .mode-selector {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 15px;
+        }
+
+        .mode-selector label {
+            cursor: pointer;
+            font-weight: bold;
+            color: #cbd5e1;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .slider-container {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        input[type="range"] {
+            flex: 1;
+            accent-color: var(--accent);
+            cursor: pointer;
+        }
+
+        .element-display {
+            font-size: 24px;
+            font-weight: bold;
+            color: var(--accent);
+            min-width: 80px;
+            text-align: center;
+        }
+
+        /* Right Panel - Vĩ mô */
+        .right-panel {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            padding: 15px;
+            gap: 15px;
+            background-color: var(--bg-color);
+            overflow-y: auto;
+        }
+
+        .chart-wrapper {
+            flex: 1;
+            min-height: 200px; /* Đảm bảo đồ thị không bị ép quá nhỏ khi có 3 cái */
+            background: var(--panel-bg);
+            border-radius: 12px;
+            padding: 10px 15px;
+            border: 1px solid #334155;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+            position: relative;
+        }
+
+        /* Modal Hướng dẫn */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.7);
+            backdrop-filter: blur(5px);
+            z-index: 100;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background: var(--panel-bg);
+            padding: 30px;
+            border-radius: 12px;
+            max-width: 650px;
+            border: 1px solid var(--accent);
+            box-shadow: 0 0 20px rgba(56, 189, 248, 0.3);
+        }
+
+        .modal-content h2 { margin-top: 0; color: var(--accent); }
+        .modal-content p, .modal-content ul { line-height: 1.6; color: #cbd5e1; }
+        .close-modal {
+            background: var(--danger);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            float: right;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Mô Phỏng: Lực Hút Hạt Nhân & Quy Luật Tuần Hoàn</h1>
+        <button class="btn-guide" onclick="document.getElementById('guideModal').style.display='flex'">📖 Hướng dẫn sử dụng</button>
+    </header>
+
+    <div class="main-container">
+        <!-- Khung vi mô (Bên trái) -->
+        <div class="left-panel">
+            <canvas id="atomCanvas"></canvas>
+            
+            <div class="controls">
+                <div class="mode-selector">
+                    <label>
+                        <input type="radio" name="mode" value="period" checked onchange="changeMode('period')"> 
+                        Khảo sát Chu kì 2
+                    </label>
+                    <label>
+                        <input type="radio" name="mode" value="group" onchange="changeMode('group')"> 
+                        Khảo sát Nhóm IA
+                    </label>
+                </div>
+                <div class="slider-container">
+                    <span class="element-display" id="el-sym">Li</span>
+                    <input type="range" id="elementSlider" min="0" max="6" step="1" value="0" oninput="updateSimulation()">
+                    <span style="color: #94a3b8; font-size: 14px;" id="el-z">Z = 3</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Khung vĩ mô (Bên phải) - 3 Đồ thị -->
+        <div class="right-panel">
+            <div class="chart-wrapper">
+                <canvas id="radiusChart"></canvas>
+            </div>
+            <div class="chart-wrapper">
+                <canvas id="ieChart"></canvas>
+            </div>
+            <div class="chart-wrapper">
+                <canvas id="enChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Hướng dẫn -->
+    <div id="guideModal" class="modal">
+        <div class="modal-content">
+            <button class="close-modal" onclick="document.getElementById('guideModal').style.display='none'">Đóng</button>
+            <h2>Mục Tiêu Sư Phạm & Hướng Dẫn</h2>
+            <p><strong>Dành cho Giáo viên và Học sinh (Chuẩn GDPT 2018):</strong></p>
+            <ul>
+                <li><strong>Khảo sát Chu kì:</strong> Kéo thanh trượt để tăng Z. Mũi tên đỏ biểu thị lực hút Coulomb tăng mạnh, kéo lớp vỏ co lại (Bán kính <b>giảm</b>). Lực hút hạt nhân mạnh cũng làm Năng lượng ion hóa và Độ âm điện đồng loạt <b>tăng</b>.</li>
+                <li><strong>Khảo sát Nhóm:</strong> Kéo thanh trượt xuống dưới nhóm. Số lớp vỏ tăng làm Bán kính <b>tăng</b> mạnh. Khoảng cách xa hạt nhân làm lực hút yếu đi, dẫn đến Năng lượng ion hóa và Độ âm điện cùng <b>giảm</b>.</li>
+                <li>Đồ thị bên phải cho phép học sinh đối sánh trực tiếp sự "đồng điệu" giữa Năng lượng ion hoá ($IE_1$) và Độ âm điện ($\chi$), đồng thời "nghịch biến" với Bán kính ($R$).</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        // --- 1. DỮ LIỆU CHUẨN (Bổ sung Độ âm điện Pauling) ---
+        // Chu kì 2 (Li -> F)
+        const period2 = [
+            { z: 3, sym: 'Li', r: 152, ie: 520, en: 0.98, shells: [2, 1] },
+            { z: 4, sym: 'Be', r: 112, ie: 899, en: 1.57, shells: [2, 2] },
+            { z: 5, sym: 'B', r: 85, ie: 801, en: 2.04, shells: [2, 3] },
+            { z: 6, sym: 'C', r: 77, ie: 1086, en: 2.55, shells: [2, 4] },
+            { z: 7, sym: 'N', r: 75, ie: 1402, en: 3.04, shells: [2, 5] },
+            { z: 8, sym: 'O', r: 73, ie: 1314, en: 3.44, shells: [2, 6] },
+            { z: 9, sym: 'F', r: 71, ie: 1681, en: 3.98, shells: [2, 7] }
+        ];
+
+        // Nhóm IA (Li -> Cs)
+        const group1 = [
+            { z: 3, sym: 'Li', r: 152, ie: 520, en: 0.98, shells: [2, 1] },
+            { z: 11, sym: 'Na', r: 186, ie: 496, en: 0.93, shells: [2, 8, 1] },
+            { z: 19, sym: 'K', r: 227, ie: 419, en: 0.82, shells: [2, 8, 8, 1] },
+            { z: 37, sym: 'Rb', r: 248, ie: 403, en: 0.82, shells: [2, 8, 18, 8, 1] },
+            { z: 55, sym: 'Cs', r: 265, ie: 376, en: 0.79, shells: [2, 8, 18, 18, 8, 1] }
+        ];
+
+        let currentData = period2;
+        let currentIndex = 0;
+        let currentMode = 'period';
+        let animatedRadius = period2[0].r; 
+
+        // --- 2. CÀI ĐẶT CHART.JS ĐỒ THỊ ĐỘNG ---
+        Chart.defaults.color = '#94a3b8';
+        Chart.defaults.font.family = "'Segoe UI', sans-serif";
+
+        const ctxR = document.getElementById('radiusChart').getContext('2d');
+        const ctxIE = document.getElementById('ieChart').getContext('2d');
+        const ctxEN = document.getElementById('enChart').getContext('2d');
+
+        // Hàm chung tạo đồ thị
+        function createChart(ctx, label, color, yAxisTitle, dataKey) {
+            return new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: currentData.map(d => `${d.sym} (Z=${d.z})`),
+                    datasets: [{
+                        label: label,
+                        data: currentData.map(d => d[dataKey]),
+                        borderColor: color,
+                        backgroundColor: color,
+                        borderWidth: 3,
+                        pointRadius: 6,
+                        pointHoverRadius: 8,
+                        tension: 0.1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { position: 'top', labels: { color: '#f8fafc', font: { size: 14 } } } },
+                    scales: {
+                        y: { title: { display: true, text: yAxisTitle, color: color, font: {size: 13, weight:'bold'} } },
+                        x: { grid: { color: '#334155' } }
+                    }
+                }
+            });
+        }
+
+        let chartR = createChart(ctxR, 'Bán kính R (pm)', 'var(--chart-r-color)', 'R (picomet)', 'r');
+        let chartIE = createChart(ctxIE, 'Năng lượng ion hóa IE₁ (kJ/mol)', 'var(--chart-ie-color)', 'IE₁ (kJ/mol)', 'ie');
+        let chartEN = createChart(ctxEN, 'Độ âm điện χ (Pauling)', 'var(--chart-en-color)', 'Độ âm điện (χ)', 'en');
+
+        // --- 3. XỬ LÝ CANVAS (VẼ NGUYÊN TỬ & LỰC COULOMB) ---
+        const canvas = document.getElementById('atomCanvas');
+        const ctx = canvas.getContext('2d');
+
+        function resizeCanvas() {
+            canvas.width = canvas.parentElement.clientWidth;
+            canvas.height = canvas.parentElement.clientHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        function drawAtom() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            const cx = canvas.width / 2;
+            const cy = (canvas.height / 2) - 40; // Kéo lên cao hơn xíu để thoáng
+            
+            const element = currentData[currentIndex];
+            animatedRadius += (element.r - animatedRadius) * 0.1;
+
+            // Hạt nhân
+            ctx.beginPath();
+            ctx.arc(cx, cy, 20, 0, 2 * Math.PI);
+            const grad = ctx.createRadialGradient(cx, cy, 0, cx, cy, 20);
+            grad.addColorStop(0, '#ef4444');
+            grad.addColorStop(1, '#7f1d1d');
+            ctx.fillStyle = grad;
+            ctx.shadowBlur = 20;
+            ctx.shadowColor = '#ef4444';
+            ctx.fill();
+            
+            // Text hạt nhân
+            ctx.shadowBlur = 0;
+            ctx.fillStyle = 'white';
+            ctx.font = 'bold 16px Arial';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('+' + element.z, cx, cy);
+
+            // Các lớp vỏ
+            const maxR = currentMode === 'period' ? 220 : 280; 
+            const rScale = animatedRadius / (currentMode === 'period' ? 152 : 265);
+            const outerVisualRadius = maxR * rScale;
+            
+            const numShells = element.shells.length;
+            
+            for (let s = 0; s < numShells; s++) {
+                const shellRadius = outerVisualRadius * ((s + 1) / numShells);
+                
+                // Vẽ quỹ đạo
+                ctx.beginPath();
+                ctx.arc(cx, cy, shellRadius, 0, 2 * Math.PI);
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.3)';
+                ctx.lineWidth = 1;
+                ctx.setLineDash([5, 5]);
+                ctx.stroke();
+                ctx.setLineDash([]); 
+
+                // Vẽ Electron & Lực Coulomb
+                const numE = element.shells[s];
+                for (let e = 0; e < numE; e++) {
+                    const angle = (2 * Math.PI / numE) * e + (Date.now() / 2000) * (s % 2 === 0 ? 1 : -1);
+                    const ex = cx + shellRadius * Math.cos(angle);
+                    const ey = cy + shellRadius * Math.sin(angle);
+
+                    ctx.beginPath();
+                    ctx.arc(ex, ey, 5, 0, 2 * Math.PI);
+                    ctx.fillStyle = '#38bdf8';
+                    ctx.shadowBlur = 10;
+                    ctx.shadowColor = '#38bdf8';
+                    ctx.fill();
+                    ctx.shadowBlur = 0;
+
+                    if (currentMode === 'period' && s === numShells - 1) {
+                        const forceStrength = (element.z - 3); 
+                        const arrowLength = 20 + forceStrength * 3;
+                        const arrowColor = `rgba(239, 68, 68, ${0.4 + forceStrength * 0.1})`;
+                        drawArrow(ctx, ex, ey, cx, cy, arrowLength, arrowColor, 1 + forceStrength * 0.5);
+                    }
+                }
+            }
+            requestAnimationFrame(drawAtom);
+        }
+
+        function drawArrow(ctx, fromX, fromY, toX, toY, length, color, width) {
+            const dx = toX - fromX;
+            const dy = toY - fromY;
+            const angle = Math.atan2(dy, dx);
+            
+            const startX = fromX - Math.cos(angle) * 10; 
+            const startY = fromY - Math.sin(angle) * 10;
+            const endX = startX + Math.cos(angle) * length;
+            const endY = startY + Math.sin(angle) * length;
+
+            ctx.beginPath();
+            ctx.moveTo(startX, startY);
+            ctx.lineTo(endX, endY);
+            ctx.strokeStyle = color;
+            ctx.lineWidth = width;
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.moveTo(endX, endY);
+            ctx.lineTo(endX - 8 * Math.cos(angle - Math.PI / 6), endY - 8 * Math.sin(angle - Math.PI / 6));
+            ctx.lineTo(endX - 8 * Math.cos(angle + Math.PI / 6), endY - 8 * Math.sin(angle + Math.PI / 6));
+            ctx.fillStyle = color;
+            ctx.fill();
+        }
+
+        // --- 4. TƯƠNG TÁC ĐỒNG BỘ 3 ĐỒ THỊ ---
+        function updateSimulation() {
+            const slider = document.getElementById('elementSlider');
+            currentIndex = parseInt(slider.value);
+            const element = currentData[currentIndex];
+
+            document.getElementById('el-sym').innerText = element.sym;
+            document.getElementById('el-z').innerText = `Z = ${element.z}`;
+
+            // Hàm phụ trợ cập nhật marker cho chart
+            function updateChartMarker(chartObj, highlightColor, defaultColor) {
+                const colors = currentData.map((d, i) => i === currentIndex ? '#ffffff' : defaultColor);
+                const radii = currentData.map((d, i) => i === currentIndex ? 9 : 5);
+                chartObj.data.datasets[0].pointBackgroundColor = colors;
+                chartObj.data.datasets[0].pointRadius = radii;
+                chartObj.update();
+            }
+
+            updateChartMarker(chartR, '#ffffff', '#f59e0b');
+            updateChartMarker(chartIE, '#ffffff', '#8b5cf6');
+            updateChartMarker(chartEN, '#ffffff', '#ec4899');
+        }
+
+        function changeMode(mode) {
+            currentMode = mode;
+            currentData = mode === 'period' ? period2 : group1;
+            
+            const slider = document.getElementById('elementSlider');
+            slider.max = currentData.length - 1;
+            slider.value = 0; 
+            
+            const labels = currentData.map(d => `${d.sym} (Z=${d.z})`);
+            
+            chartR.data.labels = labels;
+            chartR.data.datasets[0].data = currentData.map(d => d.r);
+            
+            chartIE.data.labels = labels;
+            chartIE.data.datasets[0].data = currentData.map(d => d.ie);
+            
+            chartEN.data.labels = labels;
+            chartEN.data.datasets[0].data = currentData.map(d => d.en);
+            
+            animatedRadius = currentData[0].r; 
+            updateSimulation();
+        }
+
+        // Chạy lần đầu
+        updateSimulation();
+        drawAtom();
+    </script>
+</body>
+</html>

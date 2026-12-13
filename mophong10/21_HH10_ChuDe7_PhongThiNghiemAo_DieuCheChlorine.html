@@ -1,0 +1,289 @@
+<!DOCTYPE html><html lang="vi" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Tủ hút Hóa học – Halogen và Điều chế Chlorine</title><style>
+:root{--bg:#0c1424;--pn:#16223a;--tx:#e8eefc;--mu:#9db0d3;--ac:#4cc9f0;--bd:#2c3e63}
+[data-theme=light]{--bg:#eef3fa;--pn:#fff;--tx:#14213d;--mu:#4a5b7a;--ac:#0b6fb8;--bd:#b8c6dd}
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--tx);font:14px/1.45 system-ui,"Segoe UI",sans-serif;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+header{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 10px;background:var(--pn);border-bottom:1px solid var(--bd)}
+.ti{font-size:15px}.bg{font-size:12px;background:#12351f;color:#7dffb0;border:1px solid #2ecc71;border-radius:12px;padding:2px 8px}
+[data-theme=light] .bg{background:#dff7e8;color:#116a37}
+nav{display:flex;flex-wrap:wrap;gap:4px;flex:1}
+button,select{font:inherit;background:var(--bd);color:var(--tx);border:1px solid var(--bd);border-radius:7px;padding:5px 9px;cursor:pointer}
+button:hover{border-color:var(--ac)}button.on{background:var(--ac);color:#04121f}[data-theme=light] button.on{color:#fff}button:disabled{opacity:.4;cursor:default}
+[hidden],.off{display:none!important}
+main{flex:1;min-height:0;overflow:auto;padding:8px}.tab{display:none}.tab.on{display:block}
+.pnl{background:var(--pn);border:1px solid var(--bd);border-radius:10px;margin-bottom:8px;display:flex;flex-direction:column}
+.ph{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 10px}
+.cv{height:min(52vh,430px);position:relative}canvas{width:100%;height:100%;display:block}
+.ctl{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:6px 10px}
+.msg{padding:6px 10px;border-top:1px solid var(--bd);font-size:13px;min-height:34px}
+.ok{color:#1fa75a}.wr{color:#d97400}.er{color:#e0393e}.sb{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px}
+.dkb{display:none}
+.pnl.fs,.pnl:fullscreen{position:fixed;inset:0;z-index:9999;margin:0;border-radius:0;background:var(--bg);overflow:auto;padding-bottom:90px}
+.pnl.fs .cv{flex:1;height:auto;min-height:55vh}
+.pnl.fs .ctl{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(8px + env(safe-area-inset-bottom,0px));max-width:96vw;background:var(--pn);border:1px solid var(--ac);border-radius:12px;box-shadow:0 4px 20px #0008;z-index:10000}
+.pnl.fs .dkb{display:inline-block}.pnl.fs.min .ctl>*:not(.dkb){display:none}
+.hb{margin:2px}.qc{padding:8px 10px;border-bottom:1px solid var(--bd)}.qo{display:block;width:100%;text-align:left;margin:3px 0}
+.qo.g{background:#1e7d46;color:#fff}.qo.b{background:#a33;color:#fff}.ex{font-size:13px;margin-top:4px}
+table{border-collapse:collapse}td,th{border:1px solid var(--bd);padding:3px 8px;text-align:left}.gd{padding:10px;max-width:900px}
+kbd{background:var(--bd);border-radius:4px;padding:1px 6px}
+</style></head><body>
+<header><b class=ti>🧪 Tủ hút Hóa học – Halogen &amp; Điều chế Chlorine</b><span class=bg>🛡️ Tủ hút: Đang bật (An toàn)</span><nav id=nv></nav><button id=thb>🌙 Tối</button><button id=fsa title="Toàn màn hình ứng dụng (F: khu vực đang xem)">⛶</button></header>
+<main id=mn></main>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],R=Math.random,PI=Math.PI;
+let TH='dark',TT=0;try{TH=localStorage.getItem('th')||'dark'}catch(e){}
+const PAL={dark:{bg:'#0c1424',ln:'#cfe0ff',tx:'#e8eefc',card:'#27344f',tbl:'#1c2b47'},light:{bg:'#e5edf7',ln:'#1b2a41',tx:'#14213d',card:'#27344f',tbl:'#c3d2e6'}};
+const getThemePalette=()=>PAL[TH];
+function setTheme(t){TH=t;document.documentElement.dataset.theme=t;$('#thb').textContent=t=='dark'?'🌙 Tối':'☀️ Sáng';try{localStorage.setItem('th',t)}catch(e){}}
+const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),mix=(a,b,f)=>[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f];
+function lerpC(a,b,t){const A=[1,3,5].map(i=>parseInt(a.substr(i,2),16)),B=[1,3,5].map(i=>parseInt(b.substr(i,2),16));return 'rgb('+A.map((v,i)=>Math.round(v+(B[i]-v)*cl(t))).join()+')'}
+const rr=(x,a,b,w,h,r)=>{x.beginPath();x.roundRect(a,b,w,h,r)};
+function txt(x,s,a,b,c,sz,al){x.fillStyle=c||PAL[TH].tx;x.font=(sz||14)+'px system-ui,sans-serif';x.textAlign=al||'center';x.fillText(s,a,b)}
+function drawP(x,a,dt){for(let i=a.length-1;i>=0;i--){const p=a[i];p.l-=dt;if(p.ay)p.vy+=p.ay*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.g)p.r+=p.g*dt;if(p.l<=0){a.splice(i,1);continue}x.globalAlpha=Math.min(1,p.l/p.m*2)*(p.a??.6);x.fillStyle=p.c;if(p.sh){x.shadowColor='rgba(0,0,0,.4)';x.shadowBlur=6}x.beginPath();x.arc(p.x,p.y,p.r,0,7);x.fill();x.shadowBlur=0}x.globalAlpha=1}
+function say(id,h,c){const e=$('#'+id+'t');if(e){e.innerHTML=h;e.className=c||''}}
+function lamp(x,cx,y,on,k){x.fillStyle='#8a6d3b';rr(x,cx-28,y,56,34,8);x.fill();x.fillStyle='#666';x.fillRect(cx-4,y-8,8,10);if(on){const f=1+.12*Math.sin(TT*25),h=(24+(k||.7)*32)*f;x.fillStyle='rgba(255,150,40,.85)';x.beginPath();x.ellipse(cx,y-8-h/2,9,h/2,0,0,7);x.fill();x.fillStyle='rgba(70,140,255,.9)';x.beginPath();x.ellipse(cx,y-12-h/6,4,h/5,0,0,7);x.fill()}}
+function jar(x,cx,by,w,h,al){const P=PAL[TH],bx=cx-w/2;x.save();rr(x,bx,by,w,h,[0,0,14,14]);x.clip();const g=x.createLinearGradient(0,by,0,by+h);g.addColorStop(0,'rgba(190,205,0,'+al*.5+')');g.addColorStop(1,'rgba(175,195,0,'+al*.9+')');x.fillStyle=g;x.fillRect(bx,by,w,h);x.restore();x.strokeStyle=P.ln;x.lineWidth=2.5;rr(x,bx,by,w,h,[0,0,14,14]);x.stroke()}
+/* ===== Canvas hạ tầng: ResizeObserver + devicePixelRatio, hệ tọa độ ảo 800x450 ===== */
+const CV=[];
+function reg(id,draw){const c=$('#'+id+' canvas'),o={c,x:c.getContext('2d'),draw,w:1,h:1,d:1,s:1,ox:0,oy:0};new ResizeObserver(()=>{const r=c.parentElement.getBoundingClientRect(),d=devicePixelRatio||1;c.width=Math.max(1,r.width*d);c.height=Math.max(1,r.height*d);o.w=r.width;o.h=r.height;o.d=d}).observe(c.parentElement);CV.push(o);return o}
+let T0=0;
+function loop(t){const dt=Math.min(.05,(t-T0)/1000||.016);T0=t;TT+=dt;
+ for(const o of CV){if(!o.c.offsetParent)continue;const x=o.x,d=o.d,s=Math.min(o.w/800,o.h/450);o.s=s;o.ox=(o.w-800*s)/2;o.oy=(o.h-450*s)/2;
+  x.setTransform(d,0,0,d,0,0);x.fillStyle=PAL[TH].bg;x.fillRect(0,0,o.w,o.h);x.setTransform(d*s,0,0,d*s,d*o.ox,d*o.oy);x.save();x.beginPath();x.rect(0,0,800,450);x.clip();o.draw(x,dt,o);x.restore()}
+ requestAnimationFrame(loop)}
+const pt=(e,o)=>{const r=o.c.getBoundingClientRect();return[(e.clientX-r.left-o.ox)/o.s,(e.clientY-r.top-o.oy)/o.s]};
+/* ===== Phóng to toàn màn hình hai lớp ===== */
+function togglePanelFullscreen(p){const on=!p.classList.contains('fs');
+ if(on){p.classList.add('fs');if(p.requestFullscreen)p.requestFullscreen().then(()=>p._real=1).catch(()=>p._real=0)}
+ else{p.classList.remove('fs','min');if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});p._real=0}
+ p.querySelector('.fsb').textContent=on?'✕ Thu nhỏ (Esc)':'⛶ Phóng to toàn màn hình'}
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)$$('.pnl.fs').forEach(p=>{if(p._real){p._real=0;togglePanelFullscreen(p)}})});
+/* ===== Dựng giao diện ===== */
+const pnl=(id,t,ctl,body,cv=1,cls='')=>`<section class="pnl ${cls}" id=${id}><div class=ph><b>${t}</b><button class=fsb>⛶ Phóng to toàn màn hình</button></div>${cv?'<div class=cv><canvas></canvas></div>':''}<div class=ctl>${ctl}</div><div class=msg><div id=${id}t></div>${body||''}</div></section>`;
+const sub=(g,a)=>`<div class=sb data-g=${g}>`+a.map((s,i)=>`<button data-i=${i} class="${i?'':'on'}">${s}</button>`).join('')+'</div>';
+const TABS=['1 · Vật lí &amp; Thăng hoa','2 · Oxi hóa &amp; Phản ứng thế','3 · Điều chế Cl₂','4 · Kiểm tra','5 · Hướng dẫn'];
+$('#nv').innerHTML=TABS.map((t,i)=>`<button data-t=${i} class="${i?'':'on'}">${t}</button>`).join('');
+const HB=['F₂','Cl₂','Br₂','I₂'].map((h,i)=>`<button class=hb data-h=${i}>H₂ + ${h}</button>`).join('');
+const OPT=(a)=>a.map(([v,l])=>`<option value=${v}>${l}</option>`).join('');
+$('#mn').innerHTML=[
+pnl('p1a','Khu vực 1A – Kệ 4 bình halogen kín ở 20 °C','<span>Bấm hoặc di chuột vào từng bình để xem chi tiết.</span>','')+
+pnl('p1b','Khu vực 1B – Thăng hoa &amp; ngưng kết Iodine','<button id=b1 class=prim>🔥 Bật / Tắt đèn cồn (Space)</button><label>Cường độ đun: <input id=pw type=range min=20 max=180 value=120></label><button id=r1 class=rst>🔄 Làm lại thí nghiệm</button><label><input id=dis type=checkbox> 🔍 Hiện sơ đồ chuyển pha: Rắn ⇌ Hơi (không qua lỏng)</label>','Đun nóng I₂: tinh thể chuyển thẳng thành hơi tím (không có vũng lỏng), gặp đáy bình lạnh lại kết tinh thành vảy đen tím.'),
+sub(2,['2A · Kim loại &amp; H₂','2B · Tẩy màu &amp; Nước Javel','2C · Phản ứng thế (Hình 21.4)'])+
+pnl('p2a','Tiểu trạm 2A – Kim loại + Cl₂ và đối chiếu với H₂','<button data-m=0 class="mb on">1. Natri (Na)</button><button data-m=1 class=mb>2. Sắt (Fe)</button><button data-m=2 class=mb>3. Đồng (Cu)</button><button id=r2a class="prim">▶ Thực hiện phản ứng (Space)</button><button id=w2 disabled>💧 Thêm nước cất hòa tan</button><button id=x2a class=rst>🔄 Làm lại</button>',HB+'<div id=hh>Bấm từng thẻ để xem điều kiện phản ứng với H₂ (Cl₂: bấm để chiếu tia UV).</div>',1,'sp g2')+
+pnl('p2b','Tiểu trạm 2B – Tính tẩy màu của Cl₂ &amp; nước Javel','<button id=ma class="on">Đối chứng khô / ẩm</button><button id=mb2>Nước Javel</button><select id=pp><option value=c>Giấy màu ẩm</option><option value=l>Giấy quỳ tím ẩm</option></select><button id=dd>📄 Thả mẩu giấy màu khô</button><button id=dw class=prim>📄 Thả giấy ẩm vào bình</button><button id=sg class=prim hidden>🫧 Sục Cl₂ vào NaOH (Space)</button><button id=clb hidden disabled>🧵 Nhúng vải màu vào nước Javel</button><button id=x2b class=rst>🔄 Làm lại</button>','',1,'sp g2 off')+
+pnl('p2c','Tiểu trạm 2C – Phản ứng thế giữa các halogen trong dung dịch muối','<button id=d1 class=prim>💧 Nhỏ nước Cl₂ vào NaBr (Space)</button><button id=d2>💧 Nhỏ nước Br₂ vào NaI</button><label><input id=st type=checkbox checked> Có sẵn hồ tinh bột</label><select id=t3><option value=1>Br₂ + NaCl</option><option value=2>I₂ + NaBr</option></select><button id=d3>💧 Thử ống đối chứng</button><button id=x2c class=rst>🔄 Làm lại</button>','<b>Kết luận:</b> tính oxi hóa Cl₂ &gt; Br₂ &gt; I₂ (halogen đứng trên đẩy halogen đứng dưới khỏi muối). Lưu ý: F₂ oxi hóa mạnh nhất nhưng phản ứng ngay với nước (2F₂ + 2H₂O → 4HF + O₂↑) nên không dùng để đẩy halogen trong dung dịch nước.',1,'sp g2 off'),
+sub(3,['3A · Điều chế Cl₂ trong phòng thí nghiệm (Hình 21.5)','3B · Điện phân dung dịch NaCl (Hình 21.6)'])+
+pnl('p3a','Sơ đồ 3A – Lắp ghép điều chế Cl₂ &amp; kiểm lỗi',
+`<label>Hóa chất <select id=ch>${OPT([['m','MnO₂ + HCl đặc (đun nóng)'],['k','KMnO₄ + HCl đặc (không đun)']])}</select></label><label>Bình 1 <select id=s1>${OPT([['n','NaCl bão hòa'],['h','H₂SO₄ đặc'],['e','Để trống']])}</select></label><label>Bình 2 <select id=s2>${OPT([['h','H₂SO₄ đặc'],['n','NaCl bão hòa'],['e','Để trống']])}</select></label><label>Bình thu <select id=cl>${OPT([['u','Đặt đứng (ngửa miệng)'],['d','Đặt úp ngược']])}</select></label><label>Nút <select id=ct>${OPT([['y','Bông tẩm NaOH'],['n','Không có bông tẩm NaOH']])}</select></label><button id=sw>⇄ Đổi chỗ 2 bình rửa khí</button><button id=std>✅ Lắp nhanh sơ đồ chuẩn SGK</button><button id=run class=prim>▶ Bắt đầu điều chế (Space)</button><button id=x3a class=rst>🔄 Làm lại</button>`,
+'Màu hạt: <b style="color:#b5c900">Cl₂ vàng lục</b> · <b style="color:#e8590c">HCl đỏ cam</b> · <b style="color:#339af0">H₂O hơi ẩm xanh dương</b>',1,'sp g3')+
+pnl('p3b','Sơ đồ 3B – Điện phân dung dịch NaCl bão hòa',`<button id=mt>🧱 Có màng ngăn xốp ⇄ 🚫 Tháo màng ngăn</button><button id=pw3 class=prim>⚡ Bật / Tắt nguồn (Space)</button><label><input id=ph type=checkbox> Nhỏ phenolphthalein</label><button id=x3b class=rst>🔄 Làm lại</button>`,'',1,'sp g3 off'),
+pnl('p4','Kiểm tra nhanh hiểu bài (6 câu)','<button id=rq class=rst>🔄 Làm lại</button><b id=qs></b>','<div id=qb></div>',0),
+`<div class=gd><h3>Hướng dẫn sử dụng</h3><p><b>1. Tổng quan (SGK Hóa học 10 – Kết nối tri thức, tr.105–111, Hình 21.4–21.6)</b></p><table><tr><th>Thẻ</th><th>Mục tiêu kiến thức</th></tr><tr><td>1</td><td>Trạng thái, màu sắc, t<sub>nc</sub>, t<sub>s</sub> của F₂, Cl₂, Br₂, I₂; thăng hoa – ngưng kết I₂</td></tr><tr><td>2</td><td>Cl₂ + Na, Fe, Cu; đối chiếu H₂; HClO tẩy màu; nước Javel; phản ứng thế halogen</td></tr><tr><td>3</td><td>Điều chế Cl₂ trong phòng thí nghiệm (thứ tự bình rửa khí) và điện phân dung dịch NaCl</td></tr><tr><td>4</td><td>6 câu hỏi củng cố, chấm tự động</td></tr></table>
+<p><b>2. Kịch bản cho giáo viên (7–9 phút)</b></p><ol><li>Thẻ 1: phóng to kệ 4 bình để học sinh rút ra quy luật; phóng to thí nghiệm thăng hoa, bật đèn cồn, quan sát tinh thể tím mọc ngược dưới đáy bình lạnh.</li><li>Thẻ 2: chiếu Fe + Cl₂ (khói nâu đỏ FeCl₃); đối chứng giấy khô và quỳ tím ẩm (vai trò HClO); nhỏ giọt NaBr (vàng cam), NaI + hồ tinh bột (xanh tím).</li><li>Thẻ 3: ở sơ đồ 3A cố ý đổi ngược hai bình rửa khí để cả lớp thấy hơi nước lẫn lại vào Cl₂, rồi sửa về chuẩn; ở 3B gạt công tắc có/tháo màng ngăn để chốt NaOH + Cl₂ + H₂ và nước Javel.</li><li>Thẻ 4: tổ chức hỏi đáp chốt tiết.</li></ol>
+<p><b>3. Học sinh &amp; an toàn</b>: tủ hút ảo thay thế các thí nghiệm độc hại không thể làm trực tiếp. Thực tế Cl₂, Br₂, F₂ rất độc; NaOH và H₂SO₄ đặc ăn mòn, luôn làm trong tủ hút, đeo kính và găng tay.</p>
+<p><b>4. Phím tắt</b>: <kbd>T</kbd> Sáng/Tối (nên dùng Sáng khi phòng sáng, Tối khi tắt đèn chiếu) · <kbd>F</kbd> phóng to/thu nhỏ khu vực đang xem · <kbd>Esc</kbd> thoát · <kbd>Space</kbd> bật/tắt thí nghiệm · <kbd>R</kbd> làm lại · <kbd>1</kbd>–<kbd>5</kbd> chuyển thẻ.</p></div>`
+].map((h,i)=>`<div class="tab ${i?'':'on'}" id=tb${i}>${h}</div>`).join('');
+$$('.ctl').forEach(c=>c.insertAdjacentHTML('beforeend','<button class=dkb title="Thu gọn / mở rộng thanh điều khiển">⇕</button>'));
+/* ===== Điều hướng ===== */
+function showTab(i){$$('.tab').forEach((t,j)=>t.classList.toggle('on',i==j));$$('#nv button').forEach((b,j)=>b.classList.toggle('on',i==j))}
+let lastP=null;
+const curP=()=>$('.pnl.fs')||(lastP&&lastP.offsetParent?lastP:$$('.pnl').find(p=>p.offsetParent));
+document.addEventListener('pointerdown',e=>{const p=e.target.closest('.pnl');if(p)lastP=p});
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.classList.contains('fsb'))togglePanelFullscreen(b.closest('.pnl'));
+ else if(b.classList.contains('dkb'))b.closest('.pnl').classList.toggle('min');
+ else if(b.dataset.t!=null)showTab(+b.dataset.t);
+ else if(b.parentElement.classList.contains('sb')){const g=b.parentElement.dataset.g;[...b.parentElement.children].forEach(c=>c.classList.toggle('on',c==b));$$('.sp.g'+g).forEach((p,j)=>p.classList.toggle('off',j!=b.dataset.i))}
+ b.blur()});
+$('#thb').onclick=()=>setTheme(TH=='dark'?'light':'dark');
+$('#fsa').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen().catch(()=>{});
+addEventListener('keydown',e=>{if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)&&e.key!=' ')return;if(/INPUT|SELECT/.test(e.target.tagName))return;
+ const k=e.key.toLowerCase();
+ if(k=='t')setTheme(TH=='dark'?'light':'dark');
+ else if(k=='f'){const p=curP();p&&togglePanelFullscreen(p)}
+ else if(k=='escape')$$('.pnl.fs').forEach(p=>!p._real&&togglePanelFullscreen(p));
+ else if(k==' '){const p=curP(),b=p&&[...p.querySelectorAll('.prim')].find(b=>b.offsetParent&&!b.disabled);if(b){e.preventDefault();b.click()}}
+ else if(k=='r'){const p=curP(),b=p&&p.querySelector('.rst');b&&b.click()}
+ else if(/^[1-5]$/.test(k))showTab(+k-1)});
+/* ===== Trạm 1A ===== */
+const HAL=[{n:'Fluorine (F₂)',s:'Khí',c:'Lục nhạt',m:38,nc:'−219,6',sc:'−188,1',e:'3,98',f:'F₂',w:'Độc · oxi hóa mạnh'},{n:'Chlorine (Cl₂)',s:'Khí',c:'Vàng lục',m:71,nc:'−101,5',sc:'−34,0',e:'3,16',f:'Cl₂',w:'Độc · nặng hơn KK ≈ 2,45 lần'},{n:'Bromine (Br₂)',s:'Lỏng',c:'Nâu đỏ (hơi nâu đỏ)',m:160,nc:'−7,2',sc:'58,8',e:'2,96',f:'Br₂',w:'Độc · dễ bay hơi'},{n:'Iodine (I₂)',s:'Rắn (tinh thể)',c:'Đen tím, ánh kim',m:254,nc:'113,7',sc:'184,3',e:'2,66',f:'I₂',w:'Dễ thăng hoa'}];
+const CR=Array.from({length:24},()=>[R(),R(),R()*5+4,R()*6]);let sel=-1;
+const o1a=reg('p1a',(x)=>{const P=PAL[TH];x.fillStyle=P.tbl;x.fillRect(0,395,800,55);txt(x,'Tủ hút – kệ 4 bình halogen kín ở 20 °C',400,26,P.tx,15);
+ HAL.forEach((h,i)=>{const cx=110+i*193,w=130,bx=cx-w/2,by=100,bh=260;x.save();rr(x,bx,by,w,bh,16);x.clip();
+  if(i==0){x.fillStyle='rgba(140,225,80,'+(.55+.08*Math.sin(TT*2))+')';x.fillRect(bx,by,w,bh)}
+  if(i==1){const g=x.createLinearGradient(0,by,0,by+bh);g.addColorStop(0,'rgba(190,205,0,.4)');g.addColorStop(1,'rgba(175,195,0,.85)');x.fillStyle=g;x.fillRect(bx,by,w,bh)}
+  if(i==2){const g=x.createLinearGradient(0,by,0,by+bh);g.addColorStop(0,'rgba(160,40,20,.1)');g.addColorStop(1,'rgba(150,35,15,.6)');x.fillStyle=g;x.fillRect(bx,by,w,bh);x.fillStyle='#7a1a10';x.fillRect(bx,by+bh-34,w,34);for(let k=0;k<6;k++){x.globalAlpha=.25;x.fillStyle='#a02a18';x.beginPath();x.arc(cx+Math.sin(TT*.8+k*1.7)*35,by+bh-40-((TT*14+k*40)%170),15,0,7);x.fill()}x.globalAlpha=1}
+  if(i==3)CR.forEach(c=>{const px=bx+12+c[0]*(w-24),py=by+bh-8-c[1]*22,r=c[2];x.fillStyle='#2a1148';x.strokeStyle='#8a60c0';x.lineWidth=1;x.beginPath();x.moveTo(px,py-r);x.lineTo(px+r,py);x.lineTo(px,py+r*.6);x.lineTo(px-r,py);x.closePath();x.fill();x.stroke();if(Math.sin(TT*3+c[3]*5)>.92){x.fillStyle='#fff';x.beginPath();x.arc(px,py-r*.3,2,0,7);x.fill()}});
+  x.restore();x.strokeStyle=i==sel?'#ffb703':P.ln;x.lineWidth=i==sel?4:2.5;rr(x,bx,by,w,bh,16);x.stroke();x.strokeRect(cx-24,by-30,48,32);x.fillStyle=P.ln;x.fillRect(cx-32,by-40,64,12);
+  x.fillStyle='rgba(255,255,255,.88)';rr(x,cx-48,by+40,96,40,6);x.fill();txt(x,h.f,cx,by+58,'#1b2a41',17);txt(x,h.w,cx,by+74,'#7a1a10',9);
+  txt(x,h.f+' · '+h.s,cx,385,P.tx,13);txt(x,h.c,cx,420,P.tx,12)})});
+function info(i){sel=i;const h=HAL[i];say('p1a',`<b>${h.n}</b> — Trạng thái ở 20 °C: <b>${h.s}</b> · Màu: <b>${h.c}</b> · t<sub>nc</sub> = ${h.nc} °C · t<sub>s</sub> = ${h.sc} °C · M = ${h.m} · Độ âm điện ${h.e}<br>Từ F₂ → I₂: M và số electron tăng → tương tác van der Waals tăng → t<sub>nc</sub>, t<sub>s</sub> tăng (khí → lỏng → rắn), màu đậm dần.`)}
+function hov(e){const [a,b]=pt(e,o1a),i=Math.round((a-110)/193);if(i>=0&&i<4&&Math.abs(a-(110+i*193))<70&&b>60&&b<370&&i!=sel)info(i)}
+o1a.c.onclick=hov;o1a.c.onpointermove=hov;
+/* ===== Trạm 1B ===== */
+const S1={on:0,T:20,am:1,v:[],c:[],acc:0};
+reg('p1b',(x,dt)=>{const P=PAL[TH],s=S1,pw=+$('#pw').value;s.T+=((s.on?pw:20)-s.T)*Math.min(1,dt*.45);
+ if(s.on&&s.T>45&&s.am>0){s.acc+=dt*(s.T-45)/4;while(s.acc>1){s.acc--;s.am=Math.max(0,s.am-.004);s.v.push({x:370+R()*60,y:358,vx:(R()-.5)*14,vy:-(30+R()*25),l:9,m:9,r:5+R()*4,c:'#8a22d8',a:.55})}}
+ s.v=s.v.filter(p=>{p.x=cl(p.x,352,448);if(p.y<272){if(s.c.length<150)s.c.push({x:365+R()*70,y:257+R()*8,r:3+R()*4,k:R()*6});return false}return true});
+ x.fillStyle=P.tbl;x.fillRect(0,440,800,10);
+ x.fillStyle='rgba(110,190,255,.4)';x.beginPath();x.arc(400,195,60,0,7);x.fill();for(let i=0;i<4;i++){x.fillStyle='rgba(255,255,255,.7)';x.fillRect(372+i*14,190+(i%2)*14,12,12)}
+ x.strokeStyle=P.ln;x.lineWidth=2.5;x.beginPath();x.arc(400,195,60,0,7);x.stroke();x.strokeRect(386,120,28,22);x.fillRect(380,112,40,10);txt(x,'Bình cầu nước đá (0–5 °C)',400,100,P.tx,12);
+ s.c.forEach(c=>{x.fillStyle='#2a1148';x.strokeStyle='#a77ae0';x.lineWidth=1;x.beginPath();x.moveTo(c.x,c.y+c.r*1.6);x.lineTo(c.x+c.r,c.y);x.lineTo(c.x-c.r,c.y);x.closePath();x.fill();x.stroke();if(Math.sin(TT*3+c.k*5)>.9){x.fillStyle='#fff';x.beginPath();x.arc(c.x,c.y+c.r*.5,1.8,0,7);x.fill()}});
+ x.strokeStyle=P.ln;x.lineWidth=2.5;x.beginPath();x.moveTo(330,268);x.lineTo(330,375);x.lineTo(470,375);x.lineTo(470,268);x.stroke();
+ for(let i=0;i<Math.ceil(s.am*18);i++){const c=CR[i];x.fillStyle='#2a1148';x.strokeStyle='#8a60c0';x.lineWidth=1;x.beginPath();x.rect(338+c[0]*118,364-c[1]*10,c[2]+3,c[2]*.8+2);x.fill();x.stroke()}
+ x.strokeStyle=P.ln;x.beginPath();x.moveTo(300,380);x.lineTo(500,380);x.moveTo(320,380);x.lineTo(320,412);x.moveTo(480,380);x.lineTo(480,412);x.stroke();
+ lamp(x,400,412,s.on,pw/180);drawP(x,s.v,dt);
+ txt(x,'Nhiệt độ đáy bình: '+s.T.toFixed(0)+' °C',20,30,P.tx,14,'left');txt(x,s.am<=0?'Đã thăng hoa hết I₂':'Tinh thể I₂ (đen tím) — không có vũng lỏng',20,52,P.tx,12,'left');
+ if(s.on&&s.T>45&&s.am>0)txt(x,'Thăng hoa: I₂(rắn) → I₂(hơi tím)',20,200,'#b266ff',14,'left');
+ if(s.c.length)txt(x,'Ngưng kết: I₂(hơi tím) → I₂(rắn lấp lánh)',780,200,'#b266ff',14,'right');
+ if($('#dis').checked){x.fillStyle=P.card;rr(x,560,70,225,95,10);x.fill();txt(x,'Rắn  ⇌  Hơi',672,105,'#fff',20);txt(x,'(Lỏng ✗ — không đi qua)',672,135,'#ffb703',13)}});
+$('#b1').onclick=()=>S1.on^=1;
+$('#r1').onclick=()=>{S1.on=0;S1.T=20;S1.am=1;S1.v=[];S1.c=[]};
+/* ===== Trạm 2A ===== */
+const MT=[{eq:'2Na + Cl₂ → 2NaCl',nt:'cháy sáng chói màu vàng, khói trắng dày đặc NaCl.',c0:'#cfd6dd',c1:'#ffd23f'},{eq:'2Fe + 3Cl₂ → 2FeCl₃',nt:'khói nâu đỏ FeCl₃ — Cl₂ oxi hóa Fe lên số oxi hóa cao nhất +3!',c0:'#8a8f99',c1:'#ff5a2a'},{eq:'Cu + Cl₂ → CuCl₂',nt:'khói nâu vàng CuCl₂; thêm nước cất → dung dịch xanh lam (Cu²⁺).',c0:'#c8703a',c1:'#ff7a3a'}];
+const SMC=['#ffffff','#8b3a1a','#c9a227'];
+let S2={m:0,t:-1,sm:[],sp:[],gas:1,wat:0,wl:0,fl:0,done:0,sy:0};
+const HT=['<b>F₂</b>: H₂ + F₂ → 2HF — nổ mạnh ngay trong bóng tối, ở −252 °C (mãnh liệt nhất).','<b>Cl₂</b>: H₂ + Cl₂ —(ánh sáng UV / t°)→ 2HCl — nổ khi chiếu sáng hoặc đun nóng. <i>(Đã chiếu tia UV: nổ sáng!)</i>','<b>Br₂</b>: H₂ + Br₂ —(200–400 °C)→ 2HBr — cần đun nóng, không nổ.','<b>I₂</b>: H₂ + I₂ ⇌ 2HI — 350–500 °C, xúc tác Pt, thuận nghịch, yếu nhất.'];
+reg('p2a',(x,dt)=>{const P=PAL[TH],s=S2,M=MT[s.m];if(s.t>=0)s.t+=dt;const t=s.t;
+ const A=[170,335],B=[400,95],C=[400,255],ps=t<2?A:t<3.2?mix(A,B,(t-2)/1.2):t<4.2?mix(B,C,t-3.2):C;
+ const rx=t>4.2?cl((t-4.2)/4.8):0;s.gas=t<0?1:1-.65*rx;
+ if(t>=9&&!s.done){s.done=1;$('#w2').disabled=s.m!=2}
+ if(t>5&&!s.sy){s.sy=1;say('p2a',`<b>${M.eq}</b> — ${M.nt}`,'ok')}
+ txt(x,'Bình khí Cl₂ vàng lục',400,432,P.tx,13);
+ lamp(x,150,412,t>=0&&t<2.4,.7);txt(x,'Đèn cồn',150,445,P.tx,11);
+ jar(x,400,150,150,250,s.gas);
+ s.wl+=(s.wat-s.wl)*Math.min(1,dt*2);
+ if(s.wl>.01){x.save();rr(x,325,150,150,250,[0,0,14,14]);x.clip();x.globalAlpha=.8;x.fillStyle='#2f8fe8';x.fillRect(325,400-80*s.wl,150,80*s.wl);x.restore();x.globalAlpha=1;txt(x,'CuCl₂(aq) xanh lam',400,380,'#fff',12)}
+ if(t>4.2&&t<9){if(R()<Math.min(1,dt*45))s.sm.push({x:370+R()*60,y:250+R()*10,vx:(R()-.5)*14,vy:-(18+R()*30),l:4.5,m:4.5,r:6+R()*4,g:5,c:SMC[s.m],a:s.m?.55:.85,sh:s.m==0});
+  if(s.m==1&&R()<dt*40)s.sp.push({x:400,y:250,vx:(R()-.5)*220,vy:-R()*160,l:.7,m:.7,r:2.2,ay:300,c:'#ffb347',a:1});
+  if(s.m==0){x.fillStyle='rgba(255,215,40,'+(.7+.2*Math.sin(TT*30))+')';x.beginPath();x.ellipse(400,235,26,40,0,0,7);x.fill()}}
+ x.save();rr(x,325,150,150,250,[0,0,14,14]);x.clip();drawP(x,s.sm,dt);drawP(x,s.sp,dt);x.restore();
+ if(t<9){x.strokeStyle=P.ln;x.lineWidth=3;x.beginPath();x.moveTo(ps[0],ps[1]-80);x.lineTo(ps[0],ps[1]-22);x.stroke();const hf=t<4.2?cl(t/2):1;x.strokeStyle=lerpC(M.c0,M.c1,hf);x.lineWidth=8;x.lineCap='round';if(hf>.3){x.shadowColor=M.c1;x.shadowBlur=14*hf}x.beginPath();x.moveTo(ps[0],ps[1]-20);x.lineTo(ps[0],ps[1]+20);x.stroke();x.shadowBlur=0;x.lineCap='butt'}
+ if(s.fl>0){x.fillStyle='rgba(255,255,255,'+s.fl*.85+')';x.fillRect(0,0,800,450);s.fl-=dt*1.2}});
+const rs2=m=>{S2={m,t:-1,sm:[],sp:[],gas:1,wat:0,wl:0,fl:0,done:0,sy:0};$('#w2').disabled=true;say('p2a','Chọn kim loại rồi bấm Thực hiện phản ứng.');$$('.mb').forEach(b=>b.classList.toggle('on',b.dataset.m==m))};
+$$('.mb').forEach(b=>b.onclick=()=>rs2(+b.dataset.m));
+$('#r2a').onclick=()=>{if(S2.t>=0&&S2.t<9)return;rs2(S2.m);S2.t=0};
+$('#x2a').onclick=()=>rs2(S2.m);$('#w2').onclick=()=>{S2.wat=1;$('#w2').disabled=true};
+$$('.hb').forEach(b=>b.onclick=()=>{const i=+b.dataset.h;$('#hh').innerHTML=HT[i]+'<br>Quy luật: tính oxi hóa giảm dần F₂ &gt; Cl₂ &gt; Br₂ &gt; I₂ (điều kiện phản ứng càng khắc nghiệt).';if(i==1)S2.fl=1});
+/* ===== Trạm 2B ===== */
+const S2B={mode:'a',td:-1,tw:-1,pt:'c',bub:[],jv:0,bo:0,cl:-1};
+reg('p2b',(x,dt)=>{const P=PAL[TH],s=S2B;if(s.td>=0)s.td+=dt;if(s.tw>=0)s.tw+=dt;
+ if(s.mode=='a'){[[230,s.td,'Cl₂ khô (qua H₂SO₄ đặc)','d'],[570,s.tw,'Cl₂ ẩm (có hơi nước)','w']].forEach(([cx,td,lb,k])=>{jar(x,cx,130,140,250,1);x.fillStyle=P.card;x.globalAlpha=.9;rr(x,cx-40,215,80,130,8);x.fill();x.globalAlpha=1;
+  const py=td<0?60:60+165*cl(td);let c='#e53935';
+  if(k=='w'&&td>=0){const u=td-1;c=s.pt=='c'?lerpC('#e53935','#fafafa',u/3):u<1.5?lerpC('#7b3fb0','#e53935',u/1.5):lerpC('#e53935','#fafafa',(u-1.5)/2)}
+  else if(k=='w'&&td<0)c=s.pt=='c'?'#e53935':'#7b3fb0';
+  x.strokeStyle=P.ln;x.lineWidth=1;x.beginPath();x.moveTo(cx,20);x.lineTo(cx,py);x.stroke();x.fillStyle=c;x.strokeStyle='#14213d';x.lineWidth=2;x.fillRect(cx-14,py,28,75);x.strokeRect(cx-14,py,28,75);
+  txt(x,lb,cx,410,P.tx,13);txt(x,k=='d'?'Giấy màu khô':s.pt=='c'?'Giấy màu ẩm':'Giấy quỳ tím ẩm',cx,430,P.tx,12)})}
+ else{const cx=400;if(s.bo&&s.jv<1){s.jv=Math.min(1,s.jv+dt*.12);if(R()<dt*20)s.bub.push({x:cx+R()*20-10,y:360,vx:0,vy:-55,l:1.4,m:1.4,r:4,c:'#c8dc28',a:.9})}
+  x.fillStyle=lerpC('#cfe6ff','#e6ee9a',s.jv);x.globalAlpha=.7;x.fillRect(320,280,160,110);x.globalAlpha=1;
+  x.strokeStyle=P.ln;x.lineWidth=2.5;x.beginPath();x.moveTo(320,220);x.lineTo(320,390);x.lineTo(480,390);x.lineTo(480,220);x.stroke();
+  x.lineWidth=5;x.beginPath();x.moveTo(250,100);x.lineTo(cx,100);x.lineTo(cx,360);x.stroke();if(s.bo){x.strokeStyle='#b5c900';x.lineWidth=3;x.setLineDash([8,6]);x.lineDashOffset=-TT*40;x.beginPath();x.moveTo(250,100);x.lineTo(cx,100);x.lineTo(cx,360);x.stroke();x.setLineDash([])}
+  drawP(x,s.bub,dt);txt(x,'Cl₂ từ bình điều chế',250,85,P.tx,12,'left');txt(x,s.jv>.9?'Nước Javel (NaCl + NaClO)':'Dung dịch NaOH',cx,415,P.tx,14);
+  if(s.jv>.8&&$('#clb').disabled&&s.cl<0)$('#clb').disabled=false;
+  if(s.cl>=0){s.cl+=dt;const y=cl(s.cl/1.2)*160+60,u=s.cl-1.2;x.strokeStyle=P.ln;x.lineWidth=2;x.beginPath();x.moveTo(cx+60,20);x.lineTo(cx+60,y);x.stroke();x.fillStyle=lerpC('#2b6fe0','#ffffff',u/3);x.strokeStyle='#14213d';x.fillRect(cx+40,y,40,60);x.strokeRect(cx+40,y,40,60);txt(x,u>3?'Vải đã bị tẩy trắng':'Vải màu xanh',cx+60,y+80,P.tx,12)}}});
+const rs2b=()=>{Object.assign(S2B,{td:-1,tw:-1,bub:[],jv:0,bo:0,cl:-1});$('#clb').disabled=true;say('p2b','')};
+$('#pp').onchange=()=>{S2B.pt=$('#pp').value;S2B.tw=-1;S2B.td=-1};
+$('#dd').onclick=()=>{S2B.td=0;say('p2b','Không có nước → không sinh ra HClO → khí Cl₂ khô không tẩy màu, giấy giữ nguyên màu!','wr')};
+$('#dw').onclick=()=>{S2B.tw=0;S2B.pt=$('#pp').value;say('p2b','Cl₂ + H₂O ⇌ HCl + <b>HClO</b> — '+(S2B.pt=='c'?'HClO oxi hóa sắc tố, giấy màu ẩm phai thành trắng.':'quỳ tím hóa đỏ trước (do HCl) rồi mất màu thành trắng (do HClO).'),'ok')};
+const md=m=>{S2B.mode=m;$('#ma').classList.toggle('on',m=='a');$('#mb2').classList.toggle('on',m=='b');['#pp','#dd','#dw'].forEach(i=>$(i).hidden=m=='b');['#sg','#clb'].forEach(i=>$(i).hidden=m=='a');rs2b()};
+$('#ma').onclick=()=>md('a');$('#mb2').onclick=()=>md('b');
+$('#sg').onclick=()=>{S2B.bo^=1;say('p2b','Cl₂ + 2NaOH → NaCl + NaClO + H₂O — tạo nước Javel (NaClO có tính oxi hóa mạnh, tẩy màu, sát khuẩn).','ok')};
+$('#clb').onclick=()=>{S2B.cl=0;$('#clb').disabled=true;say('p2b','Mẩu vải màu bị tẩy trắng bởi NaClO trong nước Javel.','ok')};
+$('#x2b').onclick=rs2b;
+/* ===== Trạm 2C ===== */
+const TU=[250,400,550];let S2C={n:[0,0,0],k:0,dr:[]};
+reg('p2c',(x,dt)=>{const P=PAL[TH],s=S2C;
+ for(let i=s.dr.length-1;i>=0;i--){const d=s.dr[i];d.v+=500*dt;d.y+=d.v*dt;if(d.y>=255){s.dr.splice(i,1);if(d.i<2){s.n[d.i]++;
+   if(d.i==0)say('p2c','Cl₂ + 2NaBr → 2NaCl + <b>Br₂</b> — dung dịch chuyển dần sang màu vàng cam.','ok');else say('p2c',$('#st').checked?'Br₂ + 2NaI → 2NaBr + I₂; I₂ + hồ tinh bột → <b>xanh tím đậm</b>.':'Br₂ + 2NaI → 2NaBr + I₂ — dung dịch chuyển vàng nâu sẫm (chưa có hồ tinh bột).','ok')}
+  else{s.k=+$('#t3').value;say('p2c','Không có phản ứng hóa học xảy ra (halogen đứng sau không đẩy được halogen đứng trước ra khỏi muối)!','wr')}}}
+ const tn=[Math.min(1,s.n[0]/4),Math.min(1,s.n[1]/4)];
+ const cols=[lerpC('#dbe9fb','#ff8a00',tn[0]),$('#st').checked?lerpC('#dbe9fb','#2a0f6e',tn[1]):lerpC('#dbe9fb','#7a4510',tn[1]),s.k==1?'#ffc27a':s.k==2?'#b58a50':'#dbe9fb'];
+ const nm=['NaBr (không màu)','NaI'+($('#st').checked?' + hồ tinh bột':''),'Ống đối chứng: '+($('#t3').value==1?'NaCl':'NaBr')],pc=['#dfe8a0','#ff9a2a',$('#t3').value==1?'#ff9a2a':'#8a5a1a'];
+ x.fillStyle=P.tbl;rr(x,150,365,500,18,4);x.fill();
+ TU.forEach((cx,i)=>{x.fillStyle=cols[i];x.globalAlpha=.8;x.fillRect(cx-22,255,44,108);x.globalAlpha=1;x.strokeStyle=P.ln;x.lineWidth=2.5;rr(x,cx-24,170,48,195,[0,0,24,24]);x.stroke();
+  x.fillStyle=pc[i];rr(x,cx-14,40,28,60,10);x.fill();x.strokeStyle=P.ln;x.lineWidth=2;x.stroke();x.fillStyle=P.ln;x.beginPath();x.moveTo(cx-5,100);x.lineTo(cx+5,100);x.lineTo(cx,125);x.fill();
+  txt(x,['Ống 1: '+nm[0],'Ống 2: '+nm[1],nm[2]][i],cx,410,P.tx,12);txt(x,['Nước Cl₂','Nước Br₂',$('#t3').value==1?'Nước Br₂':'Nước I₂'][i],cx,32,P.tx,12)});
+ s.dr.forEach(d=>{x.fillStyle=pc[d.i];x.beginPath();x.arc(TU[d.i],d.y,5,0,7);x.fill()})});
+$('#d1').onclick=()=>S2C.dr.push({i:0,y:130,v:0});$('#d2').onclick=()=>S2C.dr.push({i:1,y:130,v:0});$('#d3').onclick=()=>S2C.dr.push({i:2,y:130,v:0});
+$('#t3').onchange=()=>S2C.k=0;$('#x2c').onclick=()=>{S2C={n:[0,0,0],k:0,dr:[]};say('p2c','')};
+/* ===== Trạm 3A ===== */
+const PA=[[95,240],[95,95],[250,95],[250,330],[270,280],[290,250],[290,95],[430,95],[430,330],[450,280],[470,250],[470,95],[600,95],[600,380]];let LA=[];
+const mkL=()=>{LA=[0];for(let i=1;i<PA.length;i++)LA.push(LA[i-1]+Math.hypot(PA[i][0]-PA[i-1][0],PA[i][1]-PA[i-1][1]))};
+const at=s=>{let i=1;while(i<PA.length-1&&LA[i]<s)i++;const f=(s-LA[i-1])/(LA[i]-LA[i-1]);return[PA[i-1][0]+(PA[i][0]-PA[i-1][0])*f,PA[i-1][1]+(PA[i][1]-PA[i-1][1])*f]};
+const S3={run:0,ps:[],fill:0,dots:[],esc:[],tt:0,key:'',sh:'',al:0,acc:0,ct:0};
+const WN={n:['NaCl bão hòa','rgba(150,200,255,.55)'],h:['H₂SO₄ đặc','rgba(235,215,140,.7)'],e:['Để trống',null]};
+function evalCfg(){const a=$('#s1').value,b=$('#s2').value,hasN=a=='n'||b=='n',hasH=a=='h'||b=='h',m=[];
+ if($('#cl').value=='d')m.push(['er','Bình thu úp ngược: Cl₂ nặng (M = 71 &gt; 29) chảy tuột ra ngoài, không thu được khí!']);
+ if(!hasN)m.push(['wr','Thiếu bình NaCl bão hòa: khí Cl₂ còn lẫn HCl.']);
+ if(!hasH)m.push(['wr','Thiếu bình H₂SO₄ đặc: khí Cl₂ còn ẩm.']);else if(hasN&&a=='h'&&b=='n')m.push(['wr','Sai thứ tự bình rửa khí! Khí Cl₂ thu được vẫn bị lẫn hơi nước ẩm (NaCl bão hòa phải đặt trước, H₂SO₄ đặc đặt sau).']);
+ if($('#ct').value=='n')m.push(['er','Nguy hiểm: Cl₂ độc thoát ra môi trường (thiếu bông tẩm NaOH)!']);
+ return m.length?m.map(([c,t])=>`<div class=${c}>⚠ ${t}</div>`).join(''):'<div class=ok>✅ Thu được khí Cl₂ khô, tinh khiết và an toàn tuyệt đối! (Cl₂ + 2NaOH → NaCl + NaClO + H₂O hấp thụ khí dư)</div>'}
+reg('p3a',(x,dt)=>{const P=PAL[TH],s=S3,a=$('#s1').value,b=$('#s2').value,inv=$('#cl').value=='d',cot=$('#ct').value=='y',kk=$('#ch').value;
+ PA[13][1]=inv?300:380;mkL();const key=[a,b,inv,cot,kk].join();if(key!=s.key){s.key=key;Object.assign(s,{ps:[],fill:0,dots:[],esc:[],tt:0,sh:'',al:0});say('p3a','')}
+ if(s.run){s.tt+=dt;s.acc+=dt*9;while(s.acc>1){s.acc--;if(s.ps.length<110){const r=R();s.ps.push({s:0,t:r<.6?'c':r<.85?'h':'w',wet:0})}}}
+ const arrive=p=>{if(inv){s.esc.push({x:600,y:300,vx:(R()-.5)*30,vy:20,l:3,m:3,r:5,c:'#c8dc28',a:.6,ay:200});return}
+  if(s.fill<1){s.fill=Math.min(1,s.fill+.011);s.dots.push({fx:R(),fy:R(),t:p.t,wet:p.wet});if(s.dots.length>90)s.dots.shift()}
+  else if(cot&&p.t=='c')s.ct=.6;else if(p.t=='c'){s.esc.push({x:600+(R()-.5)*30,y:232,vx:(R()-.5)*30,vy:-30,l:4,m:4,r:7,c:'#c8dc28',a:.6,g:6});s.al=2}};
+ for(let i=s.ps.length-1;i>=0;i--){const p=s.ps[i],o=p.s;p.s+=95*dt;let dead=0;
+  for(const[k,v]of[[4,a],[9,b]])if(o<LA[k]&&p.s>=LA[k]){if(v=='n'){if(p.t=='h')dead=1;else if(p.t=='c')p.wet=1}if(v=='h'){if(p.t=='w')dead=1;else p.wet=0}}
+  if(!dead&&p.s>=LA[13]){dead=1;arrive(p)}if(dead)s.ps.splice(i,1)}
+ if(s.run&&s.tt>6&&s.sh!=key){s.sh=key;say('p3a',evalCfg())}
+ s.al=Math.max(0,s.al-dt);s.ct=Math.max(0,s.ct-dt);
+ x.fillStyle=P.tbl;x.fillRect(0,440,800,10);
+ /* bình cầu */
+ x.strokeStyle=P.ln;x.lineWidth=2.5;x.beginPath();x.arc(95,312,65,-1.15,PI+1.15,true);x.lineTo(87,240);x.moveTo(103,240);x.lineTo(103,258);x.stroke();
+ x.save();x.beginPath();x.arc(95,312,63,0,7);x.clip();x.fillStyle=kk=='m'?'rgba(50,50,50,.8)':'rgba(110,30,150,.8)';x.fillRect(30,325,130,60);x.fillStyle='rgba(200,230,190,.35)';x.fillRect(30,318,130,8);if(s.run)for(let i=0;i<4;i++){x.fillStyle='rgba(255,255,255,.7)';x.beginPath();x.arc(70+i*18,370-((TT*40+i*25)%45),3,0,7);x.fill()}x.restore();
+ txt(x,kk=='m'?'MnO₂ + HCl đặc':'KMnO₄ + HCl đặc',95,396,P.tx,12);lamp(x,95,408,s.run&&kk=='m',.6);
+ /* bình rửa khí */
+ [[215,a,'Bình rửa khí số 1'],[395,b,'Bình rửa khí số 2']].forEach(([bx,v,lb])=>{x.save();rr(x,bx,235,110,140,12);x.clip();if(WN[v][1]){x.fillStyle=WN[v][1];x.fillRect(bx,290,110,90)}x.restore();x.strokeStyle=P.ln;x.lineWidth=2.5;rr(x,bx,235,110,140,12);x.stroke();txt(x,lb,bx+55,396,P.tx,12);txt(x,WN[v][0],bx+55,412,P.tx,12)});
+ x.strokeStyle=P.ln;x.globalAlpha=.7;x.lineWidth=6;[[0,3],[5,8],[10,13]].forEach(([f,t])=>{x.beginPath();x.moveTo(...PA[f]);for(let i=f+1;i<=t;i++)x.lineTo(...PA[i]);x.stroke()});x.globalAlpha=1;
+ /* bình thu */
+ x.save();rr(x,560,235,80,160,[0,0,12,12]);x.clip();x.fillStyle='rgba(185,200,0,.8)';x.fillRect(560,395-155*s.fill,80,155*s.fill);s.dots.forEach(d=>{const px=565+d.fx*70,py=390-d.fy*Math.max(10,155*s.fill);x.fillStyle=d.t=='h'?'#e8590c':d.t=='w'?'#339af0':d.wet?'#e6e27a':'#8a9a00';x.beginPath();x.arc(px,py,3.5,0,7);x.fill();if(d.wet){x.strokeStyle='#339af0';x.lineWidth=1.5;x.stroke()}});x.restore();
+ x.strokeStyle=P.ln;x.lineWidth=2.5;x.beginPath();x.moveTo(560,inv?395:235);x.lineTo(560,inv?235:395);x.lineTo(640,inv?235:395);x.lineTo(640,inv?395:235);x.stroke();
+ const my=inv?398:232;if(cot){x.fillStyle=s.ct>0?'#f5f0b0':'#fff';x.strokeStyle='#888';x.lineWidth=1;x.beginPath();x.ellipse(600,my,24,9,0,0,7);x.fill();x.stroke()}
+ txt(x,inv?'Bình thu úp ngược':'Bình thu (ngửa miệng)',600,420,P.tx,12);txt(x,cot?'Bông tẩm NaOH':'Không có bông NaOH',600,436,cot?P.tx:'#e0393e',11);
+ s.ps.forEach(p=>{const[px,py]=at(p.s);x.fillStyle=p.t=='h'?'#e8590c':p.t=='w'?'#339af0':'#b5c900';x.beginPath();x.arc(px,py,4.5,0,7);x.fill();if(p.wet){x.strokeStyle='#339af0';x.lineWidth=2;x.stroke()}});
+ drawP(x,s.esc,dt);if(s.al>0)txt(x,'⚠ Nguy hiểm: Cl₂ độc thoát ra môi trường!',400,40,'#e0393e',17);
+ if(!s.run)txt(x,'Lắp ghép các bộ phận rồi bấm Bắt đầu điều chế',400,30,P.tx,13)});
+$('#sw').onclick=()=>{const a=$('#s1').value;$('#s1').value=$('#s2').value;$('#s2').value=a};
+$('#std').onclick=()=>{$('#ch').value='m';$('#s1').value='n';$('#s2').value='h';$('#cl').value='u';$('#ct').value='y'};
+$('#run').onclick=()=>{S3.run^=1;if(S3.run)S3.tt=0};
+$('#x3a').onclick=()=>{S3.run=0;S3.key='';$('#std').click()};
+/* ===== Trạm 3B ===== */
+const S3B={on:0,mem:1,mw:1,lc:0,lh:0,jv:0,oh:0,b:[],io:Array.from({length:24},(_,i)=>({x:215+R()*370,y:240+R()*140,t:i%2}))};
+reg('p3b',(x,dt)=>{const P=PAL[TH],s=S3B,mem=s.mem,ph=$('#ph').checked;s.mw+=((mem?1:0)-s.mw)*Math.min(1,dt*3);
+ if(s.on){if(mem){s.lc=Math.min(1,s.lc+dt*.07);s.oh=Math.min(1,s.oh+dt*.12)}else s.jv=Math.min(1,s.jv+dt*.1);s.lh=Math.min(1,s.lh+dt*.07);
+  if(R()<dt*14)s.b.push({x:260+R()*8-4,y:375,vx:0,vy:-60,l:mem?2.4:1.3,m:mem?2.4:1.3,r:4,c:'#c8dc28',a:.9});
+  if(R()<dt*14)s.b.push({x:540+R()*8-4,y:375,vx:0,vy:-60,l:2.4,m:2.4,r:4,c:'#8fa9c9',a:.95});
+  s.io.forEach(i=>{i.x+=(i.t?1:-1)*28*dt;if(i.x<205)i.x=595;if(i.x>595)i.x=205})}
+ const base='#9ec5f5',jc=lerpC(base,'#dfe56a',s.jv),L=mem?(ph?lerpC(base,'#ff3d9a',0):base):jc,Rr=mem?(ph?lerpC(base,'#ff3d9a',s.oh):base):jc;
+ x.globalAlpha=.45;x.fillStyle=L;x.fillRect(200,225,200,170);x.fillStyle=Rr;x.fillRect(400,225,200,170);x.globalAlpha=1;
+ x.strokeStyle=P.ln;x.lineWidth=2.5;x.beginPath();x.moveTo(200,215);x.lineTo(200,395);x.lineTo(600,395);x.lineTo(600,215);x.stroke();
+ if(s.mw>.02){x.globalAlpha=s.mw;x.strokeStyle='#d0a860';x.lineWidth=6;x.setLineDash([7,5]);x.beginPath();x.moveTo(400,232);x.lineTo(400,394);x.stroke();x.setLineDash([]);x.globalAlpha=1;txt(x,'Màng ngăn xốp',400,222,P.tx,11)}
+ s.io.forEach(i=>{x.fillStyle=i.t?'#3b82f6':'#1fa75a';x.beginPath();x.arc(i.x,i.y,6,0,7);x.fill();txt(x,i.t?'+':'−',i.x,i.y+4,'#fff',10)});
+ /* ống thu khí */
+ [[260,'Cl₂',s.lc,'rgba(185,200,0,.85)'],[540,'H₂',s.lh,'rgba(150,175,205,.6)']].forEach(([cx,n,f,c])=>{x.fillStyle=c;x.fillRect(cx-25,110,50,140*f);x.strokeStyle=P.ln;x.lineWidth=2.5;x.beginPath();x.moveTo(cx-25,260);x.lineTo(cx-25,110);x.lineTo(cx+25,110);x.lineTo(cx+25,260);x.stroke();txt(x,f>.15?n:'',cx,135,P.tx,13);x.fillStyle='#777';x.fillRect(cx-4,75,8,295)});
+ x.strokeStyle=P.ln;x.lineWidth=2;x.beginPath();x.moveTo(260,60);x.lineTo(392,60);x.moveTo(540,60);x.lineTo(408,60);x.moveTo(260,60);x.lineTo(260,75);x.moveTo(540,60);x.lineTo(540,75);x.stroke();x.lineWidth=4;x.beginPath();x.moveTo(392,48);x.lineTo(392,72);x.stroke();x.lineWidth=7;x.beginPath();x.moveTo(408,54);x.lineTo(408,66);x.stroke();
+ txt(x,'+',376,45,P.tx,16);txt(x,'−',424,45,P.tx,16);txt(x,'Anode (+)',260,100,P.tx,12);txt(x,'Cathode (−)',540,100,P.tx,12);
+ drawP(x,s.b,dt);
+ txt(x,mem?'Anode (+): 2Cl⁻ → Cl₂↑ + 2e   |   Cathode (−): 2H₂O + 2e → H₂↑ + 2OH⁻':'Cl₂ từ cực + hòa trộn, phản ứng với NaOH: Cl₂ + 2NaOH → NaCl + NaClO + H₂O',400,418,P.tx,13);
+ txt(x,mem?'2NaCl + 2H₂O —(đpdd, có màng ngăn)→ 2NaOH + H₂↑ + Cl₂↑':'NaCl + H₂O —(đpdd, không màng ngăn)→ NaClO + H₂↑ (nước Javel)',400,438,'#ffb703',13)});
+const m3=()=>say('p3b',S3B.mem?'<b>Có màng ngăn:</b> thu riêng 3 sản phẩm Cl₂ (vàng lục, cực +), H₂ (không màu, cực −) và NaOH ở khoang cực âm (phenolphthalein hóa hồng).':'<b>Tháo màng ngăn:</b> Cl₂ trộn với NaOH ngay trong bể, ống thu Cl₂ không có khí; chỉ thu H₂ và toàn bộ dung dịch thành nước Javel (NaCl + NaClO).','ok');
+$('#mt').onclick=()=>{S3B.mem^=1;Object.assign(S3B,{lc:0,lh:0,jv:0,oh:0,b:[]});m3()};
+$('#pw3').onclick=()=>{S3B.on^=1;m3()};$('#x3b').onclick=()=>{Object.assign(S3B,{on:0,mem:1,lc:0,lh:0,jv:0,oh:0,b:[]});say('p3b','')};
+/* ===== Kiểm tra nhanh ===== */
+const QZ=[
+['Ở 20 °C, trạng thái và màu sắc của F₂, Cl₂, Br₂, I₂ lần lượt là:',['Khí lục nhạt; khí vàng lục; lỏng nâu đỏ; rắn đen tím','Khí vàng lục; khí lục nhạt; lỏng nâu đỏ; rắn đen tím','Khí lục nhạt; lỏng vàng lục; lỏng nâu đỏ; rắn đen tím','Khí lục nhạt; khí vàng lục; rắn nâu đỏ; lỏng đen tím'],0,'M tăng từ F₂ đến I₂ → tương tác van der Waals tăng → khí → lỏng → rắn. Khi đun nóng, I₂ thăng hoa: chuyển thẳng từ rắn sang hơi tím, không qua trạng thái lỏng.'],
+['Đốt dây sắt nung đỏ trong bình khí Cl₂ thu được sản phẩm và hiện tượng nào?',['FeCl₂, khói trắng','FeCl₃, khói màu nâu đỏ','FeCl₂, khói nâu đỏ','FeCl₃, khói trắng'],1,'Cl₂ oxi hóa mạnh, đưa Fe lên số oxi hóa cao nhất +3: 2Fe + 3Cl₂ → 2FeCl₃ (khói nâu đỏ).'],
+['Vì sao giấy quỳ tím ẩm trong bình Cl₂ hóa đỏ rồi mất màu, còn giấy màu khô trong bình Cl₂ khô không đổi màu?',['Cl₂ khô có tính tẩy màu mạnh hơn Cl₂ ẩm','HCl tạo ra làm quỳ hóa đỏ, HClO tẩy màu; Cl₂ khô không có nước nên không tạo HClO','Chỉ có HCl sinh ra và HCl tẩy màu quỳ','Giấy khô hấp thụ hết Cl₂ nên không đổi màu'],1,'Cl₂ + H₂O ⇌ HCl + HClO. HCl là acid làm quỳ đỏ; HClO oxi hóa mạnh phá sắc tố. Không có nước thì không có HClO.'],
+['Nhỏ nước Cl₂ vào NaBr, nhỏ nước Br₂ vào NaI có hồ tinh bột, quan sát được gì? Vì sao F₂ không đẩy được Cl₂ khỏi dung dịch NaCl?',['Vàng cam; xanh tím. F₂ phản ứng với nước (2F₂ + 2H₂O → 4HF + O₂↑) trước','Xanh tím; vàng cam. F₂ có tính oxi hóa yếu hơn Cl₂','Vàng cam; xanh tím. F₂ không tan trong nước','Không hiện tượng; không hiện tượng'],0,'Cl₂ + 2NaBr → 2NaCl + Br₂ (vàng cam); Br₂ + 2NaI → 2NaBr + I₂ (xanh tím với hồ tinh bột). F₂ phản ứng mãnh liệt với nước nên không đẩy halogen trong dung dịch.'],
+['Trong điều chế Cl₂ khô (Hình 21.5), vì sao đặt bình NaCl bão hòa trước, rồi mới đến bình H₂SO₄ đặc? Vai trò của bông tẩm NaOH?',['NaCl giữ hơi nước; H₂SO₄ giữ HCl; bông NaOH làm khô khí','NaCl bão hòa giữ HCl; H₂SO₄ đặc làm khô khí sau cùng; bông NaOH hấp thụ Cl₂ dư độc','Thứ tự không quan trọng; bông NaOH giữ HCl','H₂SO₄ đặc giữ HCl; NaCl làm khô khí'],1,'Qua dung dịch NaCl khí lại mang hơi nước nên bình làm khô H₂SO₄ đặc phải đặt sau. Bông tẩm NaOH hấp thụ Cl₂ dư: Cl₂ + 2NaOH → NaCl + NaClO + H₂O.'],
+['Nếu tháo bỏ màng ngăn khi điện phân dung dịch NaCl bão hòa thì sản phẩm chính trong dung dịch là gì?',['NaOH và khí Cl₂','Nước Javel (NaCl và NaClO)','HCl và NaOH','Chỉ có khí H₂ và O₂'],1,'Cl₂ ở anode phản ứng ngay với NaOH ở cathode: NaCl + H₂O —(đpdd, không màng ngăn)→ NaClO + H₂↑.']];
+let QS=[];
+const rq=()=>{QS=[];$('#qs').textContent='';$('#qb').innerHTML=QZ.map((q,i)=>`<div class=qc id=qc${i}><b>Câu ${i+1}.</b> ${q[0]}${q[1].map((o,j)=>`<button class=qo data-q=${i} data-j=${j}>${'ABCD'[j]}. ${o}</button>`).join('')}<div class=ex></div></div>`).join('')};
+document.addEventListener('click',e=>{const b=e.target.closest('.qo');if(!b)return;const i=+b.dataset.q,j=+b.dataset.j;if(QS[i]!=null)return;QS[i]=j==QZ[i][2]?1:0;
+ const c=$('#qc'+i);[...c.querySelectorAll('.qo')].forEach((o,k)=>{if(k==QZ[i][2])o.classList.add('g');else if(k==j)o.classList.add('b')});c.querySelector('.ex').innerHTML=(QS[i]?'<b class=ok>Chính xác!</b> ':'<b class=er>Chưa đúng.</b> ')+QZ[i][3];
+ const d=QS.filter(v=>v!=null).length,sc=QS.reduce((a,v)=>a+(v||0),0);$('#qs').textContent='Điểm: '+sc+'/'+QZ.length+(d==QZ.length?' — Hoàn thành!':'')});
+$('#rq').onclick=rq;rq();
+setTheme(TH);requestAnimationFrame(loop);
+</script></body></html>

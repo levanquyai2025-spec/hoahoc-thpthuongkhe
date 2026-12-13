@@ -1,0 +1,3041 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hai giai đoạn hình thành liên kết ion – Hóa học 10</title>
+    <style>
+        /* =====================================================================
+           HỆ THỐNG MÀU SẮC KHOA HỌC NỀN TỐI (DARK MODE – TƯƠNG PHẢN CAO)
+           Tối ưu cho trình chiếu máy chiếu lớp học & thao tác cảm ứng
+           ===================================================================== */
+        :root {
+            --bg-main: #0b1120;
+            --bg-panel: #1e293b;
+            --bg-panel-deep: #131c31;
+            --bg-card-soft: #26354d;
+            --border-subtle: #334155;
+            --border-strong: #475569;
+
+            --text-primary: #f8fafc;
+            --text-secondary: #cbd5e1;
+            --text-muted: #94a3b8;
+
+            /* Hệ màu nhận diện bản chất hóa học */
+            --cation-primary: #f97316;   /* Cam rực: Cation (+) */
+            --cation-deep: #ef4444;      /* Đỏ cam: Hào quang cation */
+            --cation-glow: rgba(249, 115, 22, 0.35);
+
+            --anion-primary: #38bdf8;    /* Xanh lam tươi: Anion (−) */
+            --anion-deep: #2563eb;       /* Xanh dương đậm: Hào quang anion */
+            --anion-glow: rgba(56, 189, 248, 0.35);
+
+            --coulomb-purple: #a855f7;   /* Tím sáng: Lực hút tĩnh điện Coulomb */
+            --coulomb-glow: rgba(168, 85, 247, 0.45);
+
+            --success: #10b981;
+            --success-bg: rgba(16, 185, 129, 0.14);
+            --danger: #f43f5e;
+            --danger-bg: rgba(244, 63, 94, 0.15);
+            --warning: #fbbf24;
+            --core-e: #64748b;
+
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+            --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.45);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
+            background: radial-gradient(circle at 18% 0%, #15223d 0%, var(--bg-main) 58%);
+            color: var(--text-primary);
+            min-height: 100vh;
+            line-height: 1.55;
+            overflow-x: hidden;
+        }
+
+        /* =====================================================================
+           THANH TIÊU ĐỀ, THANH TIẾN TRÌNH 2 GIAI ĐOẠN & ĐIỀU HƯỚNG 3 THẺ
+           ===================================================================== */
+        .app-header {
+            background: rgba(11, 17, 32, 0.94);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border-subtle);
+            position: sticky;
+            top: 0;
+            z-index: 60;
+            padding: 12px 20px 10px;
+        }
+
+        .header-container {
+            max-width: 1360px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .header-top-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .brand-wrap {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, rgba(249, 115, 22, 0.22), rgba(56, 189, 248, 0.24));
+            border: 1px solid rgba(168, 85, 247, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .brand-title {
+            font-size: clamp(1.08rem, 1.9vw, 1.38rem);
+            font-weight: 800;
+            letter-spacing: 0.2px;
+            color: var(--text-primary);
+        }
+
+        .brand-sub {
+            font-size: 0.84rem;
+            color: var(--text-muted);
+        }
+
+        /* Thanh tiến trình 2 giai đoạn trực quan */
+        .phase-stepper {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+            background: var(--bg-panel-deep);
+            border: 1px solid var(--border-subtle);
+            border-radius: 999px;
+            padding: 5px 10px;
+        }
+
+        .phase-step {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 5px 12px;
+            border-radius: 999px;
+            font-size: 0.84rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            transition: all 0.28s ease;
+        }
+
+        .phase-step .step-dot {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.74rem;
+            font-weight: 800;
+            background: rgba(148, 163, 184, 0.2);
+            color: var(--text-secondary);
+        }
+
+        .phase-step.active-s1 {
+            background: rgba(249, 115, 22, 0.2);
+            color: #fed7aa;
+            border: 1px solid rgba(249, 115, 22, 0.65);
+            box-shadow: 0 0 14px rgba(249, 115, 22, 0.25);
+        }
+
+        .phase-step.active-s1 .step-dot {
+            background: var(--cation-primary);
+            color: #fff;
+        }
+
+        .phase-step.done-s1 {
+            background: rgba(16, 185, 129, 0.16);
+            color: #a7f3d0;
+            border: 1px solid rgba(16, 185, 129, 0.55);
+        }
+
+        .phase-step.done-s1 .step-dot {
+            background: var(--success);
+            color: #fff;
+        }
+
+        .phase-step.active-s2 {
+            background: rgba(168, 85, 247, 0.24);
+            color: #e9d5ff;
+            border: 1px solid rgba(168, 85, 247, 0.75);
+            box-shadow: 0 0 16px rgba(168, 85, 247, 0.35);
+        }
+
+        .phase-step.active-s2 .step-dot {
+            background: var(--coulomb-purple);
+            color: #fff;
+        }
+
+        .phase-arrow {
+            color: var(--text-muted);
+            font-weight: 800;
+            font-size: 1rem;
+        }
+
+        /* Thanh điều hướng 3 thẻ */
+        .nav-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .tab-btn {
+            appearance: none;
+            background: var(--bg-panel);
+            color: var(--text-secondary);
+            border: 1px solid var(--border-subtle);
+            border-radius: 10px;
+            padding: 9px 16px;
+            font-size: 0.92rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .tab-btn:hover {
+            border-color: var(--anion-primary);
+            color: #ffffff;
+            transform: translateY(-1px);
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(135deg, #2563eb, #0ea5e9);
+            border-color: #38bdf8;
+            color: #ffffff;
+            box-shadow: 0 4px 16px rgba(37, 99, 235, 0.38);
+        }
+
+        .tab-num {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.18);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.78rem;
+            font-weight: 800;
+        }
+
+        /* =====================================================================
+           KHUNG CHÍNH & THÀNH PHẦN DÙNG CHUNG
+           ===================================================================== */
+        .main-wrap {
+            max-width: 1360px;
+            margin: 0 auto;
+            padding: 18px 20px 36px;
+        }
+
+        .tab-panel {
+            display: none;
+            animation: panelFade 0.25s ease;
+        }
+
+        .tab-panel.active {
+            display: block;
+        }
+
+        @keyframes panelFade {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .panel-card {
+            background: var(--bg-panel);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
+            padding: 18px 20px;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .panel-title {
+            font-size: 1.08rem;
+            font-weight: 800;
+            color: var(--text-primary);
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn {
+            appearance: none;
+            background: var(--bg-card-soft);
+            color: var(--text-primary);
+            border: 1px solid var(--border-strong);
+            border-radius: 9px;
+            padding: 9px 15px;
+            font-size: 0.9rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.18s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+        }
+
+        .btn:hover:not(:disabled) {
+            background: #334868;
+            border-color: var(--anion-primary);
+            transform: translateY(-1px);
+        }
+
+        .btn:disabled {
+            opacity: 0.42;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-orange {
+            background: linear-gradient(135deg, #ea580c, #f97316);
+            border-color: #fb923c;
+            color: #ffffff;
+        }
+
+        .btn-orange:hover:not(:disabled) {
+            background: linear-gradient(135deg, #c2410c, #ea580c);
+            box-shadow: 0 4px 14px var(--cation-glow);
+        }
+
+        .btn-coulomb {
+            background: linear-gradient(135deg, #7e22ce, #a855f7);
+            border-color: #c084fc;
+            color: #ffffff;
+        }
+
+        .btn-coulomb.ready-glow {
+            animation: coulombPulse 1.6s infinite ease-in-out;
+        }
+
+        .btn-coulomb:hover:not(:disabled) {
+            background: linear-gradient(135deg, #6b21a8, #9333ea);
+            box-shadow: 0 0 22px var(--coulomb-glow);
+        }
+
+        @keyframes coulombPulse {
+            0%, 100% { box-shadow: 0 0 10px rgba(168, 85, 247, 0.45); transform: scale(1); }
+            50% { box-shadow: 0 0 26px rgba(192, 132, 252, 0.9); transform: scale(1.02); }
+        }
+
+        .btn-danger-soft {
+            background: rgba(244, 63, 94, 0.15);
+            border-color: rgba(244, 63, 94, 0.45);
+            color: #fecdd3;
+        }
+
+        .btn-danger-soft:hover:not(:disabled) {
+            background: rgba(244, 63, 94, 0.25);
+            border-color: #fb7185;
+        }
+
+        /* =====================================================================
+           THẺ 1: PHÒNG THÍ NGHIỆM "HAI GIAI ĐOẠN HÌNH THÀNH LIÊN KẾT ION"
+           ===================================================================== */
+        .lab-toolbar {
+            display: grid;
+            grid-template-columns: 1.45fr 1fr;
+            gap: 14px;
+            margin-bottom: 14px;
+        }
+
+        .preset-box {
+            background: var(--bg-panel);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            padding: 12px 15px;
+        }
+
+        .box-label {
+            font-size: 0.78rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            color: var(--text-muted);
+            margin-bottom: 9px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .preset-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 7px;
+        }
+
+        .preset-chip {
+            appearance: none;
+            background: var(--bg-panel-deep);
+            color: var(--text-secondary);
+            border: 1.5px solid var(--border-subtle);
+            border-radius: 9px;
+            padding: 8px 12px;
+            font-size: 0.87rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.18s ease;
+        }
+
+        .preset-chip:hover {
+            border-color: var(--anion-primary);
+            color: #ffffff;
+        }
+
+        .preset-chip.active {
+            background: rgba(56, 189, 248, 0.18);
+            border-color: var(--anion-primary);
+            color: #e0f2fe;
+            box-shadow: 0 0 12px rgba(56, 189, 248, 0.22);
+        }
+
+        .custom-pair-controls {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .select-wrap {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            font-size: 0.86rem;
+            font-weight: 700;
+            color: var(--text-secondary);
+        }
+
+        .select-wrap select {
+            background: var(--bg-panel-deep);
+            color: var(--text-primary);
+            border: 1.5px solid var(--border-strong);
+            border-radius: 8px;
+            padding: 7px 11px;
+            font-size: 0.88rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        /* Thanh điều khiển thao tác thí nghiệm */
+        .action-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            background: var(--bg-panel);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            padding: 11px 16px;
+            margin-bottom: 14px;
+        }
+
+        .action-left, .action-right {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 9px;
+        }
+
+        /* Công tắc Bật/Tắt chế độ kiểm tra kí hiệu */
+        .toggle-switch {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            cursor: pointer;
+            font-size: 0.86rem;
+            font-weight: 700;
+            color: var(--text-secondary);
+            background: var(--bg-panel-deep);
+            border: 1px solid var(--border-subtle);
+            border-radius: 999px;
+            padding: 6px 13px;
+            user-select: none;
+        }
+
+        .toggle-switch input {
+            accent-color: var(--anion-primary);
+            width: 17px;
+            height: 17px;
+            cursor: pointer;
+        }
+
+        /* Sân khấu mô phỏng SVG 2D */
+        .stage-container {
+            background: radial-gradient(circle at 50% 45%, #16223a 0%, #0d1527 72%, #090f1d 100%);
+            border: 1.5px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
+            padding: 12px 14px 14px;
+            position: relative;
+            box-shadow: var(--shadow-lg);
+            transition: border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .stage-container.stage-phase2 {
+            border-color: var(--coulomb-purple);
+            box-shadow: 0 0 30px rgba(168, 85, 247, 0.28);
+        }
+
+        .stage-hint-bar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            background: rgba(15, 23, 42, 0.78);
+            border: 1px solid var(--border-subtle);
+            border-radius: 10px;
+            padding: 8px 14px;
+            margin-bottom: 8px;
+            font-size: 0.88rem;
+            color: var(--text-secondary);
+        }
+
+        .electron-counter-pill {
+            background: rgba(249, 115, 22, 0.16);
+            border: 1px solid rgba(249, 115, 22, 0.5);
+            color: #fed7aa;
+            padding: 4px 11px;
+            border-radius: 999px;
+            font-weight: 800;
+            font-size: 0.84rem;
+            white-space: nowrap;
+        }
+
+        .electron-counter-pill.done {
+            background: rgba(16, 185, 129, 0.18);
+            border-color: rgba(16, 185, 129, 0.6);
+            color: #a7f3d0;
+        }
+
+        #ionLabSvg {
+            width: 100%;
+            height: auto;
+            max-height: 495px;
+            display: block;
+            touch-action: none; /* Bắt buộc để kéo thả mượt trên màn hình cảm ứng */
+            user-select: none;
+        }
+
+        .draggable-e {
+            cursor: grab;
+        }
+
+        .draggable-e:active {
+            cursor: grabbing;
+        }
+
+        .legend-strip {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 16px;
+            margin-top: 8px;
+            padding-top: 10px;
+            border-top: 1px dashed var(--border-subtle);
+            font-size: 0.82rem;
+            color: var(--text-secondary);
+        }
+
+        .leg-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .leg-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        .leg-dot.dashed {
+            background: transparent;
+            border: 2px dashed var(--anion-primary);
+        }
+
+        /* Hộp thông báo chốt Giai đoạn 1 */
+        .phase1-banner {
+            display: none;
+            margin-top: 14px;
+            padding: 14px 18px;
+            border-radius: var(--radius-md);
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.18), rgba(249, 115, 22, 0.1));
+            border: 1.5px solid var(--warning);
+            color: #fef3c7;
+            font-size: 0.96rem;
+            font-weight: 700;
+            align-items: center;
+            gap: 12px;
+            animation: panelFade 0.28s ease;
+        }
+
+        .phase1-banner.visible {
+            display: flex;
+        }
+
+        .banner-badge {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: rgba(251, 191, 36, 0.22);
+            color: var(--warning);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.15rem;
+            font-weight: 900;
+            flex-shrink: 0;
+        }
+
+        /* Trạm kiểm tra nhanh kí hiệu điện tích ion */
+        .notation-station {
+            display: none;
+            margin-top: 14px;
+            background: var(--bg-panel);
+            border: 1.5px solid var(--anion-primary);
+            border-radius: var(--radius-lg);
+            padding: 16px 20px;
+            box-shadow: var(--shadow-lg);
+            animation: panelFade 0.28s ease;
+        }
+
+        .notation-station.visible {
+            display: block;
+        }
+
+        .notation-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-top: 12px;
+        }
+
+        .notation-q-card {
+            background: var(--bg-panel-deep);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            padding: 13px 15px;
+        }
+
+        .notation-q-title {
+            font-size: 0.93rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            color: var(--text-primary);
+        }
+
+        .notation-options {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+        }
+
+        .not-opt-btn {
+            appearance: none;
+            background: var(--bg-panel);
+            color: var(--text-primary);
+            border: 1.5px solid var(--border-strong);
+            border-radius: 9px;
+            padding: 10px 6px;
+            font-size: 1.05rem;
+            font-weight: 800;
+            cursor: pointer;
+            transition: all 0.18s ease;
+        }
+
+        .not-opt-btn:hover:not(:disabled) {
+            border-color: var(--anion-primary);
+            background: rgba(56, 189, 248, 0.12);
+        }
+
+        .not-opt-btn.opt-ok {
+            background: rgba(16, 185, 129, 0.22);
+            border-color: var(--success);
+            color: #a7f3d0;
+        }
+
+        .not-opt-btn.opt-err {
+            background: rgba(244, 63, 94, 0.22);
+            border-color: var(--danger);
+            color: #fecdd3;
+        }
+
+        .notation-feedback {
+            display: none;
+            margin-top: 12px;
+            padding: 11px 14px;
+            border-radius: 10px;
+            font-size: 0.92rem;
+            line-height: 1.55;
+            font-weight: 600;
+        }
+
+        .notation-feedback.visible {
+            display: block;
+        }
+
+        .notation-feedback.err {
+            background: var(--danger-bg);
+            border-left: 4px solid var(--danger);
+            color: #ffe4e6;
+        }
+
+        .notation-feedback.ok {
+            background: var(--success-bg);
+            border-left: 4px solid var(--success);
+            color: #d1fae5;
+        }
+
+        /* Khung tổng kết chuẩn hóa Giai đoạn 2 */
+        .summary-panel {
+            display: none;
+            margin-top: 16px;
+            background: linear-gradient(135deg, rgba(88, 28, 135, 0.32), rgba(15, 23, 42, 0.95));
+            border: 1.5px solid var(--coulomb-purple);
+            border-radius: var(--radius-lg);
+            padding: 18px 20px;
+            box-shadow: 0 0 28px rgba(168, 85, 247, 0.2);
+            animation: panelFade 0.32s ease;
+        }
+
+        .summary-panel.visible {
+            display: block;
+        }
+
+        .summary-cards {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 14px;
+            margin-top: 12px;
+        }
+
+        .sum-box {
+            background: rgba(11, 17, 32, 0.78);
+            border: 1px solid rgba(168, 85, 247, 0.35);
+            border-radius: var(--radius-md);
+            padding: 14px;
+        }
+
+        .sum-box-title {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #d8b4fe;
+            font-weight: 800;
+            margin-bottom: 8px;
+        }
+
+        .eq-line {
+            font-size: 1.03rem;
+            font-weight: 700;
+            color: #ffffff;
+            margin: 5px 0;
+        }
+
+        .charge-zero-pill {
+            display: inline-block;
+            margin-top: 8px;
+            background: rgba(16, 185, 129, 0.2);
+            border: 1px solid rgba(16, 185, 129, 0.55);
+            color: #6ee7b7;
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 0.84rem;
+            font-weight: 800;
+        }
+
+        /* =====================================================================
+           THẺ 2: PHÂN LOẠI ION ĐƠN NGUYÊN TỬ – ION ĐA NGUYÊN TỬ & XƯỞNG GHÉP
+           ===================================================================== */
+        .ion-classify-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+            margin-bottom: 20px;
+        }
+
+        .ion-btn-grid-mono {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+
+        .ion-btn-grid-poly {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+
+        .ion-card-btn {
+            appearance: none;
+            background: var(--bg-panel-deep);
+            color: var(--text-primary);
+            border: 1.5px solid var(--border-subtle);
+            border-radius: 10px;
+            padding: 10px 8px;
+            cursor: pointer;
+            transition: all 0.18s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2px;
+        }
+
+        .ion-card-btn .ion-sym {
+            font-size: 1.18rem;
+            font-weight: 800;
+        }
+
+        .ion-card-btn .ion-sub {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        .ion-card-btn.cat:hover,
+        .ion-card-btn.cat.selected {
+            border-color: var(--cation-primary);
+            background: rgba(249, 115, 22, 0.18);
+            box-shadow: 0 0 12px var(--cation-glow);
+        }
+
+        .ion-card-btn.cat.selected .ion-sym {
+            color: #fdba74;
+        }
+
+        .ion-card-btn.ani:hover,
+        .ion-card-btn.ani.selected {
+            border-color: var(--anion-primary);
+            background: rgba(56, 189, 248, 0.18);
+            box-shadow: 0 0 12px var(--anion-glow);
+        }
+
+        .ion-card-btn.ani.selected .ion-sym {
+            color: #7dd3fc;
+        }
+
+        .ion-detail-box {
+            background: var(--bg-panel-deep);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            padding: 14px 16px;
+            display: grid;
+            grid-template-columns: 210px 1fr;
+            gap: 14px;
+            align-items: center;
+        }
+
+        .ion-meta-list {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+            font-size: 0.9rem;
+        }
+
+        .ion-meta-list strong {
+            color: var(--text-primary);
+        }
+
+        .rule-note {
+            margin-top: 12px;
+            padding: 10px 13px;
+            border-radius: 10px;
+            font-size: 0.87rem;
+            line-height: 1.55;
+        }
+
+        .rule-note.mono-note {
+            background: rgba(249, 115, 22, 0.1);
+            border-left: 4px solid var(--cation-primary);
+            color: #ffedd5;
+        }
+
+        .rule-note.poly-note {
+            background: rgba(168, 85, 247, 0.14);
+            border-left: 4px solid var(--coulomb-purple);
+            color: #f3e8ff;
+        }
+
+        /* Xưởng ghép hợp chất ion nhanh */
+        .workshop-grid {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr auto 1.35fr;
+            gap: 14px;
+            align-items: center;
+            margin-top: 12px;
+        }
+
+        .ws-select-box {
+            background: var(--bg-panel-deep);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            padding: 13px;
+        }
+
+        .ws-select-box label {
+            display: block;
+            font-size: 0.8rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+
+        .ws-select-box select {
+            width: 100%;
+            background: var(--bg-panel);
+            color: var(--text-primary);
+            border: 1.5px solid var(--border-strong);
+            border-radius: 9px;
+            padding: 10px 12px;
+            font-size: 0.96rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .ws-operator {
+            font-size: 1.6rem;
+            font-weight: 900;
+            color: var(--text-muted);
+            text-align: center;
+        }
+
+        .ws-result-box {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.16), rgba(37, 99, 235, 0.14));
+            border: 1.5px solid var(--success);
+            border-radius: var(--radius-md);
+            padding: 14px 18px;
+            text-align: center;
+        }
+
+        .ws-formula {
+            font-size: 2.1rem;
+            font-weight: 900;
+            color: #ffffff;
+            letter-spacing: 0.5px;
+        }
+
+        .ws-iupac {
+            font-size: 1rem;
+            font-weight: 700;
+            color: #6ee7b7;
+            margin-top: 3px;
+        }
+
+        .ws-balance {
+            font-size: 0.86rem;
+            color: var(--text-secondary);
+            margin-top: 6px;
+        }
+
+        .ws-paren-note {
+            display: none;
+            margin-top: 8px;
+            font-size: 0.83rem;
+            color: #fde68a;
+            background: rgba(245, 158, 11, 0.14);
+            border: 1px solid rgba(245, 158, 11, 0.4);
+            border-radius: 8px;
+            padding: 6px 10px;
+        }
+
+        .ws-paren-note.visible {
+            display: block;
+        }
+
+        /* =====================================================================
+           THẺ 3: THỬ THÁCH BẮT LỖI KÍ HIỆU ĐIỆN TÍCH & BẢN CHẤT LIÊN KẾT ION
+           ===================================================================== */
+        .quiz-top-bar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
+        .quiz-stats {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .stat-badge {
+            background: var(--bg-panel-deep);
+            border: 1px solid var(--border-subtle);
+            border-radius: 10px;
+            padding: 8px 14px;
+            font-size: 0.92rem;
+            font-weight: 700;
+        }
+
+        .quiz-list {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .quiz-card {
+            background: var(--bg-panel-deep);
+            border: 1.5px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            padding: 16px 18px;
+            transition: border-color 0.25s ease;
+        }
+
+        .quiz-card.q-ok {
+            border-color: var(--success);
+        }
+
+        .quiz-card.q-err {
+            border-color: var(--danger);
+        }
+
+        .quiz-question {
+            font-size: 1rem;
+            font-weight: 700;
+            margin-bottom: 12px;
+            color: var(--text-primary);
+        }
+
+        .q-tag {
+            display: inline-block;
+            background: rgba(56, 189, 248, 0.2);
+            color: #7dd3fc;
+            border: 1px solid rgba(56, 189, 248, 0.45);
+            border-radius: 6px;
+            padding: 2px 8px;
+            font-size: 0.8rem;
+            margin-right: 8px;
+        }
+
+        .quiz-opts {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 10px;
+        }
+
+        .quiz-opt-btn {
+            appearance: none;
+            text-align: left;
+            background: var(--bg-panel);
+            color: var(--text-secondary);
+            border: 1.5px solid var(--border-subtle);
+            border-radius: 10px;
+            padding: 11px 14px;
+            font-size: 0.93rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.18s ease;
+        }
+
+        .quiz-opt-btn:hover:not(:disabled) {
+            border-color: var(--anion-primary);
+            color: #ffffff;
+            background: rgba(56, 189, 248, 0.1);
+        }
+
+        .quiz-opt-btn:disabled {
+            cursor: default;
+        }
+
+        .quiz-opt-btn.correct {
+            background: rgba(16, 185, 129, 0.22);
+            border-color: var(--success);
+            color: #ecfdf5;
+        }
+
+        .quiz-opt-btn.wrong {
+            background: rgba(244, 63, 94, 0.22);
+            border-color: var(--danger);
+            color: #fff1f2;
+        }
+
+        .quiz-explain {
+            display: none;
+            margin-top: 12px;
+            padding: 11px 14px;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            line-height: 1.6;
+        }
+
+        .quiz-explain.visible {
+            display: block;
+        }
+
+        .quiz-explain.ok {
+            background: var(--success-bg);
+            border-left: 4px solid var(--success);
+            color: #d1fae5;
+        }
+
+        .quiz-explain.err {
+            background: var(--danger-bg);
+            border-left: 4px solid var(--danger);
+            color: #ffe4e6;
+        }
+
+        .quiz-final {
+            display: none;
+            margin-top: 18px;
+            padding: 18px;
+            border-radius: var(--radius-md);
+            background: linear-gradient(135deg, rgba(37, 99, 235, 0.24), rgba(16, 185, 129, 0.22));
+            border: 1.5px solid var(--success);
+            text-align: center;
+        }
+
+        .quiz-final.visible {
+            display: block;
+        }
+
+        /* =====================================================================
+           ĐÁP ỨNG ĐA THIẾT BỊ (MOBILE, TABLET, MÁY CHIẾU)
+           ===================================================================== */
+        @media (max-width: 1060px) {
+            .lab-toolbar,
+            .ion-classify-grid,
+            .summary-cards {
+                grid-template-columns: 1fr;
+            }
+            .workshop-grid {
+                grid-template-columns: 1fr;
+            }
+            .ws-operator {
+                padding: 2px 0;
+            }
+        }
+
+        @media (max-width: 760px) {
+            .notation-grid {
+                grid-template-columns: 1fr;
+            }
+            .ion-detail-box {
+                grid-template-columns: 1fr;
+                justify-items: center;
+            }
+            .phase-stepper {
+                border-radius: 14px;
+            }
+            .main-wrap {
+                padding: 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ===================================================================
+         THANH TIÊU ĐỀ, THANH TIẾN TRÌNH 2 GIAI ĐOẠN & ĐIỀU HƯỚNG 3 THẺ
+         =================================================================== -->
+    <header class="app-header">
+        <div class="header-container">
+            <div class="header-top-row">
+                <div class="brand-wrap">
+                    <div class="brand-icon" aria-hidden="true">
+                        <svg width="30" height="30" viewBox="0 0 36 36" fill="none">
+                            <circle cx="11" cy="18" r="7" fill="rgba(249,115,22,0.28)" stroke="#f97316" stroke-width="2"/>
+                            <text x="11" y="21.5" text-anchor="middle" fill="#fdba74" font-size="11" font-weight="800">+</text>
+                            <circle cx="25" cy="18" r="8.5" fill="rgba(56,189,248,0.24)" stroke="#38bdf8" stroke-width="2"/>
+                            <text x="25" y="21.5" text-anchor="middle" fill="#7dd3fc" font-size="12" font-weight="800">−</text>
+                            <path d="M16 11C18 9 19 9 20 11" stroke="#a855f7" stroke-width="1.8" stroke-linecap="round"/>
+                            <path d="M16 25C18 27 19 27 20 25" stroke="#a855f7" stroke-width="1.8" stroke-linecap="round"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h1 class="brand-title">Hai giai đoạn hình thành liên kết ion</h1>
+                        <p class="brand-sub">Hóa học lớp 10 – Chương trình GDPT 2018 (SGK Kết nối tri thức với cuộc sống, trang 51–53, Hình 11.1)</p>
+                    </div>
+                </div>
+
+                <!-- Thanh trạng thái tiến trình tự động tô sáng theo giai đoạn hiện tại -->
+                <div class="phase-stepper" aria-label="Tiến trình hai giai đoạn">
+                    <div id="stepIndicator1" class="phase-step active-s1">
+                        <span class="step-dot">1</span>
+                        <span>Giai đoạn 1: Chuyển dịch electron tạo ion</span>
+                    </div>
+                    <span class="phase-arrow">→</span>
+                    <div id="stepIndicator2" class="phase-step">
+                        <span class="step-dot">2</span>
+                        <span>Giai đoạn 2: Lực hút tĩnh điện Coulomb ghép thành hợp chất ion</span>
+                    </div>
+                </div>
+            </div>
+
+            <nav class="nav-tabs" role="tablist" aria-label="Các thẻ chức năng">
+                <button class="tab-btn active" role="tab" aria-selected="true" data-tab="tab-lab">
+                    <span class="tab-num">1</span> Phòng thí nghiệm "Hai giai đoạn hình thành liên kết ion"
+                </button>
+                <button class="tab-btn" role="tab" aria-selected="false" data-tab="tab-ions">
+                    <span class="tab-num">2</span> Phân loại Ion đơn nguyên tử – Ion đa nguyên tử &amp; Danh pháp IUPAC
+                </button>
+                <button class="tab-btn" role="tab" aria-selected="false" data-tab="tab-quiz">
+                    <span class="tab-num">3</span> Thử thách "Bắt lỗi kí hiệu điện tích &amp; Bản chất liên kết ion"
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <main class="main-wrap">
+
+        <!-- ===============================================================
+             THẺ 1: PHÒNG THÍ NGHIỆM "HAI GIAI ĐOẠN HÌNH THÀNH LIÊN KẾT ION"
+             =============================================================== -->
+        <section id="tab-lab" class="tab-panel active" role="tabpanel">
+            <!-- Bảng chọn nhanh 5 kịch bản chuẩn SGK + Chế độ tự chọn cặp -->
+            <div class="lab-toolbar">
+                <div class="preset-box">
+                    <div class="box-label">
+                        <span>Kịch bản chuẩn sách giáo khoa (Trang 51–53)</span>
+                        <span id="ratioDisplayBadge" style="color: #7dd3fc;">Tỉ lệ 1 : 1</span>
+                    </div>
+                    <div class="preset-row" id="presetBtnRow"></div>
+                </div>
+
+                <div class="preset-box">
+                    <div class="box-label">
+                        <span>Chế độ Tự chọn cặp (Tự động cân bằng tỉ lệ điện tích)</span>
+                    </div>
+                    <div class="custom-pair-controls">
+                        <label class="select-wrap">
+                            Kim loại:
+                            <select id="selectMetal"></select>
+                        </label>
+                        <label class="select-wrap">
+                            Phi kim:
+                            <select id="selectNonmetal"></select>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Thanh nút thao tác 2 giai đoạn & công tắc kiểm tra kí hiệu -->
+            <div class="action-bar">
+                <div class="action-left">
+                    <button id="btnTransferOne" class="btn btn-orange" type="button">
+                        Chuyển 1 electron (Giai đoạn 1)
+                    </button>
+                    <button id="btnActivatePhase2" class="btn btn-coulomb" type="button" disabled>
+                        Kích hoạt lực hút tĩnh điện Coulomb (Giai đoạn 2)
+                    </button>
+                    <button id="btnResetStage" class="btn btn-danger-soft" type="button">
+                        Làm lại
+                    </button>
+                </div>
+
+                <div class="action-right">
+                    <label class="toggle-switch" title="Bật để yêu cầu học sinh chọn đúng kí hiệu ion trước khi sang Giai đoạn 2">
+                        <input type="checkbox" id="toggleNotationCheck" checked>
+                        <span>Chế độ kiểm tra kí hiệu</span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Sân khấu đồ họa véc-tơ 2D (SVG) -->
+            <div id="stageContainer" class="stage-container">
+                <div class="stage-hint-bar">
+                    <span id="stageInstruction">Kéo trực tiếp chấm electron màu vàng cam trên lớp vỏ ngoài của kim loại thả vào ô trống nét đứt của phi kim, hoặc bấm nút "Chuyển 1 electron".</span>
+                    <span id="electronProgressPill" class="electron-counter-pill">Đã chuyển: 0 / 1 electron</span>
+                </div>
+
+                <svg id="ionLabSvg" viewBox="0 0 960 490" role="img" aria-label="Sân khấu mô phỏng hai giai đoạn hình thành liên kết ion"></svg>
+
+                <div class="legend-strip">
+                    <span class="leg-item"><span class="leg-dot" style="background: var(--core-e);"></span> Electron lớp trong (lớp lõi)</span>
+                    <span class="leg-item"><span class="leg-dot" style="background: var(--cation-primary);"></span> Electron hóa trị kim loại / Cation (+) co nhỏ</span>
+                    <span class="leg-item"><span class="leg-dot" style="background: var(--anion-primary);"></span> Electron phi kim / Anion (−) phình to</span>
+                    <span class="leg-item"><span class="leg-dot dashed"></span> Ô trống chờ nhận electron</span>
+                    <span class="leg-item"><span class="leg-dot" style="background: var(--coulomb-purple);"></span> Đường sức lực hút tĩnh điện (Coulomb)</span>
+                </div>
+            </div>
+
+            <!-- Hộp thông báo chốt Giai đoạn 1 -->
+            <div id="phase1Banner" class="phase1-banner" role="status">
+                <div class="banner-badge">!</div>
+                <div>
+                    Chuyển dịch electron đã hoàn tất, tạo thành các ion trái dấu đạt cấu hình bền khí hiếm. Tuy nhiên, liên kết ion CHƯA hình thành! Hãy kích hoạt Giai đoạn 2.
+                </div>
+            </div>
+
+            <!-- Trạm kiểm tra nhanh cách viết kí hiệu điện tích ion -->
+            <div id="notationStation" class="notation-station">
+                <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px;">
+                    <h3 class="panel-title" style="margin-bottom:0; color:#7dd3fc;">
+                        Trạm kiểm tra nhanh cách viết kí hiệu điện tích ion (Mở khóa Giai đoạn 2)
+                    </h3>
+                    <span style="font-size:0.84rem; color:var(--text-muted);">Chọn đúng kí hiệu của cả cation và anion vừa tạo thành</span>
+                </div>
+
+                <div class="notation-grid">
+                    <div class="notation-q-card">
+                        <div id="notationTitleCat" class="notation-q-title">1. Kí hiệu đúng của cation tạo thành:</div>
+                        <div id="notationOptsCat" class="notation-options"></div>
+                    </div>
+                    <div class="notation-q-card">
+                        <div id="notationTitleAni" class="notation-q-title">2. Kí hiệu đúng của anion tạo thành:</div>
+                        <div id="notationOptsAni" class="notation-options"></div>
+                    </div>
+                </div>
+
+                <div id="notationFeedback" class="notation-feedback"></div>
+            </div>
+
+            <!-- Khung tổng kết chuẩn hóa Giai đoạn 2 -->
+            <div id="summaryPanel" class="summary-panel" role="status" aria-live="polite">
+                <h3 class="panel-title" style="color:#e9d5ff; margin-bottom:4px;">
+                    Hoàn tất Giai đoạn 2 – Hợp chất ion bền vững đã hình thành nhờ lực hút tĩnh điện (Coulomb)!
+                </h3>
+                <p id="summaryLeadText" style="font-size:0.93rem; color:var(--text-secondary);"></p>
+
+                <div class="summary-cards">
+                    <div class="sum-box">
+                        <div class="sum-box-title">1. Quá trình tạo ion (Giai đoạn 1)</div>
+                        <div id="sumIonFormation"></div>
+                    </div>
+                    <div class="sum-box">
+                        <div class="sum-box-title">2. Kết hợp tĩnh điện (Giai đoạn 2)</div>
+                        <div id="sumElectrostatic"></div>
+                    </div>
+                    <div class="sum-box">
+                        <div class="sum-box-title">3. Danh pháp quốc tế (IUPAC) &amp; Bảo toàn điện tích</div>
+                        <div id="sumIupacBox"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===============================================================
+             THẺ 2: PHÂN LOẠI ION ĐƠN NGUYÊN TỬ – ION ĐA NGUYÊN TỬ & IUPAC
+             =============================================================== -->
+        <section id="tab-ions" class="tab-panel" role="tabpanel">
+            <div class="ion-classify-grid">
+                <!-- Cột trái: Ion đơn nguyên tử -->
+                <div class="panel-card">
+                    <h2 class="panel-title" style="color:#fdba74;">Ion đơn nguyên tử (Gồm 1 nguyên tử mang điện tích)</h2>
+                    <div id="monoIonGrid" class="ion-btn-grid-mono"></div>
+
+                    <div class="ion-detail-box">
+                        <svg id="monoIonSvg" viewBox="0 0 210 210" width="205" height="205" role="img" aria-label="Mô hình ion đơn nguyên tử"></svg>
+                        <div id="monoIonMeta" class="ion-meta-list"></div>
+                    </div>
+
+                    <div class="rule-note mono-note">
+                        <strong>Quy tắc gọi tên theo danh pháp quốc tế (IUPAC):</strong><br>
+                        • <strong>Cation kim loại:</strong> Giữ nguyên tên nguyên tố kim loại (ví dụ: Na⁺ là <em>ion sodium</em>, Ca²⁺ là <em>ion calcium</em>).<br>
+                        • <strong>Anion phi kim:</strong> Đổi đuôi tên nguyên tố phi kim thành <strong>-ide</strong> (ví dụ: Cl⁻ là <em>ion chloride</em>, O²⁻ là <em>ion oxide</em>, S²⁻ là <em>ion sulfide</em>).
+                    </div>
+                </div>
+
+                <!-- Cột phải: Ion đa nguyên tử -->
+                <div class="panel-card">
+                    <h2 class="panel-title" style="color:#d8b4fe;">Ion đa nguyên tử (Nhóm nguyên tử liên kết cộng hóa trị mang điện tích chung)</h2>
+                    <div id="polyIonGrid" class="ion-btn-grid-poly"></div>
+
+                    <div class="ion-detail-box">
+                        <svg id="polyIonSvg" viewBox="0 0 210 210" width="205" height="205" role="img" aria-label="Sơ đồ cấu trúc ion đa nguyên tử"></svg>
+                        <div id="polyIonMeta" class="ion-meta-list"></div>
+                    </div>
+
+                    <div class="rule-note poly-note">
+                        <strong>Điểm khác biệt cốt lõi:</strong> Trong ion đa nguyên tử, nhiều nguyên tử liên kết cộng hóa trị bền chặt với nhau tạo thành <strong>một khối thống nhất</strong> mang điện tích chung (đặt trong ngoặc vuông <code>[ ... ]</code>). Khi lập công thức hợp chất ion mà có từ 2 ion đa nguyên tử trở lên, phải đặt toàn bộ công thức ion trong dấu ngoặc đơn.
+                    </div>
+                </div>
+            </div>
+
+            <!-- Xưởng ghép hợp chất ion nhanh -->
+            <div class="panel-card">
+                <h2 class="panel-title" style="color:#6ee7b7;">Xưởng ghép hợp chất ion nhanh (Cân bằng điện tích &amp; Quy tắc dấu ngoặc đơn)</h2>
+                <p style="font-size:0.9rem; color:var(--text-secondary);">Chọn bất kì 1 cation và 1 anion (đơn nguyên tử hoặc đa nguyên tử) để xem công thức hóa học rút gọn đúng chuẩn và tên gọi theo danh pháp quốc tế (IUPAC).</p>
+
+                <div class="workshop-grid">
+                    <div class="ws-select-box">
+                        <label for="wsCationSelect" style="color:#fdba74;">Chọn Cation (+)</label>
+                        <select id="wsCationSelect"></select>
+                    </div>
+
+                    <div class="ws-operator">+</div>
+
+                    <div class="ws-select-box">
+                        <label for="wsAnionSelect" style="color:#7dd3fc;">Chọn Anion (−)</label>
+                        <select id="wsAnionSelect"></select>
+                    </div>
+
+                    <div class="ws-operator">→</div>
+
+                    <div class="ws-result-box">
+                        <div id="wsFormulaOut" class="ws-formula">Ca(OH)₂</div>
+                        <div id="wsIupacOut" class="ws-iupac">Calcium hydroxide</div>
+                        <div id="wsBalanceOut" class="ws-balance"></div>
+                        <div id="wsParenNote" class="ws-paren-note"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===============================================================
+             THẺ 3: THỬ THÁCH "BẮT LỖI KÍ HIỆU ĐIỆN TÍCH & BẢN CHẤT LIÊN KẾT ION"
+             =============================================================== -->
+        <section id="tab-quiz" class="tab-panel" role="tabpanel">
+            <div class="panel-card">
+                <div class="quiz-top-bar">
+                    <div>
+                        <h2 class="panel-title" style="margin-bottom:4px;">Thử thách "Bắt lỗi kí hiệu điện tích &amp; Bản chất liên kết ion"</h2>
+                        <p style="font-size:0.9rem; color:var(--text-muted);">Hoàn thành 6 câu hỏi trọng tâm để kiểm tra mức độ nắm vững kiến thức bài Liên kết ion.</p>
+                    </div>
+                    <div class="quiz-stats">
+                        <div class="stat-badge">Tiến độ: <span id="quizProgressVal" style="color:#7dd3fc;">0 / 6 câu</span></div>
+                        <div class="stat-badge">Điểm số: <span id="quizScoreVal" style="color:#6ee7b7;">0 / 6</span></div>
+                        <button id="btnResetQuiz" class="btn btn-danger-soft" type="button">Làm lại thử thách</button>
+                    </div>
+                </div>
+
+                <div id="quizContainer" class="quiz-list"></div>
+
+                <div id="quizFinalBox" class="quiz-final">
+                    <h3 id="quizFinalTitle" style="font-size:1.22rem; margin-bottom:6px;"></h3>
+                    <p id="quizFinalDesc" style="color:var(--text-secondary); font-size:0.94rem;"></p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        (function () {
+            'use strict';
+
+            /* =================================================================
+               1. CƠ SỞ DỮ LIỆU KHÓA CỨNG CHUẨN CHƯƠNG TRÌNH GDPT 2018 (IUPAC)
+               ================================================================= */
+            const SVG_NS = 'http://www.w3.org/2000/svg';
+            const SUB_MAP = { '0': '₀', '1': '₁', '2': '₂', '3': '₃', '4': '₄', '5': '₅', '6': '₆', '7': '₇', '8': '₈', '9': '₉' };
+            const SUP_MAP = { '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹', '+': '⁺', '-': '⁻' };
+
+            function toSub(n) {
+                return String(n).split('').map(c => SUB_MAP[c] || c).join('');
+            }
+
+            // Dữ liệu 4 kim loại tạo cation (mất lớp vỏ ngoài -> bán kính co nhỏ rõ rệt)
+            const METALS = {
+                Na: {
+                    symbol: 'Na', name: 'Sodium', ionSymbol: 'Na⁺', charge: 1, chargeLabel: '+',
+                    z: 11, shells: [2, 8, 1], ionShells: [2, 8],
+                    config: '1s² 2s² 2p⁶ 3s¹', ionConfig: '1s² 2s² 2p⁶', noble: 'Ne (Neon)',
+                    iupacIon: 'ion sodium', iupacRoot: 'Sodium',
+                    rAtom: 186, rIon: 102,
+                    // Bán kính hiển thị SVG tạo hiệu ứng co nhỏ rõ rệt bằng mắt thường
+                    visAtomRadii: [28, 52, 78], visIonRadii: [23, 44],
+                    wrongNotations: ['Na¹⁺', 'Na+1', 'Na⁺¹']
+                },
+                Mg: {
+                    symbol: 'Mg', name: 'Magnesium', ionSymbol: 'Mg²⁺', charge: 2, chargeLabel: '2+',
+                    z: 12, shells: [2, 8, 2], ionShells: [2, 8],
+                    config: '1s² 2s² 2p⁶ 3s²', ionConfig: '1s² 2s² 2p⁶', noble: 'Ne (Neon)',
+                    iupacIon: 'ion magnesium', iupacRoot: 'Magnesium',
+                    rAtom: 160, rIon: 72,
+                    visAtomRadii: [26, 48, 72], visIonRadii: [20, 38],
+                    wrongNotations: ['Mg⁺²', 'Mg+2', 'Mg2']
+                },
+                Ca: {
+                    symbol: 'Ca', name: 'Calcium', ionSymbol: 'Ca²⁺', charge: 2, chargeLabel: '2+',
+                    z: 20, shells: [2, 8, 8, 2], ionShells: [2, 8, 8],
+                    config: '1s² 2s² 2p⁶ 3s² 3p⁶ 4s²', ionConfig: '1s² 2s² 2p⁶ 3s² 3p⁶', noble: 'Ar (Argon)',
+                    iupacIon: 'ion calcium', iupacRoot: 'Calcium',
+                    rAtom: 197, rIon: 100,
+                    visAtomRadii: [22, 40, 60, 82], visIonRadii: [19, 34, 49],
+                    wrongNotations: ['Ca⁺²', 'Ca+2', 'Ca2']
+                },
+                Al: {
+                    symbol: 'Al', name: 'Aluminium', ionSymbol: 'Al³⁺', charge: 3, chargeLabel: '3+',
+                    z: 13, shells: [2, 8, 3], ionShells: [2, 8],
+                    config: '1s² 2s² 2p⁶ 3s² 3p¹', ionConfig: '1s² 2s² 2p⁶', noble: 'Ne (Neon)',
+                    iupacIon: 'ion aluminium', iupacRoot: 'Aluminium',
+                    rAtom: 143, rIon: 54,
+                    visAtomRadii: [25, 46, 68], visIonRadii: [19, 35],
+                    wrongNotations: ['Al⁺³', 'Al+3', 'Al3']
+                }
+            };
+
+            // Dữ liệu 4 phi kim tạo anion (nhận thêm electron -> bán kính phình to rõ rệt)
+            const NONMETALS = {
+                F: {
+                    symbol: 'F', name: 'Fluorine', ionSymbol: 'F⁻', charge: 1, chargeLabel: '−',
+                    z: 9, shells: [2, 7], ionShells: [2, 8],
+                    config: '1s² 2s² 2p⁵', ionConfig: '1s² 2s² 2p⁶', noble: 'Ne (Neon)',
+                    iupacIon: 'ion fluoride', iupacSuffix: 'fluoride',
+                    rAtom: 64, rIon: 133,
+                    visAtomRadii: [22, 41], visIonRadii: [30, 64],
+                    wrongNotations: ['F¹⁻', 'F-1', 'F⁻¹']
+                },
+                Cl: {
+                    symbol: 'Cl', name: 'Chlorine', ionSymbol: 'Cl⁻', charge: 1, chargeLabel: '−',
+                    z: 17, shells: [2, 8, 7], ionShells: [2, 8, 8],
+                    config: '1s² 2s² 2p⁶ 3s² 3p⁵', ionConfig: '1s² 2s² 2p⁶ 3s² 3p⁶', noble: 'Ar (Argon)',
+                    iupacIon: 'ion chloride', iupacSuffix: 'chloride',
+                    rAtom: 99, rIon: 181,
+                    visAtomRadii: [20, 35, 50], visIonRadii: [26, 48, 72],
+                    wrongNotations: ['Cl¹⁻', 'Cl-1', 'Cl⁻¹']
+                },
+                O: {
+                    symbol: 'O', name: 'Oxygen', ionSymbol: 'O²⁻', charge: 2, chargeLabel: '2−',
+                    z: 8, shells: [2, 6], ionShells: [2, 8],
+                    config: '1s² 2s² 2p⁴', ionConfig: '1s² 2s² 2p⁶', noble: 'Ne (Neon)',
+                    iupacIon: 'ion oxide', iupacSuffix: 'oxide',
+                    rAtom: 66, rIon: 140,
+                    visAtomRadii: [22, 42], visIonRadii: [30, 66],
+                    wrongNotations: ['O⁻²', 'O-2', 'O2']
+                },
+                S: {
+                    symbol: 'S', name: 'Sulfur', ionSymbol: 'S²⁻', charge: 2, chargeLabel: '2−',
+                    z: 16, shells: [2, 8, 6], ionShells: [2, 8, 8],
+                    config: '1s² 2s² 2p⁶ 3s² 3p⁴', ionConfig: '1s² 2s² 2p⁶ 3s² 3p⁶', noble: 'Ar (Argon)',
+                    iupacIon: 'ion sulfide', iupacSuffix: 'sulfide',
+                    rAtom: 104, rIon: 184,
+                    visAtomRadii: [20, 35, 51], visIonRadii: [26, 48, 73],
+                    wrongNotations: ['S⁻²', 'S-2', 'S2']
+                }
+            };
+
+            // Dữ liệu 6 ion đa nguyên tử trọng tâm
+            const POLY_IONS = {
+                NH4: {
+                    key: 'NH4', formulaBase: 'NH₄', ionSymbol: 'NH₄⁺', isCation: true,
+                    charge: 1, chargeLabel: '+', iupacIon: 'ion ammonium', iupacRoot: 'Ammonium',
+                    composition: 'Gồm 1 nguyên tử N và 4 nguyên tử H liên kết cộng hóa trị với nhau.',
+                    note: 'Đây là ion đa nguyên tử mang điện tích dương (cation) rất phổ biến trong các muối ammonium.'
+                },
+                OH: {
+                    key: 'OH', formulaBase: 'OH', ionSymbol: 'OH⁻', isCation: false,
+                    charge: 1, chargeLabel: '−', iupacIon: 'ion hydroxide', iupacSuffix: 'hydroxide',
+                    composition: 'Gồm 1 nguyên tử O và 1 nguyên tử H liên kết cộng hóa trị với nhau.',
+                    note: 'Đặc trưng cho các base (ví dụ NaOH, Ca(OH)₂). Khi chỉ số lớn hơn 1 phải viết trong ngoặc đơn: Ca(OH)₂.'
+                },
+                NO3: {
+                    key: 'NO3', formulaBase: 'NO₃', ionSymbol: 'NO₃⁻', isCation: false,
+                    charge: 1, chargeLabel: '−', iupacIon: 'ion nitrate', iupacSuffix: 'nitrate',
+                    composition: 'Gồm 1 nguyên tử N ở tâm liên kết cộng hóa trị với 3 nguyên tử O xung quanh.',
+                    note: 'Gốc acid của nitric acid (HNO₃), mang điện tích chung 1−.'
+                },
+                CO3: {
+                    key: 'CO3', formulaBase: 'CO₃', ionSymbol: 'CO₃²⁻', isCation: false,
+                    charge: 2, chargeLabel: '2−', iupacIon: 'ion carbonate', iupacSuffix: 'carbonate',
+                    composition: 'Gồm 1 nguyên tử C ở tâm liên kết cộng hóa trị với 3 nguyên tử O xung quanh.',
+                    note: 'Gốc acid của carbonic acid (H₂CO₃), mang điện tích chung 2−.'
+                },
+                SO4: {
+                    key: 'SO4', formulaBase: 'SO₄', ionSymbol: 'SO₄²⁻', isCation: false,
+                    charge: 2, chargeLabel: '2−', iupacIon: 'ion sulfate', iupacSuffix: 'sulfate',
+                    composition: 'Gồm 1 nguyên tử S ở tâm liên kết cộng hóa trị với 4 nguyên tử O xung quanh.',
+                    note: 'Gốc acid của sulfuric acid (H₂SO₄), mang điện tích chung 2−.'
+                },
+                PO4: {
+                    key: 'PO4', formulaBase: 'PO₄', ionSymbol: 'PO₄³⁻', isCation: false,
+                    charge: 3, chargeLabel: '3−', iupacIon: 'ion phosphate', iupacSuffix: 'phosphate',
+                    composition: 'Gồm 1 nguyên tử P ở tâm liên kết cộng hóa trị với 4 nguyên tử O xung quanh.',
+                    note: 'Gốc acid của phosphoric acid (H₃PO₄), mang điện tích chung 3−.'
+                }
+            };
+
+            const PRESETS = [
+                { id: 'nacl', label: 'NaCl (1:1 – Hình 11.1)', metal: 'Na', nonmetal: 'Cl' },
+                { id: 'mgo', label: 'MgO (1:1)', metal: 'Mg', nonmetal: 'O' },
+                { id: 'cacl2', label: 'CaCl₂ (1:2 – Hình 11.1)', metal: 'Ca', nonmetal: 'Cl' },
+                { id: 'mgcl2', label: 'MgCl₂ (1:2)', metal: 'Mg', nonmetal: 'Cl' },
+                { id: 'na2o', label: 'Na₂O (2:1)', metal: 'Na', nonmetal: 'O' }
+            ];
+
+            // Bộ 6 câu hỏi Thử thách (Thẻ 3)
+            const QUIZ_DATA = [
+                {
+                    id: 1,
+                    question: 'Cách viết kí hiệu điện tích nào sau đây là ĐÚNG quy ước quốc tế đối với ion magnesium (tạo thành khi nguyên tử Mg nhường 2 electron)?',
+                    options: ['Mg⁺²', 'Mg+2', 'Mg²⁺', 'Mg2'],
+                    correctIndex: 2,
+                    explanation: 'Quy ước viết kí hiệu điện tích ion là viết SỐ TRƯỚC, DẤU SAU ở góc trên bên phải kí hiệu nguyên tố: Mg²⁺. Cách viết +2 dùng cho số oxi hóa, không dùng cho điện tích ion.'
+                },
+                {
+                    id: 2,
+                    question: 'Phát biểu nào sau đây mô tả ĐẦY ĐỦ và CHÍNH XÁC nhất bản chất hai giai đoạn hình thành liên kết ion?',
+                    options: [
+                        'Liên kết ion chỉ là quá trình nguyên tử kim loại nhường hẳn electron cho nguyên tử phi kim.',
+                        'Giai đoạn 1: chuyển dịch electron từ kim loại sang phi kim tạo các ion trái dấu; Giai đoạn 2: các ion trái dấu hút nhau bằng lực hút tĩnh điện (Coulomb) tạo thành hợp chất ion.',
+                        'Liên kết ion hình thành do hai nguyên tử phi kim góp chung các cặp electron hóa trị.',
+                        'Các ion cùng dấu đẩy nhau tạo thành mạng tinh thể ion bền vững.'
+                    ],
+                    correctIndex: 1,
+                    explanation: 'Sự cho – nhận electron mới chỉ là Giai đoạn 1 để tạo thành cation và anion đạt cấu hình khí hiếm. Bản chất của liên kết ion chính là lực hút tĩnh điện (Coulomb) giữa các ion mang điện tích trái dấu ở Giai đoạn 2.'
+                },
+                {
+                    id: 3,
+                    question: 'Vì sao khi tạo thành hợp chất NaCl, bán kính ion Na⁺ (102 pm) nhỏ hơn nhiều so với nguyên tử Na (186 pm), còn bán kính ion Cl⁻ (181 pm) lại lớn hơn nhiều so với nguyên tử Cl (99 pm)?',
+                    options: [
+                        'Vì ion Na⁺ mất đi lớp vỏ electron ngoài cùng (từ 3 lớp còn 2 lớp), còn ion Cl⁻ nhận thêm electron làm tăng lực đẩy giữa các electron trên lớp vỏ ngoài cùng.',
+                        'Vì hạt nhân Na⁺ bị co lại khi nhường electron, còn hạt nhân Cl⁻ nở to ra khi nhận electron.',
+                        'Vì nguyên tử Na có số proton nhỏ hơn nguyên tử Cl nên ion Na⁺ luôn nhỏ hơn.',
+                        'Vì Na⁺ bị lực hút Coulomb ép dẹt còn Cl⁻ thì không chịu lực hút.'
+                    ],
+                    correctIndex: 0,
+                    explanation: 'Nguyên tử Na (1s² 2s² 2p⁶ 3s¹) khi nhường 1e bị mất hẳn lớp vỏ thứ 3 nên bán kính co nhỏ mạnh (186 pm → 102 pm). Ngược lại, nguyên tử Cl nhận thêm 1e trong khi điện tích hạt nhân không đổi làm lực đẩy tĩnh điện giữa các electron tăng lên, khiến vỏ electron phình to (99 pm → 181 pm).'
+                },
+                {
+                    id: 4,
+                    question: 'Khi kết hợp ion calcium (Ca²⁺) và ion chloride (Cl⁻) để tạo hợp chất ion trung hòa về điện, tỉ lệ số ion và công thức hóa học đúng là:',
+                    options: [
+                        'Tỉ lệ 1 Ca²⁺ : 1 Cl⁻ → CaCl',
+                        'Tỉ lệ 2 Ca²⁺ : 1 Cl⁻ → Ca₂Cl',
+                        'Tỉ lệ 1 Ca²⁺ : 2 Cl⁻ → CaCl₂',
+                        'Tỉ lệ 1 Ca²⁺ : 3 Cl⁻ → CaCl₃'
+                    ],
+                    correctIndex: 2,
+                    explanation: 'Mỗi nguyên tử Ca nhường 2e tạo Ca²⁺, trong khi mỗi nguyên tử Cl chỉ nhận 1e tạo Cl⁻. Do đó cần 1 ion Ca²⁺ kết hợp với 2 ion Cl⁻ để tổng điện tích bằng 0: 1 × (+2) + 2 × (−1) = 0 → công thức CaCl₂.'
+                },
+                {
+                    id: 5,
+                    question: 'Cho danh sách các ion sau: Cl⁻, SO₄²⁻, NH₄⁺, Mg²⁺, NO₃⁻. Nhóm nào dưới đây CHỈ gồm các ion đa nguyên tử?',
+                    options: [
+                        'Cl⁻, Mg²⁺, NH₄⁺',
+                        'SO₄²⁻, NH₄⁺, NO₃⁻',
+                        'SO₄²⁻, NO₃⁻, Cl⁻',
+                        'NH₄⁺, Mg²⁺, SO₄²⁻'
+                    ],
+                    correctIndex: 1,
+                    explanation: 'Ion đa nguyên tử được tạo thành từ 2 nguyên tử trở lên liên kết cộng hóa trị với nhau mang điện tích chung: SO₄²⁻ (1 S, 4 O), NH₄⁺ (1 N, 4 H) và NO₃⁻ (1 N, 3 O). Còn Cl⁻ và Mg²⁺ là các ion đơn nguyên tử.'
+                },
+                {
+                    id: 6,
+                    question: 'Theo danh pháp quốc tế (IUPAC) trong Chương trình GDPT 2018, tên gọi lần lượt của bộ ba ion S²⁻, PO₄³⁻ và NH₄⁺ là:',
+                    options: [
+                        'ion sulfate, ion phosphide, ion ammonia',
+                        'ion sulfide, ion phosphate, ion ammonium',
+                        'ion sulfur, ion phosphorus, ion nitrogen',
+                        'ion sulfite, ion phosphate, ion nitrate'
+                    ],
+                    correctIndex: 1,
+                    explanation: 'Theo danh pháp IUPAC: S²⁻ là anion đơn nguyên tử của sulfur nên đổi đuôi thành -ide → ion sulfide; PO₄³⁻ là ion phosphate; NH₄⁺ là ion ammonium.'
+                }
+            ];
+
+            /* =================================================================
+               2. HÀM TIỆN ÍCH TOÁN HỌC & TẠO PHẦN TỬ SVG
+               ================================================================= */
+            function gcd(a, b) {
+                return b === 0 ? a : gcd(b, a % b);
+            }
+
+            function svgEl(tag, attrs = {}) {
+                const el = document.createElementNS(SVG_NS, tag);
+                for (const [k, v] of Object.entries(attrs)) {
+                    el.setAttribute(k, v);
+                }
+                return el;
+            }
+
+            function formatCompoundFormula(mSym, nM, mPoly, xSym, nX, xPoly) {
+                const partM = nM === 1 ? mSym : (mPoly ? `(${mSym})${toSub(nM)}` : `${mSym}${toSub(nM)}`);
+                const partX = nX === 1 ? xSym : (xPoly ? `(${xSym})${toSub(nX)}` : `${xSym}${toSub(nX)}`);
+                return partM + partX;
+            }
+
+            function shuffleArray(arr) {
+                const copy = arr.slice();
+                for (let i = copy.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [copy[i], copy[j]] = [copy[j], copy[i]];
+                }
+                return copy;
+            }
+
+            /* =================================================================
+               3. ĐIỀU HƯỚNG 3 THẺ CHỨC NĂNG
+               ================================================================= */
+            const tabButtons = document.querySelectorAll('.tab-btn');
+            const tabPanels = document.querySelectorAll('.tab-panel');
+
+            tabButtons.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const target = btn.dataset.tab;
+                    tabButtons.forEach(b => {
+                        const active = b.dataset.tab === target;
+                        b.classList.toggle('active', active);
+                        b.setAttribute('aria-selected', String(active));
+                    });
+                    tabPanels.forEach(p => p.classList.toggle('active', p.id === target));
+                });
+            });
+
+            /* =================================================================
+               4. PHẦN THẺ 1: PHÒNG THÍ NGHIỆM "HAI GIAI ĐOẠN HÌNH THÀNH LIÊN KẾT ION"
+               ================================================================= */
+            const lab = {
+                metalKey: 'Na',
+                nonmetalKey: 'Cl',
+                activePresetId: 'nacl',
+                nM: 1,
+                nX: 1,
+                totalElectronsToMove: 1,
+                movedElectrons: 0,
+                // Mảng đối tượng nguyên tử đang trên sân khấu
+                // Mỗi item: { id, kind: 'metal'|'nonmetal', data, x, y, targetX, targetY,
+                //   currRadii: [], targetRadii: [], valenceCount, isIon,
+                //   vanishingShellR: null, vanishingAlpha: 0, receivedAngles: [] }
+                entities: [],
+                // Trạng thái giai đoạn
+                phase: 1, // 1: đang chuyển e | 1.5: xong chuyển e, chờ kích hoạt GĐ2 | 2: đã hút Coulomb
+                notationCheckEnabled: true,
+                notationPassedCat: false,
+                notationPassedAni: false,
+                notationChoicesCat: [],
+                notationChoicesAni: [],
+                // Trạng thái kéo thả (Pointer Events)
+                drag: null, // { metalId, eIdx, startX, startY, currX, currY, hoveredTargetId }
+                // Hoạt ảnh electron bay khi bấm nút "Chuyển 1 electron"
+                flyingAnim: null, // { x, y, sx, sy, cx, cy, ex, ey, t, metalId, targetId }
+                coulombProgress: 0, // 0 -> 1 khi kích hoạt Giai đoạn 2
+                pulseClock: 0
+            };
+
+            // Tính toán bố cục tọa độ cân đối (GĐ1 tách biệt, GĐ2 ghép cụm Coulomb) cho mọi tỉ lệ 1:1, 1:2, 2:1, 1:3, 2:3
+            function computeLayoutPositions(mData, xData, nM, nX) {
+                const rIonM = mData.visIonRadii[mData.visIonRadii.length - 1];
+                const rIonX = xData.visIonRadii[xData.visIonRadii.length - 1];
+                const bondDist = rIonM + rIonX + 18; // Khoảng cách ghép sát gọn gàng, thấy rõ đường sức tím
+
+                const metalsPos1 = [], nonmetalsPos1 = [];
+                const metalsPos2 = [], nonmetalsPos2 = [];
+
+                if (nM === 1 && nX === 1) {
+                    metalsPos1.push({ x: 270, y: 245 });
+                    nonmetalsPos1.push({ x: 690, y: 245 });
+
+                    metalsPos2.push({ x: 480 - bondDist / 2, y: 245 });
+                    nonmetalsPos2.push({ x: 480 + bondDist / 2, y: 245 });
+                } else if (nM === 1 && nX === 2) {
+                    // 1 Kim loại ở giữa, 2 Phi kim hai bên (Cl — Ca — Cl)
+                    metalsPos1.push({ x: 480, y: 245 });
+                    nonmetalsPos1.push({ x: 185, y: 245 }, { x: 775, y: 245 });
+
+                    metalsPos2.push({ x: 480, y: 245 });
+                    nonmetalsPos2.push({ x: 480 - bondDist, y: 245 }, { x: 480 + bondDist, y: 245 });
+                } else if (nM === 2 && nX === 1) {
+                    // 2 Kim loại hai bên, 1 Phi kim ở giữa (Na — O — Na)
+                    nonmetalsPos1.push({ x: 480, y: 245 });
+                    metalsPos1.push({ x: 185, y: 245 }, { x: 775, y: 245 });
+
+                    nonmetalsPos2.push({ x: 480, y: 245 });
+                    metalsPos2.push({ x: 480 - bondDist, y: 245 }, { x: 480 + bondDist, y: 245 });
+                } else if (nM === 1 && nX === 3) {
+                    // 1 Al bên trái, 3 Cl/F xếp vòng cung bên phải -> GĐ2 xếp tam giác đều 120° quanh Al³⁺
+                    metalsPos1.push({ x: 235, y: 245 });
+                    nonmetalsPos1.push(
+                        { x: 660, y: 105 },
+                        { x: 790, y: 245 },
+                        { x: 660, y: 385 }
+                    );
+
+                    const cx = 480, cy = 250;
+                    const trigR = Math.max(bondDist, 122);
+                    metalsPos2.push({ x: cx, y: cy });
+                    [-90, 30, 150].forEach(deg => {
+                        const rad = (deg * Math.PI) / 180;
+                        nonmetalsPos2.push({
+                            x: cx + trigR * Math.cos(rad),
+                            y: cy + trigR * Math.sin(rad)
+                        });
+                    });
+                } else if (nM === 2 && nX === 3) {
+                    // 2 Al bên trái, 3 O/S bên phải -> GĐ2 ghép chuỗi xen kẽ đối xứng X²⁻ — Al³⁺ — X²⁻ — Al³⁺ — X²⁻
+                    metalsPos1.push({ x: 225, y: 150 }, { x: 225, y: 345 });
+                    nonmetalsPos1.push(
+                        { x: 695, y: 105 },
+                        { x: 805, y: 248 },
+                        { x: 695, y: 390 }
+                    );
+
+                    const step = Math.min(bondDist, 126);
+                    nonmetalsPos2.push(
+                        { x: 480 - step * 2, y: 248 },
+                        { x: 480, y: 248 },
+                        { x: 480 + step * 2, y: 248 }
+                    );
+                    metalsPos2.push(
+                        { x: 480 - step, y: 248 },
+                        { x: 480 + step, y: 248 }
+                    );
+                }
+
+                return { metalsPos1, nonmetalsPos1, metalsPos2, nonmetalsPos2 };
+            }
+
+            // Khởi tạo lại kịch bản hiện tại
+            function loadLabScenario(metalKey, nonmetalKey, presetId = null) {
+                lab.metalKey = metalKey;
+                lab.nonmetalKey = nonmetalKey;
+                lab.activePresetId = presetId;
+
+                const mData = METALS[metalKey];
+                const xData = NONMETALS[nonmetalKey];
+                const g = gcd(mData.charge, xData.charge);
+                lab.nM = xData.charge / g;
+                lab.nX = mData.charge / g;
+                lab.totalElectronsToMove = lab.nM * mData.charge;
+                lab.movedElectrons = 0;
+                lab.phase = 1;
+                lab.drag = null;
+                lab.flyingAnim = null;
+                lab.coulombProgress = 0;
+                lab.notationPassedCat = false;
+                lab.notationPassedAni = false;
+
+                const pos = computeLayoutPositions(mData, xData, lab.nM, lab.nX);
+                lab.entities = [];
+
+                for (let i = 0; i < lab.nM; i++) {
+                    lab.entities.push({
+                        id: `M_${i}`,
+                        kind: 'metal',
+                        index: i,
+                        data: mData,
+                        x: pos.metalsPos1[i].x,
+                        y: pos.metalsPos1[i].y,
+                        pos1: pos.metalsPos1[i],
+                        pos2: pos.metalsPos2[i],
+                        targetX: pos.metalsPos1[i].x,
+                        targetY: pos.metalsPos1[i].y,
+                        currRadii: mData.visAtomRadii.slice(),
+                        targetRadii: mData.visAtomRadii.slice(),
+                        valenceCount: mData.charge, // Số e ngoài cùng còn lại
+                        isIon: false,
+                        vanishingShellR: null,
+                        vanishingAlpha: 0
+                    });
+                }
+
+                for (let i = 0; i < lab.nX; i++) {
+                    lab.entities.push({
+                        id: `X_${i}`,
+                        kind: 'nonmetal',
+                        index: i,
+                        data: xData,
+                        x: pos.nonmetalsPos1[i].x,
+                        y: pos.nonmetalsPos1[i].y,
+                        pos1: pos.nonmetalsPos1[i],
+                        pos2: pos.nonmetalsPos2[i],
+                        targetX: pos.nonmetalsPos1[i].x,
+                        targetY: pos.nonmetalsPos1[i].y,
+                        currRadii: xData.visAtomRadii.slice(),
+                        targetRadii: xData.visAtomRadii.slice(),
+                        valenceCount: xData.shells[xData.shells.length - 1],
+                        gainedCount: 0,
+                        isIon: false
+                    });
+                }
+
+                // Chuẩn bị bộ lựa chọn cho Trạm kiểm tra kí hiệu điện tích
+                lab.notationChoicesCat = shuffleArray([mData.ionSymbol, ...mData.wrongNotations]);
+                lab.notationChoicesAni = shuffleArray([xData.ionSymbol, ...xData.wrongNotations]);
+
+                syncLabToolbarUI();
+                updateLabStatusUI();
+                renderNotationStation(false);
+                document.getElementById('summaryPanel').classList.remove('visible');
+                document.getElementById('stageContainer').classList.remove('stage-phase2');
+            }
+
+            // Tạo các nút chọn nhanh và danh sách tự chọn cặp
+            function initLabControls() {
+                const presetRow = document.getElementById('presetBtnRow');
+                presetRow.innerHTML = '';
+                PRESETS.forEach(p => {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'preset-chip';
+                    btn.dataset.pid = p.id;
+                    btn.textContent = p.label;
+                    btn.addEventListener('click', () => loadLabScenario(p.metal, p.nonmetal, p.id));
+                    presetRow.appendChild(btn);
+                });
+
+                const selM = document.getElementById('selectMetal');
+                const selX = document.getElementById('selectNonmetal');
+                selM.innerHTML = Object.values(METALS).map(m => `<option value="${m.symbol}">${m.symbol} – ${m.name} (nhường ${m.charge}e)</option>`).join('');
+                selX.innerHTML = Object.values(NONMETALS).map(x => `<option value="${x.symbol}">${x.symbol} – ${x.name} (nhận ${x.charge}e)</option>`).join('');
+
+                selM.addEventListener('change', () => {
+                    const matched = PRESETS.find(p => p.metal === selM.value && p.nonmetal === selX.value);
+                    loadLabScenario(selM.value, selX.value, matched ? matched.id : null);
+                });
+                selX.addEventListener('change', () => {
+                    const matched = PRESETS.find(p => p.metal === selM.value && p.nonmetal === selX.value);
+                    loadLabScenario(selM.value, selX.value, matched ? matched.id : null);
+                });
+
+                document.getElementById('btnTransferOne').addEventListener('click', () => triggerAnimatedTransferOne());
+                document.getElementById('btnActivatePhase2').addEventListener('click', () => activatePhase2());
+                document.getElementById('btnResetStage').addEventListener('click', () => {
+                    loadLabScenario(lab.metalKey, lab.nonmetalKey, lab.activePresetId);
+                });
+
+                const toggleCheck = document.getElementById('toggleNotationCheck');
+                toggleCheck.addEventListener('change', () => {
+                    lab.notationCheckEnabled = toggleCheck.checked;
+                    updateLabStatusUI();
+                });
+            }
+
+            function syncLabToolbarUI() {
+                document.querySelectorAll('.preset-chip').forEach(ch => {
+                    ch.classList.toggle('active', ch.dataset.pid === lab.activePresetId);
+                });
+                document.getElementById('selectMetal').value = lab.metalKey;
+                document.getElementById('selectNonmetal').value = lab.nonmetalKey;
+                const formula = formatCompoundFormula(lab.metalKey, lab.nM, false, lab.nonmetalKey, lab.nX, false);
+                document.getElementById('ratioDisplayBadge').textContent = `Hợp chất: ${formula} (Tỉ lệ ${lab.nM} : ${lab.nX})`;
+            }
+
+            // Cập nhật toàn bộ nút bấm, thanh tiến trình header & hộp thông báo theo giai đoạn
+            function updateLabStatusUI() {
+                const s1 = document.getElementById('stepIndicator1');
+                const s2 = document.getElementById('stepIndicator2');
+                const btnT1 = document.getElementById('btnTransferOne');
+                const btnP2 = document.getElementById('btnActivatePhase2');
+                const pill = document.getElementById('electronProgressPill');
+                const hint = document.getElementById('stageInstruction');
+                const banner = document.getElementById('phase1Banner');
+                const station = document.getElementById('notationStation');
+
+                pill.textContent = `Đã chuyển: ${lab.movedElectrons} / ${lab.totalElectronsToMove} electron`;
+                pill.classList.toggle('done', lab.movedElectrons >= lab.totalElectronsToMove);
+
+                const notationReady = !lab.notationCheckEnabled || (lab.notationPassedCat && lab.notationPassedAni);
+
+                if (lab.phase === 1) {
+                    s1.className = 'phase-step active-s1';
+                    s2.className = 'phase-step';
+                    btnT1.disabled = Boolean(lab.flyingAnim);
+                    btnP2.disabled = true;
+                    btnP2.classList.remove('ready-glow');
+                    banner.classList.remove('visible');
+                    station.classList.remove('visible');
+                    hint.textContent = 'Giai đoạn 1: Kéo trực tiếp chấm electron màu vàng cam từ kim loại thả vào ô trống nét đứt của phi kim, hoặc bấm nút "Chuyển 1 electron".';
+                } else if (lab.phase === 1.5) {
+                    s1.className = 'phase-step done-s1';
+                    s2.className = 'phase-step';
+                    btnT1.disabled = true;
+                    banner.classList.add('visible');
+
+                    if (lab.notationCheckEnabled) {
+                        station.classList.add('visible');
+                    } else {
+                        station.classList.remove('visible');
+                    }
+
+                    btnP2.disabled = !notationReady;
+                    btnP2.classList.toggle('ready-glow', notationReady);
+
+                    hint.textContent = notationReady
+                        ? 'Các ion trái dấu đã sẵn sàng! Hãy bấm nút màu tím "Kích hoạt lực hút tĩnh điện Coulomb (Giai đoạn 2)" để ghép thành hợp chất ion.'
+                        : 'Hoàn thành Trạm kiểm tra kí hiệu điện tích ion ngay bên dưới để mở khóa Giai đoạn 2.';
+                } else if (lab.phase === 2) {
+                    s1.className = 'phase-step done-s1';
+                    s2.className = 'phase-step active-s2';
+                    btnT1.disabled = true;
+                    btnP2.disabled = true;
+                    btnP2.classList.remove('ready-glow');
+                    banner.classList.remove('visible');
+                    station.classList.remove('visible');
+                    hint.textContent = 'Giai đoạn 2 hoàn tất: Trường lực hút tĩnh điện (Coulomb) đã kéo các ion trái dấu lại sát nhau tạo thành hợp chất ion bền vững!';
+                }
+            }
+
+            // Hoàn thành việc chuyển 1 electron từ 1 nguyên tử kim loại sang 1 nguyên tử phi kim
+            function commitElectronTransfer(metalEnt, nonmetalEnt) {
+                if (metalEnt.valenceCount <= 0 || nonmetalEnt.isIon) return;
+
+                metalEnt.valenceCount -= 1;
+                nonmetalEnt.valenceCount += 1;
+                nonmetalEnt.gainedCount += 1;
+                lab.movedElectrons += 1;
+
+                // Nếu kim loại vừa mất hết electron lớp ngoài cùng -> lớp vỏ ngoài mờ dần biến mất + co nhỏ bán kính mạnh!
+                if (metalEnt.valenceCount === 0 && !metalEnt.isIon) {
+                    metalEnt.isIon = true;
+                    metalEnt.vanishingShellR = metalEnt.currRadii[metalEnt.currRadii.length - 1];
+                    metalEnt.vanishingAlpha = 0.95;
+                    // Cắt bỏ lớp ngoài cùng và đặt bán kính mục tiêu co nhỏ rõ rệt
+                    metalEnt.currRadii = metalEnt.currRadii.slice(0, metalEnt.data.visIonRadii.length);
+                    metalEnt.targetRadii = metalEnt.data.visIonRadii.slice();
+                }
+
+                // Nếu phi kim vừa nhận đủ electron vào mọi ô trống -> phình to bán kính rõ rệt!
+                if (nonmetalEnt.gainedCount >= nonmetalEnt.data.charge && !nonmetalEnt.isIon) {
+                    nonmetalEnt.isIon = true;
+                    nonmetalEnt.targetRadii = nonmetalEnt.data.visIonRadii.slice();
+                }
+
+                // Kiểm tra đã hoàn tất toàn bộ Giai đoạn 1 chưa
+                if (lab.movedElectrons >= lab.totalElectronsToMove) {
+                    lab.phase = 1.5;
+                    renderNotationStation(true);
+                }
+
+                updateLabStatusUI();
+            }
+
+            // Vị trí 1 electron lớp ngoài cùng của kim loại
+            function getMetalValencePos(ent, idx, total) {
+                const r = ent.currRadii[ent.currRadii.length - 1];
+                // Hướng về phía phi kim cho trực quan
+                const baseAngle = ent.pos1.x < 480 ? 0 : (ent.pos1.x > 480 ? Math.PI : -Math.PI / 2);
+                const angle = baseAngle + (2 * Math.PI * idx) / Math.max(total, 1);
+                return {
+                    x: ent.x + r * Math.cos(angle),
+                    y: ent.y + r * Math.sin(angle)
+                };
+            }
+
+            // Vị trí các ô trống đứt nét trên lớp ngoài cùng phi kim (luôn nằm hướng về trung tâm dễ thấy)
+            function getNonmetalSlotAngles(ent) {
+                const baseAngle = ent.pos1.x > 480 ? Math.PI : 0;
+                const slots = [];
+                for (let i = 0; i < 8; i++) {
+                    slots.push(baseAngle + (2 * Math.PI * i) / 8);
+                }
+                return slots;
+            }
+
+            function getNextVacancyPos(nonmetalEnt) {
+                const r = nonmetalEnt.currRadii[nonmetalEnt.currRadii.length - 1];
+                const angles = getNonmetalSlotAngles(nonmetalEnt);
+                // Các ô trống ứng với chỉ số 0 .. (charge - 1) chưa được lấp
+                const slotIdx = nonmetalEnt.gainedCount;
+                const ang = angles[slotIdx % 8];
+                return {
+                    x: nonmetalEnt.x + r * Math.cos(ang),
+                    y: nonmetalEnt.y + r * Math.sin(ang)
+                };
+            }
+
+            // Nút bấm "Chuyển 1 electron" -> tạo hoạt ảnh bay theo quỹ đạo cong mượt mà
+            function triggerAnimatedTransferOne() {
+                if (lab.phase !== 1 || lab.flyingAnim || lab.drag) return;
+                const metalEnt = lab.entities.find(e => e.kind === 'metal' && e.valenceCount > 0);
+                const nonmetalEnt = lab.entities.find(e => e.kind === 'nonmetal' && !e.isIon);
+                if (!metalEnt || !nonmetalEnt) return;
+
+                const startPos = getMetalValencePos(metalEnt, metalEnt.valenceCount - 1, metalEnt.valenceCount);
+                const endPos = getNextVacancyPos(nonmetalEnt);
+                const ctrlX = (startPos.x + endPos.x) / 2;
+                const ctrlY = Math.min(startPos.y, endPos.y) - 95;
+
+                lab.flyingAnim = {
+                    sx: startPos.x, sy: startPos.y,
+                    cx: ctrlX, cy: ctrlY,
+                    ex: endPos.x, ey: endPos.y,
+                    x: startPos.x, y: startPos.y,
+                    t: 0,
+                    metalId: metalEnt.id,
+                    targetId: nonmetalEnt.id
+                };
+                updateLabStatusUI();
+            }
+
+            // Hiển thị & xử lý Trạm kiểm tra nhanh cách viết kí hiệu điện tích ion
+            function renderNotationStation(resetState) {
+                const mData = METALS[lab.metalKey];
+                const xData = NONMETALS[lab.nonmetalKey];
+                if (resetState) {
+                    lab.notationPassedCat = false;
+                    lab.notationPassedAni = false;
+                }
+
+                document.getElementById('notationTitleCat').textContent = `1. Chọn kí hiệu đúng cho ${mData.iupacIon} (nhường ${mData.charge}e):`;
+                document.getElementById('notationTitleAni').textContent = `2. Chọn kí hiệu đúng cho ${xData.iupacIon} (nhận ${xData.charge}e):`;
+
+                const catWrap = document.getElementById('notationOptsCat');
+                const aniWrap = document.getElementById('notationOptsAni');
+                const fb = document.getElementById('notationFeedback');
+                catWrap.innerHTML = '';
+                aniWrap.innerHTML = '';
+                fb.className = 'notation-feedback';
+                fb.textContent = '';
+
+                lab.notationChoicesCat.forEach(opt => {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'not-opt-btn';
+                    btn.textContent = opt;
+                    btn.addEventListener('click', () => handleNotationClick('cat', opt, btn, catWrap));
+                    catWrap.appendChild(btn);
+                });
+
+                lab.notationChoicesAni.forEach(opt => {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'not-opt-btn';
+                    btn.textContent = opt;
+                    btn.addEventListener('click', () => handleNotationClick('ani', opt, btn, aniWrap));
+                    aniWrap.appendChild(btn);
+                });
+            }
+
+            function handleNotationClick(kind, chosenText, btnEl, container) {
+                const correctSym = kind === 'cat' ? METALS[lab.metalKey].ionSymbol : NONMETALS[lab.nonmetalKey].ionSymbol;
+                const fb = document.getElementById('notationFeedback');
+
+                if (chosenText === correctSym) {
+                    container.querySelectorAll('.not-opt-btn').forEach(b => {
+                        b.classList.remove('opt-err');
+                        b.disabled = true;
+                    });
+                    btnEl.classList.add('opt-ok');
+
+                    if (kind === 'cat') lab.notationPassedCat = true;
+                    else lab.notationPassedAni = true;
+
+                    if (lab.notationPassedCat && lab.notationPassedAni) {
+                        fb.className = 'notation-feedback visible ok';
+                        fb.innerHTML = `✓ Chính xác hoàn toàn! Cặp ion tạo thành là <strong>${METALS[lab.metalKey].ionSymbol}</strong> và <strong>${NONMETALS[lab.nonmetalKey].ionSymbol}</strong>. Nút <strong>"Kích hoạt lực hút tĩnh điện Coulomb (Giai đoạn 2)"</strong> đã được mở khóa!`;
+                    } else {
+                        fb.className = 'notation-feedback visible ok';
+                        fb.textContent = `✓ Đúng kí hiệu ${correctSym}! Hãy chọn tiếp kí hiệu của ion còn lại.`;
+                    }
+                    updateLabStatusUI();
+                } else {
+                    btnEl.classList.add('opt-err');
+                    fb.className = 'notation-feedback visible err';
+                    fb.innerHTML = '✕ Cẩn thận nhầm với số oxi hóa! Quy ước viết điện tích ion là <strong>số trước, dấu sau</strong> (ví dụ 2+, 2−), và <strong>không viết số 1</strong> với điện tích đơn (+, −). Hãy chọn lại nhé!';
+                }
+            }
+
+            // Kích hoạt Giai đoạn 2: Trường lực hút tĩnh điện Coulomb & ghép cụm ion
+            function activatePhase2() {
+                if (lab.phase !== 1.5) return;
+                if (lab.notationCheckEnabled && !(lab.notationPassedCat && lab.notationPassedAni)) return;
+
+                lab.phase = 2;
+                lab.coulombProgress = 0.01;
+                lab.entities.forEach(ent => {
+                    ent.targetX = ent.pos2.x;
+                    ent.targetY = ent.pos2.y;
+                });
+
+                document.getElementById('stageContainer').classList.add('stage-phase2');
+                updateLabStatusUI();
+                renderStage2Summary();
+            }
+
+            // Hiển thị Khung tổng kết chuẩn hóa sau khi kích hoạt Giai đoạn 2
+            function renderStage2Summary() {
+                const m = METALS[lab.metalKey];
+                const x = NONMETALS[lab.nonmetalKey];
+                const formula = formatCompoundFormula(m.symbol, lab.nM, false, x.symbol, lab.nX, false);
+                const compoundName = `${m.iupacRoot} ${x.iupacSuffix}`;
+
+                document.getElementById('summaryLeadText').innerHTML =
+                    `Các cation <strong style="color:#fdba74;">${m.ionSymbol}</strong> (bán kính co nhỏ: ${m.rAtom} pm → ${m.rIon} pm) và anion <strong style="color:#7dd3fc;">${x.ionSymbol}</strong> (bán kính phình to: ${x.rAtom} pm → ${x.rIon} pm) hút nhau mạnh bằng <strong>lực hút tĩnh điện (Coulomb)</strong> tạo thành hợp chất ion <strong>${formula}</strong>.`;
+
+                const mStep = lab.nM > 1
+                    ? `${lab.nM} × (${m.symbol} → ${m.ionSymbol} + ${m.charge}e)`
+                    : `${m.symbol} → ${m.ionSymbol} + ${m.charge}e`;
+                const xStep = lab.nX > 1
+                    ? `${lab.nX} × (${x.symbol} + ${x.charge}e → ${x.ionSymbol})`
+                    : `${x.symbol} + ${x.charge}e → ${x.ionSymbol}`;
+
+                document.getElementById('sumIonFormation').innerHTML = `
+                    <div class="eq-line" style="color:#fdba74;">${mStep}</div>
+                    <div class="eq-line" style="color:#7dd3fc;">${xStep}</div>
+                    <div style="font-size:0.83rem; color:var(--text-muted); margin-top:6px;">
+                        ${m.ionSymbol}: ${m.ionConfig} (giống ${m.noble})<br>
+                        ${x.ionSymbol}: ${x.ionConfig} (giống ${x.noble})
+                    </div>
+                `;
+
+                const coeffM = lab.nM > 1 ? String(lab.nM) : '';
+                const coeffX = lab.nX > 1 ? String(lab.nX) : '';
+                document.getElementById('sumElectrostatic').innerHTML = `
+                    <div class="eq-line" style="font-size:1.15rem; color:#e9d5ff;">
+                        ${coeffM}${m.ionSymbol} + ${coeffX}${x.ionSymbol} → ${formula}
+                    </div>
+                    <div style="font-size:0.84rem; color:var(--text-secondary); margin-top:6px;">
+                        Lực hút tĩnh điện (Coulomb) giữa các ion mang điện tích trái dấu giữ chúng liên kết bền chặt theo tỉ lệ <strong>${lab.nM} : ${lab.nX}</strong>.
+                    </div>
+                `;
+
+                document.getElementById('sumIupacBox').innerHTML = `
+                    <div style="font-size:0.9rem; color:var(--text-secondary);">
+                        • Cation: <strong>${m.iupacIon}</strong> (${m.ionSymbol})<br>
+                        • Anion: <strong>${x.iupacIon}</strong> (${x.ionSymbol})<br>
+                        • Hợp chất: <strong style="color:#6ee7b7; font-size:1.02rem;">${compoundName} (${formula})</strong>
+                    </div>
+                    <span class="charge-zero-pill">Tổng điện tích: ${lab.nM} × (+${m.charge}) + ${lab.nX} × (−${x.charge}) = 0</span>
+                `;
+
+                document.getElementById('summaryPanel').classList.add('visible');
+            }
+
+            /* =================================================================
+               5. XỬ LÝ KÉO THẢ ELECTRON TRỰC TIẾP BẰNG POINTER EVENTS (CHUỘT + CẢM ỨNG)
+               ================================================================= */
+            const labSvg = document.getElementById('ionLabSvg');
+
+            function clientToSvgPoint(clientX, clientY) {
+                const pt = labSvg.createSVGPoint();
+                pt.x = clientX;
+                pt.y = clientY;
+                const ctm = labSvg.getScreenCTM();
+                return ctm ? pt.matrixTransform(ctm.inverse()) : { x: 0, y: 0 };
+            }
+
+            labSvg.addEventListener('pointerdown', (e) => {
+                if (lab.phase !== 1 || lab.flyingAnim) return;
+                const targetEl = e.target.closest('[data-drag-metal]');
+                if (!targetEl) return;
+
+                const metalId = targetEl.getAttribute('data-drag-metal');
+                const eIdx = Number(targetEl.getAttribute('data-drag-eidx'));
+                const metalEnt = lab.entities.find(ent => ent.id === metalId);
+                if (!metalEnt || metalEnt.valenceCount <= 0) return;
+
+                const pt = clientToSvgPoint(e.clientX, e.clientY);
+                const originPos = getMetalValencePos(metalEnt, eIdx, metalEnt.valenceCount);
+
+                lab.drag = {
+                    metalId,
+                    eIdx,
+                    startX: originPos.x,
+                    startY: originPos.y,
+                    currX: pt.x,
+                    currY: pt.y,
+                    hoveredTargetId: null
+                };
+
+                try {
+                    labSvg.setPointerCapture(e.pointerId);
+                } catch (_) {
+                    // Bỏ qua nếu trình duyệt không hỗ trợ capture
+                }
+            });
+
+            labSvg.addEventListener('pointermove', (e) => {
+                if (!lab.drag) return;
+                const pt = clientToSvgPoint(e.clientX, e.clientY);
+                lab.drag.currX = pt.x;
+                lab.drag.currY = pt.y;
+
+                // Kiểm tra con trỏ có nằm gần một nguyên tử phi kim còn ô trống không
+                let foundId = null;
+                for (const ent of lab.entities) {
+                    if (ent.kind === 'nonmetal' && !ent.isIon) {
+                        const rOuter = ent.currRadii[ent.currRadii.length - 1];
+                        const dist = Math.hypot(pt.x - ent.x, pt.y - ent.y);
+                        if (dist <= rOuter + 44) {
+                            foundId = ent.id;
+                            break;
+                        }
+                    }
+                }
+                lab.drag.hoveredTargetId = foundId;
+            });
+
+            function finishPointerDrag(e) {
+                if (!lab.drag) return;
+                const metalEnt = lab.entities.find(ent => ent.id === lab.drag.metalId);
+                let targetEnt = lab.drag.hoveredTargetId
+                    ? lab.entities.find(ent => ent.id === lab.drag.hoveredTargetId)
+                    : null;
+
+                // Kiểm tra lại lần cuối tại vị trí thả
+                if (!targetEnt && e) {
+                    const pt = clientToSvgPoint(e.clientX, e.clientY);
+                    for (const ent of lab.entities) {
+                        if (ent.kind === 'nonmetal' && !ent.isIon) {
+                            const rOuter = ent.currRadii[ent.currRadii.length - 1];
+                            if (Math.hypot(pt.x - ent.x, pt.y - ent.y) <= rOuter + 48) {
+                                targetEnt = ent;
+                                break;
+                            }
+                        }
+                    }
+                }
+
+                lab.drag = null;
+
+                if (metalEnt && targetEnt && metalEnt.valenceCount > 0 && !targetEnt.isIon) {
+                    commitElectronTransfer(metalEnt, targetEnt);
+                }
+            }
+
+            labSvg.addEventListener('pointerup', finishPointerDrag);
+            labSvg.addEventListener('pointercancel', () => { lab.drag = null; });
+
+            /* =================================================================
+               6. VÒNG LẶP VẼ SVG 60FPS (HOẠT ẢNH CO/PHÌNH BÁN KÍNH & LỰC COULOMB)
+               ================================================================= */
+            function stepPhysicsAndDraw() {
+                lab.pulseClock += 0.05;
+
+                // 1. Nội suy mượt tọa độ & bán kính lớp vỏ (co nhỏ cation, phình to anion)
+                for (const ent of lab.entities) {
+                    ent.x += (ent.targetX - ent.x) * 0.1;
+                    ent.y += (ent.targetY - ent.y) * 0.1;
+
+                    for (let i = 0; i < ent.currRadii.length; i++) {
+                        if (ent.targetRadii[i] !== undefined) {
+                            ent.currRadii[i] += (ent.targetRadii[i] - ent.currRadii[i]) * 0.11;
+                        }
+                    }
+
+                    // Vòng vỏ rỗng của kim loại mờ dần & nở nhẹ rồi biến mất hoàn toàn
+                    if (ent.kind === 'metal' && ent.vanishingAlpha > 0) {
+                        ent.vanishingShellR += 0.65;
+                        ent.vanishingAlpha = Math.max(0, ent.vanishingAlpha - 0.028);
+                    }
+                }
+
+                // 2. Tiến độ đường sức Coulomb (Giai đoạn 2)
+                if (lab.phase === 2 && lab.coulombProgress < 1) {
+                    lab.coulombProgress = Math.min(1, lab.coulombProgress + 0.035);
+                }
+
+                // 3. Hoạt ảnh electron bay theo quỹ đạo cong khi bấm nút "Chuyển 1 electron"
+                if (lab.flyingAnim) {
+                    const fa = lab.flyingAnim;
+                    fa.t += 0.038;
+                    const clamped = Math.min(1, fa.t);
+                    const ease = clamped < 0.5
+                        ? 4 * clamped * clamped * clamped
+                        : 1 - Math.pow(-2 * clamped + 2, 3) / 2;
+                    const inv = 1 - ease;
+                    fa.x = inv * inv * fa.sx + 2 * inv * ease * fa.cx + ease * ease * fa.ex;
+                    fa.y = inv * inv * fa.sy + 2 * inv * ease * fa.cy + ease * ease * fa.ey;
+
+                    if (fa.t >= 1) {
+                        const mEnt = lab.entities.find(e => e.id === fa.metalId);
+                        const xEnt = lab.entities.find(e => e.id === fa.targetId);
+                        lab.flyingAnim = null;
+                        if (mEnt && xEnt) {
+                            commitElectronTransfer(mEnt, xEnt);
+                        }
+                    }
+                }
+
+                renderLabSvgFrame();
+                requestAnimationFrame(stepPhysicsAndDraw);
+            }
+
+            // Vẽ các cặp đường sức tĩnh điện Coulomb (màu tím sáng) nối giữa các ion trái dấu gần nhau
+            function getCoulombPairs() {
+                const metals = lab.entities.filter(e => e.kind === 'metal');
+                const nonmetals = lab.entities.filter(e => e.kind === 'nonmetal');
+                const pairs = [];
+
+                if (lab.nM === 2 && lab.nX === 3) {
+                    // Chuỗi X0 — M0 — X1 — M1 — X2
+                    pairs.push([nonmetals[0], metals[0]]);
+                    pairs.push([metals[0], nonmetals[1]]);
+                    pairs.push([nonmetals[1], metals[1]]);
+                    pairs.push([metals[1], nonmetals[2]]);
+                } else {
+                    // Mọi trường hợp 1:1, 1:2, 2:1, 1:3: nối mỗi kim loại với từng phi kim
+                    metals.forEach(m => {
+                        nonmetals.forEach(x => pairs.push([m, x]));
+                    });
+                }
+                return pairs;
+            }
+
+            function renderLabSvgFrame() {
+                const svg = labSvg;
+                // Xây dựng nội dung SVG sạch bằng chuỗi markup tốc độ cao cho 60fps
+                const pulse = 0.5 + 0.5 * Math.sin(lab.pulseClock * 1.4);
+
+                let defs = `
+                    <defs>
+                        <filter id="glowOrange" x="-45%" y="-45%" width="190%" height="190%">
+                            <feGaussianBlur stdDeviation="4" result="b"/>
+                            <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+                        </filter>
+                        <filter id="glowCyan" x="-45%" y="-45%" width="190%" height="190%">
+                            <feGaussianBlur stdDeviation="4" result="b"/>
+                            <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+                        </filter>
+                        <filter id="glowPurple" x="-50%" y="-50%" width="200%" height="200%">
+                            <feGaussianBlur stdDeviation="4.5" result="b"/>
+                            <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+                        </filter>
+                        <radialGradient id="cationHaloGrad" cx="50%" cy="50%" r="50%">
+                            <stop offset="55%" stop-color="#f97316" stop-opacity="0.34"/>
+                            <stop offset="100%" stop-color="#ef4444" stop-opacity="0"/>
+                        </radialGradient>
+                        <radialGradient id="anionHaloGrad" cx="50%" cy="50%" r="50%">
+                            <stop offset="55%" stop-color="#38bdf8" stop-opacity="0.32"/>
+                            <stop offset="100%" stop-color="#2563eb" stop-opacity="0"/>
+                        </radialGradient>
+                    </defs>
+                `;
+
+                let coulombLayer = '';
+                let entitiesLayer = '';
+                let overlayLayer = '';
+
+                // 1. Vẽ trường lực hút tĩnh điện Coulomb (chỉ hiện ở Giai đoạn 2)
+                if (lab.phase === 2 && lab.coulombProgress > 0) {
+                    const pairs = getCoulombPairs();
+                    const op = lab.coulombProgress;
+
+                    pairs.forEach(([a, b], pIdx) => {
+                        const dx = b.x - a.x;
+                        const dy = b.y - a.y;
+                        const dist = Math.hypot(dx, dy) || 1;
+                        const ux = dx / dist;
+                        const uy = dy / dist;
+                        const nx = -uy; // Véc-tơ pháp tuyến
+                        const ny = ux;
+
+                        const mx = (a.x + b.x) / 2;
+                        const my = (a.y + b.y) / 2;
+
+                        // Vẽ 3 đường sức cong hướng vào nhau tạo cảm giác trường lực hút mạnh mẽ
+                        [-24, 0, 24].forEach(offset => {
+                            const cx = mx + nx * offset;
+                            const cy = my + ny * offset;
+                            coulombLayer += `
+                                <path d="M ${a.x.toFixed(1)} ${a.y.toFixed(1)} Q ${cx.toFixed(1)} ${cy.toFixed(1)} ${b.x.toFixed(1)} ${b.y.toFixed(1)}"
+                                      fill="none" stroke="#a855f7" stroke-width="${offset === 0 ? 3 : 2}"
+                                      stroke-dasharray="7 5" stroke-dashoffset="${(-lab.pulseClock * 16).toFixed(1)}"
+                                      opacity="${(op * (offset === 0 ? 0.92 : 0.6)).toFixed(2)}" filter="url(#glowPurple)"/>
+                            `;
+                        });
+
+                        // Hai mũi tên lực hút ngược chiều hướng vào tâm đoạn nối (biểu thị lực hút nhau)
+                        const arrowDist = Math.min(dist * 0.24, 34);
+                        const ax1 = mx - ux * arrowDist, ay1 = my - uy * arrowDist;
+                        const ax2 = mx + ux * arrowDist, ay2 = my + uy * arrowDist;
+                        const head = 8;
+
+                        // Mũi tên từ A hướng về B (chỉ vào giữa)
+                        coulombLayer += `
+                            <polygon points="${(ax1 + ux * head).toFixed(1)},${(ay1 + uy * head).toFixed(1)} ${(ax1 - ux * 4 + nx * 6).toFixed(1)},${(ay1 - uy * 4 + ny * 6).toFixed(1)} ${(ax1 - ux * 4 - nx * 6).toFixed(1)},${(ay1 - uy * 4 - ny * 6).toFixed(1)}"
+                                     fill="#e9d5ff" opacity="${op.toFixed(2)}"/>
+                            <polygon points="${(ax2 - ux * head).toFixed(1)},${(ay2 - uy * head).toFixed(1)} ${(ax2 + ux * 4 + nx * 6).toFixed(1)},${(ay2 + uy * 4 + ny * 6).toFixed(1)} ${(ax2 + ux * 4 - nx * 6).toFixed(1)},${(ay2 + uy * 4 - ny * 6).toFixed(1)}"
+                                     fill="#e9d5ff" opacity="${op.toFixed(2)}"/>
+                        `;
+
+                        // Nhãn "F hút Coulomb" (tránh chồng chéo khi có nhiều cặp)
+                        if (pIdx === 0 || (lab.nM === 1 && lab.nX === 2) || (lab.nM === 2 && lab.nX === 1)) {
+                            const lblX = mx + nx * 36;
+                            const lblY = my + ny * 36;
+                            overlayLayer += `
+                                <g opacity="${op.toFixed(2)}">
+                                    <rect x="${(lblX - 48).toFixed(1)}" y="${(lblY - 12).toFixed(1)}" width="96" height="22" rx="11"
+                                          fill="rgba(88, 28, 135, 0.9)" stroke="#c084fc" stroke-width="1.3"/>
+                                    <text x="${lblX.toFixed(1)}" y="${(lblY + 3).toFixed(1)}" text-anchor="middle"
+                                          fill="#f3e8ff" font-size="11.5" font-weight="800">F hút Coulomb</text>
+                                </g>
+                            `;
+                        }
+                    });
+                }
+
+                // 2. Vẽ từng nguyên tử / ion trên sân khấu
+                for (const ent of lab.entities) {
+                    const isM = ent.kind === 'metal';
+                    const outerR = ent.currRadii[ent.currRadii.length - 1];
+
+                    // Hào quang đỏ cam cho cation / xanh lam cho anion khi đã hình thành ion
+                    if (ent.isIon) {
+                        const haloR = outerR + 24 + pulse * 5;
+                        entitiesLayer += `
+                            <circle cx="${ent.x.toFixed(1)}" cy="${ent.y.toFixed(1)}" r="${haloR.toFixed(1)}"
+                                    fill="${isM ? 'url(#cationHaloGrad)' : 'url(#anionHaloGrad)'}"/>
+                        `;
+                    }
+
+                    // Highlight xanh sáng khi người dùng đang kéo electron vào gần phi kim này
+                    const isDropTarget = lab.drag && lab.drag.hoveredTargetId === ent.id;
+                    if (isDropTarget) {
+                        entitiesLayer += `
+                            <circle cx="${ent.x.toFixed(1)}" cy="${ent.y.toFixed(1)}" r="${(outerR + 18).toFixed(1)}"
+                                    fill="rgba(56, 189, 248, 0.14)" stroke="#38bdf8" stroke-width="2.5" stroke-dasharray="6 4"/>
+                        `;
+                    }
+
+                    // Vòng vỏ rỗng đang mờ dần & tan biến của kim loại
+                    if (isM && ent.vanishingAlpha > 0 && ent.vanishingShellR) {
+                        entitiesLayer += `
+                            <circle cx="${ent.x.toFixed(1)}" cy="${ent.y.toFixed(1)}" r="${ent.vanishingShellR.toFixed(1)}"
+                                    fill="none" stroke="#f97316" stroke-width="2.2" stroke-dasharray="6 5"
+                                    opacity="${ent.vanishingAlpha.toFixed(2)}"/>
+                        `;
+                    }
+
+                    // Vẽ các vòng lớp vỏ hiện có
+                    const shellData = ent.isIon ? ent.data.ionShells : ent.data.shells;
+                    const outerColor = isM
+                        ? (ent.isIon ? '#f97316' : '#fbbf24')
+                        : (ent.isIon ? '#38bdf8' : '#7dd3fc');
+
+                    ent.currRadii.forEach((r, sIdx) => {
+                        const isOuter = sIdx === ent.currRadii.length - 1;
+                        entitiesLayer += `
+                            <circle cx="${ent.x.toFixed(1)}" cy="${ent.y.toFixed(1)}" r="${r.toFixed(1)}"
+                                    fill="none" stroke="${isOuter ? outerColor : 'rgba(148,163,184,0.36)'}"
+                                    stroke-width="${isOuter ? (ent.isIon ? 2.6 : 2.1) : 1.3}"/>
+                        `;
+
+                        if (!isOuter) {
+                            // Electron lớp lõi (xám xanh mờ)
+                            const count = shellData[sIdx] || 0;
+                            for (let k = 0; k < count; k++) {
+                                const ang = -Math.PI / 2 + (2 * Math.PI * k) / count;
+                                const ex = ent.x + r * Math.cos(ang);
+                                const ey = ent.y + r * Math.sin(ang);
+                                entitiesLayer += `
+                                    <circle cx="${ex.toFixed(1)}" cy="${ey.toFixed(1)}" r="3.8"
+                                            fill="#64748b" stroke="#94a3b8" stroke-width="0.7"/>
+                                `;
+                            }
+                        } else if (isM) {
+                            // Lớp ngoài cùng của kim loại: hoặc đã là ion (lớp lõi 8e đỏ cam), hoặc đang có electron hóa trị kéo được
+                            if (ent.isIon) {
+                                const count = ent.data.ionShells[ent.data.ionShells.length - 1];
+                                for (let k = 0; k < count; k++) {
+                                    const ang = -Math.PI / 2 + (2 * Math.PI * k) / count;
+                                    const ex = ent.x + r * Math.cos(ang);
+                                    const ey = ent.y + r * Math.sin(ang);
+                                    entitiesLayer += `
+                                        <circle cx="${ex.toFixed(1)}" cy="${ey.toFixed(1)}" r="5.4"
+                                                fill="#f97316" stroke="#fff7ed" stroke-width="1.2" filter="url(#glowOrange)"/>
+                                    `;
+                                }
+                            } else {
+                                // Các electron hóa trị ngoài cùng có vòng gợi ý kéo (kéo thả trực tiếp!)
+                                for (let k = 0; k < ent.valenceCount; k++) {
+                                    // Ẩn tạm electron đang được kéo hoặc đang bay
+                                    const isBeingDragged = lab.drag && lab.drag.metalId === ent.id && lab.drag.eIdx === k;
+                                    const isBeingFlown = lab.flyingAnim && lab.flyingAnim.metalId === ent.id && k === ent.valenceCount - 1;
+                                    if (isBeingDragged || isBeingFlown) continue;
+
+                                    const pos = getMetalValencePos(ent, k, ent.valenceCount);
+                                    const haloR = 11 + pulse * 3;
+                                    entitiesLayer += `
+                                        <g class="draggable-e" data-drag-metal="${ent.id}" data-drag-eidx="${k}">
+                                            <circle cx="${pos.x.toFixed(1)}" cy="${pos.y.toFixed(1)}" r="${haloR.toFixed(1)}"
+                                                    fill="rgba(251, 191, 36, 0.22)" stroke="#fbbf24" stroke-width="1.2"
+                                                    stroke-dasharray="3 2"/>
+                                            <circle cx="${pos.x.toFixed(1)}" cy="${pos.y.toFixed(1)}" r="7.2"
+                                                    fill="#f97316" stroke="#ffffff" stroke-width="1.7" filter="url(#glowOrange)"/>
+                                            <text x="${pos.x.toFixed(1)}" y="${(pos.y + 3).toFixed(1)}" text-anchor="middle"
+                                                  fill="#ffffff" font-size="9" font-weight="900" pointer-events="none">e⁻</text>
+                                        </g>
+                                    `;
+                                }
+                            }
+                        } else {
+                            // Lớp ngoài cùng của phi kim (tổng 8 vị trí: gồm electron gốc, electron mới nhận màu cam và ô trống nét đứt)
+                            const slotAngles = getNonmetalSlotAngles(ent);
+                            const vacanciesNeeded = ent.data.charge; // 1 cho F, Cl; 2 cho O, S
+
+                            slotAngles.forEach((ang, idx) => {
+                                const ex = ent.x + r * Math.cos(ang);
+                                const ey = ent.y + r * Math.sin(ang);
+
+                                if (idx < vacanciesNeeded) {
+                                    // Vị trí này là ô trống ban đầu
+                                    if (idx < ent.gainedCount) {
+                                        // Đã nhận electron từ kim loại (màu cam nổi bật để HS thấy rõ nguồn gốc electron!)
+                                        entitiesLayer += `
+                                            <circle cx="${ex.toFixed(1)}" cy="${ey.toFixed(1)}" r="6.4"
+                                                    fill="#f97316" stroke="#ffffff" stroke-width="1.5" filter="url(#glowOrange)"/>
+                                        `;
+                                    } else {
+                                        // Ô trống hình tròn nét đứt sáng chờ thả electron vào
+                                        const vR = isDropTarget ? 9.5 : (7.5 + pulse * 1.2);
+                                        entitiesLayer += `
+                                            <circle cx="${ex.toFixed(1)}" cy="${ey.toFixed(1)}" r="${vR.toFixed(1)}"
+                                                    fill="${isDropTarget ? 'rgba(56,189,248,0.28)' : 'rgba(56,189,248,0.1)'}"
+                                                    stroke="#38bdf8" stroke-width="${isDropTarget ? 2.4 : 1.8}"
+                                                    stroke-dasharray="3.5 2.5"/>
+                                        `;
+                                    }
+                                } else {
+                                    // Electron vốn có của phi kim
+                                    entitiesLayer += `
+                                        <circle cx="${ex.toFixed(1)}" cy="${ey.toFixed(1)}" r="5.6"
+                                                fill="#38bdf8" stroke="#e0f2fe" stroke-width="1.2" filter="url(#glowCyan)"/>
+                                    `;
+                                }
+                            });
+                        }
+                    });
+
+                    // Hạt nhân ở tâm ghi +Z
+                    const nucFill = isM
+                        ? (ent.isIon ? '#9a3412' : '#7c2d12')
+                        : (ent.isIon ? '#1d4ed8' : '#0c4a6e');
+                    const nucStroke = isM ? '#f97316' : '#38bdf8';
+                    entitiesLayer += `
+                        <circle cx="${ent.x.toFixed(1)}" cy="${ent.y.toFixed(1)}" r="16.5"
+                                fill="${nucFill}" stroke="${nucStroke}" stroke-width="2.2"/>
+                        <text x="${ent.x.toFixed(1)}" y="${(ent.y + 4.8).toFixed(1)}" text-anchor="middle"
+                              fill="#ffffff" font-size="12.5" font-weight="800">+${ent.data.z}</text>
+                    `;
+
+                    // Huy hiệu kí hiệu nguyên tử / điện tích ion đặt rõ nét phía trên-phải vòng vỏ
+                    const badgeX = ent.x + outerR * 0.72 + 12;
+                    const badgeY = ent.y - outerR * 0.72 - 10;
+                    const symLabel = ent.isIon ? ent.data.ionSymbol : ent.data.symbol;
+                    const bFill = ent.isIon
+                        ? (isM ? 'rgba(234, 88, 12, 0.92)' : 'rgba(2, 132, 199, 0.92)')
+                        : 'rgba(15, 23, 42, 0.9)';
+                    const bStroke = isM ? '#fdba74' : '#7dd3fc';
+                    const bW = symLabel.length >= 4 ? 54 : (symLabel.length === 3 ? 46 : 38);
+
+                    overlayLayer += `
+                        <g>
+                            <rect x="${(badgeX - bW / 2).toFixed(1)}" y="${(badgeY - 14).toFixed(1)}" width="${bW}" height="27" rx="9"
+                                  fill="${bFill}" stroke="${bStroke}" stroke-width="1.6"/>
+                            <text x="${badgeX.toFixed(1)}" y="${(badgeY + 4.5).toFixed(1)}" text-anchor="middle"
+                                  fill="#ffffff" font-size="15" font-weight="900">${symLabel}</text>
+                        </g>
+                    `;
+
+                    // Nhãn động hiển thị số đo bán kính ngay dưới nguyên tử / ion
+                    const lblY = ent.y + outerR + 22;
+                    const radiusText = ent.isIon
+                        ? `${ent.data.symbol} (${ent.data.rAtom} pm) → ${ent.data.ionSymbol} (${ent.data.rIon} pm)`
+                        : `${ent.data.symbol}: R = ${ent.data.rAtom} pm`;
+                    const radPillW = ent.isIon ? 172 : 98;
+                    const radColor = ent.isIon ? (isM ? '#fdba74' : '#7dd3fc') : '#cbd5e1';
+
+                    // Trong chế độ 1:3 hoặc 2:3 ở GĐ1/GĐ2, tránh nhãn trên cùng bị cắt
+                    const clampedY = Math.min(474, Math.max(22, lblY));
+                    overlayLayer += `
+                        <g>
+                            <rect x="${(ent.x - radPillW / 2).toFixed(1)}" y="${(clampedY - 12).toFixed(1)}" width="${radPillW}" height="21" rx="8"
+                                  fill="rgba(11, 17, 32, 0.86)" stroke="${ent.isIon ? bStroke : '#334155'}" stroke-width="1"/>
+                            <text x="${ent.x.toFixed(1)}" y="${(clampedY + 2.5).toFixed(1)}" text-anchor="middle"
+                                  fill="${radColor}" font-size="11.2" font-weight="700">${radiusText}</text>
+                        </g>
+                    `;
+                }
+
+                // 3. Vẽ đường dẫn nét đứt & electron đang kéo bằng tay/chuột
+                if (lab.drag) {
+                    const d = lab.drag;
+                    overlayLayer += `
+                        <line x1="${d.startX.toFixed(1)}" y1="${d.startY.toFixed(1)}" x2="${d.currX.toFixed(1)}" y2="${d.currY.toFixed(1)}"
+                              stroke="#fbbf24" stroke-width="2.2" stroke-dasharray="6 4" opacity="0.8"/>
+                        <circle cx="${d.currX.toFixed(1)}" cy="${d.currY.toFixed(1)}" r="10.5"
+                                fill="#f97316" stroke="#ffffff" stroke-width="2.2" filter="url(#glowOrange)"/>
+                        <text x="${d.currX.toFixed(1)}" y="${(d.currY + 3.5).toFixed(1)}" text-anchor="middle"
+                              fill="#ffffff" font-size="10.5" font-weight="900">e⁻</text>
+                    `;
+                }
+
+                // 4. Vẽ electron đang bay theo quỹ đạo cong (từ nút bấm "Chuyển 1 electron")
+                if (lab.flyingAnim) {
+                    const fa = lab.flyingAnim;
+                    overlayLayer += `
+                        <path d="M ${fa.sx.toFixed(1)} ${fa.sy.toFixed(1)} Q ${fa.cx.toFixed(1)} ${fa.cy.toFixed(1)} ${fa.ex.toFixed(1)} ${fa.ey.toFixed(1)}"
+                              fill="none" stroke="#fbbf24" stroke-width="2" stroke-dasharray="6 4" opacity="0.72"/>
+                        <circle cx="${fa.x.toFixed(1)}" cy="${fa.y.toFixed(1)}" r="9.5"
+                                fill="#f97316" stroke="#ffffff" stroke-width="2" filter="url(#glowOrange)"/>
+                        <text x="${fa.x.toFixed(1)}" y="${(fa.y + 3).toFixed(1)}" text-anchor="middle"
+                              fill="#ffffff" font-size="9.5" font-weight="900">e⁻</text>
+                    `;
+                }
+
+                svg.innerHTML = defs + coulombLayer + entitiesLayer + overlayLayer;
+            }
+
+            /* =================================================================
+               7. PHẦN THẺ 2: PHÂN LOẠI ION ĐƠN – ĐA NGUYÊN TỬ & XƯỞNG GHÉP
+               ================================================================= */
+            const MONO_LIST = [
+                { key: 'Na', isCation: true, data: METALS.Na },
+                { key: 'Mg', isCation: true, data: METALS.Mg },
+                { key: 'Ca', isCation: true, data: METALS.Ca },
+                { key: 'Al', isCation: true, data: METALS.Al },
+                { key: 'F', isCation: false, data: NONMETALS.F },
+                { key: 'Cl', isCation: false, data: NONMETALS.Cl },
+                { key: 'O', isCation: false, data: NONMETALS.O },
+                { key: 'S', isCation: false, data: NONMETALS.S }
+            ];
+            const POLY_KEYS = ['NH4', 'OH', 'NO3', 'CO3', 'SO4', 'PO4'];
+
+            let selectedMonoKey = 'Na';
+            let selectedPolyKey = 'SO4';
+
+            function renderTab2Mono() {
+                const grid = document.getElementById('monoIonGrid');
+                grid.innerHTML = '';
+
+                MONO_LIST.forEach(item => {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = `ion-card-btn ${item.isCation ? 'cat' : 'ani'} ${item.key === selectedMonoKey ? 'selected' : ''}`;
+                    btn.innerHTML = `
+                        <span class="ion-sym">${item.data.ionSymbol}</span>
+                        <span class="ion-sub">${item.isCation ? 'Cation' : 'Anion'}</span>
+                    `;
+                    btn.addEventListener('click', () => {
+                        selectedMonoKey = item.key;
+                        renderTab2Mono();
+                    });
+                    grid.appendChild(btn);
+                });
+
+                const found = MONO_LIST.find(i => i.key === selectedMonoKey);
+                const d = found.data;
+                const isCat = found.isCation;
+
+                // Vẽ SVG mô hình 1 nguyên tử mang điện tích (lớp vỏ khí hiếm bền vững)
+                const svg = document.getElementById('monoIonSvg');
+                const cx = 105, cy = 105;
+                const shells = d.ionShells;
+                const radiiMap = { 2: [40, 74], 3: [30, 54, 78] };
+                const radii = radiiMap[shells.length] || [40, 74];
+                const accent = isCat ? '#f97316' : '#38bdf8';
+
+                let markup = `
+                    <circle cx="${cx}" cy="${cy}" r="94" fill="${isCat ? 'rgba(249,115,22,0.08)' : 'rgba(56,189,248,0.08)'}"
+                            stroke="${accent}" stroke-width="1.2" stroke-dasharray="4 4" opacity="0.6"/>
+                `;
+
+                shells.forEach((count, idx) => {
+                    const r = radii[idx];
+                    const isOuter = idx === shells.length - 1;
+                    markup += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${isOuter ? accent : 'rgba(148,163,184,0.4)'}" stroke-width="${isOuter ? 2.2 : 1.3}"/>`;
+                    for (let k = 0; k < count; k++) {
+                        const ang = -Math.PI / 2 + (2 * Math.PI * k) / count;
+                        const ex = cx + r * Math.cos(ang);
+                        const ey = cy + r * Math.sin(ang);
+                        markup += `<circle cx="${ex.toFixed(1)}" cy="${ey.toFixed(1)}" r="${isOuter ? 5.2 : 3.6}" fill="${isOuter ? accent : '#64748b'}" stroke="#ffffff" stroke-width="${isOuter ? 1.1 : 0.6}"/>`;
+                    }
+                });
+
+                markup += `
+                    <circle cx="${cx}" cy="${cy}" r="18" fill="${isCat ? '#9a3412' : '#1d4ed8'}" stroke="${accent}" stroke-width="2"/>
+                    <text x="${cx}" y="${cy + 5}" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="800">+${d.z}</text>
+                    <rect x="148" y="8" width="54" height="28" rx="9" fill="${isCat ? '#ea580c' : '#0284c7'}" stroke="#ffffff" stroke-width="1.2"/>
+                    <text x="175" y="27" text-anchor="middle" fill="#ffffff" font-size="15.5" font-weight="900">${d.ionSymbol}</text>
+                `;
+                svg.innerHTML = markup;
+
+                document.getElementById('monoIonMeta').innerHTML = `
+                    <div><strong>Kí hiệu ion:</strong> <span style="font-size:1.12rem; color:${isCat ? '#fdba74' : '#7dd3fc'}; font-weight:800;">${d.ionSymbol}</span> (${isCat ? 'Cation đơn nguyên tử' : 'Anion đơn nguyên tử'})</div>
+                    <div><strong>Tên gọi (IUPAC):</strong> <span style="color:#6ee7b7; font-weight:700;">${d.iupacIon}</span></div>
+                    <div><strong>Cấu hình electron bền:</strong> ${d.ionConfig} <span style="color:var(--text-muted);">(giống khí hiếm ${d.noble})</span></div>
+                    <div><strong>Biến đổi bán kính:</strong> ${d.rAtom} pm → <strong style="color:${isCat ? '#fdba74' : '#7dd3fc'};">${d.rIon} pm</strong> (${isCat ? 'co nhỏ mạnh do mất lớp vỏ ngoài' : 'phình to mạnh do tăng lực đẩy electron'})</div>
+                    <div><strong>Quá trình tạo thành:</strong> ${isCat ? `${d.symbol} → ${d.ionSymbol} + ${d.charge}e` : `${d.symbol} + ${d.charge}e → ${d.ionSymbol}`}</div>
+                `;
+            }
+
+            // Vẽ sơ đồ cấu trúc cộng hóa trị trong cặp ngoặc vuông lớn [ ... ] cho 6 ion đa nguyên tử
+            function buildPolyStructureSvg(key) {
+                const p = POLY_IONS[key];
+                const colMap = {
+                    S: { fill: '#eab308', text: '#0f172a' }, // Vàng
+                    O: { fill: '#ef4444', text: '#ffffff' }, // Đỏ
+                    N: { fill: '#3b82f6', text: '#ffffff' }, // Xanh dương
+                    C: { fill: '#475569', text: '#ffffff' }, // Xám đậm
+                    P: { fill: '#f97316', text: '#ffffff' }, // Cam
+                    H: { fill: '#f8fafc', text: '#0f172a' }  // Trắng
+                };
+
+                function drawAtomNode(x, y, sym, r = 17) {
+                    const c = colMap[sym];
+                    return `
+                        <circle cx="${x}" cy="${y}" r="${r}" fill="${c.fill}" stroke="#ffffff" stroke-width="1.8"/>
+                        <text x="${x}" y="${y + 5}" text-anchor="middle" fill="${c.text}" font-size="${r < 15 ? 12 : 14}" font-weight="900">${sym}</text>
+                    `;
+                }
+
+                function drawBond(x1, y1, x2, y2, order = 1) {
+                    if (order === 1) {
+                        return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#cbd5e1" stroke-width="3.2" stroke-linecap="round"/>`;
+                    }
+                    const dx = x2 - x1, dy = y2 - y1;
+                    const len = Math.hypot(dx, dy) || 1;
+                    const nx = (-dy / len) * 4.2, ny = (dx / len) * 4.2;
+                    return `
+                        <line x1="${x1 + nx}" y1="${y1 + ny}" x2="${x2 + nx}" y2="${y2 + ny}" stroke="#cbd5e1" stroke-width="2.6" stroke-linecap="round"/>
+                        <line x1="${x1 - nx}" y1="${y1 - ny}" x2="${x2 - nx}" y2="${y2 - ny}" stroke="#cbd5e1" stroke-width="2.6" stroke-linecap="round"/>
+                    `;
+                }
+
+                let bonds = '', nodes = '';
+                const cx = 100, cy = 112;
+
+                if (key === 'NH4') {
+                    const pts = [[cx, cy - 48], [cx + 48, cy], [cx, cy + 48], [cx - 48, cy]];
+                    pts.forEach(([px, py]) => { bonds += drawBond(cx, cy, px, py, 1); });
+                    nodes += drawAtomNode(cx, cy, 'N', 18);
+                    pts.forEach(([px, py]) => { nodes += drawAtomNode(px, py, 'H', 13.5); });
+                } else if (key === 'OH') {
+                    bonds += drawBond(74, cy, 128, cy, 1);
+                    nodes += drawAtomNode(74, cy, 'O', 19);
+                    nodes += drawAtomNode(128, cy, 'H', 14);
+                } else if (key === 'NO3' || key === 'CO3') {
+                    const centerSym = key === 'NO3' ? 'N' : 'C';
+                    const pTop = [cx, cy - 50];
+                    const pBL = [cx - 46, cy + 32];
+                    const pBR = [cx + 46, cy + 32];
+                    bonds += drawBond(cx, cy, pTop[0], pTop[1], 2);
+                    bonds += drawBond(cx, cy, pBL[0], pBL[1], 1);
+                    bonds += drawBond(cx, cy, pBR[0], pBR[1], 1);
+                    nodes += drawAtomNode(cx, cy, centerSym, 18);
+                    [pTop, pBL, pBR].forEach(([px, py]) => { nodes += drawAtomNode(px, py, 'O', 16); });
+                } else if (key === 'SO4' || key === 'PO4') {
+                    const centerSym = key === 'SO4' ? 'S' : 'P';
+                    const pTop = [cx, cy - 50];
+                    const pBot = [cx, cy + 50];
+                    const pLeft = [cx - 50, cy];
+                    const pRight = [cx + 50, cy];
+                    bonds += drawBond(cx, cy, pTop[0], pTop[1], 2);
+                    bonds += drawBond(cx, cy, pBot[0], pBot[1], key === 'SO4' ? 2 : 1);
+                    bonds += drawBond(cx, cy, pLeft[0], pLeft[1], 1);
+                    bonds += drawBond(cx, cy, pRight[0], pRight[1], 1);
+                    nodes += drawAtomNode(cx, cy, centerSym, 18);
+                    [pTop, pBot, pLeft, pRight].forEach(([px, py]) => { nodes += drawAtomNode(px, py, 'O', 15.5); });
+                }
+
+                // Cặp ngoặc vuông lớn [ ... ] và điện tích chung góc trên phải
+                const bracketColor = p.isCation ? '#f97316' : '#a855f7';
+                const brackets = `
+                    <path d="M 32 42 L 20 42 L 20 182 L 32 182" fill="none" stroke="${bracketColor}" stroke-width="3.2" stroke-linecap="round"/>
+                    <path d="M 168 42 L 180 42 L 180 182 L 168 182" fill="none" stroke="${bracketColor}" stroke-width="3.2" stroke-linecap="round"/>
+                    <rect x="171" y="10" width="34" height="26" rx="8" fill="${p.isCation ? '#ea580c' : '#7e22ce'}" stroke="#ffffff" stroke-width="1.2"/>
+                    <text x="188" y="28" text-anchor="middle" fill="#ffffff" font-size="14.5" font-weight="900">${p.chargeLabel}</text>
+                `;
+
+                return brackets + bonds + nodes;
+            }
+
+            function renderTab2Poly() {
+                const grid = document.getElementById('polyIonGrid');
+                grid.innerHTML = '';
+
+                POLY_KEYS.forEach(k => {
+                    const p = POLY_IONS[k];
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = `ion-card-btn ${p.isCation ? 'cat' : 'ani'} ${k === selectedPolyKey ? 'selected' : ''}`;
+                    btn.innerHTML = `
+                        <span class="ion-sym">${p.ionSymbol}</span>
+                        <span class="ion-sub">${p.iupacIon.replace('ion ', '')}</span>
+                    `;
+                    btn.addEventListener('click', () => {
+                        selectedPolyKey = k;
+                        renderTab2Poly();
+                    });
+                    grid.appendChild(btn);
+                });
+
+                const p = POLY_IONS[selectedPolyKey];
+                document.getElementById('polyIonSvg').innerHTML = buildPolyStructureSvg(selectedPolyKey);
+                document.getElementById('polyIonMeta').innerHTML = `
+                    <div><strong>Kí hiệu ion:</strong> <span style="font-size:1.15rem; color:${p.isCation ? '#fdba74' : '#d8b4fe'}; font-weight:800;">${p.ionSymbol}</span> (${p.isCation ? 'Cation đa nguyên tử' : 'Anion đa nguyên tử'})</div>
+                    <div><strong>Tên gọi (IUPAC):</strong> <span style="color:#6ee7b7; font-weight:700;">${p.iupacIon}</span></div>
+                    <div><strong>Điện tích chung:</strong> <strong style="color:#fbbf24;">${p.chargeLabel}</strong> (viết số trước, dấu sau)</div>
+                    <div><strong>Thành phần cấu tạo:</strong> ${p.composition}</div>
+                    <div style="color:var(--text-muted); font-size:0.86rem;">${p.note}</div>
+                `;
+            }
+
+            // Xưởng ghép hợp chất ion nhanh
+            const WS_CATIONS = [
+                { id: 'Na', base: 'Na', sym: 'Na⁺', charge: 1, poly: false, iupac: 'Sodium' },
+                { id: 'Mg', base: 'Mg', sym: 'Mg²⁺', charge: 2, poly: false, iupac: 'Magnesium' },
+                { id: 'Ca', base: 'Ca', sym: 'Ca²⁺', charge: 2, poly: false, iupac: 'Calcium' },
+                { id: 'Al', base: 'Al', sym: 'Al³⁺', charge: 3, poly: false, iupac: 'Aluminium' },
+                { id: 'NH4', base: 'NH₄', sym: 'NH₄⁺', charge: 1, poly: true, iupac: 'Ammonium' }
+            ];
+
+            const WS_ANIONS = [
+                { id: 'F', base: 'F', sym: 'F⁻', charge: 1, poly: false, iupac: 'fluoride' },
+                { id: 'Cl', base: 'Cl', sym: 'Cl⁻', charge: 1, poly: false, iupac: 'chloride' },
+                { id: 'O', base: 'O', sym: 'O²⁻', charge: 2, poly: false, iupac: 'oxide' },
+                { id: 'S', base: 'S', sym: 'S²⁻', charge: 2, poly: false, iupac: 'sulfide' },
+                { id: 'OH', base: 'OH', sym: 'OH⁻', charge: 1, poly: true, iupac: 'hydroxide' },
+                { id: 'NO3', base: 'NO₃', sym: 'NO₃⁻', charge: 1, poly: true, iupac: 'nitrate' },
+                { id: 'CO3', base: 'CO₃', sym: 'CO₃²⁻', charge: 2, poly: true, iupac: 'carbonate' },
+                { id: 'SO4', base: 'SO₄', sym: 'SO₄²⁻', charge: 2, poly: true, iupac: 'sulfate' },
+                { id: 'PO4', base: 'PO₄', sym: 'PO₄³⁻', charge: 3, poly: true, iupac: 'phosphate' }
+            ];
+
+            function initWorkshop() {
+                const catSel = document.getElementById('wsCationSelect');
+                const aniSel = document.getElementById('wsAnionSelect');
+
+                catSel.innerHTML = WS_CATIONS.map(c => `<option value="${c.id}">${c.sym} – ion ${c.iupac.toLowerCase()}</option>`).join('');
+                aniSel.innerHTML = WS_ANIONS.map(a => `<option value="${a.id}">${a.sym} – ion ${a.iupac}</option>`).join('');
+
+                catSel.value = 'Ca';
+                aniSel.value = 'OH';
+
+                catSel.addEventListener('change', updateWorkshopResult);
+                aniSel.addEventListener('change', updateWorkshopResult);
+                updateWorkshopResult();
+            }
+
+            function updateWorkshopResult() {
+                const cat = WS_CATIONS.find(c => c.id === document.getElementById('wsCationSelect').value);
+                const ani = WS_ANIONS.find(a => a.id === document.getElementById('wsAnionSelect').value);
+                if (!cat || !ani) return;
+
+                const g = gcd(cat.charge, ani.charge);
+                const nC = ani.charge / g;
+                const nA = cat.charge / g;
+
+                const formula = formatCompoundFormula(cat.base, nC, cat.poly, ani.base, nA, ani.poly);
+                const iupacName = `${cat.iupac} ${ani.iupac}`;
+
+                document.getElementById('wsFormulaOut').textContent = formula;
+                document.getElementById('wsIupacOut').textContent = `Tên IUPAC: ${iupacName}`;
+                document.getElementById('wsBalanceOut').innerHTML =
+                    `Tỉ lệ rút gọn: <strong>${nC} ${cat.sym} : ${nA} ${ani.sym}</strong> | Kiểm chứng tổng điện tích: <strong>${nC} × (+${cat.charge}) + ${nA} × (−${ani.charge}) = 0</strong>`;
+
+                const parenNote = document.getElementById('wsParenNote');
+                const usedParen = (cat.poly && nC > 1) || (ani.poly && nA > 1);
+                if (usedParen) {
+                    parenNote.classList.add('visible');
+                    parenNote.textContent = `★ Lưu ý dấu ngoặc đơn: Vì chỉ số của ion đa nguyên tử lớn hơn 1 nên phải đặt nhóm ion trong ngoặc đơn → viết đúng là ${formula}.`;
+                } else {
+                    parenNote.classList.remove('visible');
+                }
+            }
+
+            /* =================================================================
+               8. PHẦN THẺ 3: THỬ THÁCH BẮT LỖI KÍ HIỆU & BẢN CHẤT LIÊN KẾT ION
+               ================================================================= */
+            const quizAnswers = {};
+
+            function renderQuiz() {
+                const container = document.getElementById('quizContainer');
+                container.innerHTML = '';
+
+                const labels = ['A', 'B', 'C', 'D'];
+                let answered = 0;
+                let score = 0;
+
+                QUIZ_DATA.forEach((q, idx) => {
+                    const chosen = quizAnswers[q.id];
+                    const isAns = chosen !== undefined;
+                    const isOk = isAns && chosen === q.correctIndex;
+                    if (isAns) answered++;
+                    if (isOk) score++;
+
+                    const card = document.createElement('div');
+                    card.className = `quiz-card ${isAns ? (isOk ? 'q-ok' : 'q-err') : ''}`;
+
+                    const optsHtml = q.options.map((text, oIdx) => {
+                        let cls = 'quiz-opt-btn';
+                        if (isAns) {
+                            if (oIdx === q.correctIndex) cls += ' correct';
+                            else if (oIdx === chosen && chosen !== q.correctIndex) cls += ' wrong';
+                        }
+                        return `
+                            <button type="button" class="${cls}" data-qid="${q.id}" data-oid="${oIdx}" ${isAns ? 'disabled' : ''}>
+                                <strong>${labels[oIdx]}.</strong> ${text}
+                            </button>
+                        `;
+                    }).join('');
+
+                    card.innerHTML = `
+                        <div class="quiz-question"><span class="q-tag">Câu ${idx + 1}</span>${q.question}</div>
+                        <div class="quiz-opts">${optsHtml}</div>
+                        <div class="quiz-explain ${isAns ? `visible ${isOk ? 'ok' : 'err'}` : ''}">
+                            <strong>${isOk ? '✓ Chính xác!' : '✕ Chưa chính xác.'}</strong> ${q.explanation}
+                        </div>
+                    `;
+                    container.appendChild(card);
+                });
+
+                container.querySelectorAll('.quiz-opt-btn:not(:disabled)').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        quizAnswers[Number(btn.dataset.qid)] = Number(btn.dataset.oid);
+                        renderQuiz();
+                    });
+                });
+
+                document.getElementById('quizProgressVal').textContent = `${answered} / ${QUIZ_DATA.length} câu`;
+                document.getElementById('quizScoreVal').textContent = `${score} / ${QUIZ_DATA.length}`;
+
+                const finalBox = document.getElementById('quizFinalBox');
+                if (answered === QUIZ_DATA.length) {
+                    finalBox.classList.add('visible');
+                    const titleEl = document.getElementById('quizFinalTitle');
+                    const descEl = document.getElementById('quizFinalDesc');
+                    if (score === QUIZ_DATA.length) {
+                        titleEl.textContent = `Xuất sắc! Bạn đạt trọn vẹn ${score} / ${QUIZ_DATA.length} điểm!`;
+                        descEl.textContent = 'Bạn đã nắm chắc cả 2 giai đoạn hình thành liên kết ion, viết chuẩn kí hiệu điện tích ion và phân biệt rõ ion đơn nguyên tử – đa nguyên tử theo danh pháp IUPAC.';
+                    } else if (score >= 4) {
+                        titleEl.textContent = `Kết quả rất tốt: ${score} / ${QUIZ_DATA.length} câu đúng!`;
+                        descEl.textContent = 'Hãy xem lại phần giải thích ở những câu còn nhầm lẫn để đạt điểm tuyệt đối trong lần thử tiếp theo nhé.';
+                    } else {
+                        titleEl.textContent = `Kết quả: ${score} / ${QUIZ_DATA.length} câu đúng – Cần ôn tập thêm!`;
+                        descEl.textContent = 'Hãy thực hành lại ở Thẻ 1 (Phòng thí nghiệm) và Thẻ 2 (Phân loại ion) để nắm thật chắc quy ước kí hiệu và bản chất lực hút tĩnh điện Coulomb.';
+                    }
+                } else {
+                    finalBox.classList.remove('visible');
+                }
+            }
+
+            document.getElementById('btnResetQuiz').addEventListener('click', () => {
+                for (const k of Object.keys(quizAnswers)) delete quizAnswers[k];
+                renderQuiz();
+            });
+
+            /* =================================================================
+               9. KHỞI CHẠY TOÀN BỘ ỨNG DỤNG KHI TẢI XONG TRANG
+               ================================================================= */
+            window.onload = function () {
+                initLabControls();
+                loadLabScenario('Na', 'Cl', 'nacl');
+                renderTab2Mono();
+                renderTab2Poly();
+                initWorkshop();
+                renderQuiz();
+                requestAnimationFrame(stepPhysicsAndDraw);
+            };
+        })();
+    </script>
+</body>
+</html>
