@@ -1,0 +1,214 @@
+{
+  "updatedAt": "2026-12-13T06:20:10.430Z",
+  "folder": "mophong10",
+  "items": [
+    {
+      "fileName": "01_HH10_ChuDe1_MoPhong_ThiNghiem_Rutherf.html",
+      "path": "mophong10/01_HH10_ChuDe1_MoPhong_ThiNghiem_Rutherf.html",
+      "order": 1,
+      "chapter": 1,
+      "title": "Mô Phỏng Thí Nghiệm Bắn Phá Lá Vàng Rutherford",
+      "kind": "lab"
+    },
+    {
+      "fileName": "02_HH10_ChuDe1_MoPhong_MoHinh_HanhTinhNguyenTu..html",
+      "path": "mophong10/bai3/02_HH10_ChuDe1_MoPhong_MoHinh_HanhTinhNguyenTu..html",
+      "order": 2,
+      "chapter": 1,
+      "title": "Mô hình hành tinh nguyên tử Rutherford - Bohr",
+      "kind": "sim"
+    },
+    {
+      "fileName": "03_HH10_ChuDe1_MoPhong_DamMay_Electron.html.html",
+      "path": "mophong10/bai3/03_HH10_ChuDe1_MoPhong_DamMay_Electron.html.html",
+      "order": 3,
+      "chapter": 1,
+      "title": "Mô hình hiện đại - Đám mây electron",
+      "kind": "sim"
+    },
+    {
+      "fileName": "04_HH10_ChuDe1_SoSanh_HaiMoHinh_Electron.html.html",
+      "path": "mophong10/bai3/04_HH10_ChuDe1_SoSanh_HaiMoHinh_Electron.html.html",
+      "order": 4,
+      "chapter": 1,
+      "title": "So sánh mô hình cấu tạo nguyên tử - Hóa học 10",
+      "kind": "sim"
+    },
+    {
+      "fileName": "05_HH10_ChuDe1_MoPhong_Orbital_s_p.html.html",
+      "path": "mophong10/bai3/05_HH10_ChuDe1_MoPhong_Orbital_s_p.html.html",
+      "order": 5,
+      "chapter": 1,
+      "title": "Mô Hình Tương Tác 3D - Orbital s & p",
+      "kind": "sim"
+    },
+    {
+      "fileName": "06_HH10_ChuDe1_KhamPha_Lop_PhanLop_SoAO.html",
+      "path": "mophong10/06_HH10_ChuDe1_KhamPha_Lop_PhanLop_SoAO.html",
+      "order": 6,
+      "chapter": 1,
+      "title": "Khám Phá Cấu Trúc Lớp, Phân Lớp và Số AO – Hóa Học 10",
+      "kind": "game"
+    },
+    {
+      "fileName": "06_HH10_ChuDe1_KhamPha_Lop_PhanLop_SoAO.html",
+      "path": "mophong10/bai3/06_HH10_ChuDe1_KhamPha_Lop_PhanLop_SoAO.html",
+      "order": 6,
+      "chapter": 1,
+      "title": "Khám Phá Cấu Trúc Lớp, Phân Lớp và Số AO – Hóa Học 10",
+      "kind": "game"
+    },
+    {
+      "fileName": "06_HH10_ChuDe1_lopphanlop.html",
+      "path": "mophong10/bai3/06_HH10_ChuDe1_lopphanlop.html",
+      "order": 6,
+      "chapter": 1,
+      "title": "Khám phá lớp và phân lớp electron",
+      "kind": "sim"
+    },
+    {
+      "fileName": "07_HH10_ChuDe1_LuyenTap_VietCauHinhElectron_V6..html",
+      "path": "mophong10/bai3/07_HH10_ChuDe1_LuyenTap_VietCauHinhElectron_V6..html",
+      "order": 7,
+      "chapter": 1,
+      "title": "Mini-Game: Chinh Phục Cấu Hình Electron V6",
+      "kind": "game"
+    },
+    {
+      "fileName": "07_HH10_ChuDe2_BangTuanHoan_TuongTac.html.html",
+      "path": "mophong10/07_HH10_ChuDe2_BangTuanHoan_TuongTac.html.html",
+      "order": 7,
+      "chapter": 2,
+      "title": "Bảng Tuần Hoàn Tương Tác Đa Lớp - Hóa Học 10",
+      "kind": "sim"
+    },
+    {
+      "fileName": "08_HH10_ChuDe2_PhongThiNghiemAo_BienDoiTinhChat.html",
+      "path": "mophong10/08_HH10_ChuDe2_PhongThiNghiemAo_BienDoiTinhChat.html",
+      "order": 8,
+      "chapter": 2,
+      "title": "Mô Phỏng Tương Tác: Độ Âm Điện & Thí Nghiệm Bài 6 – Bài 7 (Hóa Học 10)",
+      "kind": "lab"
+    },
+    {
+      "fileName": "09_HH10_ChuDe2_MoPhong_BienDoi_BanKinh_DoAmDien.html",
+      "path": "mophong10/09_HH10_ChuDe2_MoPhong_BienDoi_BanKinh_DoAmDien.html",
+      "order": 9,
+      "chapter": 2,
+      "title": "Mô Phỏng Biến Đổi Tuần Hoàn R, IE1 & Độ Âm Điện",
+      "kind": "sim"
+    },
+    {
+      "fileName": "10_HH10_ChuDe3_MoPhong_QuyTac_Octet.html.html",
+      "path": "mophong10/10_HH10_ChuDe3_MoPhong_QuyTac_Octet.html.html",
+      "order": 10,
+      "chapter": 3,
+      "title": "Quy tắc Octet – Xu hướng đạt cấu hình bền vững của khí hiếm",
+      "kind": "sim"
+    },
+    {
+      "fileName": "11_HH10_ChuDe3_MoPhong_HinhThanh_LienKetIon.htm.html",
+      "path": "mophong10/11_HH10_ChuDe3_MoPhong_HinhThanh_LienKetIon.htm.html",
+      "order": 11,
+      "chapter": 3,
+      "title": "Hai giai đoạn hình thành liên kết ion – Hóa học 10",
+      "kind": "sim"
+    },
+    {
+      "fileName": "12_HH10_ChuDe3_MoPhong_HinhThanh_LienKetCongHoa.html",
+      "path": "mophong10/12_HH10_ChuDe3_MoPhong_HinhThanh_LienKetCongHoa.html",
+      "order": 12,
+      "chapter": 3,
+      "title": "Xưởng lắp ráp phân tử Lewis – Liên kết cộng hóa trị, Cho – nhận & Độ phân cực",
+      "kind": "sim"
+    },
+    {
+      "fileName": "13_HH10_ChuDe3_MoPhong3D_XenPhu_Orbital..html",
+      "path": "mophong10/13_HH10_ChuDe3_MoPhong3D_XenPhu_Orbital..html",
+      "order": 13,
+      "chapter": 3,
+      "title": "Sự xen phủ Orbital nguyên tử tạo liên kết σ và liên kết π – Hóa học 10",
+      "kind": "sim"
+    },
+    {
+      "fileName": "14_HH10_ChuDe3_MoPhong_LienKetHydrogen_TinhThe.html",
+      "path": "mophong10/14_HH10_ChuDe3_MoPhong_LienKetHydrogen_TinhThe.html",
+      "order": 14,
+      "chapter": 3,
+      "title": "Liên kết Hydrogen và Cấu trúc Tứ diện Rỗng 3D của Tinh thể Nước đá – Hóa học 10",
+      "kind": "sim"
+    },
+    {
+      "fileName": "15_HH10_ChuDe3_MoPhong_TuongTac_VanDerWa.html",
+      "path": "mophong10/15_HH10_ChuDe3_MoPhong_TuongTac_VanDerWa.html",
+      "order": 15,
+      "chapter": 3,
+      "title": "Tương tác van der Waals: Lưỡng cực Tạm thời – Cảm ứng & Quy luật Nhiệt độ sôi",
+      "kind": "sim"
+    },
+    {
+      "fileName": "16_HH10_ChuDe4_PhongThiNghiemAo_ChuanDo_Oxh-K.html",
+      "path": "mophong10/16_HH10_ChuDe4_PhongThiNghiemAo_ChuanDo_Oxh-K.html",
+      "order": 16,
+      "chapter": 4,
+      "title": "Phòng thí nghiệm ảo Chuẩn độ Oxi hóa – Khử (KMnO₄ – FeSO₄) – Hóa học 10",
+      "kind": "lab"
+    },
+    {
+      "fileName": "17_HH10_ChuDe5_PhongThiNghiemAo_NhietLuongKe.html",
+      "path": "mophong10/17_HH10_ChuDe5_PhongThiNghiemAo_NhietLuongKe.html",
+      "order": 17,
+      "chapter": 5,
+      "title": "Phòng thí nghiệm ảo Nhiệt lượng kế & Giản đồ Năng lượng Enthalpy – Hóa học 10",
+      "kind": "lab"
+    },
+    {
+      "fileName": "18_HH10_ChuDe5_MoPhong_BienThienEnthalpy.html",
+      "path": "mophong10/18_HH10_ChuDe5_MoPhong_BienThienEnthalpy.html",
+      "order": 18,
+      "chapter": 5,
+      "title": "Cân Năng lượng Phá vỡ & Hình thành Liên kết – Tính ΔrH°₂₉₈ theo Năng lượng Liên kết (Eb)",
+      "kind": "sim"
+    },
+    {
+      "fileName": "19_HH10_ChuDe6_MoPhong_TocDoPhanUng.html",
+      "path": "mophong10/19_HH10_ChuDe6_MoPhong_TocDoPhanUng.html",
+      "order": 19,
+      "chapter": 6,
+      "title": "Đường cong Động học C–t, Tốc độ Trung bình & Định luật Tác dụng Khối lượng – Hóa học 10",
+      "kind": "sim"
+    },
+    {
+      "fileName": "20_HH10_ChuDe6_PhongThiNghiemAo_CacYeuToAnhHuong.html",
+      "path": "mophong10/20_HH10_ChuDe6_PhongThiNghiemAo_CacYeuToAnhHuong.html",
+      "order": 20,
+      "chapter": 6,
+      "title": "Kính hiển vi Động học Va chạm & Bàn Thí nghiệm Kiểm chứng 4 Yếu tố Ảnh hưởng Tốc độ Phản ứng",
+      "kind": "lab"
+    },
+    {
+      "fileName": "21_HH10_ChuDe7_PhongThiNghiemAo_DieuCheChlorine.html",
+      "path": "mophong10/21_HH10_ChuDe7_PhongThiNghiemAo_DieuCheChlorine.html",
+      "order": 21,
+      "chapter": 7,
+      "title": "Tủ hút Hóa học – Halogen và Điều chế Chlorine",
+      "kind": "lab"
+    },
+    {
+      "fileName": "22_HH10_ChuDe7_MoPhong_HydrogenHalide_HX..html",
+      "path": "mophong10/22_HH10_ChuDe7_MoPhong_HydrogenHalide_HX..html",
+      "order": 22,
+      "chapter": 7,
+      "title": "Giải mã Dãy Hydrogen Halide & Hydrohalic Acid (HF – HCl – HBr – HI) – Hóa học 10",
+      "kind": "sim"
+    },
+    {
+      "fileName": "23_HH10_ChuDe7_PhongThiNghiemAo_NhanBiet ion X-.html",
+      "path": "mophong10/23_HH10_ChuDe7_PhongThiNghiemAo_NhanBiet ion X-.html",
+      "order": 23,
+      "chapter": 7,
+      "title": "Nhận biết & Thử thách Tính khử của Ion Halide (AgNO₃ và H₂SO₄ đặc) – Hóa học 10",
+      "kind": "lab"
+    }
+  ]
+}
