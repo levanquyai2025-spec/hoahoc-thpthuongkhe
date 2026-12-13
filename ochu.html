@@ -3734,9 +3734,7 @@ CHỈ TRẢ VỀ DUY NHẤT 1 KHỐI JSON HỢP LỆ (không thêm giải thích
         }
 
         function formatMaskedLessonOption(d, idx) {
-            const m = String(d.lessonTitle || "").match(/^(b[aà]i\s*\d+)/i);
-            const prefix = m ? m[1].replace(/^b/, "B") : `Bộ ô chữ số ${idx + 1}`;
-            return `[${d.subject}] ${prefix} — 🔒 Tên bài đang ẩn (${d.rowCount} hàng)`;
+            return `🔒 Tên bài đang ẩn (${d.rowCount} hàng)`;
         }
 
         function getUrlParams() {
