@@ -1,0 +1,102 @@
+{
+  "subject": "Hóa học 10",
+  "lessonTitle": "Bài 10: Liên kết cộng hóa trị",
+  "hideTopicDefault": true,
+  "topicCurrentlyVisibleInPlay": false,
+  "stripAccents": true,
+  "priorKnowledge": "Cấu tạo vỏ nguyên tử, hạt nhân, bảng tuần hoàn các nguyên tố hóa học, khí hiếm, quy tắc Octet, sự hình thành ion và liên kết ion.",
+  "keyword": "LIENKET",
+  "keywordClue": "Gồm 7 chữ cái: Thuật ngữ chỉ sự kết hợp giữa các nguyên tử tạo thành phân tử hay tinh thể bền vững hơn (ở bài trước các em đã học một loại của khái niệm này là ... ion).",
+  "lessonIntro": "Chúc mừng các em đã ghép đúng từ khóa LIÊN KẾT! Ở bài học trước, chúng ta đã biết kim loại điển hình và phi kim điển hình kết hợp với nhau bằng lực hút tĩnh điện tạo thành LIÊN KẾT ION. Vậy khi các nguyên tử phi kim kết hợp với nhau (như trong phân tử H2, O2, N2 hay HCl), không nguyên tử nào chịu nhường hẳn electron thì chúng sẽ LIÊN KẾT với nhau bằng cách nào để cùng đạt cấu hình bền vững theo quy tắc Octet? Thầy và các em cùng khám phá bài học mới hôm nay: BÀI 10 - LIÊN KẾT CỘNG HÓA TRỊ!",
+  "keywordSolved": false,
+  "rows": [
+    {
+      "origKeyIndex": 4,
+      "keyChar": "K",
+      "answer": "KRYPTON",
+      "matchIndex": 0,
+      "question": "Nguyên tố khí hiếm ở chu kì 4 (Z = 36, kí hiệu Kr) có lớp vỏ ngoài cùng bền vững gồm 8 electron?",
+      "revealed": false,
+      "keyOnlyRevealed": false,
+      "hintedIndices": []
+    },
+    {
+      "origKeyIndex": 2,
+      "keyChar": "E",
+      "answer": "ELECTRON",
+      "matchIndex": 0,
+      "question": "Hạt mang điện tích âm chuyển động xung quanh hạt nhân nguyên tử và trực tiếp tham gia vào quá trình hình thành liên kết hóa học?",
+      "revealed": false,
+      "keyOnlyRevealed": false,
+      "hintedIndices": []
+    },
+    {
+      "origKeyIndex": 0,
+      "keyChar": "L",
+      "answer": "CHLORINE",
+      "matchIndex": 2,
+      "question": "Nguyên tố phi kim thuộc nhóm VIIA (Z = 17), nguyên tử có 7 electron lớp ngoài cùng và dễ nhận thêm 1 electron để tạo anion Cl-?",
+      "revealed": false,
+      "keyOnlyRevealed": false,
+      "hintedIndices": []
+    },
+    {
+      "origKeyIndex": 6,
+      "keyChar": "T",
+      "answer": "OCTET",
+      "matchIndex": 2,
+      "question": "Tên quy tắc (bát tử) phát biểu rằng các nguyên tử có xu hướng đạt tới cấu hình bền vững của khí hiếm với 8 electron ở lớp ngoài cùng?",
+      "revealed": false,
+      "keyOnlyRevealed": false,
+      "hintedIndices": []
+    },
+    {
+      "origKeyIndex": 1,
+      "keyChar": "I",
+      "answer": "ION",
+      "matchIndex": 0,
+      "question": "Phần tử mang điện được hình thành khi nguyên tử nhường hoặc nhận electron?",
+      "revealed": false,
+      "keyOnlyRevealed": false,
+      "hintedIndices": []
+    },
+    {
+      "origKeyIndex": 3,
+      "keyChar": "N",
+      "answer": "NEON",
+      "matchIndex": 0,
+      "question": "Nguyên tố khí hiếm ở chu kì 2 (Z = 10) có cấu hình electron lớp ngoài cùng bền vững mà nguyên tử Sodium (Z = 11) hướng tới khi nhường 1 electron?",
+      "revealed": false,
+      "keyOnlyRevealed": false,
+      "hintedIndices": []
+    },
+    {
+      "origKeyIndex": 5,
+      "keyChar": "E",
+      "answer": "SHELL",
+      "matchIndex": 2,
+      "question": "Từ tiếng Anh trong mô hình nguyên tử dùng để chỉ 'lớp electron' (nơi các electron có mức năng lượng gần bằng nhau)?",
+      "revealed": false,
+      "keyOnlyRevealed": false,
+      "hintedIndices": []
+    }
+  ],
+  "teams": [
+    {
+      "name": "Đội 1 (Tổ 1)",
+      "score": 0
+    },
+    {
+      "name": "Đội 2 (Tổ 2)",
+      "score": 0
+    },
+    {
+      "name": "Đội 3 (Tổ 3)",
+      "score": 0
+    },
+    {
+      "name": "Đội 4 (Tổ 4)",
+      "score": 0
+    }
+  ]
+}

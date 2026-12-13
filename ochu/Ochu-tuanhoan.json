@@ -1,0 +1,118 @@
+{
+  "mode": "studio",
+  "soundEnabled": true,
+  "subject": "Hóa học 10",
+  "lessonTitle": "Bài 6: Xu hướng biến đổi một số tính chất của nguyên tử các nguyên tố trong một chu kì và trong một nhóm",
+  "hideLessonTitleOnProjector": true,
+  "classroomTitleTemporarilyShown": false,
+  "priorKnowledgeScope": "Các bài đã học trước \"Bài 6: Xu hướng biến đổi một số tính chất của nguyên tử các nguyên tố trong một chu kì và trong một nhóm\" (Hóa học 10 - SGK Kết nối tri thức):\n• Bài 1: Thành phần của nguyên tử\n• Bài 2: Nguyên tố hóa học\n• Bài 3: Cấu trúc lớp vỏ electron nguyên tử\n• Bài 4: Ôn tập chương 1\n• Bài 5: Cấu tạo của bảng tuần hoàn các nguyên tố hóa học",
+  "verticalKeyword": "TUANHOAN",
+  "shuffleMode": true,
+  "keywordClue": "Tính chất lặp đi lặp lại một cách có quy luật của cấu hình electron nguyên tử và các đặc trưng của nguyên tố khi điện tích hạt nhân tăng dần được gọi bằng thuật ngữ nào (gồm 8 chữ cái)?",
+  "lessonIntro": "Chúc mừng các em đã xuất sắc giải mã thành công từ khóa hàng dọc TUẦN HOÀN! Qua 8 hàng ngang vừa rồi, chúng ta đã ôn lại những mắt xích cốt lõi về điện tích hạt nhân, lớp vỏ electron, electron hóa trị, cấu tạo chu kì, nhóm và tìm ra các nguyên tố tiêu biểu như Sodium (Z = 11), Potassium (Z = 19) hay Fluorine (Z = 9). Vậy khi đi từ trái sang phải trong một chu kì (như từ Sodium sang phía cuối chu kì 3) hoặc đi từ trên xuống dưới trong một nhóm (như từ Sodium xuống Potassium ở nhóm IA), bán kính nguyên tử, độ âm điện, tính kim loại và tính phi kim sẽ biến đổi tuần hoàn theo quy luật nào và vì sao lại có sự biến đổi đó? Chúng ta cùng khám phá câu trả lời trong Bài 6: Xu hướng biến đổi một số tính chất của nguyên tử các nguyên tố trong một chu kì và trong một nhóm!",
+  "keywordUnlocked": false,
+  "rows": [
+    {
+      "requiredKeyChar": "N",
+      "answer": "HATNHAN",
+      "question": "Phần trung tâm của nguyên tử mang điện tích dương, tập trung hầu hết khối lượng nguyên tử và có trị số điện tích tăng dần làm cơ sở sắp xếp các nguyên tố trong bảng tuần hoàn gọi là gì?",
+      "keyIndex": 3,
+      "revealed": false,
+      "keyCharRevealed": false,
+      "hintedIndices": []
+    },
+    {
+      "requiredKeyChar": "N",
+      "answer": "FLUORINE",
+      "question": "Nguyên tử của nguyên tố phi kim X có cấu hình electron là 1s2 2s2 2p5 (thuộc chu kì 2, nhóm VIIA trong bảng tuần hoàn). Hãy cho biết tên gọi theo danh pháp IUPAC của nguyên tố X?",
+      "keyIndex": 6,
+      "revealed": false,
+      "keyCharRevealed": false,
+      "hintedIndices": []
+    },
+    {
+      "requiredKeyChar": "A",
+      "answer": "HOATRI",
+      "question": "Những electron ở lớp ngoài cùng (hoặc phân lớp sát lớp ngoài cùng chưa bão hòa) có khả năng tham gia hình thành liên kết và quyết định tính chất hóa học chính của nguyên tử được gọi là electron gì?",
+      "keyIndex": 2,
+      "revealed": false,
+      "keyCharRevealed": false,
+      "hintedIndices": []
+    },
+    {
+      "requiredKeyChar": "U",
+      "answer": "CHUKI",
+      "question": "Dãy các nguyên tố mà nguyên tử của chúng có cùng số lớp electron, được xếp thành một hàng theo chiều điện tích hạt nhân tăng dần từ trái sang phải trong bảng tuần hoàn được gọi là gì?",
+      "keyIndex": 2,
+      "revealed": false,
+      "keyCharRevealed": false,
+      "hintedIndices": []
+    },
+    {
+      "requiredKeyChar": "H",
+      "answer": "NHOM",
+      "question": "Tập hợp các nguyên tố mà nguyên tử có cấu hình electron tương tự nhau (xếp thành cột dọc trong bảng tuần hoàn), do đó có tính chất hóa học gần giống nhau được gọi là gì?",
+      "keyIndex": 1,
+      "revealed": false,
+      "keyCharRevealed": false,
+      "hintedIndices": []
+    },
+    {
+      "requiredKeyChar": "A",
+      "answer": "POTASSIUM",
+      "question": "Nguyên tử của nguyên tố kim loại kiềm M có 4 lớp electron và có 1 electron ở lớp ngoài cùng (cấu hình electron viết gọn là [Ar]4s1). Hãy cho biết tên gọi theo danh pháp IUPAC của nguyên tố M?",
+      "keyIndex": 3,
+      "revealed": false,
+      "keyCharRevealed": false,
+      "hintedIndices": []
+    },
+    {
+      "requiredKeyChar": "T",
+      "answer": "ELECTRON",
+      "question": "Loại hạt cơ bản mang điện tích âm, chuyển động rất nhanh xung quanh hạt nhân tạo nên lớp vỏ nguyên tử và quyết định kích thước của nguyên tử là hạt gì?",
+      "keyIndex": 4,
+      "revealed": false,
+      "keyCharRevealed": false,
+      "hintedIndices": []
+    },
+    {
+      "requiredKeyChar": "O",
+      "answer": "SODIUM",
+      "question": "Nguyên tử của nguyên tố Y có tổng số hạt cơ bản (proton, neutron, electron) là 34, trong đó số hạt mang điện nhiều hơn số hạt không mang điện là 10. Tên gọi theo danh pháp IUPAC của nguyên tố Y là gì?",
+      "keyIndex": 1,
+      "revealed": false,
+      "keyCharRevealed": false,
+      "hintedIndices": []
+    }
+  ],
+  "teams": [
+    {
+      "id": 1,
+      "name": "Đội 1 (Tổ 1)",
+      "score": 0,
+      "color": "from-blue-500 to-indigo-600"
+    },
+    {
+      "id": 2,
+      "name": "Đội 2 (Tổ 2)",
+      "score": 0,
+      "color": "from-emerald-500 to-teal-600"
+    },
+    {
+      "id": 3,
+      "name": "Đội 3 (Tổ 3)",
+      "score": 0,
+      "color": "from-amber-500 to-orange-600"
+    },
+    {
+      "id": 4,
+      "name": "Đội 4 (Tổ 4)",
+      "score": 0,
+      "color": "from-rose-500 to-pink-600"
+    }
+  ],
+  "activeRowIndex": null,
+  "timerDuration": 15,
+  "timerRemaining": 15,
+  "timerInterval": null
+}

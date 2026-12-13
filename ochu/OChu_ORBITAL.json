@@ -1,0 +1,76 @@
+{
+  "app": "SMART CROSSWORD EDU STUDIO",
+  "author": "Thầy giáo Lê Văn Quý – Trường THPT Hương Khê, Hà Tĩnh",
+  "exportedAt": "2026-12-13T01:14:14.632Z",
+  "data": {
+    "teacherInfo": "GV: Lê Văn Quý – Trường THPT Hương Khê",
+    "subject": "Hóa học 10",
+    "customSubject": "",
+    "lessonTitle": "Bài 3: Cấu trúc lớp vỏ electron nguyên tử",
+    "priorScope": "Bài 1: Thành phần của nguyên tử; Bài 2: Nguyên tố hóa học",
+    "hideLessonTitle": true,
+    "verticalKeyword": "ORBITAL",
+    "keepDiacritics": false,
+    "shuffleMode": true,
+    "keywordClue": "Thuật ngữ gồm 7 chữ cái dùng để chỉ khu vực không gian xung quanh hạt nhân nguyên tử mà tại đó xác suất có mặt của electron là lớn nhất (khoảng 90%).",
+    "lessonIntro": "Chúc mừng cả lớp đã giải mã xuất sắc 7 hàng ngang và mở khóa thành công từ khóa hàng dọc ORBITAL! Qua trò chơi khởi động, chúng ta đã cùng ôn lại những nền tảng quan trọng về hạt nhân, lớp vỏ, hạt electron, nguyên tố hoá học và đồng vị. Vậy trong lớp vỏ nguyên tử, các electron chuyển động quanh hạt nhân như thế nào, hình dạng của các orbital nguyên tử ra sao và các electron được sắp xếp theo quy luật nào? Thầy trò chúng ta hãy cùng khám phá ngay trong bài học hôm nay: Bài 3 – Cấu trúc lớp vỏ electron nguyên tử!",
+    "rows": [
+      {
+        "requiredKeyChar": "L",
+        "answer": "LOPVO",
+        "question": "Trong cấu tạo nguyên tử, phần không gian bao quanh hạt nhân chứa các hạt mang điện tích âm chuyển động rất nhanh và quyết định kích thước nguyên tử được gọi là gì (từ gồm 2 tiếng)?",
+        "level": "Biết - Hiểu",
+        "isBridge": true,
+        "intersectIndex": 0
+      },
+      {
+        "requiredKeyChar": "O",
+        "answer": "NGUYENTO",
+        "question": "Ba nguyên tử X, Y, Z có số khối lần lượt là 1, 2, 3 nhưng lớp vỏ của mỗi nguyên tử đều có đúng 1 electron. Từ dữ kiện trên, có thể kết luận cả ba nguyên tử X, Y, Z cùng thuộc một gì hoá học (từ gồm 2 tiếng)?",
+        "level": "Tư duy - Suy luận",
+        "isBridge": true,
+        "intersectIndex": 7
+      },
+      {
+        "requiredKeyChar": "B",
+        "answer": "TRUNGBINH",
+        "question": "Trong tự nhiên, chlorine gồm hai đồng vị bền là ³⁵Cl (75,77%) và ³⁷Cl (24,23%). Giá trị 35,48 tính từ số khối và tỉ lệ phần trăm số nguyên tử của các đồng vị trên được gọi là nguyên tử khối gì (từ gồm 2 tiếng)?",
+        "level": "Biết - Hiểu",
+        "isBridge": false,
+        "intersectIndex": 5
+      },
+      {
+        "requiredKeyChar": "I",
+        "answer": "DONGVI",
+        "question": "Nguyên tử M có 6 proton và 6 neutron; nguyên tử Q có 6 electron ở lớp vỏ và số khối bằng 13. Dựa vào thành phần hạt cơ bản của hai nguyên tử trên, M và Q được gọi là hai gì của nguyên tố carbon (từ gồm 2 tiếng)?",
+        "level": "Tư duy - Suy luận",
+        "isBridge": false,
+        "intersectIndex": 5
+      },
+      {
+        "requiredKeyChar": "A",
+        "answer": "HATNHAN",
+        "question": "Trong thí nghiệm bắn phá lá vàng mỏng bằng chùm hạt alpha năm 1911, nhà bác học E. Rutherford đã khám phá ra bộ phận mang điện tích dương nằm ở tâm và tập trung hầu hết khối lượng nguyên tử được gọi là gì (từ gồm 2 tiếng)?",
+        "level": "Biết - Hiểu",
+        "isBridge": true,
+        "intersectIndex": 1
+      },
+      {
+        "requiredKeyChar": "T",
+        "answer": "NITROGEN",
+        "question": "Nguyên tử của nguyên tố X (chiếm khoảng 78% thể tích không khí) có tổng số hạt proton, neutron và electron bằng 21, trong đó số hạt mang điện gấp đôi số hạt không mang điện. Hãy xác định tên của nguyên tố X theo danh pháp IUPAC?",
+        "level": "Tư duy - Suy luận",
+        "isBridge": false,
+        "intersectIndex": 2
+      },
+      {
+        "requiredKeyChar": "R",
+        "answer": "ELECTRON",
+        "question": "Loại hạt cơ bản nào được nhà bác học J. J. Thomson tìm ra năm 1897, mang điện tích −1, có khối lượng vô cùng nhỏ (khoảng 0,00055 amu) và chuyển động rất nhanh xung quanh hạt nhân nguyên tử?",
+        "level": "Biết - Hiểu",
+        "isBridge": true,
+        "intersectIndex": 5
+      }
+    ]
+  }
+}
