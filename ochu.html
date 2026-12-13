@@ -378,6 +378,23 @@
             display: none !important;
         }
 
+        /* Công tắc điều khiển từ xa (Google Apps Script) */
+        body.hs-mode.hs-board-locked #gamePlayWrap {
+            display: none !important;
+        }
+        body.hs-mode.hs-board-locked #studentLockScreen {
+            display: flex !important;
+        }
+        body.hs-mode.hs-answers-locked .hs-answer-only {
+            display: none !important;
+        }
+        .hs-student-guess-only {
+            display: none;
+        }
+        body.hs-mode.hs-answers-locked .hs-student-guess-only {
+            display: block;
+        }
+
         /* Scrollbar */
         ::-webkit-scrollbar {
             width: 9px;
@@ -563,6 +580,72 @@
                         </div>
                     </div>
                 </div>
+            </div>
+
+            <!-- Remote Student Screen Control Panel (Google Apps Script) -->
+            <div id="remoteControlStudioCard" class="edu-card rounded-3xl p-4 sm:p-5 space-y-3.5 border-2 border-emerald-500/40">
+                <div class="flex flex-wrap items-center justify-between gap-2.5">
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <span class="text-xl">🎛️</span>
+                        <h2 class="text-base sm:text-lg font-extrabold text-main">Công Tắc Bật/Tắt Ô Chữ Màn Hình Học Sinh (Từ xa)</h2>
+                        <span id="remoteStatusBadge" class="px-3 py-1 rounded-xl bg-slate-500/20 border border-slate-400/40 text-muted text-xs font-extrabold">
+                            ⚪ Chưa gắn link Apps Script
+                        </span>
+                    </div>
+                    <button type="button" onclick="fetchRemoteControlState(true)" class="px-3.5 py-2 rounded-xl edu-btn-neutral font-extrabold text-xs sm:text-sm flex items-center gap-1.5">
+                        <span>🔄</span>
+                        <span>Cập nhật trạng thái</span>
+                    </button>
+                </div>
+
+                <!-- Two Big Toggle Switches -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    <button id="btnRemoteToggleBoard" type="button" onclick="toggleRemoteBoardAllow()" class="p-3.5 rounded-2xl border-2 border-emerald-500 bg-emerald-500/15 text-left flex items-center justify-between gap-3 transition hover:scale-[1.01] active:scale-[0.99]">
+                        <div class="space-y-0.5">
+                            <div id="remoteBoardTitle" class="font-extrabold text-sm sm:text-base text-accent-emerald">🔓 Màn hình Ô chữ HS: ĐANG CHO PHÉP MỞ</div>
+                            <div id="remoteBoardSub" class="text-xs text-muted">Học sinh mở link (?hs=1) thấy đầy đủ bảng ô chữ và câu hỏi.</div>
+                        </div>
+                        <span id="remoteBoardPill" class="px-3 py-1.5 rounded-xl bg-emerald-500 text-slate-950 font-black text-xs shrink-0">ĐANG MỞ</span>
+                    </button>
+
+                    <button id="btnRemoteToggleAnswers" type="button" onclick="toggleRemoteAnswersAllow()" class="p-3.5 rounded-2xl border-2 border-sky-500 bg-sky-500/15 text-left flex items-center justify-between gap-3 transition hover:scale-[1.01] active:scale-[0.99]">
+                        <div class="space-y-0.5">
+                            <div id="remoteAnswersTitle" class="font-extrabold text-sm sm:text-base text-accent-sky">👁️ Quyền HS tự bấm xem Đáp án: ĐANG BẬT</div>
+                            <div id="remoteAnswersSub" class="text-xs text-muted">Tắt nút này để HS phải tự gõ đúng đáp án mới mở được ô chữ.</div>
+                        </div>
+                        <span id="remoteAnswersPill" class="px-3 py-1.5 rounded-xl bg-sky-500 text-slate-950 font-black text-xs shrink-0">CHO XEM</span>
+                    </button>
+                </div>
+
+                <!-- Collapsible Apps Script Configuration -->
+                <details id="remoteConfigDetails" class="edu-subcard rounded-2xl p-3.5">
+                    <summary class="cursor-pointer font-extrabold text-xs sm:text-sm text-accent-amber select-none flex items-center justify-between">
+                        <span>⚙️ Cài đặt kết nối Google Apps Script &amp; Mã PIN Giáo viên (Thiết lập 1 lần)</span>
+                        <span class="text-xs text-muted">Nhấn để mở ▼</span>
+                    </summary>
+                    <div class="mt-3 pt-3 border-t border-edu space-y-3">
+                        <div class="grid grid-cols-1 md:grid-cols-12 gap-2.5">
+                            <div class="md:col-span-8">
+                                <label for="remoteApiUrlInput" class="block text-xs font-bold text-muted mb-1">🔗 Đường dẫn Web App Google Apps Script (kết thúc bằng /exec):</label>
+                                <input id="remoteApiUrlInput" type="text" placeholder="https://script.google.com/macros/s/.../exec" class="edu-input w-full px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-mono">
+                            </div>
+                            <div class="md:col-span-4">
+                                <label for="remotePinInput" class="block text-xs font-bold text-muted mb-1">🔑 Mã PIN Giáo viên (mặc định 2026):</label>
+                                <input id="remotePinInput" type="password" placeholder="Nhập mã PIN..." class="edu-input w-full px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold">
+                            </div>
+                        </div>
+                        <div>
+                            <label for="remoteLockMsgInput" class="block text-xs font-bold text-muted mb-1">💬 Lời nhắn hiển thị trên màn hình Học sinh khi đang khóa:</label>
+                            <input id="remoteLockMsgInput" type="text" placeholder="Thầy/Cô đang tạm khóa trò chơi Ô chữ. Các em vui lòng chờ hiệu lệnh mở khóa nhé!" class="edu-input w-full px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold">
+                        </div>
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <span class="text-xs text-muted">💡 Nhớ dán đường dẫn <code>/exec</code> vào dòng <code>DEFAULT_CONTROL_API_URL</code> trong tệp <code>ochu.html</code> trên GitHub để mọi máy học sinh tự kết nối.</span>
+                            <button type="button" onclick="saveRemoteControlSettings()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs sm:text-sm shadow-sm">
+                                💾 Lưu cấu hình &amp; Kiểm tra kết nối
+                            </button>
+                        </div>
+                    </div>
+                </details>
             </div>
 
             <!-- Quick Onboarding & 3 Official Sample Loaders Bar -->
@@ -884,6 +967,50 @@
         ===================================================================== -->
         <section id="gameView" class="hidden space-y-5 animate-fade-in">
 
+            <!-- Student Lock Screen (Shown only when ?hs=1 and Teacher turned OFF allowBoard) -->
+            <div id="studentLockScreen" class="hidden edu-card rounded-3xl p-8 sm:p-12 flex-col items-center justify-center text-center space-y-5 border-2 border-amber-500/60 max-w-3xl mx-auto my-6">
+                <div class="w-24 h-24 rounded-3xl bg-amber-500/20 border-2 border-amber-400 flex items-center justify-center text-5xl shadow-lg">
+                    🔒
+                </div>
+                <div class="space-y-2">
+                    <div class="inline-flex items-center px-3.5 py-1 rounded-full bg-amber-500/20 border border-amber-500/50 text-accent-amber font-extrabold text-xs uppercase tracking-wider">
+                        TRẠNG THÁI CHỜ HIỆU LỆNH GIÁO VIÊN
+                    </div>
+                    <h2 class="text-2xl sm:text-3xl font-black text-main">
+                        GIÁO VIÊN ĐANG TẠM KHÓA TRÒ CHƠI Ô CHỮ
+                    </h2>
+                    <p id="studentLockMessageDisplay" class="text-base sm:text-xl font-semibold text-secondary max-w-2xl mx-auto leading-relaxed">
+                        Thầy/Cô đang tạm khóa trò chơi Ô chữ để hướng dẫn lớp. Các em vui lòng chờ hiệu lệnh mở khóa nhé!
+                    </p>
+                </div>
+                <div class="edu-subcard rounded-2xl px-4 py-3 text-xs sm:text-sm font-bold text-muted">
+                    ⏳ Màn hình sẽ <strong>tự động mở khóa sau vài giây</strong> ngay khi Giáo viên bật cho phép (không cần tải lại trang).
+                </div>
+                <button type="button" onclick="fetchRemoteControlState(true)" class="px-6 py-3.5 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 font-black text-sm sm:text-base shadow-lg flex items-center gap-2 transition hover:scale-[1.02] active:scale-95">
+                    <span>🔄</span>
+                    <span>Kiểm tra lại ngay</span>
+                </button>
+            </div>
+
+            <!-- Main Playable Classroom Content Wrapper -->
+            <div id="gamePlayWrap" class="space-y-5">
+
+            <!-- Quick Remote Control Bar on Teacher Projection Screen (Hidden in ?hs=1) -->
+            <div id="gameRemoteQuickBar" class="gv-studio-only edu-card rounded-2xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2.5 border border-emerald-500/40">
+                <div class="flex flex-wrap items-center gap-2 text-xs sm:text-sm font-extrabold">
+                    <span>🎛️ Điều khiển màn hình HS:</span>
+                    <span id="gameRemoteStatusMini" class="px-2.5 py-1 rounded-lg edu-subcard text-muted text-xs font-bold">⚪ Chưa kết nối</span>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button id="btnGameQuickBoard" type="button" onclick="toggleRemoteBoardAllow()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs sm:text-sm shadow-sm transition">
+                        🔓 Ô chữ HS: ĐANG MỞ
+                    </button>
+                    <button id="btnGameQuickAnswers" type="button" onclick="toggleRemoteAnswersAllow()" class="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-extrabold text-xs sm:text-sm shadow-sm transition">
+                        👁️ Đáp án HS: BẬT
+                    </button>
+                </div>
+            </div>
+
             <!-- Top Classroom Game Bar -->
             <div class="edu-card rounded-3xl p-4 sm:p-5 space-y-4">
                 <div class="flex flex-wrap items-center justify-between gap-4">
@@ -901,7 +1028,7 @@
                             <div id="gameLessonTitleDisplay" class="text-lg sm:text-2xl font-black text-main tracking-tight">
                                 🔒 ĐANG ẨN
                             </div>
-                            <button id="btnToggleLessonEye" type="button" onclick="toggleGameLessonVisibility()" class="px-3.5 py-2 rounded-xl edu-btn-neutral font-extrabold text-sm flex items-center gap-1.5 shadow-sm" title="Bật/Tắt hiển thị tên bài học mới">
+                            <button id="btnToggleLessonEye" type="button" onclick="toggleGameLessonVisibility()" class="hs-answer-only px-3.5 py-2 rounded-xl edu-btn-neutral font-extrabold text-sm flex items-center gap-1.5 shadow-sm" title="Bật/Tắt hiển thị tên bài học mới">
                                 <span id="gameLessonEyeIcon">👁️</span>
                                 <span id="gameLessonEyeText">Hiện tên bài</span>
                             </button>
@@ -934,7 +1061,7 @@
                     <div class="flex flex-wrap items-center gap-2 flex-1 min-w-[240px]">
                         <span class="text-xs sm:text-sm font-extrabold text-accent-sky shrink-0">☁️ Chọn nhanh đề từ Kho GitHub:</span>
                         <select id="gameGhDeckSelect" onchange="loadGitHubDeckByFile(this.value, true)" class="edu-select flex-1 min-w-[220px] px-3 py-2 rounded-xl text-xs sm:text-sm font-bold"></select>
-                        <button id="btnToggleGameGhTitle" type="button" onclick="toggleGameGhTitleVisibility()" class="px-3 py-2 rounded-xl edu-btn-neutral font-extrabold text-xs sm:text-sm flex items-center gap-1.5 shrink-0 shadow-sm" title="Ẩn hoặc hiện tên bài học trong danh sách chọn đề từ GitHub">
+                        <button id="btnToggleGameGhTitle" type="button" onclick="toggleGameGhTitleVisibility()" class="hs-answer-only px-3 py-2 rounded-xl edu-btn-neutral font-extrabold text-xs sm:text-sm flex items-center gap-1.5 shrink-0 shadow-sm" title="Ẩn hoặc hiện tên bài học trong danh sách chọn đề từ GitHub">
                             <span id="gameGhTitleIcon">👁️</span>
                             <span id="gameGhTitleLabel">Hiện tên bài</span>
                         </button>
@@ -1022,6 +1149,7 @@
                 </div>
                 <div id="scoreboardGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5"></div>
             </div>
+            </div><!-- /#gamePlayWrap -->
         </section>
     </main>
 
@@ -1149,16 +1277,30 @@
 
                 <!-- Interactive Click-to-Reveal Letter Tiles -->
                 <div class="space-y-2.5 text-center">
-                    <div class="text-xs sm:text-sm font-bold text-muted">
+                    <div class="hs-answer-only text-xs sm:text-sm font-bold text-muted">
                         👆 Giáo viên có thể <strong>bấm trực tiếp vào từng ô chữ bên dưới</strong> để mở/đóng gợi ý đúng vị trí đó (Ô viền Vàng là chữ cái Từ khóa hàng dọc):
                     </div>
                     <div id="qModalLettersContainer" class="flex flex-wrap items-center justify-center gap-2 sm:gap-2.5 py-2"></div>
+
+                    <!-- Student Self-Check Row Answer Input (Visible only when ?hs=1 and allowAnswers is OFF) -->
+                    <div id="studentRowGuessBox" class="hs-student-guess-only max-w-xl mx-auto pt-2 space-y-2 text-left">
+                        <label for="studentRowGuessInput" class="block text-xs sm:text-sm font-extrabold text-accent-amber">
+                            ✍️ Nhập đáp án hàng ngang để tự kiểm tra (gõ đúng sẽ tự động mở ô chữ):
+                        </label>
+                        <div class="flex gap-2">
+                            <input id="studentRowGuessInput" type="text" onkeydown="if(event.key==='Enter') checkStudentRowGuess()" placeholder="Nhập đáp án (không cần dấu)..." class="edu-input flex-1 px-4 py-3 rounded-2xl font-display font-black text-lg uppercase tracking-wider">
+                            <button type="button" onclick="checkStudentRowGuess()" class="px-5 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-sm sm:text-base shrink-0 shadow-md">
+                                🔍 Kiểm tra
+                            </button>
+                        </div>
+                        <div id="studentRowGuessFeedback" class="text-sm font-bold hidden"></div>
+                    </div>
                 </div>
             </div>
 
             <!-- Action Footer -->
             <div class="p-5 border-t border-edu flex flex-wrap items-center justify-between gap-3">
-                <div class="flex flex-wrap gap-2">
+                <div class="hs-answer-only flex flex-wrap gap-2">
                     <button type="button" onclick="revealRandomHintLetterInModal()" class="px-4 py-3 rounded-2xl edu-btn-neutral font-extrabold text-sm sm:text-base flex items-center gap-2">
                         <span>💡</span>
                         <span>Gợi ý 1 chữ cái</span>
@@ -1168,7 +1310,7 @@
                         <span>Chỉ mở chữ cái cột dọc</span>
                     </button>
                 </div>
-                <div class="flex flex-wrap gap-2.5">
+                <div class="hs-answer-only flex flex-wrap gap-2.5">
                     <button type="button" onclick="markCurrentRowWrong()" class="px-5 py-3 rounded-2xl bg-rose-600 hover:bg-rose-500 text-white font-extrabold text-sm sm:text-base shadow-md flex items-center gap-2">
                         <span>❌</span>
                         <span>Sai (Chuyển quyền)</span>
@@ -1177,6 +1319,9 @@
                         <span>✅</span>
                         <span>Mở Đáp Án (Đúng)</span>
                     </button>
+                </div>
+                <div class="hs-student-guess-only w-full text-center text-xs sm:text-sm font-bold text-muted">
+                    🔒 Giáo viên đang khóa nút tự mở đáp án — hãy gõ đáp án vào ô phía trên để kiểm tra!
                 </div>
             </div>
         </div>
@@ -1217,7 +1362,7 @@
                 </div>
 
                 <!-- Direct Unlock Button -->
-                <div class="pt-2 border-t border-edu flex flex-wrap items-center justify-between gap-3">
+                <div class="hs-answer-only pt-2 border-t border-edu flex flex-wrap items-center justify-between gap-3">
                     <span class="text-xs sm:text-sm text-muted font-semibold">Hoặc bấm mở khóa ngay khi học sinh đã đọc đúng đáp án:</span>
                     <button type="button" onclick="unlockVerticalKeywordVictory()" class="px-6 py-3.5 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 font-black text-base shadow-lg flex items-center gap-2">
                         <span>🔓</span>
@@ -3057,6 +3202,7 @@ CHỈ TRẢ VỀ DUY NHẤT 1 KHỐI JSON HỢP LỆ (không thêm giải thích
         }
 
         function toggleGameLessonVisibility() {
+            if (isStudentAnswersLocked() && !gameRuntime.keywordUnlocked) return;
             gameRuntime.lessonVisibleOnScreen = !gameRuntime.lessonVisibleOnScreen;
             renderClassroomAll();
         }
@@ -3218,6 +3364,7 @@ CHỈ TRẢ VỀ DUY NHẤT 1 KHỐI JSON HỢP LỆ (không thêm giải thích
          * 14. HỘP THOẠI CÂU HỎI HÀNG NGANG & ĐỒNG HỒ ĐẾM NGƯỢC
          **************************************************************************/
         function openQuestionModal(rowIdx) {
+            if (isStudentOnlyMode && !remoteControlState.allowBoard) return;
             const row = appState.rows[rowIdx];
             if (!row) return;
             gameRuntime.activeRowIdx = rowIdx;
@@ -3233,6 +3380,10 @@ CHỈ TRẢ VỀ DUY NHẤT 1 KHỐI JSON HỢP LỆ (không thêm giải thích
             document.getElementById("qModalQuestionText").textContent =
                 row.question || "(Chưa nhập câu hỏi cho hàng ngang này)";
 
+            const rowGuessInput = document.getElementById("studentRowGuessInput");
+            const rowGuessFb = document.getElementById("studentRowGuessFeedback");
+            if (rowGuessInput) rowGuessInput.value = "";
+            if (rowGuessFb) { rowGuessFb.classList.add("hidden"); rowGuessFb.textContent = ""; }
             renderModalInteractiveLetters();
             document.getElementById("questionModal").classList.remove("hidden");
             playSoundEffect("tick");
@@ -3272,7 +3423,41 @@ CHỈ TRẢ VỀ DUY NHẤT 1 KHỐI JSON HỢP LỆ (không thêm giải thích
             }).join("");
         }
 
+        function isStudentAnswersLocked() {
+            return isStudentOnlyMode && !remoteControlState.allowAnswers;
+        }
+
+        function checkStudentRowGuess() {
+            const rIdx = gameRuntime.activeRowIdx;
+            if (rIdx < 0 || !appState.rows[rIdx]) return;
+            const input = document.getElementById("studentRowGuessInput");
+            const fb = document.getElementById("studentRowGuessFeedback");
+            if (!input || !fb) return;
+            const guess = normalizeKeywordString(input.value);
+            const target = normalizeKeywordString(appState.rows[rIdx].answer);
+            fb.classList.remove("hidden");
+            if (!guess) {
+                fb.className = "text-sm font-bold text-accent-amber";
+                fb.textContent = "⚠️ Hãy nhập đáp án trước khi bấm Kiểm tra.";
+                return;
+            }
+            if (guess === target) {
+                stopTimer();
+                gameRuntime.rowSolved[rIdx] = true;
+                playSoundEffect("correct");
+                renderModalInteractiveLetters();
+                renderClassroomAll();
+                fb.className = "text-sm font-extrabold text-accent-emerald";
+                fb.textContent = `🎉 CHÍNH XÁC! Đáp án Hàng ${rIdx + 1} là: ${appState.rows[rIdx].answer}`;
+            } else {
+                playSoundEffect("wrong");
+                fb.className = "text-sm font-extrabold text-accent-rose";
+                fb.textContent = `❌ "${guess}" chưa chính xác (${guess.length}/${target.length} chữ cái). Hãy thử lại nhé!`;
+            }
+        }
+
         function toggleSingleModalLetter(cIdx) {
+            if (isStudentAnswersLocked()) return;
             const rIdx = gameRuntime.activeRowIdx;
             if (rIdx < 0) return;
             const set = gameRuntime.revealedLetters[rIdx];
@@ -3287,6 +3472,7 @@ CHỈ TRẢ VỀ DUY NHẤT 1 KHỐI JSON HỢP LỆ (không thêm giải thích
         }
 
         function revealRandomHintLetterInModal() {
+            if (isStudentAnswersLocked()) return;
             const rIdx = gameRuntime.activeRowIdx;
             const row = appState.rows[rIdx];
             if (!row) return;
@@ -3308,6 +3494,7 @@ CHỈ TRẢ VỀ DUY NHẤT 1 KHỐI JSON HỢP LỆ (không thêm giải thích
         }
 
         function revealOnlyKeyCharInModal() {
+            if (isStudentAnswersLocked()) return;
             const rIdx = gameRuntime.activeRowIdx;
             if (rIdx < 0) return;
             const { prepared } = computeGridAlignment();
@@ -3320,6 +3507,7 @@ CHỈ TRẢ VỀ DUY NHẤT 1 KHỐI JSON HỢP LỆ (không thêm giải thích
         }
 
         function revealCurrentRowAnswer() {
+            if (isStudentAnswersLocked()) return;
             const rIdx = gameRuntime.activeRowIdx;
             if (rIdx < 0) return;
             stopTimer();
@@ -3412,6 +3600,7 @@ CHỈ TRẢ VỀ DUY NHẤT 1 KHỐI JSON HỢP LỆ (không thêm giải thích
          * 15. GIẢI TỪ KHÓA HÀNG DỌC, PHÁO HOA CONFETTI & VINH DANH BÀI MỚI
          **************************************************************************/
         function openSolveKeywordModal() {
+            if (isStudentOnlyMode && !remoteControlState.allowBoard) return;
             document.getElementById("solveModalClueText").textContent =
                 appState.keywordClue || "Hãy ghép các chữ cái cột dọc màu Vàng Kim để tìm ra Từ khóa của bài học hôm nay!";
             document.getElementById("studentKeywordGuessInput").value = "";
@@ -3436,7 +3625,7 @@ CHỈ TRẢ VỀ DUY NHẤT 1 KHỐI JSON HỢP LỆ (không thêm giải thích
             if (guess === target) {
                 fb.className = "text-sm font-extrabold text-accent-emerald";
                 fb.textContent = "🎉 TUYỆT VỜI! Đáp án hoàn toàn chính xác!";
-                unlockVerticalKeywordVictory();
+                unlockVerticalKeywordVictory(true);
             } else {
                 playSoundEffect("wrong");
                 fb.className = "text-sm font-extrabold text-accent-rose";
@@ -3444,7 +3633,8 @@ CHỈ TRẢ VỀ DUY NHẤT 1 KHỐI JSON HỢP LỆ (không thêm giải thích
             }
         }
 
-        function unlockVerticalKeywordVictory() {
+        function unlockVerticalKeywordVictory(fromVerifiedGuess = false) {
+            if (isStudentAnswersLocked() && !fromVerifiedGuess) return;
             closeModal("solveKeywordModal");
             gameRuntime.keywordUnlocked = true;
             gameRuntime.lessonVisibleOnScreen = true;
@@ -4252,6 +4442,334 @@ CHỈ TRẢ VỀ DUY NHẤT 1 KHỐI JSON HỢP LỆ (không thêm giải thích
         }
 
         /**************************************************************************
+         * 17C. CÔNG TẮC ĐIỀU KHIỂN MÀN HÌNH HỌC SINH TỪ XA (GOOGLE APPS SCRIPT)
+         **************************************************************************/
+        // === DÁN ĐƯỜNG DẪN WEB APP GOOGLE APPS SCRIPT (/exec) CỦA THẦY VÀO GIỮA HAI DẤU NHÁY KÉP DƯỚI ĐÂY ===
+        const DEFAULT_CONTROL_API_URL = "";
+
+        const STORAGE_KEY_REMOTE_URL = "SMART_CROSSWORD_REMOTE_URL_LVQ";
+        const STORAGE_KEY_REMOTE_PIN = "SMART_CROSSWORD_REMOTE_PIN_LVQ";
+
+        let remoteControlState = {
+            allowBoard: true,
+            allowAnswers: true,
+            lockMessage: "Thầy/Cô đang tạm khóa trò chơi Ô chữ để hướng dẫn lớp. Các em vui lòng chờ hiệu lệnh mở khóa nhé!",
+            updatedAt: "",
+            connected: false,
+            busy: false
+        };
+        let remotePollTimer = null;
+
+        function getActiveRemoteApiUrl() {
+            try {
+                const sp = new URLSearchParams(window.location.search || "");
+                const fromUrl = (sp.get("api") || "").trim();
+                if (fromUrl) return fromUrl;
+            } catch (_) {}
+            if (!isStudentOnlyMode) {
+                try {
+                    const localUrl = (localStorage.getItem(STORAGE_KEY_REMOTE_URL) || "").trim();
+                    if (localUrl) return localUrl;
+                } catch (_) {}
+            }
+            return DEFAULT_CONTROL_API_URL.trim();
+        }
+
+        function getSavedTeacherPin() {
+            try {
+                return (localStorage.getItem(STORAGE_KEY_REMOTE_PIN) || "").trim();
+            } catch (_) {
+                return "";
+            }
+        }
+
+        function initRemoteControlUI() {
+            const urlInput = document.getElementById("remoteApiUrlInput");
+            const pinInput = document.getElementById("remotePinInput");
+            const msgInput = document.getElementById("remoteLockMsgInput");
+            if (urlInput) urlInput.value = getActiveRemoteApiUrl();
+            if (pinInput) pinInput.value = getSavedTeacherPin();
+            if (msgInput) msgInput.value = remoteControlState.lockMessage;
+            renderRemoteControlUI();
+        }
+
+        function applyRemoteStateToStudentScreen() {
+            if (!isStudentOnlyMode) {
+                document.body.classList.remove("hs-board-locked", "hs-answers-locked");
+                return;
+            }
+            const msgEl = document.getElementById("studentLockMessageDisplay");
+            if (msgEl) {
+                msgEl.textContent = remoteControlState.lockMessage || "Thầy/Cô đang tạm khóa trò chơi Ô chữ. Các em vui lòng chờ hiệu lệnh mở khóa nhé!";
+            }
+            if (!remoteControlState.allowBoard) {
+                document.body.classList.add("hs-board-locked");
+                stopTimer();
+                closeModal("questionModal");
+                closeModal("solveKeywordModal");
+            } else {
+                document.body.classList.remove("hs-board-locked");
+            }
+
+            if (!remoteControlState.allowAnswers) {
+                document.body.classList.add("hs-answers-locked");
+            } else {
+                document.body.classList.remove("hs-answers-locked");
+            }
+        }
+
+        function renderRemoteControlUI() {
+            applyRemoteStateToStudentScreen();
+
+            const apiUrl = getActiveRemoteApiUrl();
+            const badge = document.getElementById("remoteStatusBadge");
+            const miniBadge = document.getElementById("gameRemoteStatusMini");
+
+            if (badge) {
+                if (!apiUrl) {
+                    badge.className = "px-3 py-1 rounded-xl bg-slate-500/20 border border-slate-400/40 text-muted text-xs font-extrabold";
+                    badge.textContent = "⚪ Chưa gắn link Apps Script";
+                } else if (remoteControlState.busy) {
+                    badge.className = "px-3 py-1 rounded-xl bg-amber-500/20 border border-amber-500/50 text-accent-amber text-xs font-extrabold";
+                    badge.textContent = "⏳ Đang gửi lệnh lên Google...";
+                } else if (remoteControlState.connected) {
+                    badge.className = "px-3 py-1 rounded-xl bg-emerald-500/20 border border-emerald-500/50 text-accent-emerald text-xs font-extrabold";
+                    badge.textContent = "🟢 Đã kết nối Công tắc Apps Script";
+                } else {
+                    badge.className = "px-3 py-1 rounded-xl bg-rose-500/20 border border-rose-500/50 text-accent-rose text-xs font-extrabold";
+                    badge.textContent = "🔴 Chưa kết nối được Apps Script";
+                }
+            }
+
+            if (miniBadge) {
+                if (!apiUrl) {
+                    miniBadge.textContent = "⚪ Chưa gắn link Apps Script";
+                } else if (remoteControlState.busy) {
+                    miniBadge.textContent = "⏳ Đang cập nhật...";
+                } else if (remoteControlState.connected) {
+                    miniBadge.textContent = "🟢 Đã kết nối";
+                } else {
+                    miniBadge.textContent = "🔴 Lỗi kết nối";
+                }
+            }
+
+            // Button 1: allowBoard
+            const bBoard = document.getElementById("btnRemoteToggleBoard");
+            const bBoardTitle = document.getElementById("remoteBoardTitle");
+            const bBoardSub = document.getElementById("remoteBoardSub");
+            const bBoardPill = document.getElementById("remoteBoardPill");
+            const qBoard = document.getElementById("btnGameQuickBoard");
+
+            if (remoteControlState.allowBoard) {
+                if (bBoard) bBoard.className = "p-3.5 rounded-2xl border-2 border-emerald-500 bg-emerald-500/15 text-left flex items-center justify-between gap-3 transition hover:scale-[1.01] active:scale-[0.99]";
+                if (bBoardTitle) { bBoardTitle.className = "font-extrabold text-sm sm:text-base text-accent-emerald"; bBoardTitle.textContent = "🔓 Màn hình Ô chữ HS: ĐANG CHO PHÉP MỞ"; }
+                if (bBoardSub) bBoardSub.textContent = "Học sinh mở link (?hs=1) thấy đầy đủ bảng ô chữ và câu hỏi.";
+                if (bBoardPill) { bBoardPill.className = "px-3 py-1.5 rounded-xl bg-emerald-500 text-slate-950 font-black text-xs shrink-0"; bBoardPill.textContent = "ĐANG MỞ"; }
+                if (qBoard) { qBoard.className = "px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs sm:text-sm shadow-sm transition"; qBoard.textContent = "🔓 Ô chữ HS: ĐANG MỞ"; }
+            } else {
+                if (bBoard) bBoard.className = "p-3.5 rounded-2xl border-2 border-rose-500 bg-rose-500/15 text-left flex items-center justify-between gap-3 transition hover:scale-[1.01] active:scale-[0.99]";
+                if (bBoardTitle) { bBoardTitle.className = "font-extrabold text-sm sm:text-base text-accent-rose"; bBoardTitle.textContent = "🔒 Màn hình Ô chữ HS: ĐANG KHÓA"; }
+                if (bBoardSub) bBoardSub.textContent = "Học sinh chỉ thấy màn hình chờ, không đọc trước được ô chữ.";
+                if (bBoardPill) { bBoardPill.className = "px-3 py-1.5 rounded-xl bg-rose-600 text-white font-black text-xs shrink-0"; bBoardPill.textContent = "ĐANG KHÓA"; }
+                if (qBoard) { qBoard.className = "px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-extrabold text-xs sm:text-sm shadow-sm transition"; qBoard.textContent = "🔒 Ô chữ HS: ĐANG KHÓA"; }
+            }
+
+            // Button 2: allowAnswers
+            const bAns = document.getElementById("btnRemoteToggleAnswers");
+            const bAnsTitle = document.getElementById("remoteAnswersTitle");
+            const bAnsSub = document.getElementById("remoteAnswersSub");
+            const bAnsPill = document.getElementById("remoteAnswersPill");
+            const qAns = document.getElementById("btnGameQuickAnswers");
+
+            if (remoteControlState.allowAnswers) {
+                if (bAns) bAns.className = "p-3.5 rounded-2xl border-2 border-sky-500 bg-sky-500/15 text-left flex items-center justify-between gap-3 transition hover:scale-[1.01] active:scale-[0.99]";
+                if (bAnsTitle) { bAnsTitle.className = "font-extrabold text-sm sm:text-base text-accent-sky"; bAnsTitle.textContent = "👁️ Quyền HS tự bấm xem Đáp án: ĐANG BẬT"; }
+                if (bAnsSub) bAnsSub.textContent = "Học sinh được bấm nút Gợi ý & Mở Đáp Án để tự học ở nhà.";
+                if (bAnsPill) { bAnsPill.className = "px-3 py-1.5 rounded-xl bg-sky-500 text-slate-950 font-black text-xs shrink-0"; bAnsPill.textContent = "CHO XEM"; }
+                if (qAns) { qAns.className = "px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-extrabold text-xs sm:text-sm shadow-sm transition"; qAns.textContent = "👁️ Đáp án HS: BẬT"; }
+            } else {
+                if (bAns) bAns.className = "p-3.5 rounded-2xl border-2 border-amber-500 bg-amber-500/15 text-left flex items-center justify-between gap-3 transition hover:scale-[1.01] active:scale-[0.99]";
+                if (bAnsTitle) { bAnsTitle.className = "font-extrabold text-sm sm:text-base text-accent-amber"; bAnsTitle.textContent = "🚫 Quyền HS tự bấm xem Đáp án: ĐANG KHÓA"; }
+                if (bAnsSub) bAnsSub.textContent = "Ẩn nút mở đáp án; HS phải tự gõ đúng đáp án mới lật được ô chữ.";
+                if (bAnsPill) { bAnsPill.className = "px-3 py-1.5 rounded-xl bg-amber-500 text-slate-950 font-black text-xs shrink-0"; bAnsPill.textContent = "ĐÃ KHÓA"; }
+                if (qAns) { qAns.className = "px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs sm:text-sm shadow-sm transition"; qAns.textContent = "🚫 Đáp án HS: KHÓA"; }
+            }
+        }
+
+        async function fetchRemoteControlState(manual = false) {
+            const apiUrl = getActiveRemoteApiUrl();
+            if (!apiUrl) {
+                remoteControlState.connected = false;
+                renderRemoteControlUI();
+                if (manual && !isStudentOnlyMode) {
+                    const details = document.getElementById("remoteConfigDetails");
+                    if (details) details.open = true;
+                    showToast("⚠️ Thầy chưa nhập đường dẫn Web App Google Apps Script (/exec) ở mục Cài đặt kết nối!", "warning");
+                }
+                return false;
+            }
+            try {
+                const sep = apiUrl.includes("?") ? "&" : "?";
+                const res = await fetch(`${apiUrl}${sep}action=get&t=${Date.now()}`, { cache: "no-store" });
+                if (!res.ok) throw new Error("HTTP " + res.status);
+                const data = await res.json();
+                if (data && data.ok && data.state) {
+                    const prevBoard = remoteControlState.allowBoard;
+                    remoteControlState.allowBoard = data.state.allowBoard !== false;
+                    remoteControlState.allowAnswers = data.state.allowAnswers !== false;
+                    if (data.state.lockMessage) remoteControlState.lockMessage = data.state.lockMessage;
+                    remoteControlState.updatedAt = data.state.updatedAt || "";
+                    remoteControlState.connected = true;
+
+                    const msgInput = document.getElementById("remoteLockMsgInput");
+                    if (msgInput && document.activeElement !== msgInput) {
+                        msgInput.value = remoteControlState.lockMessage;
+                    }
+                    renderRemoteControlUI();
+
+                    if (isStudentOnlyMode && !prevBoard && remoteControlState.allowBoard) {
+                        playSoundEffect("correct");
+                        showToast("🔓 Giáo viên đã mở khóa trò chơi Ô chữ! Các em bắt đầu nhé!", "success");
+                    } else if (manual) {
+                        showToast(
+                            isStudentOnlyMode
+                                ? (remoteControlState.allowBoard ? "🔓 Trò chơi đã được Giáo viên mở khóa!" : "🔒 Giáo viên vẫn đang tạm khóa trò chơi.")
+                                : "✅ Đã đồng bộ trạng thái công tắc từ Google Apps Script!",
+                            "info"
+                        );
+                    }
+                    return true;
+                }
+                throw new Error(data && data.error ? data.error : "Phản hồi không hợp lệ");
+            } catch (err) {
+                remoteControlState.connected = false;
+                renderRemoteControlUI();
+                if (manual) {
+                    showToast("❌ Không kết nối được Apps Script: " + err.message, "error");
+                }
+                return false;
+            }
+        }
+
+        async function pushRemoteControlUpdate(nextBoard, nextAnswers) {
+            if (isStudentOnlyMode) return;
+            const apiUrl = getActiveRemoteApiUrl();
+            if (!apiUrl) {
+                const details = document.getElementById("remoteConfigDetails");
+                if (details) details.open = true;
+                showToast("⚠️ Vui lòng dán đường dẫn Web App Google Apps Script (/exec) vào mục Cài đặt trước khi bật/tắt!", "warning");
+                return;
+            }
+            const pinInput = document.getElementById("remotePinInput");
+            let pin = (pinInput && pinInput.value.trim()) || getSavedTeacherPin();
+            if (!pin) {
+                const details = document.getElementById("remoteConfigDetails");
+                if (details) details.open = true;
+                if (pinInput) pinInput.focus();
+                showToast("🔑 Vui lòng nhập Mã PIN Giáo viên (mặc định 2026) rồi bấm lại công tắc!", "warning");
+                return;
+            }
+            try { localStorage.setItem(STORAGE_KEY_REMOTE_PIN, pin); } catch (_) {}
+
+            const msgInput = document.getElementById("remoteLockMsgInput");
+            const lockMessage = (msgInput && msgInput.value.trim()) || remoteControlState.lockMessage;
+
+            remoteControlState.busy = true;
+            renderRemoteControlUI();
+
+            try {
+                const sep = apiUrl.includes("?") ? "&" : "?";
+                const qs = new URLSearchParams({
+                    action: "set",
+                    pin: pin,
+                    allowBoard: nextBoard ? "1" : "0",
+                    allowAnswers: nextAnswers ? "1" : "0",
+                    lockMessage: lockMessage,
+                    t: String(Date.now())
+                });
+                const res = await fetch(`${apiUrl}${sep}${qs.toString()}`, { cache: "no-store" });
+                if (!res.ok) throw new Error("HTTP " + res.status);
+                const data = await res.json();
+                if (!data || !data.ok) {
+                    throw new Error((data && data.error) || "Không cập nhật được trạng thái");
+                }
+                remoteControlState.allowBoard = data.state.allowBoard !== false;
+                remoteControlState.allowAnswers = data.state.allowAnswers !== false;
+                if (data.state.lockMessage) remoteControlState.lockMessage = data.state.lockMessage;
+                remoteControlState.connected = true;
+                remoteControlState.busy = false;
+                renderRemoteControlUI();
+                playSoundEffect("correct");
+                showToast(
+                    !remoteControlState.allowBoard
+                        ? "🔒 ĐÃ KHÓA màn hình Ô chữ Học sinh! Máy học sinh sẽ tự khóa trong 2–4 giây."
+                        : (remoteControlState.allowAnswers
+                            ? "🔓 ĐÃ MỞ màn hình Ô chữ & cho phép Học sinh xem đáp án!"
+                            : "🔓 ĐÃ MỞ bảng Ô chữ (chế độ khóa nút tự xem đáp án — HS phải tự gõ kiểm tra)!"),
+                    "success"
+                );
+            } catch (err) {
+                remoteControlState.busy = false;
+                renderRemoteControlUI();
+                playSoundEffect("wrong");
+                showToast("❌ Lỗi điều khiển công tắc: " + err.message, "error");
+            }
+        }
+
+        function toggleRemoteBoardAllow() {
+            pushRemoteControlUpdate(!remoteControlState.allowBoard, remoteControlState.allowAnswers);
+        }
+
+        function toggleRemoteAnswersAllow() {
+            pushRemoteControlUpdate(remoteControlState.allowBoard, !remoteControlState.allowAnswers);
+        }
+
+        async function saveRemoteControlSettings() {
+            const urlInput = document.getElementById("remoteApiUrlInput");
+            const pinInput = document.getElementById("remotePinInput");
+            const msgInput = document.getElementById("remoteLockMsgInput");
+            const urlVal = urlInput ? urlInput.value.trim() : "";
+            const pinVal = pinInput ? pinInput.value.trim() : "";
+            const msgVal = msgInput ? msgInput.value.trim() : "";
+
+            if (urlVal && !/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec/i.test(urlVal)) {
+                showToast("⚠️ Đường dẫn phải là link Web App Google Apps Script bắt đầu bằng https://script.google.com/macros/s/... và kết thúc bằng /exec!", "warning");
+                return;
+            }
+            try {
+                if (urlVal) localStorage.setItem(STORAGE_KEY_REMOTE_URL, urlVal);
+                else localStorage.removeItem(STORAGE_KEY_REMOTE_URL);
+                if (pinVal) localStorage.setItem(STORAGE_KEY_REMOTE_PIN, pinVal);
+            } catch (_) {}
+
+            if (msgVal) remoteControlState.lockMessage = msgVal;
+            const ok = await fetchRemoteControlState(false);
+            if (ok) {
+                playSoundEffect("correct");
+                showToast("✅ Kết nối Google Apps Script thành công! Thầy đã có thể bấm nút gạt bật/tắt ngay.", "success");
+            } else if (!urlVal) {
+                showToast("ℹ️ Đã xóa đường dẫn Apps Script cục bộ.", "info");
+            } else {
+                showToast("❌ Chưa kết nối được. Thầy kiểm tra lại quyền truy cập Web App đã chọn 'Bất kỳ ai' (Anyone) chưa nhé!", "error");
+            }
+        }
+
+        function startRemoteControlSync() {
+            initRemoteControlUI();
+            const apiUrl = getActiveRemoteApiUrl();
+            if (!apiUrl) return;
+            fetchRemoteControlState(false);
+
+            if (remotePollTimer) clearInterval(remotePollTimer);
+            const intervalMs = isStudentOnlyMode ? 4000 : 15000;
+            remotePollTimer = setInterval(() => {
+                if (document.visibilityState === "visible" && !remoteControlState.busy) {
+                    fetchRemoteControlState(false);
+                }
+            }, intervalMs);
+        }
+
+        /**************************************************************************
          * 18. KHỞI CHẠY ỨNG DỤNG AN TOÀN KHI TẢI TRANG
          **************************************************************************/
         window.addEventListener("focusin", e => {
@@ -4296,6 +4814,9 @@ CHỈ TRẢ VỀ DUY NHẤT 1 KHỐI JSON HỢP LỆ (không thêm giải thích
             initGameRuntimeIfNeeded(true);
             syncUIFromState();
             switchMode((params.play || params.hs) ? "game" : "studio");
+
+            // 0. Kích hoạt đồng bộ Công tắc điều khiển từ xa (Google Apps Script)
+            startRemoteControlSync();
 
             // 1. Nếu URL có chỉ định thẳng tên đề (?de=OChu_ORBITAL.json) -> nạp ngay từ GitHub Pages CDN
             const loadedDirect = await loadDirectUrlDeckIfRequested(params);
