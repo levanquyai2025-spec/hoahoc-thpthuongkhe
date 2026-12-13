@@ -1,0 +1,1076 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kho Mô Phỏng & Thí Nghiệm Ảo Hóa Học 10 – THPT Hương Khê</title>
+<style>
+:root {
+  --bg: #f1f5f9;
+  --surface: #ffffff;
+  --surface-2: #f8fafc;
+  --text: #0f172a;
+  --muted: #475569;
+  --border: #cbd5e1;
+  --primary: #1d4ed8;
+  --primary-dark: #1e3a8a;
+  --primary-soft: #eff6ff;
+  --accent: #0f766e;
+  --accent-soft: #f0fdfa;
+  --amber: #d97706;
+  --amber-soft: #fffbeb;
+  --purple: #7c3aed;
+  --purple-soft: #f5f3ff;
+  --shadow: 0 4px 16px rgba(15, 23, 42, 0.07);
+  --radius: 16px;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+/* Header */
+.hero {
+  background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 55%, #0369a1 100%);
+  color: #fff;
+  padding: 20px 16px 26px;
+  box-shadow: 0 6px 24px rgba(15, 23, 42, 0.22);
+}
+.hero-inner {
+  max-width: 1220px;
+  margin: 0 auto;
+}
+.top-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.brand-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.26);
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+}
+.nav-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.btn-top {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 13px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.18s;
+}
+.btn-top:hover { background: rgba(255, 255, 255, 0.24); }
+.btn-top.gold {
+  background: #f59e0b;
+  color: #0f172a;
+  border-color: #fbbf24;
+  font-weight: 700;
+}
+.btn-top.gold:hover { background: #fbbf24; }
+.hero h1 {
+  margin: 0 0 6px;
+  font-size: clamp(1.35rem, 2.8vw, 2rem);
+  font-weight: 800;
+  letter-spacing: -0.3px;
+}
+.hero p {
+  margin: 0;
+  color: #cbd5e1;
+  font-size: 0.95rem;
+  max-width: 780px;
+}
+.stats-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 16px;
+}
+.stat-pill {
+  background: rgba(15, 23, 42, 0.35);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  padding: 6px 13px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.stat-pill strong { color: #fde047; }
+
+/* Main container */
+.container {
+  max-width: 1220px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 18px 16px 36px;
+  flex: 1;
+}
+
+/* Status bar */
+.status-bar {
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 11px 15px;
+  border-radius: 12px;
+  margin-bottom: 16px;
+  font-size: 13.5px;
+  font-weight: 600;
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+}
+.status-bar.show { display: flex; }
+.status-bar.ok { border-color: #16a34a; background: #f0fdf4; color: #166534; }
+.status-bar.warn { border-color: #d97706; background: #fffbeb; color: #92400e; }
+.status-bar.info { border-color: #2563eb; background: #eff6ff; color: #1e40af; }
+
+/* Teacher Panel */
+.gv-panel {
+  display: none;
+  background: linear-gradient(135deg, #fffbeb 0%, #ffffff 100%);
+  border: 2px solid #f59e0b;
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  margin-bottom: 16px;
+  box-shadow: var(--shadow);
+}
+body.gv-mode .gv-panel { display: block; }
+.gv-only { display: none !important; }
+body.gv-mode .gv-only { display: inline-flex !important; }
+.gv-panel-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.gv-panel-title {
+  font-weight: 800;
+  color: #92400e;
+  font-size: 14.5px;
+}
+.gv-panel-desc {
+  margin: 6px 0 0;
+  font-size: 13px;
+  color: #78350f;
+}
+.gv-btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.btn-gv {
+  padding: 8px 13px;
+  border-radius: 10px;
+  border: 1.5px solid #d97706;
+  background: #f59e0b;
+  color: #0f172a;
+  font-weight: 700;
+  font-size: 13px;
+  cursor: pointer;
+}
+.btn-gv:hover { background: #fbbf24; }
+.btn-gv.secondary {
+  background: #fff;
+  color: #92400e;
+}
+.btn-gv.secondary:hover { background: #fef3c7; }
+
+/* Filter & Search Bar */
+.toolbar {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px;
+  box-shadow: var(--shadow);
+  margin-bottom: 18px;
+}
+.search-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.search-box {
+  flex: 1;
+  min-width: 220px;
+  position: relative;
+}
+.search-box input {
+  width: 100%;
+  padding: 10px 14px 10px 38px;
+  border-radius: 11px;
+  border: 1.5px solid var(--border);
+  font-size: 14.5px;
+  background: var(--surface-2);
+  color: var(--text);
+  outline: none;
+}
+.search-box input:focus {
+  border-color: var(--primary);
+  background: #fff;
+  box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.14);
+}
+.search-icon {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 15px;
+  opacity: 0.65;
+}
+.type-select {
+  padding: 10px 12px;
+  border-radius: 11px;
+  border: 1.5px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.tab-btn {
+  padding: 7px 13px;
+  border-radius: 10px;
+  border: 1.5px solid var(--border);
+  background: var(--surface-2);
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.15s;
+}
+.tab-btn:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+.tab-btn.active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fff;
+  box-shadow: 0 3px 10px rgba(29, 78, 216, 0.25);
+}
+.tab-count {
+  background: rgba(15, 23, 42, 0.1);
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 11.5px;
+}
+.tab-btn.active .tab-count {
+  background: rgba(255, 255, 255, 0.24);
+  color: #fff;
+}
+
+/* Chapter Section */
+.chapter-block {
+  margin-bottom: 24px;
+}
+.chapter-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+  padding-bottom: 8px;
+  border-bottom: 2px solid #cbd5e1;
+}
+.chapter-title {
+  margin: 0;
+  font-size: 1.08rem;
+  font-weight: 800;
+  color: var(--primary-dark);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.chapter-badge {
+  background: var(--primary);
+  color: #fff;
+  font-size: 12px;
+  padding: 3px 10px;
+  border-radius: 8px;
+}
+.cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 14px;
+}
+.sim-card {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius);
+  padding: 15px;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+  transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+}
+.sim-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--primary);
+  box-shadow: 0 10px 24px rgba(29, 78, 216, 0.14);
+}
+.card-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.num-tag {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--primary-dark);
+  background: var(--primary-soft);
+  border: 1px solid #bfdbfe;
+  padding: 2px 9px;
+  border-radius: 8px;
+}
+.kind-tag {
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 999px;
+}
+.kind-lab { background: var(--accent-soft); color: var(--accent); border: 1px solid #99f6e4; }
+.kind-sim { background: var(--primary-soft); color: var(--primary); border: 1px solid #bfdbfe; }
+.kind-game { background: var(--purple-soft); color: var(--purple); border: 1px solid #ddd6fe; }
+.card-title {
+  margin: 6px 0 4px;
+  font-size: 15.5px;
+  font-weight: 700;
+  color: var(--text);
+  line-height: 1.38;
+}
+.card-file {
+  font-size: 11.5px;
+  color: var(--muted);
+  word-break: break-all;
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  opacity: 0.85;
+}
+.card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 4px;
+}
+.btn-open {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  border: none;
+  background: linear-gradient(135deg, #2563eb, #1d4ed8);
+  color: #fff;
+  font-weight: 700;
+  font-size: 13.5px;
+  cursor: pointer;
+  transition: filter 0.15s;
+}
+.btn-open:hover { filter: brightness(1.08); }
+.btn-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 9px 11px;
+  border-radius: 10px;
+  border: 1.5px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.btn-icon:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+  background: var(--primary-soft);
+}
+
+/* Empty state */
+.empty-box {
+  background: var(--surface);
+  border: 2px dashed var(--border);
+  border-radius: var(--radius);
+  padding: 36px 20px;
+  text-align: center;
+  color: var(--muted);
+}
+
+/* Fullscreen Interactive Viewer Modal */
+.viewer-overlay {
+  position: fixed;
+  inset: 0;
+  background: #0f172a;
+  z-index: 1000;
+  display: none;
+  flex-direction: column;
+}
+.viewer-overlay.open { display: flex; }
+.viewer-bar {
+  background: #0f172a;
+  color: #fff;
+  padding: 8px 12px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  border-bottom: 1px solid #334155;
+}
+.viewer-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  min-width: 200px;
+}
+.viewer-btn {
+  padding: 7px 12px;
+  border-radius: 9px;
+  border: 1px solid #475569;
+  background: #1e293b;
+  color: #f8fafc;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.viewer-btn:hover { background: #334155; }
+.viewer-btn.close-btn {
+  background: #dc2626;
+  border-color: #ef4444;
+}
+.viewer-btn.close-btn:hover { background: #ef4444; }
+.viewer-select {
+  flex: 1;
+  max-width: 480px;
+  padding: 7px 10px;
+  border-radius: 9px;
+  border: 1px solid #475569;
+  background: #1e293b;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+}
+.viewer-frame-wrap {
+  flex: 1;
+  background: #ffffff;
+  position: relative;
+}
+.viewer-frame {
+  width: 100%;
+  height: 100%;
+  border: none;
+  display: block;
+}
+
+/* Toast */
+.toast {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  z-index: 1200;
+  background: #0f172a;
+  color: #fff;
+  padding: 11px 16px;
+  border-radius: 12px;
+  font-size: 13.5px;
+  font-weight: 600;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+  display: none;
+}
+.toast.show { display: block; }
+
+/* Footer */
+footer {
+  background: #0f172a;
+  color: #cbd5e1;
+  text-align: center;
+  padding: 16px;
+  font-size: 13px;
+}
+footer strong { color: #fde047; }
+
+@media (max-width: 640px) {
+  .cards-grid { grid-template-columns: 1fr; }
+  .viewer-select { max-width: 100%; }
+}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div class="top-nav">
+      <div class="brand-badge">🏫 TRƯỜNG THPT HƯƠNG KHÊ • TỔ HÓA HỌC</div>
+      <div class="nav-actions">
+        <a class="btn-top" href="index.html">🏠 Trang chủ 3 khối</a>
+        <a class="btn-top" href="hoa10.html">📘 Bài tập Hóa 10</a>
+        <a class="btn-top gold" href="ochu.html">🧩 Ô chữ Khởi động</a>
+      </div>
+    </div>
+    <h1>🔬 Kho Mô Phỏng &amp; Thí Nghiệm Ảo Hóa Học 10</h1>
+    <p>Hệ thống học liệu số tương tác trực quan bám sát 7 chủ đề SGK Hóa học 10 (GDPT 2018). Học sinh chọn chủ đề và bấm <strong>Mở tương tác ngay</strong> để thực hành trực tiếp trên điện thoại hoặc máy tính.</p>
+    <div class="stats-row">
+      <div class="stat-pill">📦 Tổng số học liệu: <strong id="statTotal">0</strong></div>
+      <div class="stat-pill">📚 Số chủ đề: <strong id="statTopics">0</strong></div>
+      <div class="stat-pill">⚡ Chế độ: <strong>Tương tác trực tuyến miễn phí</strong></div>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <!-- Teacher Panel (?gv=1) -->
+  <section class="gv-panel">
+    <div class="gv-panel-head">
+      <div>
+        <div class="gv-panel-title">👩‍🏫 BẢNG ĐIỀU KHIỂN GIÁO VIÊN (?gv=1)</div>
+        <p class="gv-panel-desc">Khi thêm mô phỏng mới vào thư mục <code>mophong10/</code> trên GitHub, trang web sẽ tự quét. Để <strong>500 học sinh dùng chung Wi-Fi trường</strong> tải tức thì không bao giờ bị giới hạn GitHub API, Thầy bấm <strong>Xuất danh sách tĩnh</strong> rồi thả tệp <code>danhsach_mophong10.json</code> lên kho GitHub.</p>
+      </div>
+      <div class="gv-btns">
+        <button class="btn-gv secondary" onclick="initLibrary(true)">🔄 Quét lại thư mục mophong10/</button>
+        <button class="btn-gv" onclick="exportManifestJson()">💾 Xuất danhsach_mophong10.json</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Status Bar -->
+  <div id="statusBar" class="status-bar"></div>
+
+  <!-- Filter & Search Toolbar -->
+  <section class="toolbar">
+    <div class="search-row">
+      <div class="search-box">
+        <span class="search-icon">🔍</span>
+        <input id="searchInput" type="text" placeholder="Tìm nhanh mô phỏng, thí nghiệm ảo (ví dụ: orbital, liên kết, tốc độ, halogen...)" oninput="renderLibrary()">
+      </div>
+      <select id="kindFilter" class="type-select" onchange="renderLibrary()">
+        <option value="ALL">Tất cả loại học liệu</option>
+        <option value="lab">🧪 Phòng thí nghiệm ảo</option>
+        <option value="sim">⚛️ Mô phỏng trực quan</option>
+        <option value="game">🎮 Luyện tập &amp; Khám phá</option>
+      </select>
+    </div>
+    <div id="chapterTabs" class="tabs"></div>
+  </section>
+
+  <!-- Simulation Grid Container -->
+  <section id="libraryRoot"></section>
+</main>
+
+<!-- Fullscreen Interactive Viewer -->
+<div id="viewerOverlay" class="viewer-overlay">
+  <div class="viewer-bar">
+    <div class="viewer-left">
+      <button class="viewer-btn close-btn" onclick="closeViewer()">✖ Đóng</button>
+      <select id="viewerSelect" class="viewer-select" onchange="switchViewerItem(this.value)"></select>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="viewer-btn" onclick="reloadViewer()">🔄 Tải lại</button>
+      <a id="viewerNewTab" class="viewer-btn" href="#" target="_blank" rel="noopener">↗️ Mở tab mới</a>
+    </div>
+  </div>
+  <div class="viewer-frame-wrap">
+    <iframe id="viewerFrame" class="viewer-frame" allowfullscreen></iframe>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<footer>
+  <div><strong>GV: Lê Văn Quý – Trường THPT Hương Khê, Hà Tĩnh</strong></div>
+  <div style="margin-top:4px;opacity:0.8">Bộ Học Liệu Số Hóa Học THPT • Chương trình GDPT 2018</div>
+</footer>
+
+<script>
+const FOLDER_NAME = "mophong10";
+const MANIFEST_FILE = "danhsach_mophong10.json";
+const DEFAULT_OWNER = "levanquyai2025-spec";
+const DEFAULT_REPO = "hoahoc-thpthuongkhe";
+
+const CHAPTERS = {
+  1: { name: "Chủ đề 1: Cấu tạo nguyên tử", short: "Chủ đề 1" },
+  2: { name: "Chủ đề 2: Bảng tuần hoàn các nguyên tố hoá học", short: "Chủ đề 2" },
+  3: { name: "Chủ đề 3: Liên kết hoá học", short: "Chủ đề 3" },
+  4: { name: "Chủ đề 4: Phản ứng oxi hoá – khử", short: "Chủ đề 4" },
+  5: { name: "Chủ đề 5: Năng lượng hoá học", short: "Chủ đề 5" },
+  6: { name: "Chủ đề 6: Tốc độ phản ứng", short: "Chủ đề 6" },
+  7: { name: "Chủ đề 7: Nguyên tố nhóm halogen", short: "Chủ đề 7" },
+  0: { name: "Học liệu bổ trợ & Khám phá thêm", short: "Bổ trợ" }
+};
+
+const params = new URLSearchParams(window.location.search);
+const IS_GV = params.get("gv") === "1" || window.location.protocol === "file:";
+if (IS_GV) document.body.classList.add("gv-mode");
+
+let ALL_ITEMS = [];
+let ACTIVE_CHAPTER = params.get("cd") ? Number(params.get("cd")) : -1; // -1 = ALL
+
+function $(id) { return document.getElementById(id); }
+
+function escapeHtml(s) {
+  return String(s || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function showToast(msg) {
+  const el = $("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => el.classList.remove("show"), 3200);
+}
+
+function setStatus(type, html) {
+  const bar = $("statusBar");
+  if (!html) { bar.className = "status-bar"; return; }
+  bar.className = "status-bar show " + type;
+  bar.innerHTML = html;
+}
+
+function detectRepo() {
+  const host = window.location.hostname || "";
+  if (host.endsWith(".github.io")) {
+    const owner = host.replace(/\.github\.io$/i, "");
+    const parts = (window.location.pathname || "").split("/").filter(Boolean);
+    const repo = (parts.length > 0 && !/\.html?$/i.test(parts[0])) ? parts[0] : (owner + ".github.io");
+    return { owner, repo };
+  }
+  return { owner: DEFAULT_OWNER, repo: DEFAULT_REPO };
+}
+
+function encodeRelPath(relPath) {
+  return relPath.split("/").map(seg => encodeURIComponent(seg)).join("/");
+}
+
+function detectChapter(name, relPath) {
+  const s = (relPath + " " + name).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  const m = s.match(/chude\s*[_-]?(\d)|chuong\s*[_-]?(\d)/);
+  if (m) {
+    const n = Number(m[1] || m[2]);
+    if (n >= 1 && n <= 7) return n;
+  }
+  if (/bai\s*[_-]?([1-4])\b|lopphanlop|orbital|dammay|cauhinh|nguyen\s*tu|mohinh/.test(s)) return 1;
+  if (/tuanhoan|biendoi/.test(s)) return 2;
+  if (/octet|lienket|xenphu|tuongtac|vanderwaals|hydrogen\s*bond/.test(s)) return 3;
+  if (/oxih|khu/.test(s)) return 4;
+  if (/enthalpy|nangluong|bienthien/.test(s)) return 5;
+  if (/tocdo/.test(s)) return 6;
+  if (/halogen|halide|hydroge/.test(s)) return 7;
+  return 0;
+}
+
+function detectOrder(name) {
+  const m = String(name).match(/^(\d{1,3})[\s_.-]/);
+  return m ? Number(m[1]) : 999;
+}
+
+function detectKind(name, title) {
+  const s = (name + " " + (title || "")).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  if (/thinghiem|phongthinghiem|lab/.test(s)) return "lab";
+  if (/luyentap|khampha|trochoi|game|quiz|kiemtra/.test(s)) return "game";
+  return "sim";
+}
+
+function prettifyFilename(fileName) {
+  let clean = fileName.replace(/\.html?$/i, "");
+  clean = clean.replace(/^\d+[\s_.-]+/, "");
+  clean = clean.replace(/^HH10[\s_.-]*/i, "");
+  clean = clean.replace(/^ChuDe\d+[\s_.-]*/i, "");
+  clean = clean.replace(/[_-]+/g, " ");
+  clean = clean.replace(/([a-z])([A-Z])/g, "$1 $2");
+  clean = clean.replace(/\s+/g, " ").trim();
+  return clean || fileName;
+}
+
+async function fetchJsonSafe(url) {
+  try {
+    const res = await fetch(url);
+    if (!res.ok) return null;
+    return await res.json();
+  } catch (_) {
+    return null;
+  }
+}
+
+async function fetchTitleFromHtml(url) {
+  try {
+    const res = await fetch(url);
+    if (!res.ok) return "";
+    const text = await res.text();
+    const m = text.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
+    if (m && m[1]) {
+      const tmp = document.createElement("textarea");
+      tmp.innerHTML = m[1].replace(/\s+/g, " ").trim();
+      return tmp.value;
+    }
+  } catch (_) {}
+  return "";
+}
+
+async function scanGitHubFolder(force) {
+  const { owner, repo } = detectRepo();
+  const cacheKey = `GH_MP10_${owner}_${repo}`;
+  if (!force) {
+    try {
+      const raw = localStorage.getItem(cacheKey);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && Date.now() - parsed.ts < 15 * 60 * 1000 && Array.isArray(parsed.items) && parsed.items.length) {
+          return parsed.items;
+        }
+      }
+    } catch (_) {}
+  }
+
+  const found = [];
+  async function walk(path, depth) {
+    const apiUrl = `https://api.github.com/repos/${owner}/${repo}/contents/${encodeRelPath(path)}`;
+    const entries = await fetchJsonSafe(apiUrl);
+    if (!Array.isArray(entries)) return;
+    for (const e of entries) {
+      if (!e || !e.name) continue;
+      if (e.type === "file" && /\.html?$/i.test(e.name)) {
+        found.push({
+          fileName: e.name,
+          path: e.path,
+          order: detectOrder(e.name),
+          chapter: detectChapter(e.name, e.path),
+          title: prettifyFilename(e.name),
+          kind: detectKind(e.name, "")
+        });
+      } else if (e.type === "dir" && depth < 1) {
+        await walk(e.path, depth + 1);
+      }
+    }
+  }
+
+  await walk(FOLDER_NAME, 0);
+
+  if (found.length) {
+    try {
+      localStorage.setItem(cacheKey, JSON.stringify({ ts: Date.now(), items: found }));
+    } catch (_) {}
+  }
+  return found;
+}
+
+function sortItems(items) {
+  return items.sort((a, b) => {
+    const ca = a.chapter === 0 ? 99 : a.chapter;
+    const cb = b.chapter === 0 ? 99 : b.chapter;
+    if (ca !== cb) return ca - cb;
+    if (a.order !== b.order) return a.order - b.order;
+    return a.fileName.localeCompare(b.fileName, "vi");
+  });
+}
+
+async function enrichRealTitles(items) {
+  let updated = false;
+  const batchSize = 6;
+  for (let i = 0; i < items.length; i += batchSize) {
+    const slice = items.slice(i, i + batchSize);
+    await Promise.all(slice.map(async item => {
+      if (item.titleResolved) return;
+      const realTitle = await fetchTitleFromHtml(encodeRelPath(item.path));
+      if (realTitle && realTitle.length > 2) {
+        item.title = realTitle;
+        item.kind = detectKind(item.fileName, realTitle);
+        item.titleResolved = true;
+        updated = true;
+      }
+    }));
+  }
+  if (updated) {
+    renderLibrary();
+    const { owner, repo } = detectRepo();
+    try {
+      localStorage.setItem(`GH_MP10_${owner}_${repo}`, JSON.stringify({ ts: Date.now(), items: ALL_ITEMS }));
+    } catch (_) {}
+  }
+}
+
+async function initLibrary(forceScan = false) {
+  if (window.location.protocol === "file:") {
+    setStatus("info", "💻 Thầy đang mở trực tiếp từ máy tính. Hãy tải tệp <code>mophong10.html</code> và thư mục <code>mophong10</code> lên kho GitHub <b>hoahoc-thpthuongkhe</b> để tự động quét và hiển thị toàn bộ 25+ mô phỏng.");
+    renderLibrary();
+    return;
+  }
+
+  setStatus("info", "⏳ Đang nạp danh sách Mô phỏng &amp; Thí nghiệm ảo Hóa học 10...");
+  let loadedFromManifest = false;
+
+  if (!forceScan) {
+    const manifest = await fetchJsonSafe(MANIFEST_FILE + "?v=" + Math.floor(Date.now() / 180000));
+    if (manifest && Array.isArray(manifest.items) && manifest.items.length) {
+      ALL_ITEMS = sortItems(manifest.items.map(it => ({
+        fileName: it.fileName || it.path.split("/").pop(),
+        path: it.path,
+        order: typeof it.order === "number" ? it.order : detectOrder(it.fileName || ""),
+        chapter: typeof it.chapter === "number" ? it.chapter : detectChapter(it.fileName || "", it.path || ""),
+        title: it.title || prettifyFilename(it.fileName || ""),
+        kind: it.kind || detectKind(it.fileName || "", it.title || ""),
+        titleResolved: Boolean(it.title)
+      })));
+      loadedFromManifest = true;
+    }
+  }
+
+  if (!loadedFromManifest) {
+    const scanned = await scanGitHubFolder(forceScan);
+    ALL_ITEMS = sortItems(scanned);
+  }
+
+  if (!ALL_ITEMS.length) {
+    setStatus("warn", "⚠️ Chưa tìm thấy tệp HTML nào trong thư mục <code>mophong10/</code> trên GitHub. Thầy hãy kéo thả thư mục <b>mophong10</b> (chứa các tệp mô phỏng) vào kho <b>hoahoc-thpthuongkhe</b> rồi bấm tải lại trang.");
+    renderLibrary();
+    return;
+  }
+
+  setStatus("ok", loadedFromManifest
+    ? `✅ Đã nạp tức thì <b>${ALL_ITEMS.length} học liệu tương tác</b> từ danh sách tĩnh (chịu tải tốt 500+ học sinh cùng lúc).`
+    : `✅ Đã tự động quét <b>${ALL_ITEMS.length} học liệu tương tác</b> từ thư mục <code>mophong10/</code> trên GitHub.`
+  );
+
+  renderLibrary();
+  if (!loadedFromManifest) {
+    enrichRealTitles(ALL_ITEMS);
+  }
+
+  // Nếu URL có ?open=... thì mở thẳng mô phỏng đó
+  const openParam = params.get("open");
+  if (openParam) {
+    const found = ALL_ITEMS.find(it => it.fileName === openParam || it.path === openParam);
+    if (found) openViewer(found.path);
+  }
+}
+
+function renderTabs() {
+  const counts = {};
+  ALL_ITEMS.forEach(it => { counts[it.chapter] = (counts[it.chapter] || 0) + 1; });
+
+  const topicKeys = Object.keys(counts).map(Number).sort((a, b) => (a === 0 ? 99 : a) - (b === 0 ? 99 : b));
+  $("statTotal").textContent = ALL_ITEMS.length;
+  $("statTopics").textContent = topicKeys.filter(k => k > 0).length;
+
+  let html = `<button class="tab-btn ${ACTIVE_CHAPTER === -1 ? "active" : ""}" onclick="selectChapter(-1)">📚 Tất cả <span class="tab-count">${ALL_ITEMS.length}</span></button>`;
+  topicKeys.forEach(ch => {
+    const meta = CHAPTERS[ch] || CHAPTERS[0];
+    html += `<button class="tab-btn ${ACTIVE_CHAPTER === ch ? "active" : ""}" onclick="selectChapter(${ch})">${escapeHtml(meta.short)} <span class="tab-count">${counts[ch]}</span></button>`;
+  });
+  $("chapterTabs").innerHTML = html;
+}
+
+function selectChapter(ch) {
+  ACTIVE_CHAPTER = ch;
+  renderLibrary();
+}
+
+function getKindMeta(kind) {
+  if (kind === "lab") return { label: "🧪 Phòng thí nghiệm ảo", cls: "kind-lab" };
+  if (kind === "game") return { label: "🎮 Luyện tập & Khám phá", cls: "kind-game" };
+  return { label: "⚛️ Mô phỏng trực quan", cls: "kind-sim" };
+}
+
+function renderLibrary() {
+  renderTabs();
+  const root = $("libraryRoot");
+  const q = ($("searchInput").value || "").trim().normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  const kindVal = $("kindFilter").value;
+
+  const filtered = ALL_ITEMS.filter(it => {
+    if (ACTIVE_CHAPTER !== -1 && it.chapter !== ACTIVE_CHAPTER) return false;
+    if (kindVal !== "ALL" && it.kind !== kindVal) return false;
+    if (q) {
+      const hay = (it.title + " " + it.fileName + " " + (CHAPTERS[it.chapter]?.name || ""))
+        .normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  if (!filtered.length) {
+    root.innerHTML = `<div class="empty-box"><h3>Không tìm thấy học liệu phù hợp</h3><p>Hãy thử chọn mục <b>Tất cả</b> hoặc xóa từ khóa tìm kiếm.</p></div>`;
+    return;
+  }
+
+  // Group by chapter
+  const groups = new Map();
+  filtered.forEach(it => {
+    if (!groups.has(it.chapter)) groups.set(it.chapter, []);
+    groups.get(it.chapter).push(it);
+  });
+
+  const orderedChapters = Array.from(groups.keys()).sort((a, b) => (a === 0 ? 99 : a) - (b === 0 ? 99 : b));
+
+  root.innerHTML = orderedChapters.map(ch => {
+    const items = groups.get(ch);
+    const meta = CHAPTERS[ch] || CHAPTERS[0];
+    const cardsHtml = items.map((it, idx) => {
+      const km = getKindMeta(it.kind);
+      const numLabel = it.order < 999 ? ("#" + String(it.order).padStart(2, "0")) : ("#" + String(idx + 1).padStart(2, "0"));
+      const encodedUrl = encodeRelPath(it.path);
+      return `
+        <article class="sim-card">
+          <div>
+            <div class="card-meta">
+              <span class="num-tag">${numLabel}</span>
+              <span class="kind-tag ${km.cls}">${km.label}</span>
+            </div>
+            <h3 class="card-title">${escapeHtml(it.title)}</h3>
+            <div class="card-file">${escapeHtml(it.fileName)}</div>
+          </div>
+          <div class="card-actions">
+            <button class="btn-open" onclick="openViewer('${escapeHtml(it.path)}')">▶️ Mở tương tác ngay</button>
+            <a class="btn-icon" href="${encodedUrl}" target="_blank" rel="noopener" title="Mở toàn màn hình ở tab mới">↗️</a>
+            <button class="btn-icon gv-only" onclick="copyDirectLink('${escapeHtml(it.path)}')" title="Sao chép đường dẫn riêng của mô phỏng này để chèn vào Slide / KHBD">🔗</button>
+          </div>
+        </article>
+      `;
+    }).join("");
+
+    return `
+      <div class="chapter-block">
+        <div class="chapter-header">
+          <h2 class="chapter-title">
+            <span class="chapter-badge">${items.length} học liệu</span>
+            <span>${escapeHtml(meta.name)}</span>
+          </h2>
+        </div>
+        <div class="cards-grid">${cardsHtml}</div>
+      </div>
+    `;
+  }).join("");
+}
+
+function openViewer(relPath) {
+  const item = ALL_ITEMS.find(it => it.path === relPath);
+  if (!item) return;
+  const select = $("viewerSelect");
+  select.innerHTML = ALL_ITEMS.map(it =>
+    `<option value="${escapeHtml(it.path)}">[${escapeHtml(CHAPTERS[it.chapter]?.short || "Bổ trợ")}] ${escapeHtml(it.title)}</option>`
+  ).join("");
+  select.value = relPath;
+
+  const encoded = encodeRelPath(relPath);
+  $("viewerFrame").src = encoded;
+  $("viewerNewTab").href = encoded;
+  $("viewerOverlay").classList.add("open");
+  document.body.style.overflow = "hidden";
+}
+
+function switchViewerItem(relPath) {
+  const encoded = encodeRelPath(relPath);
+  $("viewerFrame").src = encoded;
+  $("viewerNewTab").href = encoded;
+}
+
+function reloadViewer() {
+  const f = $("viewerFrame");
+  if (f && f.src) f.src = f.src;
+}
+
+function closeViewer() {
+  $("viewerOverlay").classList.remove("open");
+  $("viewerFrame").src = "about:blank";
+  document.body.style.overflow = "";
+}
+
+function copyDirectLink(relPath) {
+  const base = window.location.origin + window.location.pathname;
+  const link = base + "?open=" + encodeURIComponent(relPath);
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(link).then(() => showToast("🔗 Đã sao chép link trực tiếp của học liệu!"));
+  } else {
+    prompt("Sao chép đường dẫn dưới đây:", link);
+  }
+}
+
+function exportManifestJson() {
+  if (!ALL_ITEMS.length) {
+    showToast("⚠️ Chưa có dữ liệu để xuất. Hãy tải thư mục mophong10 lên GitHub trước.");
+    return;
+  }
+  const payload = {
+    updatedAt: new Date().toISOString(),
+    folder: FOLDER_NAME,
+    items: ALL_ITEMS.map(it => ({
+      fileName: it.fileName,
+      path: it.path,
+      order: it.order,
+      chapter: it.chapter,
+      title: it.title,
+      kind: it.kind
+    }))
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = MANIFEST_FILE;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  showToast("💾 Đã tải tệp danhsach_mophong10.json! Thầy thả tệp này lên thư mục gốc kho GitHub nhé.");
+}
+
+window.addEventListener("keydown", e => {
+  if (e.key === "Escape" && $("viewerOverlay").classList.contains("open")) {
+    closeViewer();
+  }
+});
+
+initLibrary(false);
+</script>
+</body>
+</html>
