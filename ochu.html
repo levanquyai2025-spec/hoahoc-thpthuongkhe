@@ -372,8 +372,9 @@
             animation: fadeSlideUp 0.25s ease-out;
         }
 
-        /* Chế độ Học sinh (?hs=1): ẩn Xưởng thiết kế và nút quản trị */
-        body.hs-mode .gv-studio-only {
+        /* Chế độ Học sinh (?hs=1): khóa tuyệt đối Xưởng thiết kế và nút quản trị */
+        body.hs-mode .gv-studio-only,
+        body.hs-mode #studioView {
             display: none !important;
         }
 
@@ -392,6 +393,16 @@
     </style>
 </head>
 <body class="flex flex-col min-h-screen antialiased">
+    <script>
+        (function () {
+            try {
+                var sp = new URLSearchParams(window.location.search || "");
+                if (sp.get("hs") === "1" || sp.get("student") === "1") {
+                    document.body.classList.add("hs-mode");
+                }
+            } catch (e) {}
+        })();
+    </script>
 
     <!-- CONFETTI FULLSCREEN CANVAS -->
     <canvas id="confettiCanvas" class="fixed inset-0 pointer-events-none z-[100] hidden"></canvas>
@@ -506,10 +517,16 @@
                             ⏳ Đang kiểm tra kho GitHub...
                         </span>
                     </div>
-                    <button type="button" onclick="scanGitHubCrosswordLibrary(true)" class="px-3.5 py-2 rounded-xl edu-btn-neutral font-extrabold text-xs sm:text-sm flex items-center gap-1.5">
-                        <span>🔄</span>
-                        <span>Quét lại GitHub</span>
-                    </button>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button id="btnToggleGhKeywords" type="button" onclick="toggleGhKeywordsVisibility()" class="px-3.5 py-2 rounded-xl bg-amber-500/20 border border-amber-500/60 text-accent-amber font-extrabold text-xs sm:text-sm flex items-center gap-1.5 hover:bg-amber-500/30 transition" title="Ẩn hoặc hiện các từ khóa đã nạp để tránh lộ đáp án khi trình chiếu trên lớp">
+                            <span id="ghKeywordsToggleIcon">🙈</span>
+                            <span id="ghKeywordsToggleLabel">Ẩn từ khóa đã nạp</span>
+                        </button>
+                        <button type="button" onclick="scanGitHubCrosswordLibrary(true)" class="px-3.5 py-2 rounded-xl edu-btn-neutral font-extrabold text-xs sm:text-sm flex items-center gap-1.5">
+                            <span>🔄</span>
+                            <span>Quét lại GitHub</span>
+                        </button>
+                    </div>
                 </div>
 
                 <div id="ghLibraryControls" class="hidden space-y-3">
@@ -1372,7 +1389,7 @@
 
             <!-- Footer CTA -->
             <div class="p-5 border-t border-edu flex flex-wrap items-center justify-between gap-3">
-                <button type="button" onclick="loadSampleAndLaunchGameFromGuide()" class="px-5 py-3 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 font-black text-sm sm:text-base shadow-lg flex items-center gap-2">
+                <button type="button" onclick="loadSampleAndLaunchGameFromGuide()" class="gv-studio-only px-5 py-3 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 font-black text-sm sm:text-base shadow-lg flex items-center gap-2">
                     <span>🧪</span>
                     <span>Nạp Đề Mẫu &amp; Xem Thử Màn Hình Chiếu Ngay</span>
                 </button>
@@ -2940,6 +2957,9 @@ CHỈ TRẢ VỀ DUY NHẤT 1 KHỐI JSON HỢP LỆ (không thêm giải thích
          * 13. PHÂN HỆ 2: MÀN HÌNH TRÌNH CHIẾU TRÊN LỚP (CLASSROOM GAME SHOW)
          **************************************************************************/
         function switchMode(targetMode) {
+            if (isStudentOnlyMode && targetMode !== "game") {
+                targetMode = "game";
+            }
             appState.mode = targetMode;
             const studioView = document.getElementById("studioView");
             const gameView = document.getElementById("gameView");
@@ -2947,14 +2967,14 @@ CHỈ TRẢ VỀ DUY NHẤT 1 KHỐI JSON HỢP LỆ (không thêm giải thích
             const tabGame = document.getElementById("tabGameBtn");
 
             if (targetMode === "game") {
-                if (!appState.rows.length) {
+                if (!appState.rows.length && !isStudentOnlyMode) {
                     showToast("⚠️ Hãy nhập Từ khóa hàng dọc và các hàng ngang trước khi trình chiếu!", "warning");
                     return;
                 }
                 studioView.classList.add("hidden");
                 gameView.classList.remove("hidden");
                 tabGame.className = "px-4 sm:px-5 py-2.5 rounded-xl font-extrabold text-sm sm:text-base transition flex items-center gap-2 bg-amber-500 text-slate-950 shadow-md";
-                tabStudio.className = "px-4 sm:px-5 py-2.5 rounded-xl font-extrabold text-sm sm:text-base transition flex items-center gap-2 text-main hover:bg-amber-500/15";
+                tabStudio.className = "gv-studio-only px-4 sm:px-5 py-2.5 rounded-xl font-extrabold text-sm sm:text-base transition flex items-center gap-2 text-main hover:bg-amber-500/15";
 
                 initGameRuntimeIfNeeded();
                 renderClassroomAll();
@@ -2963,7 +2983,7 @@ CHỈ TRẢ VỀ DUY NHẤT 1 KHỐI JSON HỢP LỆ (không thêm giải thích
                 stopTimer();
                 gameView.classList.add("hidden");
                 studioView.classList.remove("hidden");
-                tabStudio.className = "px-4 sm:px-5 py-2.5 rounded-xl font-extrabold text-sm sm:text-base transition flex items-center gap-2 bg-amber-500 text-slate-950 shadow-md";
+                tabStudio.className = "gv-studio-only px-4 sm:px-5 py-2.5 rounded-xl font-extrabold text-sm sm:text-base transition flex items-center gap-2 bg-amber-500 text-slate-950 shadow-md";
                 tabGame.className = "px-4 sm:px-5 py-2.5 rounded-xl font-extrabold text-sm sm:text-base transition flex items-center gap-2 text-main hover:bg-amber-500/15";
                 renderStudioDynamicAreas();
             }
@@ -3602,9 +3622,56 @@ CHỈ TRẢ VỀ DUY NHẤT 1 KHỐI JSON HỢP LỆ (không thêm giải thích
         /**************************************************************************
          * 17B. BỘ NẠP ĐỀ CHUNG & ĐỘNG CƠ TỰ ĐỘNG QUÉT KHO ĐỀ Ô CHỮ TRÊN GITHUB
          **************************************************************************/
+        const STORAGE_KEY_HIDE_GH_KW = "SMART_CROSSWORD_HIDE_GH_KW_LVQ";
         let githubLibrary = [];
         let activeGitHubFile = "";
         let isStudentOnlyMode = false;
+        let hideLoadedKeywords = false;
+
+        function initHideLoadedKeywordsState() {
+            if (isStudentOnlyMode) {
+                hideLoadedKeywords = true;
+                return;
+            }
+            try {
+                hideLoadedKeywords = localStorage.getItem(STORAGE_KEY_HIDE_GH_KW) === "1";
+            } catch (_) {
+                hideLoadedKeywords = false;
+            }
+            updateGhKeywordsToggleBtn();
+        }
+
+        function updateGhKeywordsToggleBtn() {
+            const btn = document.getElementById("btnToggleGhKeywords");
+            const icon = document.getElementById("ghKeywordsToggleIcon");
+            const label = document.getElementById("ghKeywordsToggleLabel");
+            if (!btn || !icon || !label) return;
+            if (hideLoadedKeywords) {
+                btn.className = "px-3.5 py-2 rounded-xl bg-amber-500 text-slate-950 border border-amber-300 font-extrabold text-xs sm:text-sm flex items-center gap-1.5 shadow-sm hover:bg-amber-400 transition";
+                icon.textContent = "👁️";
+                label.textContent = "Hiện từ khóa đã nạp";
+            } else {
+                btn.className = "px-3.5 py-2 rounded-xl bg-amber-500/20 border border-amber-500/60 text-accent-amber font-extrabold text-xs sm:text-sm flex items-center gap-1.5 hover:bg-amber-500/30 transition";
+                icon.textContent = "🙈";
+                label.textContent = "Ẩn từ khóa đã nạp";
+            }
+        }
+
+        function toggleGhKeywordsVisibility() {
+            hideLoadedKeywords = !hideLoadedKeywords;
+            try {
+                localStorage.setItem(STORAGE_KEY_HIDE_GH_KW, hideLoadedKeywords ? "1" : "0");
+            } catch (_) {}
+            updateGhKeywordsToggleBtn();
+            renderGitHubLibraryUI();
+            playSoundEffect("tick");
+            showToast(
+                hideLoadedKeywords
+                    ? "🙈 Đã ẩn danh sách các từ khóa đã nạp để tránh lộ đáp án trên màn chiếu!"
+                    : "👁️ Đã hiện lại các từ khóa đã nạp trong kho GitHub.",
+                "info"
+            );
+        }
 
         function getUrlParams() {
             try {
@@ -3659,7 +3726,8 @@ CHỈ TRẢ VỀ DUY NHẤT 1 KHỐI JSON HỢP LỆ (không thêm giải thích
             if (d.priorScope !== undefined) appState.priorScope = d.priorScope;
             if (d.hideLessonTitle !== undefined) appState.hideLessonTitle = Boolean(d.hideLessonTitle);
             if (d.keepDiacritics !== undefined) appState.keepDiacritics = Boolean(d.keepDiacritics);
-            if (d.verticalKeyword) appState.verticalKeyword = normalizeKeywordString(d.verticalKeyword);
+            const rawKw = d.verticalKeyword || d.keyword || "";
+            if (rawKw) appState.verticalKeyword = normalizeKeywordString(rawKw);
             if (d.shuffleMode !== undefined) appState.shuffleMode = Boolean(d.shuffleMode);
             if (d.keywordClue !== undefined) appState.keywordClue = formatChemistryStandard(d.keywordClue);
             if (d.lessonIntro !== undefined) appState.lessonIntro = formatChemistryStandard(d.lessonIntro);
@@ -3851,7 +3919,7 @@ CHỈ TRẢ VỀ DUY NHẤT 1 KHỐI JSON HỢP LỆ (không thêm giải thích
 
             const ver = Date.now();
             for (const cand of candidates) {
-                const parsed = await fetchJsonSafe(cand + "?v=" + ver);
+                const encodedCand = cand.split("/").map(s => encodeURIComponent(s)).join("/"); const parsed = await fetchJsonSafe(encodedCand + "?v=" + ver);
                 const d = parsed && parsed.data ? parsed.data : parsed;
                 if (d && Array.isArray(d.rows) && d.rows.length > 0) {
                     applyDeckFromObject(parsed, cand, {
@@ -3884,15 +3952,17 @@ CHỈ TRẢ VỀ DUY NHẤT 1 KHỐI JSON HỢP LỆ (không thêm giải thích
 
             const ver = forceRefresh ? Date.now() : Math.floor(Date.now() / 180000);
             const loadedItems = await Promise.all(files.map(async f => {
-                const parsed = await fetchJsonSafe(f.relUrl + "?v=" + ver);
+                const encodedRel = f.relUrl.split("/").map(s => encodeURIComponent(s)).join("/"); const parsed = await fetchJsonSafe(encodedRel + "?v=" + ver);
                 const d = parsed && parsed.data ? parsed.data : parsed;
                 if (!d || !Array.isArray(d.rows) || d.rows.length === 0) return null;
+                const kwNorm = normalizeKeywordString(d.verticalKeyword || d.keyword || "");
+                const hasRealTitle = Boolean(d.lessonTitle && String(d.lessonTitle).trim());
                 return {
                     fileName: f.fileName,
                     relUrl: f.relUrl,
                     subject: d.subject || "Đa môn học",
-                    lessonTitle: d.lessonTitle || f.fileName.replace(/\.json$/i, ""),
-                    verticalKeyword: normalizeKeywordString(d.verticalKeyword || ""),
+                    lessonTitle: hasRealTitle ? String(d.lessonTitle).trim() : "",
+                    verticalKeyword: kwNorm,
                     rowCount: d.rows.length,
                     rawParsed: parsed
                 };
@@ -3950,24 +4020,29 @@ CHỈ TRẢ VỀ DUY NHẤT 1 KHỐI JSON HỢP LỆ (không thêm giải thích
         }
 
         function renderGitHubLibraryUI() {
+            updateGhKeywordsToggleBtn();
             const decks = getFilteredGitHubDecks();
             const selectEl = document.getElementById("ghDeckSelect");
             const pillsEl = document.getElementById("ghDeckPills");
             const gameSelectEl = document.getElementById("gameGhDeckSelect");
 
+            const safeLabel = (d, idx) => d.lessonTitle || `Bộ ô chữ số ${idx + 1}`;
+            const kwDisplay = d => d.verticalKeyword || d.fileName.replace(/^ochu[-_]?/i, "").replace(/\.json$/i, "").toUpperCase();
+
             if (selectEl) {
                 const prevVal = activeGitHubFile || selectEl.value;
-                selectEl.innerHTML = decks.map(d =>
-                    `<option value="${escapeHtml(d.relUrl)}">[${escapeHtml(d.subject)}] ${escapeHtml(d.lessonTitle)} — 🔑 ${escapeHtml(d.verticalKeyword)} (${d.rowCount} hàng)</option>`
-                ).join("");
+                selectEl.innerHTML = decks.map((d, idx) => {
+                    const kwPart = hideLoadedKeywords ? "🔒 Đã ẩn từ khóa" : `🔑 ${escapeHtml(kwDisplay(d))}`;
+                    return `<option value="${escapeHtml(d.relUrl)}">[${escapeHtml(d.subject)}] ${escapeHtml(safeLabel(d, idx))} — ${kwPart} (${d.rowCount} hàng)</option>`;
+                }).join("");
                 if (decks.some(d => d.relUrl === prevVal)) {
                     selectEl.value = prevVal;
                 }
             }
 
             if (gameSelectEl) {
-                gameSelectEl.innerHTML = githubLibrary.map(d =>
-                    `<option value="${escapeHtml(d.relUrl)}">[${escapeHtml(d.subject)}] ${escapeHtml(d.lessonTitle)} (${d.rowCount} hàng)</option>`
+                gameSelectEl.innerHTML = githubLibrary.map((d, idx) =>
+                    `<option value="${escapeHtml(d.relUrl)}">[${escapeHtml(d.subject)}] ${escapeHtml(safeLabel(d, idx))} (${d.rowCount} hàng)</option>`
                 ).join("");
                 if (githubLibrary.some(d => d.relUrl === activeGitHubFile)) {
                     gameSelectEl.value = activeGitHubFile;
@@ -3975,17 +4050,21 @@ CHỈ TRẢ VỀ DUY NHẤT 1 KHỐI JSON HỢP LỆ (không thêm giải thích
             }
 
             if (pillsEl) {
-                pillsEl.innerHTML = decks.slice(0, 12).map(d => {
-                    const isActive = d.relUrl === activeGitHubFile;
-                    const cls = isActive
-                        ? "bg-amber-500 text-slate-950 border-amber-300 shadow-sm"
-                        : "edu-btn-neutral hover:border-amber-500/60";
-                    return `
-                        <button type="button" onclick="loadGitHubDeckByFile('${escapeHtml(d.relUrl)}', false)" class="px-3 py-1.5 rounded-xl border text-xs font-extrabold transition ${cls}">
-                            🧩 ${escapeHtml(d.verticalKeyword || d.fileName)} <span class="opacity-75">(${escapeHtml(d.subject)})</span>
-                        </button>
-                    `;
-                }).join("");
+                if (hideLoadedKeywords) {
+                    pillsEl.innerHTML = `<span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl edu-subcard text-xs font-bold text-muted">🔒 Đã ẩn ${decks.length} từ khóa đã nạp (bấm <b>Hiện từ khóa đã nạp</b> để xem)</span>`;
+                } else {
+                    pillsEl.innerHTML = decks.slice(0, 16).map((d, idx) => {
+                        const isActive = d.relUrl === activeGitHubFile;
+                        const cls = isActive
+                            ? "bg-amber-500 text-slate-950 border-amber-300 shadow-sm"
+                            : "edu-btn-neutral hover:border-amber-500/60";
+                        return `
+                            <button type="button" onclick="loadGitHubDeckByFile('${escapeHtml(d.relUrl)}', false)" class="px-3 py-1.5 rounded-xl border text-xs font-extrabold transition ${cls}">
+                                🧩 ${escapeHtml(kwDisplay(d))} <span class="opacity-75">(${escapeHtml(d.subject)})</span>
+                            </button>
+                        `;
+                    }).join("");
+                }
             }
         }
 
@@ -4118,6 +4197,7 @@ CHỈ TRẢ VỀ DUY NHẤT 1 KHỐI JSON HỢP LỆ (không thêm giải thích
             if (isStudentOnlyMode) {
                 document.body.classList.add("hs-mode");
             }
+            initHideLoadedKeywordsState();
 
             initTheme();
             const hadSavedState = loadStateFromLocalStorage();
